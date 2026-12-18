@@ -302,11 +302,16 @@ export class XtermTerminalSurface {
     return this.term.getSelectionPosition() ?? null;
   }
 
-  /** Rows spanned by the current selection, 1 for a single row. */
-  getSelectionRows(): number {
+  /** The selected rows as text, one line per row, blank rows included so line offsets hold. */
+  getSelectionRows(): string {
     const position = this.term.getSelectionPosition();
-    if (position === undefined) return 0;
-    return position.end.y - position.start.y + 1;
+    if (position === undefined) return "";
+    const buffer = this.term.buffer.active;
+    const rows: string[] = [];
+    for (let row = position.start.y; row <= position.end.y; row += 1) {
+      rows.push(buffer.getLine(row)?.translateToString(true) ?? "");
+    }
+    return rows.join("\n");
   }
 
   selectAll(): void {
