@@ -245,6 +245,11 @@ export function fromRunner(
   });
 
   return {
+    generateSparkyModelTurn: (input) => run({
+      ...input, operation:"generateSparkyModelTurn",responseTimeout:"180 seconds",
+      prompt: input.prompt + (options?.enforcesOutputSchema ? "" : '\nReturn JSON only: {"text":"...","calls":[{"name":"tool","arguments":"JSON object as a string"}]}.'),
+      outputSchema: Schema.Struct({text:Schema.String, calls:Schema.Array(Schema.Struct({name:Schema.String,arguments:Schema.String}))}),
+    }),
     generateCommitMessage,
     generatePrContent,
     generateBranchName,

@@ -403,6 +403,16 @@ const userMessageContextPresentationRegistry = createContextPresentationRegistry
         ),
     },
     {
+      kind: "environment",
+      canRender: (record) => record.kind === "environment",
+      // Historical message metadata only. Never reconnect a remote environment.
+      render: (record, context) => (
+        <ContextChip kind="environment" data-markdown-copy={context.copyMarkdown}>
+          <ContextChipLabel>{record.label}</ContextChipLabel>
+        </ContextChip>
+      ),
+    },
+    {
       kind: "thread",
       canRender: (record) => record.kind === "thread",
       render: (record, context) =>

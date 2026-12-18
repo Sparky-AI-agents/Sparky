@@ -1,5 +1,7 @@
 import {
   defaultInstanceIdForDriver,
+  resolveProjectProviderInstanceEnabled,
+  TextGenerationError,
   ProviderDriverKind,
   ProviderInstanceId,
   providerInstanceConfigEnabledFlag,
@@ -8,6 +10,7 @@ import {
   type ProviderInstanceConfigMap,
   ServerSettings,
 } from "@sparky/contracts";
+import { SparkyConnection } from "@sparky/provider-core/server/textGeneration";
 import * as NodeUtil from "node:util";
 
 import * as HostProcess from "@sparky/shared/HostProcess";
@@ -85,6 +88,24 @@ export const deriveProviderInstanceConfigMap = (
 
   return merged as ProviderInstanceConfigMap;
 };
+
+// The descriptor contains executable paths only. Secrets remain with the selected provider.
+const seedSparkyAgent = Effect.fn("ProviderInstanceRegistryHydration.seedSparkyAgent")(function* () {
+  const path = yield* Path.Path;
+  const fs = yield* FileSystem.FileSystem;
+  const env = yield* HostProcess.Environment;
+  const launcher = env.SPARKY_BUNDLED_AGENT_BRIDGE;
+  if (!launcher || !path.isAbsolute(launcher) || !(yield* fs.exists(launcher))) return;
+  const settings = yield* Settings.ServerSettingsService;
+  const id = ProviderInstanceId.make("sparkyAgent");
+  const current = (yield* settings.getSettings).providerInstances[id];
+  const node = yield* HostProcess.ExecutablePath;
+  if (current) return; // An existing configuration belongs to its owner.
+  yield* settings.updateProviderInstance({operation:"upsert", instanceId:id, instance:{
+    displayName:"Sparky", driver:ProviderDriverKind.make("acpRegistry"),
+    config:{source:"local", commandPath:node, commandArgs:[launcher]},
+  }});
+});
 
 const DEV_REPLAY_INSTANCE_ID = ProviderInstanceId.make("devReplay");
 
@@ -179,6 +200,7 @@ export const layer: Layer.Layer<
 > = Layer.unwrap(
   Effect.gen(function* () {
     const serverSettings = yield* Settings.ServerSettingsService;
+    yield* seedSparkyAgent().pipe(Effect.catchCause(() => Effect.logWarning("Bundled Sparky agent unavailable")));
     yield* seedDevReplayInstance().pipe(
       Effect.catchCause((cause) => Effect.logWarning("Dev replay agent unavailable", cause)),
     );
@@ -199,12 +221,38 @@ export const layer: Layer.Layer<
     );
     // Instances of drivers the policy leaves out stay listed, as unavailable, so their threads
     // explain why instead of losing their provider.
+    let liveRegistry: ProviderInstanceRegistry.ProviderInstanceRegistry["Service"] | undefined;
+    const fs=yield* FileSystem.FileSystem;
+    const bundledBridge=(yield* HostProcess.Environment).SPARKY_BUNDLED_AGENT_BRIDGE;
+    const bundledNode=yield* HostProcess.ExecutablePath;
+    const connection: typeof SparkyConnection.Service = {isBundledLauncher:(command,args)=>!!bundledBridge && command===bundledNode && args.length===1 && args[0]===bundledBridge, complete:Effect.fn("SparkyConnection.complete")(function*({model,projectId,prompt}) {
+      const [scope,account,...rest]=model.split("/");
+      const slug=rest.join("/");
+      const unavailable=()=>new TextGenerationError({operation:"generateSparkyModelTurn",detail:"Selected connection is unavailable."});
+      if(scope!=="connected" || !account || account==="sparkyAgent" || !slug || !liveRegistry) return yield* unavailable();
+      const id=ProviderInstanceId.make(account);
+      const settings=yield* serverSettings.getSettings.pipe(Effect.mapError(unavailable));
+      if(!resolveProjectProviderInstanceEnabled(settings,projectId,id))return yield* unavailable();
+      const instance=yield* liveRegistry.getInstance(id);
+      if(!instance?.enabled || instance.driverKind==="acpRegistry" || !instance.textGeneration.generateSparkyModelTurn)return yield* unavailable();
+      const snapshot=yield* instance.snapshot.getSnapshot;
+      if(!snapshot.installed || snapshot.auth.status==="unauthenticated" || snapshot.status==="error")return yield* unavailable();
+      const choices=snapshot.models.filter(m=>m.supportsTextGeneration!==false && !m.isLegacy);
+      const chosen=slug==="default" ? choices.find(m=>m.isDefault)??choices[0] : choices.find(m=>m.slug===slug);
+      if(!chosen)return yield* unavailable();
+      return yield* Effect.scoped(Effect.gen(function*(){
+        const cwd=yield* fs.makeTempDirectoryScoped().pipe(Effect.mapError(unavailable));
+        return yield* instance.textGeneration.generateSparkyModelTurn!({cwd,prompt,modelSelection:{instanceId:id,model:chosen.slug}});
+      }));
+    })};
+    const bindRegistry=Layer.effectDiscard(Effect.gen(function*(){liveRegistry=yield* ProviderInstanceRegistry.ProviderInstanceRegistry;}));
     const layerMutable = ProviderInstanceRegistry.layer({
       drivers: BUILT_IN_DRIVERS,
       configMap: initialConfigMap,
       blockedReason: (driver) =>
         ManagedProviders.disallowedDriverReason(serverSettings.managedPolicy, driver),
     }).pipe(
+      Layer.provide(Layer.succeed(SparkyConnection,connection)),
       Layer.provide(ProviderOrchestrationAdapterInfrastructure.layer),
       Layer.provide(AcpRegistrySupport.layerFromHost),
       Layer.provide(providerHostLayer),
@@ -212,7 +260,7 @@ export const layer: Layer.Layer<
       Layer.provide(SecretResolver.layer),
     );
 
-    return layerSettingsWatcher(settingsChanges, initialSettings).pipe(
+    return Layer.merge(bindRegistry,layerSettingsWatcher(settingsChanges, initialSettings)).pipe(
       Layer.provideMerge(layerMutable),
     );
   }),

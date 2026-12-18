@@ -210,6 +210,10 @@ export const makeLazyProviderTextGeneration = Effect.fn("ProviderTextGeneration.
       );
 
     return {
+      generateSparkyModelTurn: (input) => Effect.flatMap(resolve("generateSparkyModelTurn"),service =>
+        service.generateSparkyModelTurn?.(input) ?? Effect.fail(new TextGenerationError({
+          operation:"generateSparkyModelTurn",detail:"This connection does not support structured model turns.",
+        }))),
       generateTranscriptionPostProcessing: (input) =>
         Effect.flatMap(resolve("generateTranscriptionPostProcessing"), (service) =>
           service.generateTranscriptionPostProcessing(input),

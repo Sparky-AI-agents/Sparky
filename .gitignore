@@ -40,3 +40,6 @@ node_modules/
 # pnpm content-addressable store; never belongs in the repo.
 .pnpm-store/
 
+# Built locally or staged with the desktop artifact.
+native/sparky-agent/desktop/sparky-agent
+native/sparky-agent/desktop/sparky-agent.exe

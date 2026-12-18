@@ -4,10 +4,11 @@ import type {
   ModelSelection,
   ProjectId,
   PullRequestReviewGuide,
-  TextGenerationError,
 } from "@sparky/contracts";
 import type * as Duration from "effect/Duration";
-import type * as Effect from "effect/Effect";
+import * as Effect from "effect/Effect";
+import { TextGenerationError } from "@sparky/contracts";
+import * as Context from "effect/Context";
 
 import type { TextGenerationPolicy } from "./textGenerationPolicy.ts";
 import type { ChangeProducer, ThreadTitleForkSource } from "./textGenerationPrompts.ts";
@@ -122,6 +123,9 @@ export interface TranscriptionPostProcessingResult {
 }
 
 export interface ProviderTextGeneration {
+  readonly generateSparkyModelTurn?: (input: {cwd:string; prompt:string; modelSelection:ModelSelection}) => Effect.Effect<{
+    readonly text:string; readonly calls:ReadonlyArray<{readonly name:string; readonly arguments:string}>;
+  },TextGenerationError>;
   readonly generateTranscriptionPostProcessing: (
     input: TranscriptionPostProcessingInput,
   ) => Effect.Effect<TranscriptionPostProcessingResult, TextGenerationError>;
@@ -146,3 +150,19 @@ export interface ProviderTextGeneration {
     input: ReviewGuideGenerationInput,
   ) => Effect.Effect<ReviewGuideGenerationResult, TextGenerationError>;
 }
+
+// Only an explicitly selected, already-connected instance may serve a Sparky turn.
+// Carries the host-selected account/model and project identity, never credentials.
+export interface SparkyConnectionInput {
+  readonly model: string;
+  readonly projectId: ProjectId;
+  readonly prompt: string;
+}
+export class SparkyConnection extends Context.Reference<{
+  readonly isBundledLauncher: (command: string, args: ReadonlyArray<string>) => boolean;
+  readonly complete:(input:SparkyConnectionInput)=>Effect.Effect<{
+    readonly text:string; readonly calls:ReadonlyArray<{readonly name:string;readonly arguments:string}>;
+  },TextGenerationError>;
+}>("sparky/provider-core/SparkyConnection", {
+  defaultValue:()=>({ isBundledLauncher:()=>false, complete:()=>Effect.fail(new TextGenerationError({operation:"generateSparkyModelTurn",detail:"No connected model runner is available."})) }),
+}) {}

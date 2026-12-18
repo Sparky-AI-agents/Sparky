@@ -311,6 +311,9 @@ export interface AcpAdapterUserInputRequest {
 }
 
 export interface AcpAdapterExtensionContext {
+  readonly selectedTurn?: (sessionId:string) => Effect.Effect<{
+    readonly model:string; readonly projectId:ProviderAdapter.ProviderAdapterTurnInput["appThread"]["projectId"];
+  }|undefined>;
   readonly runtime: AcpSessionRuntime.AcpSessionRuntime["Service"];
   readonly reportProviderRetry: (input: {
     readonly sessionId: string;
@@ -10247,6 +10250,9 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
           if (flavor.registerExtensions !== undefined) {
             yield* flavor.registerExtensions({
               runtime: targetRuntime,
+              selectedTurn: (id)=>Ref.get(activeTurn).pipe(Effect.map(turn =>
+                turn && !turn.finalized && !turn.interrupted && turn.nativeThreadId===id
+                ? {model:turn.input.modelSelection.model,projectId:turn.input.appThread.projectId} : undefined)) ,
               reportProviderRetry: (notice) =>
                 runRuntimeCallbackAtGeneration(handlerGeneration, reportProviderRetry(notice)).pipe(
                   Effect.asVoid,

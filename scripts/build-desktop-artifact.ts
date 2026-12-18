@@ -1064,6 +1064,7 @@ export const WSL_RUNTIME_EXTRA_RESOURCES = [
   WSL_RUNTIME_ARCHIVE_HASH_EXTRA_RESOURCE,
 ] as const;
 export const DESKTOP_EXTRA_RESOURCES = [
+  { from: "apps/desktop/prod-resources/sparky-agent", to: "sparky-agent" },
   {
     from: "apps/desktop/prod-resources/cursor-sdk",
     to: "node_modules/@cursor",
@@ -2072,6 +2073,29 @@ export const stageLinuxCaptureHelper = Effect.fn("stageLinuxCaptureHelper")(func
       path.join(destination, "protocols"),
     );
   }
+});
+
+const stageSparkyAgent = Effect.fn("stageSparkyAgent")(function* (input: {
+  repoRoot:string; stageResourcesDir:string; platform:typeof BuildPlatform.Type; arch:typeof BuildArch.Type; verbose:boolean;
+}) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const root = path.join(input.repoRoot, "native/sparky-agent");
+  const out = path.join(input.stageResourcesDir, "sparky-agent");
+  const executable = input.platform === "win" ? "sparky.exe" : "sparky";
+  const dest = path.join(out,input.platform === "win" ? "sparky-agent.exe" : "sparky-agent");
+  yield* fs.makeDirectory(out,{recursive:true});
+  const binaries:string[]=[];
+  for (const target of resolveResourceMonitorRustTargets(input.platform,input.arch)) {
+    const args=["build","--locked","--release","--manifest-path",path.join(root,"Cargo.toml"),"--target-dir",path.join(root,"target"),"--target",target,"-p","sparky_cli"];
+    const invocation=yield* resolveSpawnCommand("cargo",args);
+    yield* runCommand(ChildProcess.make(invocation.command,invocation.args,{cwd:root,shell:invocation.shell}),{label:"Build native Sparky agent for "+target,verbose:input.verbose});
+    binaries.push(path.join(root,"target",target,"release",executable));
+  }
+  if (binaries.length===1) yield* fs.copyFile(binaries[0]!,dest);
+  else yield* runCommand(ChildProcess.make("lipo",["-create",...binaries,"-output",dest]),{label:"Bundle universal Sparky agent",verbose:input.verbose});
+  if(input.platform!=="win")yield* fs.chmod(dest,0o755);
+  yield* fs.copyFile(path.join(root,"desktop/provider.mjs"),path.join(out,"provider.mjs"));
 });
 
 export const stageResourceMonitor = Effect.fn("stageResourceMonitor")(function* (input: {
@@ -3684,6 +3708,7 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
   if (options.platform !== "win") {
     yield* fs.copy(distDirs.serverDist, path.join(stageAppDir, "apps/server/dist"));
   }
+  yield* stageSparkyAgent({repoRoot,stageResourcesDir,platform:options.platform,arch:options.arch,verbose:options.verbose});
   yield* stageResourceMonitor({
     repoRoot,
     stageResourcesDir,
