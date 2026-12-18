@@ -26,7 +26,7 @@ export const COMMANDER_PICTURES = [
 export const CommanderPicture = Schema.Literals(COMMANDER_PICTURES);
 export type CommanderPicture = typeof CommanderPicture.Type;
 
-export const COMMANDER_ID_MAX_LENGTH = 64;
+const COMMANDER_ID_MAX_LENGTH = 64;
 export const COMMANDER_NAME_MAX_LENGTH = 60;
 export const COMMANDER_ROLE_MAX_LENGTH = 160;
 /** Codex truncates a context entry over 4,000 bytes. At 3 bytes a character, name, role and instructions at their caps still fit one with the persona wrapper. */

@@ -31,7 +31,7 @@ import { Textarea } from "../ui/textarea";
 const isCommanderId = Schema.is(CommanderId);
 
 /** A Commander id from a name: lowercase words joined by dashes. */
-export function commanderIdFromName(name: string): string {
+function commanderIdFromName(name: string): string {
   return name
     .trim()
     .toLowerCase()
