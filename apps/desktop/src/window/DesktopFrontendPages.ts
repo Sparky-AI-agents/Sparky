@@ -22,7 +22,7 @@ const styles = `
   --text: light-dark(#18181b, #f5f5f5);
   --muted: light-dark(#62626b, #a3a3a3);
   --border: light-dark(#d4d4d8, #393939);
-  --accent: light-dark(oklch(0.488 0.217 264), oklch(0.571 0.21 264));
+  --accent: light-dark(#175bff, #175bff);
   --warning: light-dark(#92400e, #fbbf24);
 }
 * { box-sizing: border-box; }

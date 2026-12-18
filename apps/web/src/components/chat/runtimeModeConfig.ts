@@ -12,9 +12,9 @@ import type { MessageResolver } from "~/i18n/messages";
 import {
   type LucideIcon,
   LockIcon,
+  LockOpenIcon,
   PenLineIcon,
   ShieldCheckIcon,
-  ShieldOffIcon,
 } from "lucide-react";
 
 export const runtimeModeConfig: Record<
@@ -39,8 +39,7 @@ export const runtimeModeConfig: Record<
   "full-access": {
     label: msg("Full access"),
     description: msg("Allow commands and edits without prompts."),
-    // An open lock reads like a closed one at small sizes; a crossed shield does not.
-    icon: ShieldOffIcon,
+    icon: LockOpenIcon,
   },
 };
 

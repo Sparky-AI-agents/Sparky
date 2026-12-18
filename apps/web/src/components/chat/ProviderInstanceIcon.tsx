@@ -21,6 +21,7 @@ import {
 
 import { cn } from "~/lib/utils";
 import { providerClients } from "../settings/providerDriverMeta";
+import { SparkyLogo } from "../SparkyLogo";
 import { ProviderPackageIcon } from "./ProviderPackageIcon";
 import {
   AcpRegistryAgentIcon,
@@ -39,16 +40,6 @@ const PROVIDER_ICON_BY_PROVIDER: Partial<Record<ProviderDriverKind, Icon>> = {
   [ProviderDriverKind.make("ollama")]: OllamaIcon,
 };
 
-const PROVIDER_TEXT_COLOR_BY_PROVIDER: Partial<Record<ProviderDriverKind, string>> = {
-  [ProviderDriverKind.make("codex")]: "text-black dark:text-white",
-  [ProviderDriverKind.make("claudeAgent")]: "text-[#d97757]",
-  [ProviderDriverKind.make("antigravity")]: "text-[#5b87bf]",
-  [ProviderDriverKind.make("openai")]: "text-black dark:text-white",
-  [ProviderDriverKind.make("anthropic")]: "text-black dark:text-white",
-  [ProviderDriverKind.make("openrouter")]: "text-black dark:text-white",
-  [ProviderDriverKind.make("ollama")]: "text-black dark:text-white",
-};
-
 const BUNDLED_LOGO_COLOR_BY_PROVIDER: Partial<Record<ProviderDriverKind, string>> = {
   [ProviderDriverKind.make("claudeAgent")]: "#d97757",
   [ProviderDriverKind.make("antigravity")]: "#5b87bf",
@@ -59,21 +50,6 @@ export function providerLogoColor(driverKind: ProviderDriverKind): string | null
   const fill = providerClients.get(driverKind)?.icon?.fill;
   if (fill) return fill.light === fill.dark ? fill.light : null;
   return BUNDLED_LOGO_COLOR_BY_PROVIDER[driverKind] ?? null;
-}
-
-export function providerTextColor(driverKind: ProviderDriverKind): {
-  readonly className?: string;
-  readonly style?: CSSProperties;
-} {
-  const icon = providerClients.get(driverKind)?.icon;
-  if (icon) {
-    return {
-      className: "text-(--icon-light) dark:text-(--icon-dark)",
-      style: { "--icon-light": icon.fill.light, "--icon-dark": icon.fill.dark } as CSSProperties,
-    };
-  }
-  const className = PROVIDER_TEXT_COLOR_BY_PROVIDER[driverKind];
-  return className ? { className } : {};
 }
 
 function resolveProviderInstanceAcpRegistryIconUrl(input: {
@@ -122,16 +98,21 @@ export const ProviderInstanceIcon = memo(function ProviderInstanceIcon(props: {
   const badgeContent = props.badgeContent ?? "initials";
   const iconClassName = cn(props.size === "compact" && "size-3.5", props.iconClassName);
   const isAcpRegistry = props.driverKind === "acpRegistry";
-  // A custom OpenAI-compatible endpoint has no brand: show its name, marked with the protocol.
-  const isCustomEndpoint = props.driverKind === "openaiCompatible";
-  const [firstGlyph, ...restGlyphs] = isCustomEndpoint
-    ? providerInstanceGlyphs(providerInstanceInitials(props.displayName))
-    : [];
   const acpRegistryIconUrl = resolveProviderInstanceAcpRegistryIconUrl({
     driverKind: props.driverKind,
     agentId: props.acpRegistryAgentId,
     iconUrl: props.acpRegistryIconUrl,
   });
+  // The bundled agent is a local ACP launcher seeded as "Sparky"; local agents carry no registry logo.
+  const isSparkyAgent =
+    isAcpRegistry &&
+    acpRegistryIconUrl === null &&
+    props.displayName.trim().toLowerCase() === "sparky";
+  // A custom OpenAI-compatible endpoint has no brand: show its name, marked with the protocol.
+  const isCustomEndpoint = props.driverKind === "openaiCompatible";
+  const [firstGlyph, ...restGlyphs] = isCustomEndpoint
+    ? providerInstanceGlyphs(providerInstanceInitials(props.displayName))
+    : [];
 
   const compact = props.size === "compact";
   const tab = providerInstanceTabMetrics(compact ? 14 : 20);
@@ -184,7 +165,9 @@ export const ProviderInstanceIcon = memo(function ProviderInstanceIcon(props: {
       style={accentStyle}
       data-provider-accent-color={accentColor}
     >
-      {isAcpRegistry ? (
+      {isSparkyAgent ? (
+        <SparkyLogo className={cn("size-5 shrink-0", iconClassName)} aria-hidden />
+      ) : isAcpRegistry ? (
         <AcpRegistryAgentIcon
           className={cn("size-5 rounded-none bg-transparent", iconClassName)}
           fallbackClassName="size-full"

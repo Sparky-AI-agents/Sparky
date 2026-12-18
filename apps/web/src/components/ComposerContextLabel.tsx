@@ -6,9 +6,11 @@ import { THREAD_DETAILS_PANEL_LABEL_CLASS } from "./chat/threadDetailsPanelStyle
 export function ComposerContextLabel({
   children,
   displayMode = "toolbar",
+  className,
 }: {
   children: ReactNode;
   displayMode?: "toolbar" | "panel";
+  className?: string;
 }) {
   return (
     <span
@@ -18,6 +20,7 @@ export function ComposerContextLabel({
         displayMode === "panel"
           ? "flex-1 overflow-x-clip overflow-y-visible text-left"
           : "max-w-[240px] group-data-[compact]/composer-context:max-w-0",
+        className,
       )}
     >
       <span

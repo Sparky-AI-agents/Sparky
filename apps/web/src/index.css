@@ -1247,7 +1247,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(sparky-m
   --card-foreground: var(--color-zinc-900);
   --popover: var(--color-white);
   --popover-foreground: var(--color-zinc-900);
-  --primary: oklch(0.488 0.217 264);
+  --primary: #175bff;
   --primary-foreground: var(--color-white);
   --secondary: var(--color-zinc-50);
   --secondary-foreground: var(--color-zinc-800);
@@ -1319,7 +1319,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(sparky-m
     --card-foreground: var(--color-neutral-100);
     --popover: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
     --popover-foreground: var(--color-neutral-100);
-    --primary: oklch(0.571 0.21 264);
+    --primary: #175bff;
     --secondary: --alpha(var(--color-white) / 3%);
     --secondary-foreground: var(--color-neutral-100);
     --muted: --alpha(var(--color-white) / 3%);
@@ -2899,4 +2899,40 @@ code {
 
 .messages-timeline-scroll:focus-visible {
   outline: none;
+}
+
+/* The composer's context drawer: its outline starts where the card's curve meets its tangent. */
+.chat-composer-context-strip {
+  --chat-composer-drawer-outline: color-mix(in srgb, var(--foreground) 14%, transparent);
+  isolation: isolate;
+}
+
+.chat-composer-context-strip::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border: 1px solid var(--chat-composer-drawer-outline);
+  border-radius: 0 0 16px 16px;
+  mask-image: linear-gradient(to bottom, transparent 0 1rem, black 1rem);
+  background: color-mix(in srgb, var(--background) 92%, var(--foreground) 8%);
+  content: "";
+}
+
+.dark .chat-composer-context-strip::before {
+  background: color-mix(in srgb, var(--background) 96%, var(--foreground) 4%);
+}
+
+/* Loading states that usually resolve within a frame or two stay hidden unless they last. One shot:
+   the zero-length keyframe only flips opacity once the delay ends. */
+.appear-after-delay {
+  animation: appear-after-delay 0s linear 400ms both;
+}
+
+@keyframes appear-after-delay {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }

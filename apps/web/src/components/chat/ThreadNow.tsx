@@ -107,7 +107,8 @@ export function ThreadSyncStatus({ phase }: { readonly phase: ThreadSyncPhase })
   const m = useMessages();
   return (
     <div
-      className={cn(lineClassName, "pb-0")}
+      // A quick sync would flash this line for a frame, so it waits before it shows.
+      className={cn(lineClassName, "pb-0", phase !== "failed" && "appear-after-delay")}
       role={phase === "failed" ? "alert" : "status"}
       data-composer-sync-status={phase}
     >
