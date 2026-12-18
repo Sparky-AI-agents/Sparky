@@ -107,6 +107,7 @@ jobs:
       - name: Set up Vite+ and locked dependencies
         uses: ./.github/actions/setup-ci-deps
       - name: Build Windows x64 NSIS installer
+        shell: bash
         run: vp run dist:desktop:win:x64
       - name: Verify installer and bundled x64 native agent
         run: |
