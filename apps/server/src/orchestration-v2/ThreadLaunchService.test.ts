@@ -768,3 +768,49 @@ it.live(
       }),
     ),
 );
+
+it.live("a thread starts as a Commander resolved for its project and keeps a copy of it", () =>
+  withGitRepo("launch-commander-", ({ repo }) =>
+    Effect.gen(function* () {
+      const projectProgrammer = {
+        id: "programmer",
+        name: "Project Programmer",
+        role: "Ships this project's code",
+        picture: "programmer",
+        instructions: "Follow this project's conventions.",
+        readOnly: false,
+      } as const;
+      const fixture = makeLaunchFixture({
+        workspaceRoot: repo,
+        serverSettings: {
+          projectSettingsOverrides: { [projectId]: { commanders: [projectProgrammer] } },
+        },
+      });
+      yield* Effect.gen(function* () {
+        const launches = yield* ThreadLaunch.ThreadLaunchService;
+        const threads = yield* ThreadManagement.ThreadManagementService;
+
+        const lead = yield* launches.resolveCommander({ projectId, commanderId: "commander" });
+        assert.equal(lead.readOnly, true);
+        assert.deepEqual(
+          yield* launches.resolveCommander({ projectId, commanderId: "programmer" }),
+          projectProgrammer,
+        );
+        const missing = yield* launches
+          .resolveCommander({ projectId, commanderId: "nobody" })
+          .pipe(Effect.flip);
+        assert.instanceOf(missing, ThreadLaunch.ThreadLaunchCommanderNotFoundError);
+        assert.include(missing.message, "planner");
+
+        const launched = yield* launches.launch({
+          ...launchInput({ command: "command:launch:commander", thread: "thread:commander" }),
+          commander: lead,
+        });
+        const projection = yield* threads.getThreadProjection(launched.threadId);
+        assert.deepEqual(projection.thread.commander, lead);
+        const shell = yield* threads.getThreadShell(launched.threadId);
+        assert.deepEqual(shell?.commander, lead);
+      }).pipe(Effect.provide(fixture.layer));
+    }),
+  ),
+);
