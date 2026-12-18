@@ -12,7 +12,6 @@ import { ThreadDetailsControl } from "./ThreadDetailsControl";
 import { BACKGROUND_WORK_TOOLTIP } from "./threadDetailsPanelStyles";
 import { SubagentTooltipContent } from "./SubagentTooltipContent";
 import { useAtomValue } from "@effect/atom-react";
-import { Atom } from "effect/reactivity";
 import { scopeThreadRef, scopeProjectRef } from "@sparky/client-runtime/environment";
 import { environmentThreadDetails } from "../../state/threads";
 import { EMPTY_SERVER_PROVIDERS, serverEnvironment } from "../../state/server";
@@ -28,8 +27,6 @@ import {
 } from "@sparky/client-runtime/state/subagent-display";
 import {
   ProviderDriverKind,
-  type ModelSelection,
-  type OrchestrationV2ModelSwitch,
   type OrchestrationV2Notification,
   type OrchestrationV2Run,
   type OrchestrationV2TurnItem,
@@ -48,8 +45,6 @@ import {
   CheckIcon,
   XIcon,
   CircleStopIcon,
-  ArrowRightLeftIcon,
-  ArrowRightIcon,
   EraserIcon,
   GitForkIcon,
   MessageSquareIcon,
@@ -57,23 +52,19 @@ import {
 
 import { Spinner } from "../ui/spinner";
 import { Tooltip, TooltipTrigger } from "../ui/tooltip";
-import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import {
-  applyProviderInstanceSettings,
   brandProviderInstanceEntries,
   deriveProviderInstanceEntries,
   hasInstanceBadge,
   shouldShowInstanceBadge,
-  type ProviderInstanceEntry,
 } from "../../providerInstances";
 import { formatShortTimestamp } from "../../timestampFormat";
-import { getTriggerDisplayModelName } from "./providerIconUtils";
-import { ProviderInstanceIcon, providerTextColor } from "./ProviderInstanceIcon";
+import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 import { cn } from "~/lib/utils";
 import { TimelineSystemDivider } from "./TimelineSystemDivider";
 import { subagentResumedSince } from "./V2LifecycleRow.logic";
 import { Button, InlineButton } from "../ui/button";
-import { SparkyWordmark } from "../SparkyWordmark";
+import { SparkyLogo } from "../SparkyLogo";
 
 /** A run of the thread, as the timeline needs it to label provider changes. */
 export type HandoffTimelineRun = OrchestrationV2Run;
@@ -162,7 +153,7 @@ export function V2LifecycleRow(props: {
     return (
       <WorkLogRow
         data-v2-item-type={item.type}
-        icon={<SparkyWordmark className="size-4 text-icon-muted" aria-hidden />}
+        icon={<SparkyLogo className="size-4 text-icon-muted" aria-hidden />}
         label={
           item.title ? (
             <T>
@@ -765,4 +756,3 @@ export function FreshSessionRow() {
   const gt = useGT();
   return <TimelineSystemDivider label={gt`New session`} icon={EraserIcon} />;
 }
-

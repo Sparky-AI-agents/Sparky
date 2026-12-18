@@ -76,14 +76,10 @@ import {
   Menu,
   MenuGroup,
   MenuGroupLabel,
-  MenuItem,
   MenuPopup,
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
-  MenuSub,
-  MenuSubPopup,
-  MenuSubTrigger,
   MenuTrigger,
 } from "./ui/menu";
 import { Separator } from "./ui/separator";
@@ -825,10 +821,8 @@ export const BranchToolbar = memo(function BranchToolbar({
   } satisfies RunContextSelectorProps;
 
   if (layout === "panel") {
-    const showMachine =
-      activeEnvironmentOption !== null ||
-      !!autoEnvironmentLabel ||
-      showEnvironmentPicker;
+    // Same rule as the composer strip: this computer alone is not worth a row.
+    const showMachine = showEnvironmentIndicator;
     const showMachineRow = showMachine && (panelSection === "all" || panelSection === "machine");
     const showWorkspaceRow =
       (showGitControls || !showMachine || machineRowHidden) &&

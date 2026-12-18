@@ -1018,7 +1018,13 @@ export function BranchToolbarBranchSelector({
                 displayMode === "panel" && THREAD_DETAILS_PANEL_ICON_CLASS,
               )}
             />
-            <ComposerContextLabel displayMode={displayMode}>
+            <ComposerContextLabel
+              displayMode={displayMode}
+              // Until the first refs arrive the branch is unknown; "Select ref" would flash first.
+              {...(isInitialBranchesLoadPending && !resolvedActiveBranch
+                ? { className: "invisible" }
+                : {})}
+            >
               <MiddleTruncate
                 value={triggerLabel}
                 variant="cap-aligned"

@@ -34,7 +34,7 @@
   --sparky-foreground: oklch(0.269 0 0);
   --sparky-popover: white;
   --sparky-popover-foreground: oklch(0.269 0 0);
-  --sparky-primary: oklch(0.488 0.217 264);
+  --sparky-primary: #175bff;
   --sparky-primary-foreground: white;
   --sparky-destructive: oklch(0.577 0.245 27.325);
   --sparky-muted: rgb(0 0 0 / 4%);
@@ -43,7 +43,7 @@
   --sparky-accent-foreground: oklch(0.269 0 0);
   --sparky-border: rgb(0 0 0 / 8%);
   --sparky-input: rgb(0 0 0 / 10%);
-  --sparky-ring: oklch(0.488 0.217 264);
+  --sparky-ring: #175bff;
   color: var(--sparky-foreground);
   font-family: var(--sparky-font-sans);
 }

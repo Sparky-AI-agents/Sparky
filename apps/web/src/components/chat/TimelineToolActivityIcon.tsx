@@ -3,7 +3,7 @@ import { type ToolActivityIcon } from "@sparky/contracts";
 import { toolActivityFaviconUrl } from "@sparky/shared/favicon";
 import { getProjectFaviconCacheKey } from "@sparky/shared/projectFavicon";
 import { use, useState } from "react";
-import { SparkyWordmark } from "../SparkyWordmark";
+import { SparkyLogo } from "../SparkyLogo";
 import {
   BotIcon,
   BrainIcon,
@@ -246,7 +246,7 @@ function WorkEntryIcon({ name, className }: { name: WorkEntryIconName; className
     case "device":
       return <SmartphoneIcon className={className} aria-hidden />;
     case "sparky":
-      return <SparkyWordmark className={className} aria-hidden />;
+      return <SparkyLogo className={className} aria-hidden />;
     case "check":
       return <CheckIcon className={className} aria-hidden />;
     case "list-todo":

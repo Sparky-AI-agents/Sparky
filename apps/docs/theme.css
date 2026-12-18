@@ -203,7 +203,7 @@ nav[aria-label="Pagination"] a:hover {
 }
 [data-blume-not-found] [data-nf-home] {
   border-radius: 8px;
-  background: oklch(0.571 0.21 264);
+  background: #175bff;
   color: #fff;
   font-weight: 600;
 }
