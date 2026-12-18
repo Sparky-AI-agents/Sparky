@@ -1,15 +1,14 @@
-import { ChevronDownIcon } from "lucide-react";
 import {
   ANTIGRAVITY_DEFAULT_MODEL,
-  type ProviderInstanceId,
   type EnvironmentId,
   type ProviderDriverKind,
+  type ProviderInstanceId,
   type ResolvedKeybindingsConfig,
 } from "@sparky/contracts";
+import type { ModelSelectorStyle } from "@sparky/contracts/settings";
 import { RegistryContext } from "@effect/atom-react";
-import { T, useGT, plural, part } from "gt-react";
+import { T, useGT } from "gt-react";
 import {
-  createContext,
   memo,
   type ReactNode,
   useContext,
@@ -18,32 +17,63 @@ import {
   useRef,
   useState,
 } from "react";
+import { CheckIcon, ChevronDownIcon, ChevronRightIcon, ZapIcon } from "lucide-react";
 import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
+import {
+  Menu,
+  MenuCheckboxItem,
+  MenuItem,
+  MenuPopup,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuSub,
+  MenuSubPopup,
+  MenuSubTrigger,
+  MenuTrigger,
+} from "../ui/menu";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { isElementOfAnyWindow } from "~/lib/ownerWindow";
 import { cn } from "~/lib/utils";
-import { useMediaQuery } from "../../hooks/useMediaQuery";
-import { ModelPickerContent, resolveModelPickerSelectedModel } from "./ModelPickerContent";
-import { retainedModelWhileProviderLocked } from "./ProviderModelPicker.logic";
 import { ChatGptSharingControl } from "./ChatGptSharingControl";
+import { ComposerControl } from "./ComposerControl";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
-import { ModelEsque, getDisplayModelName, getTriggerDisplayModelName } from "./providerIconUtils";
 import {
-  resolveProviderInstanceInitials,
-  shouldShowInstanceBadge,
-  type ProviderInstanceEntry,
-} from "../../providerInstances";
-import { ComposerControl, type ComposerControlSize } from "./ComposerControl";
-import { takeOpenTarget, useComposerMenuProps } from "./composerEventScope";
+  ModelEsque,
+  getDisplayModelName,
+  getModelProviderPresentation,
+  getTriggerDisplayModelName,
+} from "./providerIconUtils";
+import type { ProviderInstanceEntry } from "../../providerInstances";
+import {
+  buildCompactModelProviderGroups,
+  findCompactModelProviderGroup,
+} from "./compactModelPicker";
+import { usePrimarySettings } from "../../hooks/useSettings";
+import { resolveModelPickerSelectedModel, shouldOfferModelPickerSetup } from "./ModelPickerContent";
+import { retainedModelWhileProviderLocked } from "./ProviderModelPicker.logic";
+import { useComposerMenuProps } from "./composerEventScope";
 import { shortcutLabelForCommand } from "../../keybindings";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import {
+  getProviderFastModeState,
+  getProviderTraitsPrimaryLabel,
+  renderProviderFastModeControl,
+  renderProviderTraitsMenuContent,
+  renderProviderTraitsSliderContent,
+  type TraitsRenderInput,
+} from "./composerProviderState";
 
-/** Holds the page still behind the open picker; its lifetime is the popup element's. */
-function lockBackgroundScroll(popup: HTMLElement | null) {
-  if (!popup) return;
-  const ownerDocument = popup.ownerDocument;
+/**
+ * Holds the page still behind the open picker. It locks the window that owns the trigger, so a
+ * pop-out's picker does not scroll the main window, and lets wheel and touch scroll the picker.
+ */
+function lockBackgroundScroll(trigger: Element | null) {
+  if (!trigger) return;
+  const ownerDocument = trigger.ownerDocument;
   const ownerWindow = ownerDocument.defaultView ?? window;
   const { documentElement, body } = ownerDocument;
   const previousDocumentOverscrollBehavior = documentElement.style.overscrollBehavior;
@@ -57,25 +87,14 @@ function lockBackgroundScroll(popup: HTMLElement | null) {
     body.style.paddingRight = `${scrollbarWidth}px`;
   }
 
-  const shouldAllowOverlayScroll = (target: EventTarget | null) => {
-    return (
-      isElementOfAnyWindow(target) &&
-      target.closest(
-        "[data-model-picker-content], [data-model-picker-effort], [data-model-picker-option-menu]",
-      )
-    );
-  };
+  const shouldAllowOverlayScroll = (target: EventTarget | null) =>
+    isElementOfAnyWindow(target) &&
+    target.closest("[data-model-picker-content], [data-slider-model-picker-content]");
   const preventBackgroundWheel = (event: WheelEvent) => {
-    if (shouldAllowOverlayScroll(event.target)) {
-      return;
-    }
-    event.preventDefault();
+    if (!shouldAllowOverlayScroll(event.target)) event.preventDefault();
   };
   const preventBackgroundTouchMove = (event: TouchEvent) => {
-    if (shouldAllowOverlayScroll(event.target)) {
-      return;
-    }
-    event.preventDefault();
+    if (!shouldAllowOverlayScroll(event.target)) event.preventDefault();
   };
 
   ownerDocument.addEventListener("wheel", preventBackgroundWheel, {
@@ -96,62 +115,164 @@ function lockBackgroundScroll(popup: HTMLElement | null) {
   };
 }
 
-/** What a docked effort column needs from its picker: the model it serves. */
-export const DockedPickerContext = createContext<{ modelLabel: string }>({ modelLabel: "" });
+function UnsupportedFastModeControl({ placement }: { placement: "trigger" | "popup" }) {
+  const gt = useGT();
+  const label = gt`This provider doesn't support fast mode`;
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <span
+            className="inline-flex shrink-0 rounded-full"
+            tabIndex={0}
+            data-fast-mode-supported="false"
+          />
+        }
+      >
+        <Button
+          type="button"
+          size={placement === "trigger" ? "icon-sm" : "icon-xs"}
+          variant="ghost"
+          aria-label={label}
+          disabled
+        >
+          <ZapIcon
+            className="size-4 fill-transparent text-muted-foreground/35 grayscale"
+            aria-hidden
+          />
+        </Button>
+      </TooltipTrigger>
+      <TooltipPopup side="top">{label}</TooltipPopup>
+    </Tooltip>
+  );
+}
 
-export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
-  environmentId: EnvironmentId | null;
-  workspaceCwd?: string | null;
+function ModelMenuItems({
+  models,
+  isMultiSelect,
+  isChecked,
+  disabledReason,
+  onPick,
+}: {
+  models: ReadonlyArray<ModelEsque>;
+  isMultiSelect: boolean;
+  isChecked: (model: string) => boolean;
+  disabledReason: (model: string) => string | null;
+  onPick: (model: string) => void;
+}) {
+  const rowLabel = (model: ModelEsque) => {
+    const Icon = getModelProviderPresentation(model)?.Icon;
+    return (
+      <span className="flex min-w-0 items-center gap-2">
+        {Icon ? <Icon className="size-4 shrink-0" aria-hidden /> : null}
+        <span className="min-w-0 flex-1 truncate">{getDisplayModelName(model)}</span>
+      </span>
+    );
+  };
+
+  if (isMultiSelect) {
+    return models.map((model) => (
+      <MenuCheckboxItem
+        key={model.slug}
+        checked={isChecked(model.slug)}
+        closeOnClick={false}
+        disabled={Boolean(disabledReason(model.slug))}
+        title={disabledReason(model.slug) ?? undefined}
+        onCheckedChange={() => onPick(model.slug)}
+      >
+        {rowLabel(model)}
+      </MenuCheckboxItem>
+    ));
+  }
+
+  const checkedSlug = models.find((model) => isChecked(model.slug))?.slug ?? "";
+  return (
+    <MenuRadioGroup value={checkedSlug} onValueChange={onPick}>
+      {models.map((model) => (
+        <MenuRadioItem
+          key={model.slug}
+          value={model.slug}
+          hideIndicator
+          disabled={Boolean(disabledReason(model.slug))}
+          title={disabledReason(model.slug) ?? undefined}
+        >
+          {rowLabel(model)}
+          {model.slug === checkedSlug ? (
+            <CheckIcon className="size-3.5 shrink-0" aria-hidden />
+          ) : null}
+        </MenuRadioItem>
+      ))}
+    </MenuRadioGroup>
+  );
+}
+
+export type ProviderModelPickerProps = {
+  /** Null or omitted when no environment is connected, which skips the catalog refresh on open. */
+  environmentId?: EnvironmentId | null;
+  /** The instance currently selected in the composer. Drives the trigger icon, label and selected rows. */
   activeInstanceId: ProviderInstanceId;
   model: string;
+  /** With `onToggleModel`, the picker is multi-select: these are the checked models. */
   selectedModels?: ReadonlyArray<{ instanceId: ProviderInstanceId; model: string }>;
   onToggleModel?: (instanceId: ProviderInstanceId, model: string) => void;
   lockedProvider: ProviderDriverKind | null;
   lockedContinuationGroupKey?: string | null;
+  /** Configured instances used to build provider and model menu groups. */
   instanceEntries: ReadonlyArray<ProviderInstanceEntry>;
   keybindings?: ResolvedKeybindingsConfig;
   modelOptionsByInstance: ReadonlyMap<ProviderInstanceId, ReadonlyArray<ModelEsque>>;
   activeProviderIconClassName?: string;
-  instanceIndicatorBackground?: string;
-  size?: ComposerControlSize;
-  compact?: boolean;
-  isComposerOwned?: boolean;
-  disabled?: boolean;
-  terminalOpen?: boolean;
-  open?: boolean;
-  popupAlign?: "start" | "end";
-  triggerClassName?: string;
-  triggerLabel?: string;
-  triggerAriaLabel?: string;
-  onOpenChange?: (open: boolean) => void;
-  onOpenProviderSetup?: (instanceId: ProviderInstanceId) => void;
-  /** Shows a + under the provider rail; the picker closes before this runs. */
-  onAddProvider?: () => void;
-  getModelDisabledReason?: (instanceId: ProviderInstanceId, model: string) => string | null;
-  onInstanceModelChange: (instanceId: ProviderInstanceId, model: string) => void;
+  /** Overrides the saved setting, for the settings panels that always use one style. */
+  selectorStyle?: ModelSelectorStyle;
+  /** The composer's traits for the active model, shown as submenus of the model menu. */
+  traits?: TraitsRenderInput | null;
   /** Shown after the model name inside the same trigger, such as the effort level. */
   triggerSuffix?: ReactNode;
   /** Names the suffix for the tooltip and screen readers. */
   triggerDetail?: string | null;
   /** Composer shortcuts this trigger answers besides the picker's own. */
   triggerShortcuts?: string;
-  /**
-   * Docks an effort column beside the list and a footer under both. The popup then stays open
-   * until Escape or an outside press, and picking a model moves focus to its levels.
-   */
-  effortColumn?: ReactNode;
+  triggerLabel?: string;
+  triggerAriaLabel?: string;
+  /** Rendered at the bottom of the popup, below the traits, e.g. the permissions picker. */
   footer?: ReactNode;
-}) {
+  compact?: boolean;
+  disabled?: boolean;
+  open?: boolean;
+  triggerClassName?: string;
+  isComposerOwned?: boolean;
+  popupAlign?: "start" | "end";
+  onOpenChange?: (open: boolean) => void;
+  /** Shows a + at the end of the provider list; the picker closes before this runs. */
+  onAddProvider?: () => void;
+  /** Offers provider setup for the active instance when it has no usable models yet. */
+  onOpenProviderSetup?: (instanceId: ProviderInstanceId) => void;
+  getModelDisabledReason?: (instanceId: ProviderInstanceId, model: string) => string | null;
+  onInstanceModelChange: (instanceId: ProviderInstanceId, model: string) => void;
+};
+
+export const ProviderModelPicker = memo(function ProviderModelPicker(
+  props: ProviderModelPickerProps,
+) {
+  const settings = usePrimarySettings();
+  const gt = useGT();
   const composerFloatingLayerProps = useComposerMenuProps();
-  const [uncontrolledIsMenuOpen, setUncontrolledIsMenuOpen] = useState(false);
-  const isMenuOpen = props.open ?? uncontrolledIsMenuOpen;
   const registry = useContext(RegistryContext);
   const refreshProviders = useAtomCommand(serverEnvironment.refreshProviders, {
     reportFailure: false,
   });
+  const [uncontrolledIsMenuOpen, setUncontrolledIsMenuOpen] = useState(false);
+  const [isAdvancedMenuOpen, setIsAdvancedMenuOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const isMenuOpen = props.open ?? uncontrolledIsMenuOpen;
+  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- locks the owning window's document scroll while the picker is open, which is an external system
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    return lockBackgroundScroll(triggerRef.current);
+  }, [isMenuOpen]);
   const refreshModelCatalog = useEffectEvent(() => {
     const environmentId = props.environmentId;
-    if (environmentId === null) return;
+    if (!environmentId) return;
     // An older server drops the field and probes every provider.
     const config = registry.get(serverEnvironment.configValueAtom(environmentId));
     if (config?.environment.capabilities.modelCatalogRefresh !== true) return;
@@ -161,20 +282,10 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
   useEffect(() => {
     if (isMenuOpen) refreshModelCatalog();
   }, [isMenuOpen]);
-  const gt = useGT();
-  const searchInputRef = useRef<HTMLInputElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const popupRef = useRef<HTMLDivElement | null>(null);
-  // Touch opens on the popup itself so the on-screen keyboard stays down until the search is tapped.
-  const isCoarsePointer = useMediaQuery({ pointer: "coarse" });
-  const size = props.size ?? "sm";
-  const docked = props.effortColumn !== undefined;
 
   const activeEntry =
     props.instanceEntries.find((entry) => entry.instanceId === props.activeInstanceId) ?? null;
-
-  const activeInstanceId = props.activeInstanceId;
-  const selectedInstanceOptions = props.modelOptionsByInstance.get(activeInstanceId) ?? [];
+  const selectedInstanceOptions = props.modelOptionsByInstance.get(props.activeInstanceId) ?? [];
   const selectedModel =
     resolveModelPickerSelectedModel({
       driverKind: activeEntry?.driverKind,
@@ -185,74 +296,20 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
     (activeEntry?.driverKind === "opencode" || activeEntry?.driverKind === "antigravity"
       ? undefined
       : selectedInstanceOptions[0]);
-  const triggerTitle = selectedModel
-    ? getTriggerDisplayModelName(selectedModel, activeEntry?.driverKind)
-    : props.model === ANTIGRAVITY_DEFAULT_MODEL
-      ? gt`Choose model`
-      : props.model || gt`Choose model`;
   const withUnavailable = (model: string, isUnavailable: boolean | undefined) =>
     isUnavailable ? gt`${{ model }} (Unavailable)` : model;
-  const triggerLabel = selectedModel
+  const modelFallback =
+    props.model === ANTIGRAVITY_DEFAULT_MODEL ? gt`Choose model` : props.model || gt`Choose model`;
+  const selectedTriggerName = selectedModel
+    ? withUnavailable(
+        getTriggerDisplayModelName(selectedModel, activeEntry?.driverKind),
+        selectedModel.isUnavailable,
+      )
+    : modelFallback;
+  const selectedFullName = selectedModel
     ? withUnavailable(getDisplayModelName(selectedModel), selectedModel.isUnavailable)
-    : triggerTitle;
-  const showInstanceBadge =
-    activeEntry !== null && shouldShowInstanceBadge(activeEntry, props.instanceEntries);
-  const instanceBadgeText =
-    activeEntry !== null && showInstanceBadge
-      ? resolveProviderInstanceInitials(activeEntry, props.instanceEntries)
-      : undefined;
+    : modelFallback;
 
-  const setIsMenuOpen = (open: boolean) => {
-    props.onOpenChange?.(open);
-    if (props.open === undefined) {
-      setUncontrolledIsMenuOpen(open);
-    }
-  };
-
-  /**
-   * Focuses the selected reasoning level, else the first level. With `rows: "any"` it falls back
-   * to the column's first enabled option. False when nothing took focus.
-   */
-  const focusEffort = (rows: "levels" | "any") => {
-    const column = popupRef.current?.querySelector("[data-model-picker-effort]");
-    const level =
-      column?.querySelector<HTMLElement>(
-        '[data-effort-level][aria-checked="true"]:not(:disabled)',
-      ) ?? column?.querySelector<HTMLElement>("[data-effort-level]:not(:disabled)");
-    // No aria-checked here: an On switch is checked but is not where focus belongs.
-    const row =
-      level ??
-      (rows === "any"
-        ? column?.querySelector<HTMLElement>("[data-effort-row]:not(:disabled)")
-        : null);
-    row?.focus({ preventScroll: true });
-    row?.scrollIntoView({ block: "nearest" });
-    return row != null;
-  };
-  const openTarget = (target: "effort" | "permissions") => {
-    if (target === "effort") {
-      focusEffort("any");
-      return;
-    }
-    popupRef.current
-      ?.querySelector<HTMLButtonElement>("[data-composer-permissions-trigger]")
-      ?.click();
-  };
-
-  const handleInstanceModelChange = (instanceId: ProviderInstanceId, model: string) => {
-    if (props.disabled) return;
-    props.onInstanceModelChange(instanceId, model);
-    if (!docked) {
-      setIsMenuOpen(false);
-      return;
-    }
-    // The column renders the new model's levels on commit.
-    window.requestAnimationFrame(() => focusEffort("levels"));
-  };
-
-  const shortcutLabel = props.keybindings
-    ? shortcutLabelForCommand(props.keybindings, "modelPicker.toggle")
-    : null;
   const selectedEntries = props.selectedModels?.map((selection) => {
     const entry = props.instanceEntries.find(
       (candidate) => candidate.instanceId === selection.instanceId,
@@ -264,7 +321,6 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
     });
     return {
       ...selection,
-      entry,
       label: model
         ? withUnavailable(getTriggerDisplayModelName(model, entry?.driverKind), model.isUnavailable)
         : selection.model,
@@ -276,274 +332,368 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
   const multipleLabel = selectedEntries
     ? selectedEntries.length === 0
       ? gt`Choose models`
-      : selectedEntries.length > 2
-        ? gt`${plural(
-            { count: selectedEntries.length - 2 },
-            {
-              one: part`${{
-                models: selectedEntries
-                  .slice(0, 2)
-                  .map((selection) => selection.label)
-                  .join(", "),
-              }}, ${{ count: selectedEntries.length - 2 }} more`,
-              other: part`${{
-                models: selectedEntries
-                  .slice(0, 2)
-                  .map((selection) => selection.label)
-                  .join(", "),
-              }}, ${{ count: selectedEntries.length - 2 }} more`,
-            },
-          )}`
-        : selectedEntries.map((selection) => selection.label).join(", ")
+      : selectedEntries.map((selection) => selection.label).join(", ")
     : undefined;
   const allModelNames = selectedEntries
     ? selectedEntries.map((selection) => selection.fullLabel).join(", ") || gt`Choose models`
     : undefined;
+  const shortcutLabel = props.keybindings
+    ? shortcutLabelForCommand(props.keybindings, "modelPicker.toggle")
+    : null;
+  const triggerText = props.triggerLabel ?? multipleLabel ?? selectedTriggerName;
   const triggerTooltipContent = [
-    props.triggerLabel ?? allModelNames ?? triggerLabel,
+    props.triggerLabel ?? allModelNames ?? selectedFullName,
     props.triggerDetail,
     shortcutLabel,
   ]
     .filter(Boolean)
     .join(" · ");
 
-  const triggerText = props.triggerLabel ?? multipleLabel ?? triggerTitle;
-  const triggerTextProps = {
-    className: cn(
-      "min-w-0 flex-1 overflow-hidden truncate",
-      // Long names such as "Fusion (Claude Opus 5.5 Medium + SWE-2 High)" would push the composer.
-      props.isComposerOwned && "max-w-56",
-    ),
-    "data-chat-provider-model-picker-label": "true",
-  } as const;
+  const traits = props.traits ?? null;
+  const primaryTraitLabel = traits ? getProviderTraitsPrimaryLabel(traits) : null;
+  const fastModeState = traits ? getProviderFastModeState(traits) : null;
+  const fastModeTriggerControl = traits ? renderProviderFastModeControl(traits, "trigger") : null;
+  const fastModePopupControl = traits ? renderProviderFastModeControl(traits, "popup") : null;
+  const traitsMenuContent = traits
+    ? renderProviderTraitsMenuContent({ ...traits, nested: true })
+    : null;
+  const traitsSliderContent = traits ? renderProviderTraitsSliderContent(traits) : null;
 
-  const picker = (
-    <ModelPickerContent
-      searchInputRef={searchInputRef}
-      environmentId={props.environmentId}
-      workspaceCwd={props.workspaceCwd ?? null}
-      activeInstanceId={activeInstanceId}
-      model={props.model}
-      {...(props.selectedModels !== undefined ? { selectedModels: props.selectedModels } : {})}
-      {...(props.onToggleModel
-        ? {
-            onToggleModel: (instanceId: ProviderInstanceId, model: string) => {
-              if (!props.disabled) props.onToggleModel?.(instanceId, model);
-            },
-          }
-        : {})}
-      lockedProvider={props.lockedProvider}
-      lockedContinuationGroupKey={props.lockedContinuationGroupKey ?? null}
-      instanceEntries={props.instanceEntries}
-      {...(props.keybindings ? { keybindings: props.keybindings } : {})}
-      modelOptionsByInstance={props.modelOptionsByInstance}
-      terminalOpen={props.terminalOpen ?? false}
-      onRequestClose={() => setIsMenuOpen(false)}
-      {...(props.onOpenProviderSetup ? { onOpenProviderSetup: props.onOpenProviderSetup } : {})}
-      {...(props.onAddProvider
-        ? {
-            onAddProvider: () => {
-              setIsMenuOpen(false);
-              props.onAddProvider?.();
-            },
-          }
-        : {})}
-      getModelDisabledReason={(instanceId, model) =>
-        props.disabled
-          ? gt`Model picker is disabled`
-          : (props.getModelDisabledReason?.(instanceId, model) ?? null)
-      }
-      onInstanceModelChange={handleInstanceModelChange}
-      {...(docked
-        ? {
-            docked,
-            onFocusEffort: () => void focusEffort("any"),
-            // Inside the fixed height, so switching to or from a ChatGPT plan never resizes it.
-            ...(props.selectedModels === undefined
-              ? { listFooter: <ChatGptSharingControl provider={activeEntry?.snapshot ?? null} /> }
-              : {}),
-          }
-        : {})}
+  const setIsMenuOpen = (open: boolean) => {
+    props.onOpenChange?.(open);
+    if (!open) setIsAdvancedMenuOpen(false);
+    if (props.open === undefined) {
+      setUncontrolledIsMenuOpen(open);
+    }
+  };
+
+  const isMultiSelect = props.onToggleModel !== undefined;
+  const isModelChecked = (instanceId: ProviderInstanceId, model: string) =>
+    props.selectedModels
+      ? props.selectedModels.some(
+          (selection) => selection.instanceId === instanceId && selection.model === model,
+        )
+      : instanceId === props.activeInstanceId && model === props.model;
+
+  const handleInstanceModelChange = (instanceId: ProviderInstanceId, model: string) => {
+    if (props.disabled) return;
+    if (isMultiSelect) {
+      // Multi-select keeps the menu open so several models can be checked in a row.
+      props.onToggleModel?.(instanceId, model);
+      return;
+    }
+    props.onInstanceModelChange(instanceId, model);
+    setIsMenuOpen(false);
+  };
+
+  const providerGroups = buildCompactModelProviderGroups({
+    instanceEntries: props.instanceEntries,
+    modelOptionsByInstance: props.modelOptionsByInstance,
+    lockedProvider: props.lockedProvider,
+    lockedContinuationGroupKey: props.lockedContinuationGroupKey ?? null,
+  });
+  const selectedProviderGroup =
+    findCompactModelProviderGroup(providerGroups, props.activeInstanceId, props.model) ??
+    providerGroups[0] ??
+    null;
+
+  const selectProviderGroup = (groupId: string) => {
+    const group = providerGroups.find((candidate) => candidate.id === groupId);
+    const model = group?.models.find(
+      (candidate) => !props.getModelDisabledReason?.(group.instanceId, candidate.slug),
+    );
+    if (group && model) {
+      props.onInstanceModelChange(group.instanceId, model.slug);
+      setIsMenuOpen(false);
+    }
+  };
+
+  const ActiveModelProviderIcon = selectedModel
+    ? (getModelProviderPresentation(selectedModel)?.Icon ?? null)
+    : null;
+  const isSliderStyle = (props.selectorStyle ?? settings.modelSelectorStyle) === "slider";
+  const triggerAriaLabel = [
+    props.triggerAriaLabel ?? props.triggerLabel ?? allModelNames ?? selectedFullName,
+    props.triggerDetail,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const triggerButton = (
+    <ComposerControl
+      ref={triggerRef}
+      size="sm"
+      aria-label={triggerAriaLabel}
+      data-chat-provider-model-picker="true"
+      data-composer-shortcut={props.triggerShortcuts}
+      data-model-selector-style={isSliderStyle ? "slider" : "menu"}
+      className={cn(
+        "min-w-0 shrink justify-between whitespace-nowrap",
+        props.compact ? "max-w-42 shrink-0" : "max-w-48 sm:max-w-56",
+        props.isComposerOwned && "max-w-56",
+        props.triggerClassName,
+      )}
+      disabled={props.disabled}
     />
   );
-
-  return (
-    <Popover
-      open={isMenuOpen}
-      onOpenChange={(open) => {
-        if (props.disabled) {
-          setIsMenuOpen(false);
-          return;
-        }
-        setIsMenuOpen(open);
-      }}
-      onOpenChangeComplete={(open) => {
-        const target = takeOpenTarget(triggerRef.current);
-        if (open && docked && target) openTarget(target);
-      }}
-    >
-      <PopoverTrigger
-        render={
-          <ComposerControl
-            ref={triggerRef}
-            aria-label={[
-              props.triggerAriaLabel ?? props.triggerLabel ?? allModelNames ?? triggerLabel,
-              props.triggerDetail,
-            ]
-              .filter(Boolean)
-              .join(", ")}
-            size={size}
-            data-chat-provider-model-picker="true"
-            data-composer-shortcut={props.triggerShortcuts}
-            onClick={(event) => {
-              if (!isMenuOpen || !docked) return;
-              const target = takeOpenTarget(triggerRef.current);
-              if (!target) return;
-              // A shortcut aimed at the open picker moves within it instead of closing it.
-              (
-                event as typeof event & { preventBaseUIHandler?: () => void }
-              ).preventBaseUIHandler?.();
-              openTarget(target);
-            }}
-            className={cn(
-              "min-w-0 shrink justify-between whitespace-nowrap",
-              props.compact
-                ? "max-w-42 shrink-0"
-                : !props.isComposerOwned && "max-w-48 sm:max-w-56",
-              props.triggerClassName,
-            )}
-            disabled={props.disabled}
+  const triggerContent = (
+    <>
+      <span className="flex min-w-0 flex-1 items-center gap-2">
+        {ActiveModelProviderIcon ? (
+          <ActiveModelProviderIcon
+            className={cn("size-4 shrink-0", props.activeProviderIconClassName)}
+            aria-hidden
           />
-        }
-      >
-        <span
-          className={cn("flex min-w-0 flex-1 items-center", size === "xs" ? "gap-1" : "gap-1.5")}
-        >
-          {selectedEntries && props.triggerLabel === undefined ? (
-            <span
-              data-chat-provider-model-picker-icon
-              className="flex shrink-0 items-center -space-x-1"
-              aria-hidden="true"
-            >
-              {selectedEntries
-                .slice(0, 3)
-                .map((selection) =>
-                  selection.entry ? (
-                    <ProviderInstanceIcon
-                      key={`${selection.instanceId}:${selection.model}`}
-                      driverKind={selection.entry.driverKind}
-                      displayName={selection.entry.displayName}
-                      accentColor={selection.entry.accentColor}
-                      acpRegistryAgentId={selection.entry.acpRegistryAgentId}
-                      acpRegistryIconUrl={selection.entry.acpRegistryIconUrl}
-                      className="size-4 rounded-full bg-(--chat-composer-glass-surface,var(--background)) ring-2 ring-(--chat-composer-glass-surface,var(--background))"
-                      iconClassName="size-4"
-                    />
-                  ) : null,
-                )}
-              {selectedEntries.length > 3 ? (
-                <span className="relative z-30 flex size-4 items-center justify-center rounded-full bg-(--chat-composer-glass-surface,var(--background)) text-3xs ring-2 ring-(--chat-composer-glass-surface,var(--background))">
-                  +{selectedEntries.length - 3}
-                </span>
-              ) : null}
-            </span>
-          ) : activeEntry && props.triggerLabel === undefined ? (
-            // Narrow compacted composers hide the provider icon before truncating the name.
-            <span data-chat-provider-model-picker-icon className="contents">
-              <ProviderInstanceIcon
-                driverKind={activeEntry.driverKind}
-                displayName={activeEntry.displayName}
-                accentColor={activeEntry.accentColor}
-                acpRegistryAgentId={activeEntry.acpRegistryAgentId}
-                acpRegistryIconUrl={activeEntry.acpRegistryIconUrl}
-                showBadge={showInstanceBadge}
-                badgeText={instanceBadgeText}
-                className="h-4"
-                size="compact"
-                // The control's -mx-0.5 on SVGs would let the tab cover more of the logo.
-                iconClassName={cn("size-4 mx-0!", props.activeProviderIconClassName)}
-                indicatorBackground={props.instanceIndicatorBackground ?? "var(--contrast-input)"}
+        ) : activeEntry ? (
+          <ProviderInstanceIcon
+            driverKind={activeEntry.driverKind}
+            displayName={activeEntry.displayName}
+            accentColor={activeEntry.accentColor}
+            showBadge={Boolean(activeEntry.accentColor)}
+            className="size-4"
+            iconClassName={cn("size-4", props.activeProviderIconClassName)}
+            indicatorBackground="var(--input)"
+            badgeClassName="right-[-0.125rem] bottom-[-0.125rem] h-3 min-w-3 px-0.5 text-5xs"
+          />
+        ) : null}
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <span
+                className="min-w-0 flex-1 overflow-hidden truncate"
+                data-composer-control-label
+                data-chat-provider-model-picker-label="true"
               />
-            </span>
+            }
+          >
+            {triggerText}
+          </TooltipTrigger>
+          <TooltipPopup side="top">{triggerTooltipContent}</TooltipPopup>
+        </Tooltip>
+        {props.triggerSuffix ?? (primaryTraitLabel ? <span>{primaryTraitLabel}</span> : null)}
+      </span>
+      <ChevronDownIcon aria-hidden="true" className="!ms-0 !-me-1 size-3 shrink-0 opacity-60" />
+      {selectedModel?.isUnavailable && !selectedEntries ? (
+        <Badge variant="outline" size="sm">
+          <T context="badge on a model that cannot be selected">Unavailable</T>
+        </Badge>
+      ) : null}
+    </>
+  );
+
+  const activeInstanceNeedsSetup =
+    props.onOpenProviderSetup !== undefined &&
+    activeEntry !== null &&
+    shouldOfferModelPickerSetup(activeEntry, selectedInstanceOptions);
+
+  const selectorMenuItems = (
+    <>
+      <MenuSub>
+        <MenuSubTrigger className="grid grid-cols-[auto_minmax(0,1fr)_auto]">
+          <span>
+            <T context="menu section for choosing the provider">Provider</T>
+          </span>
+          <span className="flex min-w-0 items-center justify-end gap-2 text-muted-foreground">
+            {selectedProviderGroup ? (
+              <>
+                {(() => {
+                  const presentation = getModelProviderPresentation(
+                    selectedProviderGroup.models[0] ?? { slug: "" },
+                  );
+                  const Icon = presentation?.Icon;
+                  return Icon ? <Icon className="size-3.5" aria-hidden /> : null;
+                })()}
+                <span className="truncate">{selectedProviderGroup.label}</span>
+              </>
+            ) : (
+              <T>Unavailable</T>
+            )}
+          </span>
+        </MenuSubTrigger>
+        <MenuSubPopup className="w-64">
+          <MenuRadioGroup
+            value={selectedProviderGroup?.id ?? ""}
+            onValueChange={selectProviderGroup}
+          >
+            {providerGroups.map((group) => {
+              const presentation = getModelProviderPresentation(group.models[0] ?? { slug: "" });
+              const Icon = presentation?.Icon;
+              const hasSelectableModel = group.models.some(
+                (model) => !props.getModelDisabledReason?.(group.instanceId, model.slug),
+              );
+              return (
+                <MenuRadioItem
+                  key={group.id}
+                  value={group.id}
+                  hideIndicator
+                  disabled={!hasSelectableModel}
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    {Icon ? (
+                      <Icon className="size-4 shrink-0" aria-hidden />
+                    ) : (
+                      <ProviderInstanceIcon
+                        driverKind={group.driverKind}
+                        displayName={group.label}
+                        className="size-4"
+                        iconClassName="size-4"
+                      />
+                    )}
+                    <span className="min-w-0 flex-1 truncate">{group.label}</span>
+                    {group.id === selectedProviderGroup?.id ? (
+                      <CheckIcon className="size-3.5 shrink-0" aria-hidden />
+                    ) : null}
+                  </span>
+                </MenuRadioItem>
+              );
+            })}
+          </MenuRadioGroup>
+          {props.onAddProvider ? (
+            <>
+              <MenuSeparator />
+              <MenuItem
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  props.onAddProvider?.();
+                }}
+              >
+                <span className="min-w-0 flex-1 truncate">
+                  <T context="menu item that opens provider setup to add a provider">
+                    Add provider
+                  </T>
+                </span>
+              </MenuItem>
+            </>
           ) : null}
-          {props.isComposerOwned ? (
-            <span {...triggerTextProps}>{triggerText}</span>
-          ) : (
-            <SharedTooltipTrigger
-              render={<span {...triggerTextProps} />}
-              label={triggerTooltipContent}
-            >
-              {triggerText}
-            </SharedTooltipTrigger>
-          )}
-          {props.triggerSuffix}
-          {props.isComposerOwned ? (
-            <ChevronDownIcon
-              aria-hidden="true"
-              data-composer-control-chevron
-              className="size-3 opacity-60"
+        </MenuSubPopup>
+      </MenuSub>
+
+      <MenuSub>
+        <MenuSubTrigger className="grid grid-cols-[auto_minmax(0,1fr)_auto]">
+          <span>
+            <T context="menu section for choosing a model">Model</T>
+          </span>
+          <span className="truncate text-right text-muted-foreground">{selectedTriggerName}</span>
+        </MenuSubTrigger>
+        <MenuSubPopup className="w-72">
+          {selectedProviderGroup ? (
+            <ModelMenuItems
+              models={selectedProviderGroup.models}
+              isMultiSelect={isMultiSelect}
+              isChecked={(model) => isModelChecked(selectedProviderGroup.instanceId, model)}
+              disabledReason={(model) =>
+                props.getModelDisabledReason?.(selectedProviderGroup.instanceId, model) ?? null
+              }
+              onPick={(model) => handleInstanceModelChange(selectedProviderGroup.instanceId, model)}
             />
           ) : null}
-          {selectedModel?.isUnavailable && !selectedEntries && props.triggerLabel === undefined ? (
-            <Badge variant="outline" size="sm">
-              <T context="badge on a model that cannot be selected">Unavailable</T>
-            </Badge>
-          ) : null}
-        </span>
-      </PopoverTrigger>
-      <PopoverPopup
-        {...(props.isComposerOwned ? composerFloatingLayerProps : {})}
-        aria-label={gt`Choose model`}
-        ref={(popup) => {
-          popupRef.current = popup;
-          const unlock = lockBackgroundScroll(popup);
-          return () => {
-            popupRef.current = null;
-            unlock?.();
-          };
-        }}
-        initialFocus={isCoarsePointer ? popupRef : searchInputRef}
-        align={props.popupAlign ?? "start"}
-        // Docked, the popup opens above the composer and slides over it when that space is short,
-        // so a short window gets its full height (Floating UI sizes to the viewport) instead of a sliver.
-        {...(docked
-          ? { side: "top" as const, collisionAvoidance: { side: "shift", align: "shift" } as const }
-          : {})}
-        className="before:hidden"
-        padding="none"
-        touchBackdrop
+        </MenuSubPopup>
+      </MenuSub>
+      {activeInstanceNeedsSetup && activeEntry ? (
+        <>
+          <MenuSeparator />
+          <MenuItem
+            onClick={() => {
+              setIsMenuOpen(false);
+              props.onOpenProviderSetup?.(activeEntry.instanceId);
+            }}
+          >
+            <span className="min-w-0 flex-1 truncate">
+              <T context="menu item that opens provider setup">Open provider setup</T>
+            </span>
+          </MenuItem>
+        </>
+      ) : null}
+      {traitsMenuContent ? (
+        <>
+          <MenuSeparator />
+          {traitsMenuContent}
+        </>
+      ) : null}
+      {props.footer ? (
+        <>
+          <MenuSeparator />
+          {props.footer}
+        </>
+      ) : null}
+    </>
+  );
+
+  const handleOpenChange = (open: boolean) => {
+    if (props.disabled) {
+      setIsMenuOpen(false);
+      return;
+    }
+    setIsMenuOpen(open);
+  };
+
+  if (isSliderStyle) {
+    return (
+      <div
+        className="flex shrink-0 items-center gap-0.5"
+        data-slider-model-picker-trigger-group="true"
+        data-fast-mode-supported={fastModeState?.supported ? "true" : "false"}
+        data-fast-mode-enabled={fastModeState?.enabled ? "true" : "false"}
       >
-        {props.effortColumn ? (
-          <DockedPickerContext value={{ modelLabel: triggerTitle }}>
-            <div className="flex max-h-(--available-height) flex-col">
-              {/* One fixed height, so a model with more options never resizes the popup. Short
-                  windows shrink it and keep the footer. */}
-              <div className="flex h-86.5 min-h-0 max-sm:h-auto max-sm:flex-col">
-                {picker}
-                <div
-                  data-model-picker-effort
-                  className="flex min-h-0 w-48 flex-col sm:shrink-0 border-l border-border/70 bg-muted/40 max-sm:h-64 max-sm:w-full max-sm:border-t max-sm:border-l-0"
-                  onKeyDown={(event) => {
-                    if (event.key !== "ArrowLeft" || event.altKey || event.ctrlKey || event.metaKey)
-                      return;
-                    event.preventDefault();
-                    event.stopPropagation();
-                    searchInputRef.current?.focus();
-                  }}
-                >
-                  {props.effortColumn}
-                </div>
+        {fastModeTriggerControl ?? <UnsupportedFastModeControl placement="trigger" />}
+        <Popover open={isMenuOpen} onOpenChange={handleOpenChange}>
+          <PopoverTrigger render={triggerButton}>{triggerContent}</PopoverTrigger>
+          <PopoverPopup
+            side="top"
+            align={props.popupAlign ?? "start"}
+            sideOffset={8}
+            className="w-72"
+            data-slider-model-picker-content="true"
+            {...(props.isComposerOwned ? composerFloatingLayerProps : {})}
+          >
+            <div className="p-3">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <Menu open={isAdvancedMenuOpen} onOpenChange={setIsAdvancedMenuOpen}>
+                  <MenuTrigger render={<Button type="button" size="sm" variant="ghost" />}>
+                    <T context="button that opens the provider and model menu">Advanced</T>
+                    <ChevronRightIcon className="size-3.5 opacity-60" aria-hidden />
+                  </MenuTrigger>
+                  <MenuPopup
+                    side="right"
+                    align="start"
+                    className="w-72"
+                    data-model-picker-content="true"
+                  >
+                    {selectorMenuItems}
+                  </MenuPopup>
+                </Menu>
+                {fastModePopupControl ?? <UnsupportedFastModeControl placement="popup" />}
               </div>
-              {props.footer}
+              {traitsSliderContent ?? (
+                <p className="px-1 pb-1 text-xs text-muted-foreground">
+                  <T>
+                    This model has no adjustable effort levels. Use Advanced to change provider or
+                    model.
+                  </T>
+                </p>
+              )}
+              {props.footer ? <div className="mt-2">{props.footer}</div> : null}
+              {!isMultiSelect ? (
+                <ChatGptSharingControl provider={activeEntry?.snapshot ?? null} />
+              ) : null}
             </div>
-          </DockedPickerContext>
-        ) : (
-          picker
-        )}
-        {props.selectedModels === undefined && !docked ? (
-          <ChatGptSharingControl provider={activeEntry?.snapshot ?? null} />
-        ) : null}
-      </PopoverPopup>
-    </Popover>
+          </PopoverPopup>
+        </Popover>
+      </div>
+    );
+  }
+
+  return (
+    <Menu open={isMenuOpen} onOpenChange={handleOpenChange}>
+      <MenuTrigger render={triggerButton}>{triggerContent}</MenuTrigger>
+      <MenuPopup
+        align={props.popupAlign ?? "start"}
+        className="w-72"
+        data-model-picker-content="true"
+        {...(props.isComposerOwned ? composerFloatingLayerProps : {})}
+      >
+        {selectorMenuItems}
+        {!isMultiSelect ? <ChatGptSharingControl provider={activeEntry?.snapshot ?? null} /> : null}
+      </MenuPopup>
+    </Menu>
   );
 });

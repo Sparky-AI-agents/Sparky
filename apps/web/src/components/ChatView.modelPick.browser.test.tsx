@@ -20,6 +20,12 @@ import {
 } from "../../test/fakeEnvironment";
 import { render } from "../../test/render";
 
+/** The picker lists its models as radio items under its Model submenu. */
+async function pickModel(name: string | RegExp) {
+  await page.getByRole("menuitem", { name: /^Model/ }).click();
+  await page.getByRole("menuitemradio", { name }).click();
+}
+
 // The socket is the only fake layer.
 vi.mock("../../../../packages/client-runtime/src/connection/driver.ts", async (importOriginal) => {
   const [actual, { fakeDriver }, Layer] = await Promise.all([
@@ -61,7 +67,7 @@ it("a model picked for an existing thread reaches the server before any message 
     dispatchedCommands().filter((command) => command.type === "thread.model-selection.set");
 
   await page.getByRole("button", { name: "GPT-5.4", exact: true }).click();
-  await page.getByRole("option", { name: /GPT-5\.5/ }).click();
+  await pickModel(/GPT-5\.5/);
   await vi.waitFor(() =>
     expect(modelSets()).toEqual([
       expect.objectContaining({
@@ -76,7 +82,7 @@ it("a model picked for an existing thread reaches the server before any message 
   await router.navigate({ href: `/${ENVIRONMENT_ID}/${aliasThread.id}` });
   await expect.element(page.getByText("Answer 0 for thread-model-alias.")).toBeVisible();
   await page.getByRole("button", { name: "GPT-5.4", exact: true }).click();
-  await page.getByRole("option", { name: /GPT-5\.4/ }).click();
+  await pickModel(/GPT-5\.4/);
   await vi.waitFor(() =>
     expect(modelSets().at(-1)).toEqual(
       expect.objectContaining({ threadId: aliasThread.id, modelSelection: stored }),

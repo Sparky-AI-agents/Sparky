@@ -39321,5 +39321,786 @@
   "1d39176684bf17b3": "Couldn't insert skill instructions. Choose a complete, readable local skill file.",
   "c626556267b04869": "Dictation wasn’t sent. Secure or remove the keys in the original draft, then send again.",
   "215ec8bfe5df602c": "Still inserting skill instructions into this message.",
-  "3f03e263cdc77407": "Send again once they appear in the draft."
+  "3f03e263cdc77407": "Send again once they appear in the draft.",
+  "2a2c973e80cc93fa": [
+    [
+      "organization"
+    ],
+    " manages Sparky updates."
+  ],
+  "407a0606736cf520": [
+    [
+      "organization"
+    ],
+    " manages Sparky updates. Only stable releases can be installed."
+  ],
+  "a48230af04ed4eb8": [
+    "Prepare context while the agent works with ",
+    [
+      "providers"
+    ],
+    ". For ",
+    [
+      "openCode"
+    ],
+    ", changes apply the next time Sparky starts the server. In Codex tests, pauses fell from 7–8 seconds to about 20 ms. Codex requires remote compaction v2 and applies changes on the next turn."
+  ],
+  "90ae1e5f4d0122e4": "Give Sparky Full Disk Access in System Settings → Privacy & Security, then retry.",
+  "eda9a88310abc47b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Wrote ",
+          [
+            "count"
+          ],
+          " Sparky feedback report"
+        ],
+        "other": [
+          "Wrote ",
+          [
+            "count"
+          ],
+          " Sparky feedback reports"
+        ]
+      }
+    ]
+  ],
+  "efa53c23b7f1566d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Tried to write ",
+          [
+            "count"
+          ],
+          " Sparky feedback report"
+        ],
+        "other": [
+          "Tried to write ",
+          [
+            "count"
+          ],
+          " Sparky feedback reports"
+        ]
+      }
+    ]
+  ],
+  "f4fb149173db7ad0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Searched Sparky ",
+          [
+            "count"
+          ],
+          " time"
+        ],
+        "other": [
+          "Searched Sparky ",
+          [
+            "count"
+          ],
+          " times"
+        ]
+      }
+    ]
+  ],
+  "853d20ad18e36ac1": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Tried to search Sparky ",
+          [
+            "count"
+          ],
+          " time"
+        ],
+        "other": [
+          "Tried to search Sparky ",
+          [
+            "count"
+          ],
+          " times"
+        ]
+      }
+    ]
+  ],
+  "4c71deaa13dde8e0": "Link this environment to Sparky Connect for a public URL.",
+  "64dd94e8b13b0235": "Only this computer can call this address. Link Sparky Connect for a public URL.",
+  "d254358612f0b602": "Works wherever this environment's address is reachable, for example over Tailscale or your own proxy. Link Sparky Connect for a public URL.",
+  "f025ff1c0f7cabc8": [
+    "This client requires a newer server. Update Sparky on ",
+    [
+      "host"
+    ],
+    " to connect."
+  ],
+  "488717a3c1dbe92d": [
+    "This address now runs a different Sparky install (",
+    [
+      "actual"
+    ],
+    ", not ",
+    [
+      "expected"
+    ],
+    "). Remove this connection and add it again."
+  ],
+  "ada122a1ab691b4c": [
+    "Sparky on ",
+    [
+      "host"
+    ],
+    " was too busy to answer."
+  ],
+  "59679f65cbd656fc": "Your DNS or firewall may be blocking Sparky Connect. Try another network, such as a different Wi-Fi or mobile data.",
+  "b2fa3d6522629ce5": "Those threads and any archived threads are deleted from Sparky. Provider sessions are kept.",
+  "4830c3b7ac37d962": "Any archived threads are deleted from Sparky. Provider sessions are kept.",
+  "3e7af19a8543fa7a": "Sparky tools",
+  "1bfa6f111ed91cf6": "Full access skips approvals, but the agent still stops for a few safety checks of its own that no setting can skip, such as a delete whose path it can't verify. Sparky can't turn these off, so check the request and approve it if it's what you expect.",
+  "0dbba1c62eba1365": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Created Sparky threads",
+        "declined": "Declined to create Sparky threads",
+        "failed": "Failed to create Sparky threads",
+        "inProgress": "Creating Sparky threads",
+        "other": "Creating Sparky threads",
+        "stopped": "Stopped creating Sparky threads"
+      }
+    ]
+  ],
+  "e2e724dfe369d585": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Started a Sparky thread",
+        "declined": "Declined to start a Sparky thread",
+        "failed": "Failed to start a Sparky thread",
+        "inProgress": "Starting a Sparky thread",
+        "other": "Starting a Sparky thread",
+        "stopped": "Stopped starting a Sparky thread"
+      }
+    ]
+  ],
+  "1597aa6f8557204a": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Listed Sparky threads",
+        "declined": "Declined to list Sparky threads",
+        "failed": "Failed to list Sparky threads",
+        "inProgress": "Listing Sparky threads",
+        "other": "Listing Sparky threads",
+        "stopped": "Stopped listing Sparky threads"
+      }
+    ]
+  ],
+  "cb87e5fdf31c9226": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Read a Sparky thread",
+        "declined": "Declined to read a Sparky thread",
+        "failed": "Failed to read a Sparky thread",
+        "inProgress": "Reading a Sparky thread",
+        "other": "Reading a Sparky thread",
+        "stopped": "Stopped reading a Sparky thread"
+      }
+    ]
+  ],
+  "92505f1b5d398f80": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Sent to a Sparky thread",
+        "declined": "Declined to send to a Sparky thread",
+        "failed": "Failed to send to a Sparky thread",
+        "inProgress": "Sending to a Sparky thread",
+        "other": "Sending to a Sparky thread",
+        "stopped": "Stopped sending to a Sparky thread"
+      }
+    ]
+  ],
+  "807d304fcbc79960": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Waited for a Sparky thread",
+        "declined": "Declined to wait for a Sparky thread",
+        "failed": "Failed to wait for a Sparky thread",
+        "inProgress": "Waiting for a Sparky thread",
+        "other": "Waiting for a Sparky thread",
+        "stopped": "Stopped waiting for a Sparky thread"
+      }
+    ]
+  ],
+  "b10e62956bf20bc7": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Requested an interrupt of a Sparky thread",
+        "declined": "Declined to interrupt a Sparky thread",
+        "failed": "Failed to interrupt a Sparky thread",
+        "inProgress": "Interrupting a Sparky thread",
+        "other": "Interrupting a Sparky thread",
+        "stopped": "Stopped interrupting a Sparky thread"
+      }
+    ]
+  ],
+  "368dd5f4511b1420": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Updated Sparky thread metadata",
+        "declined": "Declined to update Sparky thread metadata",
+        "failed": "Failed to update Sparky thread metadata",
+        "inProgress": "Updating Sparky thread metadata",
+        "other": "Updating Sparky thread metadata",
+        "stopped": "Stopped updating Sparky thread metadata"
+      }
+    ]
+  ],
+  "4b65c4f40f7f1d34": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Wrote Sparky feedback",
+        "declined": "Declined to write Sparky feedback",
+        "failed": "Failed to write Sparky feedback",
+        "inProgress": "Writing Sparky feedback",
+        "other": "Writing Sparky feedback",
+        "stopped": "Stopped writing Sparky feedback"
+      }
+    ]
+  ],
+  "038f4a0e937e4582": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Searched Sparky",
+        "declined": "Declined to search Sparky",
+        "failed": "Failed to search Sparky",
+        "inProgress": "Searching Sparky",
+        "other": "Searching Sparky",
+        "stopped": "Stopped searching Sparky"
+      }
+    ]
+  ],
+  "e813032cb3e4f454": "Feedback for the Sparky team",
+  "b134cdbafad69479": "Link request",
+  "55201e011a136dff": [
+    "This prompt is longer than ",
+    [
+      "maxLength"
+    ],
+    " characters, so Sparky did not open it."
+  ],
+  "f09d5cb61449ea7b": "This prompt had only hidden characters, so it may be malicious. Sparky did not open it.",
+  "af10777e74a82878": "This link names a pull request Sparky cannot read.",
+  "17aa90c07aaeb92a": "This link names a repository Sparky cannot read.",
+  "063fb19e77a64461": "Create Sparky threads",
+  "7434a0ebb446a18a": "Start a Sparky thread",
+  "30efeb1b9bd650e3": "List Sparky threads",
+  "0c557fe1bc1f97a0": "Read a Sparky thread",
+  "df749cce128db54f": "Send to a Sparky thread",
+  "acba92b90cb720e2": "Wait for a Sparky thread",
+  "d1cee62ce05cbf8a": "Interrupt a Sparky thread",
+  "0582610e15130ec3": "Update Sparky thread metadata",
+  "f152dc0262acf85d": [
+    "After you stop, ",
+    [
+      "environment"
+    ],
+    " sends the recording to OpenRouter. OpenRouter chooses who runs your model. Sparky requests zero data retention; your OpenRouter account may allow safety retention."
+  ],
+  "5084530e96921716": "Version mismatch. Try syncing the client and server to the same Sparky version.",
+  "3005d6184cda53f6": "Update this environment's Sparky server to use side chats.",
+  "42e2b67ea1be6339": "An agent investigates a Sparky problem and helps file an issue",
+  "893dfe7031a79759": "It really helps Sparky grow.",
+  "b95bba74b271cb91": "Enjoying Sparky?",
+  "45a59e16b8de2a82": [
+    "Skip the install if you already have ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "sparky"
+    },
+    ". If",
+    " ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": "sparky"
+    },
+    " is not found after installing, add the folder the installer names to your PATH."
+  ],
+  "9cb6b778fa0d34bf": "Import",
+  "62e94ffdc5308594": "Browser previews are only available in the Sparky desktop app.",
+  "04f2b8234b5072bc": "Unable to initialize terminal",
+  "db3a927c473ab8ae": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " sets up worktree threads with its own commands from ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": "sparky.json"
+    },
+    ". They run on this environment's machine with your permissions, outside any agent sandbox. You are asked again whenever their text changes."
+  ],
+  "d65d79f53d542bda": "This Mac has Apple Silicon, but Sparky is still running the Intel build under Rosetta. Download the available update to switch to the native Apple Silicon build.",
+  "cd6ad6365162a277": "This Mac has Apple Silicon, but Sparky is still running the Intel build under Rosetta. Restart to install the downloaded Apple Silicon build.",
+  "854c15b733f8b3ac": "This Mac has Apple Silicon, but Sparky is still running the Intel build under Rosetta. The next app update will replace it with the native Apple Silicon build.",
+  "7fbddc033dcb466b": [
+    "Install update ",
+    [
+      "version"
+    ],
+    " and restart Sparky?\n\nAny running tasks will be interrupted. Make sure you're ready before continuing."
+  ],
+  "51df096ea2074168": "Install update and restart Sparky?\n\nAny running tasks will be interrupted. Make sure you're ready before continuing.",
+  "d24a724dc81e114d": "Sparky could not add the project.",
+  "6f1bfcbf17e6ffd5": "Sparky could not open a new thread.",
+  "cecab195048e47d5": "Open Sparky in the desktop app to use the in-app preview.",
+  "347c2e2b44660fb6": "The sparky command is unavailable.",
+  "00f8f13d58d33fac": "Failed to load the sparky command state.",
+  "1e9c329164a6d0ea": "Ultrathink",
+  "ce341a885dce124f": [
+    "Turn off ",
+    [
+      "server"
+    ],
+    " for agents in Sparky"
+  ],
+  "a67c510bb5b75281": "Servers from your agents' own configs. Adding one copies it to Sparky without changing their files.",
+  "823d17010d2e86e7": [
+    [
+      "server"
+    ],
+    " needs a sign-in in Sparky"
+  ],
+  "d29f62efaa08f216": "This provider doesn't support fast mode",
+  "029d5914bc5df06a": "Provider",
+  "298ff7a5cf4e2568": "Unavailable",
+  "a8f1b5cd9719c405": "Add provider",
+  "440b478c31c4a0dc": "Model",
+  "0e8f6cd3477c0815": "Open provider setup",
+  "dd09074fb1330442": "Advanced",
+  "f4d15f20332cf050": "This model has no adjustable effort levels. Use Advanced to change provider or model.",
+  "ffd36c9d8c251b45": "Sent by Sparky",
+  "53987883325c54e0": "Update this environment's Sparky server to browse pull requests.",
+  "048e17b2ad28d962": "Update this environment's Sparky server to browse issues.",
+  "a65aec2644005ffb": "The agent reads Sparky's logs and source here, and asks before it applies a fix or posts anything.",
+  "8a027f898215337a": "Send this report to the Sparky team?",
+  "eab99a51686fe0d7": "Sparky could not confirm this workspace.",
+  "8d0876563ebdcfa7": [
+    "Sparky collects pseudonymous product usage data to improve the app. To opt out, see the",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "privacy policy"
+    },
+    "."
+  ],
+  "da28eac319660a7b": [
+    "Sparky can read your ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " session history to find the folders you worked in, and their git remotes."
+  ],
+  "60dc4e468df38c66": [
+    "Added to ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ". Open a new terminal to use",
+    " ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": "sparky"
+    },
+    "."
+  ],
+  "fb00ed5e6735c517": [
+    "Use ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "sparky"
+    },
+    " from any terminal. Adds one line to",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    "."
+  ],
+  "5001e8108772499b": "Preview is only available in the Sparky desktop app.",
+  "deaadc18f0ce3ba9": "This tab is open in the Sparky desktop app.",
+  "d4a1ee2f79e9cddd": "This machine cannot clone from a link. Update Sparky on it, or clone the repository from the command palette.",
+  "38d805bf99679895": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Sparky removed ",
+          [
+            "count"
+          ],
+          " hidden character. Read the prompt before you send it."
+        ],
+        "other": [
+          "Sparky removed ",
+          [
+            "count"
+          ],
+          " hidden characters. Read the prompt before you send it."
+        ]
+      }
+    ]
+  ],
+  "0f65c68f0f3c0467": "Update your Sparky servers to browse pull requests.",
+  "70b8d37bf9cf26de": "Resume agent-owned conversations as Sparky threads.",
+  "b76f5a1f9107102a": "For example, sparky or sparky/ produces sparky/add-search. Leave empty for no prefix.",
+  "9945753876ee46cd": "Access is still required. Quit and reopen Sparky if you just allowed it, then retry the import.",
+  "3d5daa8429daa502": "If access doesn't update after you allow it, quit and reopen Sparky, then retry the import.",
+  "97e396de12a5d681": [
+    "Let Sparky read ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "’s cookies"
+  ],
+  "cf6942253cebf557": [
+    "To import cookies from ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ", Sparky needs Full Disk Access. Turn it on in System Settings, then come back to finish the import. You can revoke it again once the import is done."
+  ],
+  "bf972b91bea7da3e": "Restart Sparky to finish connecting your shortcut.",
+  "986c47127cf44bd6": "Allow Sparky to read your desktop settings. You'll review any changes here before saving.",
+  "e6c17d11bd145205": "Sparky also reads any files included by this file.",
+  "80c4b02d8c7aa606": [
+    "Turn capture off in Sparky to stop it. Remove the shortcut from ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    "to free up the keys."
+  ],
+  "e231f349e4d9e3fa": "Eligible usage in Sparky uses your ChatGPT plan. Manage your shared usage and any credit settings in ChatGPT.",
+  "c2323222c7cac7a3": "Could not install sparky",
+  "74cf3a5f49d06c40": "Could not remove sparky",
+  "088a3d3a8feda572": "Could not add sparky to PATH",
+  "3cfb98ee522c6cc5": [
+    "Another sparky at ",
+    [
+      "path"
+    ],
+    " runs first in a new terminal. Remove it to use Sparky's."
+  ],
+  "bded819b11599db0": "Run Sparky's CLI as `sparky` from any terminal.",
+  "a6bddbd22b4a867a": [
+    "Installed at ",
+    [
+      "path"
+    ],
+    ", which is not on your PATH yet. Add its folder to your PATH to run `sparky`."
+  ],
+  "190508d0b28ee790": "Remove",
+  "01109a85bd132099": "Install",
+  "0cb7c8fc6eea41af": [
+    "Managed by Sparky · v",
+    [
+      "version"
+    ],
+    "."
+  ],
+  "a23bbc77dfa92ff3": "Managed by Sparky.",
+  "0f1ace0d8e34b089": "Sparky downloads and manages Codex for you.",
+  "708bb6169510631c": "Selected by Sparky.",
+  "6b0a09057317e1f5": "If sign-in doesn't return to Sparky, paste the URL from the final localhost page.",
+  "d99cebd258dcd559": "Use Sparky desktop for automatic return",
+  "ccbca0a520936a4e": "Run only the WSL backend. Sparky restarts when this changes.",
+  "56e6fe0479ddb851": "Sparky will restart on the Windows backend. Threads and projects opened against WSL stay safe inside the distro and become available again when you re-enable WSL.",
+  "1ab69e233c20757d": "The WSL backend will stop. Threads and projects opened against WSL stay safe inside the distro, but they'll be unavailable in Sparky until you re-enable WSL.",
+  "8015deb6c5a6f9de": "Sparky will restart the WSL backend on the new distro. Sessions still running on the current distro will be interrupted.",
+  "2e86c9a1354a702c": "Sparky will restart and start only the WSL backend. Your Windows-side projects won't be accessible until you turn this off again.",
+  "33f478aa208c689b": "Sparky will restart and bring the Windows backend back up alongside WSL.",
+  "eb133a53df0526b4": [
+    "Sparky there restarts and is back in about ",
+    [
+      "minutes"
+    ],
+    " min."
+  ],
+  "25e4da593f7eddda": [
+    "Restarts Sparky there. It will be offline for about ",
+    [
+      "minutes"
+    ],
+    " min."
+  ],
+  "635195a46da186e4": [
+    "Sparky on ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " stops, rebuilds its database, and starts again. It will be offline for about ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " min. Running agents stop when it restarts."
+  ],
+  "e7f9dbf215547277": "The process is not a child of the Sparky Server. It might already have exited.",
+  "4371d7c404291217": "Approximate active CPU time for the Sparky server root process and its descendants during the selected window. It grows only while sampled processes use CPU and older samples leave as the window moves.",
+  "e993edb28a506574": "Clicking a pull request link opens it in Sparky. Turn off to open pull request links like any other link, on your git host.",
+  "b766d3d8d32e1d5a": "Reset open pull requests in Sparky to default",
+  "58537a445702aea8": "Open pull requests in Sparky",
+  "5ba26af53851a90f": "Sparky does not recognize this condition yet. It can still be saved, but it may not match unless the runtime provides it.",
+  "65f1b5b70586717d": "Agents send no feedback to the Sparky team.",
+  "f3355415d96741a7": "When you ask, agents show you a short report about Sparky and send it to the Sparky team if you approve.",
+  "fa0b912d15708c01": "Agents also report Sparky problems they hit on their own, such as a Sparky tool that failed.",
+  "f3ee094147e43f9f": "beta share guest invite link teammate watch sparky connect tunnel",
+  "604eba7a8aa7b7ed": "Agents reach HTTP MCP servers through Sparky, which signs them in and keeps the sign-in out of the agent's config. Servers signed in elsewhere sign in again here. Open threads switch over when their agent restarts.",
+  "c32385a184aab766": "On a Mac, clone new worktrees from a checkout cached in the Sparky home folder instead of writing every file. Uses Git’s normal checkout when it can’t. Turning it off deletes the cache.",
+  "25963ffb8585797f": "Run agents on this computer. Turn off to use Sparky only with remote environments.",
+  "2c3773166f396bb3": "Sparky will restart without running a server on this computer. Any agents and terminals running here will stop, and other devices will no longer be able to connect to this computer. Your projects, history, and remote environments are unaffected.",
+  "fb2994de473820b5": "Sparky will restart and start running a server on this computer again.",
+  "8600887ba60127ce": [
+    "Add ",
+    [
+      "server"
+    ],
+    " to Sparky"
+  ],
+  "fed67eea5a9c3e44": "How Sparky reaches it",
+  "ec48d032e6918e65": [
+    "Sparky doesn't keep these settings: ",
+    [
+      "settings"
+    ],
+    "."
+  ],
+  "fc9768d13898c4ba": "Every agent gets it from Sparky. The agent's own config stays as it is.",
+  "b45bd815e7240a68": "Use a client you registered with the server, for servers such as Google's that don't let Sparky register one.",
+  "a47ed096457584c0": "Sparky registers a client itself when the server signs in with OAuth and allows it.",
+  "8d658040c81c1598": "Sparky already has a server with this name.",
+  "bc8346808cefe3b5": "sparky.json is invalid",
+  "e572597972e227f9": "A sparky.json exists in this checkout but fails to parse, so every action and icon it declares is ignored. Check the JSON syntax and icon values.",
+  "97d517fca5366dff": "Import from sparky.json",
+  "b660f3640672a0cd": "Where new threads start. Projects and their sparky.json can override it.",
+  "a3e1c81fe1d7b6d9": "How new worktrees populate git submodules. Projects and their sparky.json can override it.",
+  "b00044216a136136": [
+    "This project's ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "sparky.json"
+    },
+    " sets up worktree threads with its own commands. They run on this environment's machine with your permissions, and only as approved here: a command whose text changes needs approval again."
+  ],
+  "b8e82bc529b6c135": "Leave blank to let Sparky spawn the server when needed.",
+  "a94aaabaa4e7e851": "This environment does not support this setting. Update Sparky on it.",
+  "a07b3c1b4ce8ae15": "Update Sparky on this environment to rename it.",
+  "1011b1bdc29d1c23": "Sparky process",
+  "28bbe43bfbadc67f": "Sparky system footprint",
+  "285db2fbba668119": "Native counters identify which process is reading or writing. These application-level counters identify known Sparky operations so process spikes can be correlated with specific persistence and logging paths.",
+  "bbd571c26736ef89": "Approval for new devices is off, so a revoked device signed in to your Sparky Connect account can connect again on its own.",
+  "64df88a1ab2e8775": "This environment runs an older Sparky. Update it to schedule a one-time task, or pick another schedule.",
+  "04be43d753e9950e": [
+    "Update Sparky on ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " to manage its secret providers."
+  ],
+  "167865b9ffb064a6": "Switches this app's update track.",
+  "b33170f529f000d0": "This computer",
+  "81b05664302b1b99": "How we handle your data, including the pseudonymous product usage data Sparky collects.",
+  "1f5ed557d08320d3": "Notices for dependencies, assets, and optional tools used by Sparky.",
+  "562c59421c30eb49": [
+    "Sparky already uses this for \"",
+    [
+      "command"
+    ],
+    "\"."
+  ],
+  "72daaee2a3cb1ca1": "The Sparky GNOME extension lets you capture other windows and bring them into your draft. Sign out once after installing.",
+  "9bff4ea4f8161dc6": "Enable Sparky SnapShots to start capturing windows.",
+  "0fbb5e4b10881d3c": "Check Sparky SnapShots in GNOME Extensions, then try again.",
+  "c500c0ae859050b3": "Sparky's capture helper lets you capture other apps and return to your draft. It's included with Sparky.",
+  "24e9e0ae1c20f0a2": "Included with Sparky. No download needed.",
+  "d7959e557e50db24": "Folder where new worktrees are created, on any drive, such as D:\\worktrees or ~/worktrees. Existing worktrees stay where they are. Leave empty to use the Sparky home folder.",
+  "7d1a186e08dd6658": "Drop Sparky or VS Code .json files",
+  "cea0ff95b5b32290": [
+    "Remove ",
+    [
+      "server"
+    ],
+    " from Sparky"
+  ],
+  "c3f68b82a40aa4b6": [
+    "Turn ",
+    [
+      "server"
+    ],
+    " back on for agents in Sparky"
+  ],
+  "829c9df28b6df1d5": "Already in Sparky.",
+  "97f70c62f2ad27ae": "Uses SSE, which Sparky doesn't support.",
+  "33d68ceb8a02c8a3": "Turned off in settings. Sparky still holds its sign-in.",
+  "1ed16d2e97b50787": "Runs on this machine. Sparky still holds its sign-in.",
+  "9451f93c8e5d0905": "Plain HTTP to another machine; Sparky won't send it a sign-in. Sparky still holds its sign-in.",
+  "c5f2c75244259dd0": "Plain HTTP to another machine; Sparky won't send it a sign-in.",
+  "d47c62ae8129375f": "Agents in Sparky will stop loading this server. The original config stays in place. You can turn it back on under Found in your agents.",
+  "3d01b3a82de3b1e5": "Sparky signs out unless another configuration uses this sign-in.",
+  "2df596d8eaf6e7c1": "Agents stop getting it from Sparky.",
+  "78ac20f9bdd334cc": "Added",
+  "b2647d8e29f10e71": "Add",
+  "2eb9f1ddd2c2667c": [
+    "We do not recommend managing multiple ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " accounts in Sparky.",
+    " ",
+    {
+      "t": "a",
+      "i": 2,
+      "c": "More info"
+    }
+  ],
+  "d0ca6e1419546502": "System alerts when a thread finishes, fails, or needs input or approval. Applies to this device while Sparky is open.",
+  "469056e8eb45af13": "This provider is installed but disabled for new sessions in Sparky.",
+  "899d1c004b97c133": "This setting no longer exists in the Sparky version this environment runs.",
+  "7316548a68b36a43": "Inherited from the repository's sparky.json",
+  "5dc9ad3b3ec5ec00": "git submodule init recursive top-level none worktree sparky.json",
+  "033d69a80030f8d8": "local environment agents run on this computer remote only turn off",
+  "e2a6a04a85ee5bf4": "wsl windows linux distro backend run alongside windows only",
+  "ca014054a19d2ea7": "sparky command",
+  "85eaa443b585a077": "report bug problem sparky team send feedback agents tools automatic when i ask",
+  "fbd1ed331eac3283": "commands scripts setup run dev server checkout worktree sparky.json import",
+  "bbf56361b66f522f": [
+    "This app will follow the ",
+    [
+      "_gt_1"
+    ],
+    " track for updates."
+  ],
+  "7d57a302bcf7ca5d": "Switching…",
+  "04991d43b92f8a97": "The update track changed.",
+  "2d792e3750b7fb9f": [
+    "Switch to ",
+    [
+      "_gt_1"
+    ]
+  ],
+  "ed6dbfe8b1b93bc2": [
+    "Switched to ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "4b43d8a168e65cd1": [
+    "Switch to ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "?"
+  ],
+  "b4a754fc485217a4": "Sparky home",
+  "f1f74ad584d89c9f": "Sparky could not read the folder's path.",
+  "1b893011e676ac63": [
+    [
+      "free"
+    ],
+    " left where Sparky keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need."
+  ],
+  "ebc4e1fbd37656f6": "macOS can include local agents and their tools in Sparky’s memory total.",
+  "0b9d6ab3819cab7d": [
+    "Local agents and their tools use about ",
+    [
+      "usage"
+    ],
+    ". macOS can include this in Sparky’s memory total."
+  ],
+  "e370358afa225f8f": [
+    "This ",
+    [
+      "build"
+    ],
+    " build can't update from the ",
+    [
+      "saved"
+    ],
+    " track on its own. Switch the update track back to ",
+    [
+      "build"
+    ],
+    ", or use Review beside Update track to retry the switch to ",
+    [
+      "saved"
+    ],
+    "."
+  ],
+  "f7a36236b51c5bda": [
+    "Sparky is still on ",
+    [
+      "current"
+    ],
+    ". Install ",
+    [
+      "version"
+    ],
+    " again from the update button."
+  ],
+  "363b4b17ea425f17": "Sparky reads these from each agent, system-wide. Pick which agents to allow.",
+  "1baf2c95bb7a6a36": "Asks Grok Build for your account's usage, using the API key you gave Sparky.",
+  "2fc29f3c555b4d2a": "Sparky cannot show limits for ChatGPT connections. View your usage in ChatGPT, or use a Codex CLI subscription login to see limits here.",
+  "8453431323746bd7": "Environment",
+  "937d77947d23394d": "This environment session is no longer valid (invalid_credential). Refresh the page or quit and reopen Sparky.",
+  "efa1ef790d5991b2": "This is Sparky. Your agent’s response is ready to read aloud.",
+  "ffae2a22227826ca": "Run multi-step workflows from files in the workflows folder of this server's Sparky home. Open them from the command palette. While off, nothing in that folder runs; runs wait until it is on again.",
+  "2e6850e4f48c60bd": "Home Screen widgets aren't supported on this platform. The next version of the Sparky phone app can add this widget."
 }
