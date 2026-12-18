@@ -1013,6 +1013,11 @@ export const WINDOWS_SERVER_ASAR_IGNORE_GLOBS = [
   "**/node_modules/.bin",
   "**/node_modules/.bin/**",
   "**/*.map",
+  // Windows never loads other platforms' native packages, and staging installs them all.
+  "**/node_modules/@*/*-linux-*",
+  "**/node_modules/@*/*-linux-*/**",
+  "**/node_modules/@*/*-darwin-*",
+  "**/node_modules/@*/*-darwin-*/**",
 ] as const;
 
 export function resolveWindowsServerAsarIgnoreGlobs(arch: typeof BuildArch.Type) {
