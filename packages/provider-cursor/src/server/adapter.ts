@@ -2963,6 +2963,7 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
             harness: "Cursor",
             model: turnInput.modelSelection.model,
             runtimePolicy: turnInput.runtimePolicy,
+            commander: turnInput.appThread.commander,
           });
           // Resend only on a new/compacted/rewound conversation or when the instructions change.
           const sendRuntimeInstructions = delivered.runtime !== runtimeInstructions;

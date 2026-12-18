@@ -1890,7 +1890,7 @@ export const makeMuseAdapter = Effect.fn("makeMuseAdapter")(function* (
             ? {
                 mcpServers: {
                   // Muse's required default fails runs if Sparky are unreachable; make them optional.
-                  "sparky": {
+                  sparky: {
                     transport: "streamableHttp",
                     mode: "optional",
                     url: mcpSession.endpoint,
@@ -2154,8 +2154,11 @@ export const makeMuseAdapter = Effect.fn("makeMuseAdapter")(function* (
                         model: session.model ?? undefined,
                         reasoningEffort: effort,
                         runtimePolicy: turnInput.runtimePolicy,
+                        commander: turnInput.appThread.commander,
                       }) +
-                      (hasBrowserTools ? `\n${SPARKY_CODE_BROWSER_TOOL_INSTRUCTIONS.trim()}\n` : ""),
+                      (hasBrowserTools
+                        ? `\n${SPARKY_CODE_BROWSER_TOOL_INSTRUCTIONS.trim()}\n`
+                        : ""),
                   },
                   ...parts,
                 ],

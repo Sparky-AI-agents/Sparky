@@ -311,9 +311,13 @@ export interface AcpAdapterUserInputRequest {
 }
 
 export interface AcpAdapterExtensionContext {
-  readonly selectedTurn?: (sessionId:string) => Effect.Effect<{
-    readonly model:string; readonly projectId:ProviderAdapter.ProviderAdapterTurnInput["appThread"]["projectId"];
-  }|undefined>;
+  readonly selectedTurn?: (sessionId: string) => Effect.Effect<
+    | {
+        readonly model: string;
+        readonly projectId: ProviderAdapter.ProviderAdapterTurnInput["appThread"]["projectId"];
+      }
+    | undefined
+  >;
   readonly runtime: AcpSessionRuntime.AcpSessionRuntime["Service"];
   readonly reportProviderRetry: (input: {
     readonly sessionId: string;
@@ -3170,7 +3174,9 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
         const configuredRuntimeMode = yield* Ref.make<
           ProviderAdapter.ProviderAdapterRuntimePolicy["runtimeMode"] | null
         >(null);
-        const promptInstructionStates = yield* Ref.make(new Map<string, SparkyAcpInstructionState>());
+        const promptInstructionStates = yield* Ref.make(
+          new Map<string, SparkyAcpInstructionState>(),
+        );
         const promptRuntimeInstructions = yield* Ref.make(new Map<string, string>());
         const deliveredAppContext = yield* Ref.make(new Map<string, ReadonlyMap<string, string>>());
         // Unique markers keep delayed prompt completions from clearing later compactions.
@@ -10250,9 +10256,17 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
           if (flavor.registerExtensions !== undefined) {
             yield* flavor.registerExtensions({
               runtime: targetRuntime,
-              selectedTurn: (id)=>Ref.get(activeTurn).pipe(Effect.map(turn =>
-                turn && !turn.finalized && !turn.interrupted && turn.nativeThreadId===id
-                ? {model:turn.input.modelSelection.model,projectId:turn.input.appThread.projectId} : undefined)) ,
+              selectedTurn: (id) =>
+                Ref.get(activeTurn).pipe(
+                  Effect.map((turn) =>
+                    turn && !turn.finalized && !turn.interrupted && turn.nativeThreadId === id
+                      ? {
+                          model: turn.input.modelSelection.model,
+                          projectId: turn.input.appThread.projectId,
+                        }
+                      : undefined,
+                  ),
+                ),
               reportProviderRetry: (notice) =>
                 runRuntimeCallbackAtGeneration(handlerGeneration, reportProviderRetry(notice)).pipe(
                   Effect.asVoid,
@@ -12251,10 +12265,13 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
           });
           const sessionSetup = yield* Ref.get(activeSessionSetup);
           const runtimeInstructions = buildRuntimeInstructions({
-            agentFeedback: instructionState.hasSparkyMcp ? (turnInput.agentFeedback ?? "off") : "off",
+            agentFeedback: instructionState.hasSparkyMcp
+              ? (turnInput.agentFeedback ?? "off")
+              : "off",
             harness: flavor.runtimeHarness ?? driver,
             model: turnInput.modelSelection.model,
             runtimePolicy: turnInput.runtimePolicy,
+            commander: turnInput.appThread.commander,
             pullRequestLinking:
               sessionSetup === null ||
               flavor.sessionCarriesPullRequestLinking?.(sessionSetup.initializeResult) !== true,

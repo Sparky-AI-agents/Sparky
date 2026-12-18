@@ -120,6 +120,7 @@ import {
 import {
   type AgentFeedbackMode,
   type ChatAttachment,
+  type Commander,
   PROVIDER_SEND_TURN_MAX_FILE_BYTES,
   ClaudeSettings,
   TrimmedNonEmptyString,
@@ -2391,7 +2392,9 @@ export const makeClaudeQueryRunner = (
           return yield* openQuery({ ...retry, options: { ...options, sessionId } });
         });
         const servers = input.options.mcpServers ?? {};
-        const userServers = Object.keys(servers).filter((name) => name !== CLAUDE_SPARKY_MCP_SERVER);
+        const userServers = Object.keys(servers).filter(
+          (name) => name !== CLAUDE_SPARKY_MCP_SERVER,
+        );
         // Claude answers no request while it retries one server's connect, so which server
         // held registration twice is unknown; the last reopen keeps only Sparky's own server.
         const withoutUserServers = reopen({
@@ -2720,6 +2723,8 @@ export function makeClaudeQueryOptions(input: {
   readonly environment?: NodeJS.ProcessEnv;
   readonly mcpServers?: ClaudeQueryOptions["mcpServers"];
   readonly agentFeedback?: AgentFeedbackMode;
+  /** The persona goes in the system prompt. */
+  readonly commander?: Commander;
   /** The thread's Sparky MCP session holds the `preview` capability. */
   readonly browserToolsAvailable?: boolean;
   readonly homeWidgetsAvailable?: boolean;
@@ -2894,6 +2899,7 @@ export function makeClaudeQueryOptions(input: {
           harness: "Claude Code",
           agentFeedback,
           runtimePolicy: { cwd: input.cwd, workspace: input.workspace },
+          commander: input.commander,
         }) +
           (input.mcpServers?.[CLAUDE_SPARKY_MCP_SERVER] === undefined
             ? ""
@@ -15485,6 +15491,9 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
           );
           const queryOptions = makeClaudeQueryOptions({
             agentFeedback: turnInput.agentFeedback ?? "off",
+            ...(turnInput.appThread.commander === undefined
+              ? {}
+              : { commander: turnInput.appThread.commander }),
             modelSelection: turnInput.modelSelection,
             modelCatalog: catalog,
             nativeThreadId,

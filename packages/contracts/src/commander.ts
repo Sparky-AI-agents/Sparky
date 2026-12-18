@@ -29,8 +29,8 @@ export type CommanderPicture = typeof CommanderPicture.Type;
 export const COMMANDER_ID_MAX_LENGTH = 64;
 export const COMMANDER_NAME_MAX_LENGTH = 60;
 export const COMMANDER_ROLE_MAX_LENGTH = 160;
-/** Codex caps one context entry at 4,000 bytes, so persona text stays well under it. */
-export const COMMANDER_INSTRUCTIONS_MAX_LENGTH = 2_000;
+/** Codex truncates a context entry over 4,000 bytes, so ordinary text must fit one with the rest of the persona block. */
+export const COMMANDER_INSTRUCTIONS_MAX_LENGTH = 1_500;
 
 /** A slug: lowercase letters, digits and `-`. It is what `delegate_task` and launches name. */
 export const CommanderId = TrimmedNonEmptyString.check(

@@ -50,6 +50,7 @@ import {
 import {
   type AgentFeedbackMode,
   codexMcpToolApprovalKey,
+  type Commander,
   CodexSettings,
   isOrchestrationV2WorkActive,
   type OrchestrationV2GoalCommand,
@@ -203,7 +204,10 @@ import {
 } from "@sparky/provider-core/server/subagentProjection";
 import * as IdAllocator from "@sparky/provider-core/server/IdAllocator";
 import * as ProviderAdapter from "@sparky/provider-core/server/ProviderAdapter";
-import { buildWorkspaceInstructions } from "@sparky/provider-core/server/runtimeInstructions";
+import {
+  buildCommanderInstructions,
+  buildWorkspaceInstructions,
+} from "@sparky/provider-core/server/runtimeInstructions";
 
 import {
   CODEX_DRIVER_KIND,
@@ -979,6 +983,8 @@ export const buildCodexTurnStartParams = Effect.fn("CodexAdapter.buildCodexTurnS
     readonly homeWidgetsAvailable?: boolean;
     readonly subscriptionSharing?: boolean;
     readonly appContext?: ProviderAdapter.ProviderAdapterTurnInput["appContext"];
+    /** The thread's Commander; its persona is its own entry, as Codex truncates entries over 4,000 bytes. */
+    readonly commander?: Commander | undefined;
     /** Set only for a model that offers Cyber Access; custom models never do. */
     readonly cyberAccess?: { readonly defaultProgram: string | undefined } | undefined;
     /** The user's `model_reasoning_summary` from the Codex config, when set. */
@@ -1031,12 +1037,22 @@ export const buildCodexTurnStartParams = Effect.fn("CodexAdapter.buildCodexTurnS
       workspaceInstructions === ""
         ? undefined
         : { sparky_workspace: { kind: "application" as const, value: workspaceInstructions } };
+    const commanderContext =
+      input.commander === undefined
+        ? undefined
+        : {
+            sparky_commander: {
+              kind: "application" as const,
+              value: buildCommanderInstructions(input.commander),
+            },
+          };
     const additionalContext =
       sparkyContext === undefined &&
       workspaceContext === undefined &&
+      commanderContext === undefined &&
       Object.keys(appContext).length === 0
         ? undefined
-        : { ...sparkyContext, ...workspaceContext, ...appContext };
+        : { ...sparkyContext, ...workspaceContext, ...commanderContext, ...appContext };
     return yield* decodeCodexTurnStartParams({
       threadId: input.nativeThreadId,
       input: input.codexInput,
@@ -9061,6 +9077,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               modelSelection: turnInput.modelSelection,
               hasSparkyMcp: mcpSession !== undefined,
               agentFeedback: turnInput.agentFeedback ?? "off",
+              commander: turnInput.appThread.commander,
               browserToolsAvailable: mcpSession?.browserToolsAvailable ?? true,
               homeWidgetsAvailable: Option.exists(
                 yield* Effect.serviceOption(FeatureFlags.FeatureFlags),
