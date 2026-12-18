@@ -40,7 +40,7 @@ jobs:
               release/*.dmg
               release/*.zip
           - name: Linux x64 AppImage
-            runner: ubuntu-latest
+            runner: ubuntu-24.04
             command: vp run dist:desktop:linux
             artifact: sparky-linux-x64
             files: |
