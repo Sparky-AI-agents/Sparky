@@ -130,7 +130,7 @@ const seedMcpSession = Effect.fn("CursorTest.seedMcpSession")(function* (
     browserToolsAvailable: options.browserToolsAvailable ?? true,
     ...(options.capabilities === undefined
       ? {}
-      : { capabilities: new Set(options.capabilities as ReadonlyArray<"device" | "preview">) }),
+      : { capabilities: new Set(options.capabilities as ReadonlyArray<"preview">) }),
   });
   return mcpSessions;
 });
@@ -475,7 +475,7 @@ describe("CursorAdapter", () => {
 
   it.effect("sends Sparky instructions to each Cursor conversation that lacks them", () =>
     Effect.gen(function* () {
-      const threadId = ThreadId.make("cursor-device-thread");
+      const threadId = ThreadId.make("cursor-browser-thread");
       const sentMessages: Array<string> = [];
       const sentServers: Array<Record<string, unknown> | undefined> = [];
       const rewoundAfter: Array<string> = [];
@@ -486,13 +486,13 @@ describe("CursorAdapter", () => {
       let teamBlocksT3 = false;
       let outage = false;
 
-      const setDeviceAccess = (device: boolean) =>
-        seedMcpSession(threadId, { capabilities: device ? ["device", "preview"] : [] });
+      const setBrowserAccess = (browser: boolean) =>
+        seedMcpSession(threadId, { capabilities: browser ? ["preview"] : [] });
 
       const { harness, thread } = yield* openCursorHarness({
         threadId,
         open: (openInput) => {
-          const agentId = openInput.agentId ?? `native-cursor-device-${++createdAgents}`;
+          const agentId = openInput.agentId ?? `native-cursor-agent-${++createdAgents}`;
           return Effect.succeed({
             agentId,
             listMessages: Effect.succeed([]),
@@ -570,7 +570,7 @@ describe("CursorAdapter", () => {
         },
       });
 
-      // Starts at run 5: a conversation from before device instructions existed, now resumed.
+      // Starts at run 5: a conversation already under way, now resumed.
       let runOrdinal = 4;
       let lastProviderTurn: OrchestrationV2ProviderTurn | undefined;
       let notices = 0;
@@ -602,23 +602,22 @@ describe("CursorAdapter", () => {
         const sent = sentMessages.at(-1)!;
         return [
           sent.includes("## Sparky orchestration"),
-          sent.includes("## Sparky devices"),
           sent.includes("## Sparky browser"),
           sent.includes("<runtime_info>"),
         ] as const;
       });
-      const told = (orch: boolean, dev: boolean, runtime: boolean) =>
-        [orch, dev, dev, runtime] as const;
+      const told = (orch: boolean, browser: boolean, runtime: boolean) =>
+        [orch, browser, runtime] as const;
 
-      yield* setDeviceAccess(true);
+      yield* setBrowserAccess(true);
       assert.deepEqual(yield* send(), told(false, true, true));
       assert.deepEqual(yield* send(), told(false, false, false));
       yield* send(true);
       assert.deepEqual(yield* send(), told(true, true, true), "compaction drops instructions");
-      yield* setDeviceAccess(false);
+      yield* setBrowserAccess(false);
       assert.deepEqual(yield* send(), told(false, false, false));
-      yield* setDeviceAccess(true);
-      assert.deepEqual(yield* send(), told(false, true, false), "device access turned on later");
+      yield* setBrowserAccess(true);
+      assert.deepEqual(yield* send(), told(false, true, false), "browser access turned on later");
       assert.deepEqual(yield* send(), told(false, false, false));
 
       assert.deepEqual(

@@ -52,10 +52,7 @@ import type * as ProviderContinuationRequests from "@sparky/provider-core/server
 import * as ProviderEventLoggers from "@sparky/provider-core/server/ProviderEventLoggers";
 import { makeProviderFailure } from "@sparky/provider-core/server/failure";
 import type * as McpProviderSession from "@sparky/provider-core/server/mcpSession";
-import {
-  SPARKY_CODE_BROWSER_TOOL_INSTRUCTIONS,
-  SPARKY_CODE_DEVICE_TOOL_INSTRUCTIONS_WITH_TOOL_SEARCH,
-} from "@sparky/provider-core/server/orchestrationInstructions";
+import { SPARKY_CODE_BROWSER_TOOL_INSTRUCTIONS } from "@sparky/provider-core/server/orchestrationInstructions";
 import * as AdapterHarness from "@sparky/provider-testing/adapterHarness";
 import * as HostProcess from "@sparky/shared/HostProcess";
 import { formatClaudeResumeCompactionQuestion } from "@sparky/shared/claudeCompaction";
@@ -910,7 +907,6 @@ describe("ClaudeAdapter query policy, launch args, MCP config & redaction", () =
     assert.equal(systemPrompt.preset, "claude_code");
     assert.include(systemPrompt.append ?? "", "Use `delegate_task`");
     assert.include(systemPrompt.append ?? "", "call `sparky_background_wait`");
-    assert.notInclude(systemPrompt.append ?? "", "## Sparky devices");
 
     const logged = ClaudeAdapter.loggedClaudeQueryOptions(options);
     assert.equal(logged.hasMcpServers, true);
@@ -919,12 +915,11 @@ describe("ClaudeAdapter query policy, launch args, MCP config & redaction", () =
     assert.notInclude(encodeJsonString(logged), "secret-settings-key");
   });
 
-  it("gives native subagents browser and device blocks only with the corresponding access", async () => {
+  it("gives native subagents the browser block only with browser access", async () => {
     const NOT_INSTALLED_BROWSER_RULE =
       "A browser tool that project docs name but that is not installed is no reason to switch: use preview, and do not install it.";
     const subagentContext = (input: {
       readonly mcp: boolean;
-      readonly deviceToolsAvailable: boolean;
       readonly browserToolsAvailable?: boolean;
       readonly agentFeedback?: "off" | "on-request" | "auto";
     }) => {
@@ -933,13 +928,12 @@ describe("ClaudeAdapter query policy, launch args, MCP config & redaction", () =
           instanceId: ClaudeAdapter.CLAUDE_DEFAULT_INSTANCE_ID,
           model: "claude-opus-5-5",
         },
-        nativeThreadId: "native-thread-claude-devices",
+        nativeThreadId: "native-thread-claude-subagents",
         resume: false,
         cwd: "/workspace",
         ...(input.mcp
           ? { mcpServers: { "sparky": { type: "http" as const, url: "http://127.0.0.1/mcp" } } }
           : {}),
-        deviceToolsAvailable: input.deviceToolsAvailable,
         browserToolsAvailable: input.browserToolsAvailable ?? false,
         agentFeedback: input.agentFeedback ?? "off",
         environment: {},
@@ -952,7 +946,7 @@ describe("ClaudeAdapter query policy, launch args, MCP config & redaction", () =
                 hook_event_name: "SubagentStart",
                 agent_id: "agent-1",
                 agent_type: "general-purpose",
-                session_id: "native-thread-claude-devices",
+                session_id: "native-thread-claude-subagents",
                 transcript_path: "/transcript.jsonl",
                 cwd: "/workspace",
               },
@@ -963,44 +957,22 @@ describe("ClaudeAdapter query policy, launch args, MCP config & redaction", () =
         ),
       );
     };
-    assert.deepEqual(await subagentContext({ mcp: true, deviceToolsAvailable: true }), [
-      {
-        hookSpecificOutput: {
-          hookEventName: "SubagentStart",
-          additionalContext: SPARKY_CODE_DEVICE_TOOL_INSTRUCTIONS_WITH_TOOL_SEARCH,
-        },
-      },
-    ]);
-    for (const deviceToolsAvailable of [false, true]) {
-      assert.deepEqual(
-        await subagentContext({ mcp: true, deviceToolsAvailable, browserToolsAvailable: true }),
-        [
-          {
-            hookSpecificOutput: {
-              hookEventName: "SubagentStart",
-              additionalContext: [
-                `${SPARKY_CODE_BROWSER_TOOL_INSTRUCTIONS.trim()} ${NOT_INSTALLED_BROWSER_RULE}`,
-                ...(deviceToolsAvailable
-                  ? [SPARKY_CODE_DEVICE_TOOL_INSTRUCTIONS_WITH_TOOL_SEARCH]
-                  : []),
-              ].join("\n\n"),
-            },
-          },
-        ],
-      );
-    }
-    assert.deepEqual(await subagentContext({ mcp: true, deviceToolsAvailable: false }), []);
     assert.deepEqual(
-      await subagentContext({
-        mcp: false,
-        deviceToolsAvailable: true,
-        browserToolsAvailable: true,
-      }),
-      [],
+      await subagentContext({ mcp: true, browserToolsAvailable: true }),
+      [
+        {
+          hookSpecificOutput: {
+            hookEventName: "SubagentStart",
+            additionalContext: `${SPARKY_CODE_BROWSER_TOOL_INSTRUCTIONS.trim()} ${NOT_INSTALLED_BROWSER_RULE}`,
+          },
+        },
+      ],
     );
+    assert.deepEqual(await subagentContext({ mcp: true, browserToolsAvailable: false }), []);
+    assert.deepEqual(await subagentContext({ mcp: false, browserToolsAvailable: true }), []);
     assert.notInclude(
       encodeJsonString(
-        await subagentContext({ mcp: true, deviceToolsAvailable: true, agentFeedback: "auto" }),
+        await subagentContext({ mcp: true, browserToolsAvailable: true, agentFeedback: "auto" }),
       ),
       "sparky_feedback",
     );

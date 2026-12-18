@@ -1228,7 +1228,6 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
         const hasSparkyMcp = mcpSession !== undefined && !connection.external;
         const orchestrationSystemPrompt = sparkyOrchestrationSystemPrompt(
           hasSparkyMcp,
-          mcpSession?.capabilities?.has("device") === true,
           mcpSession?.capabilities?.has("preview") === true,
         );
         if (hasSparkyMcp) {

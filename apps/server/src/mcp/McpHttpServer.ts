@@ -1303,11 +1303,7 @@ const withToolAnalytics =
     return yield* registration.pipe(Effect.provideService(McpServer.McpServer, recordingServer));
   });
 
-const SCREENSHOT_TOOLS: ReadonlySet<string> = new Set([
-  "preview_snapshot",
-  "device_screenshot",
-  "html_preview",
-]);
+const SCREENSHOT_TOOLS: ReadonlySet<string> = new Set(["preview_snapshot", "html_preview"]);
 
 /** A screenshot tool's images and details, in the shape an MCP result takes on a tool item. */
 const isCallToolResult = Schema.is(McpSchema.CallToolResult);

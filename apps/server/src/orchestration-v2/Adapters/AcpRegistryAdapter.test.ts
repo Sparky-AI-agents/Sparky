@@ -1095,7 +1095,6 @@ describe("AcpRegistryAdapter", () => {
                     state: {
                       interactionMode: "default",
                       hasSparkyMcp: false,
-                      hasDeviceTools: false,
                       hasBrowserTools: false,
                     },
                   })

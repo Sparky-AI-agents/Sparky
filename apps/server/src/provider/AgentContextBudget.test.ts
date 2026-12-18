@@ -284,7 +284,7 @@ const codexAdditionalContext = () =>
   Object.values(
     buildCodexAdditionalContext(
       { model: "gpt-6.1-sol", modelName: "GPT-6.1 Sol", reasoningEffort: "high" },
-      { browser: true, device: false },
+      { browser: true },
     ),
   )
     .map((entry) => entry.value)
