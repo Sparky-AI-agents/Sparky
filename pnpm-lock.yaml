@@ -5612,8 +5612,8 @@ packages:
         optional: true
 
   '@pierre/words@file:apps/web/deps/pierre-words-0.2.2-sparky.8-5c62bf54.tgz':
-    resolution: {integrity: sha512-ALwIynSmWRgviA8hLzXXkLushrjA2JngbU4nnt6ZndpPmT7h+csHZN5JnrMuDrhIeRGd6XbZHixe9GgGNCSMJQ==, tarball: file:apps/web/deps/pierre-words-0.2.2-sparky.8-5c62bf54.tgz}
-    version: 0.2.2-t3.8
+    resolution: {integrity: sha512-QI+XAxjk/1OkwRNRByuMwnPZhrg3XbvP2WfvmMdDts9qBIPc1YTSSStXizImyF8QgzPbuoERGYeeLocErItK9A==, tarball: file:apps/web/deps/pierre-words-0.2.2-sparky.8-5c62bf54.tgz}
+    version: 0.2.2-sparky.8
     peerDependencies:
       '@pierre/highlights': '>=0.5.1'
       react: ^18.3.1 || ^19.0.0
