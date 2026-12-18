@@ -40,8 +40,8 @@ export interface XtermTerminalSurfaceOptions {
   readonly onData: (data: string) => void;
   /** Input bytes that are not UTF-8, one UTF-16 code unit per byte. */
   readonly onBinary: (data: string) => void;
-  /** Kept for callers; xterm.js sends its own replies through onData. */
-  readonly onReply?: (data: string) => void;
+  /** The terminal's own answers to PTY queries; xterm.js also sends them through onData. */
+  readonly onReply: (data: string) => void;
   readonly onResize: (cols: number, rows: number) => void;
   readonly onSelectionChange: () => void;
   /** Return true to let the terminal handle the key, false when the app has consumed it. */
@@ -86,33 +86,40 @@ function hexColor(color: TerminalColor): string {
   return `#${channel(color.r)}${channel(color.g)}${channel(color.b)}`;
 }
 
+const ANSI_COLOR_NAMES = [
+  "black",
+  "red",
+  "green",
+  "yellow",
+  "blue",
+  "magenta",
+  "cyan",
+  "white",
+  "brightBlack",
+  "brightRed",
+  "brightGreen",
+  "brightYellow",
+  "brightBlue",
+  "brightMagenta",
+  "brightCyan",
+  "brightWhite",
+] as const;
+
 function toXtermTheme(theme: TerminalTheme): ITheme {
   const palette = theme.palette ?? [];
-  const at = (index: number) => {
+  const ansi: Partial<Record<(typeof ANSI_COLOR_NAMES)[number], string>> = {};
+  ANSI_COLOR_NAMES.forEach((name, index) => {
     const color = palette[index];
-    return color === undefined ? undefined : hexColor(color);
-  };
+    if (color !== undefined) ansi[name] = hexColor(color);
+  });
   return {
     foreground: hexColor(theme.foreground),
     background: hexColor(theme.background),
     cursor: hexColor(theme.cursor),
-    selectionBackground: theme.selectionBackground,
-    black: at(0),
-    red: at(1),
-    green: at(2),
-    yellow: at(3),
-    blue: at(4),
-    magenta: at(5),
-    cyan: at(6),
-    white: at(7),
-    brightBlack: at(8),
-    brightRed: at(9),
-    brightGreen: at(10),
-    brightYellow: at(11),
-    brightBlue: at(12),
-    brightMagenta: at(13),
-    brightCyan: at(14),
-    brightWhite: at(15),
+    ...(theme.selectionBackground === undefined
+      ? {}
+      : { selectionBackground: theme.selectionBackground }),
+    ...ansi,
   };
 }
 
@@ -260,8 +267,23 @@ export class XtermTerminalSurface {
     this.fit();
   }
 
+  /** The hidden textarea that receives keyboard input and IME composition. */
+  get input(): HTMLTextAreaElement {
+    return this.term.textarea as HTMLTextAreaElement;
+  }
+
   focus(): void {
     this.term.focus();
+  }
+
+  /** Pastes what `read` returns, unless `isCurrent` says a newer paste request has superseded it. */
+  async pasteFromClipboard(
+    read: () => Promise<string>,
+    isCurrent: () => boolean = () => true,
+  ): Promise<void> {
+    const text = await read();
+    if (!isCurrent() || text.length === 0) return;
+    this.term.paste(text);
   }
 
   hasSelection(): boolean {
@@ -278,6 +300,13 @@ export class XtermTerminalSurface {
 
   getSelectionPosition(): TerminalSelectionPosition | null {
     return this.term.getSelectionPosition() ?? null;
+  }
+
+  /** Rows spanned by the current selection, 1 for a single row. */
+  getSelectionRows(): number {
+    const position = this.term.getSelectionPosition();
+    if (position === undefined) return 0;
+    return position.end.y - position.start.y + 1;
   }
 
   selectAll(): void {
