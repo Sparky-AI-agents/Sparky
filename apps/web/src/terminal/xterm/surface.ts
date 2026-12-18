@@ -163,6 +163,7 @@ export class XtermTerminalSurface {
       }),
     );
     this.term.attachCustomKeyEventHandler((event) => this.options.beforeKey(event));
+    this.term.textarea?.classList.add("sparky-terminal-input");
     const onContextMenu = (event: MouseEvent) => this.options.onContextMenu?.(event);
     mount.addEventListener("contextmenu", onContextMenu);
     this.disposables.push({ dispose: () => mount.removeEventListener("contextmenu", onContextMenu) });

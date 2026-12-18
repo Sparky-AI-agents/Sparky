@@ -138,16 +138,6 @@
         "web"
       ],
       "license": "MIT",
-      "name": "libghostty-vt",
-      "noticeFile": "native/libghostty-vt/LICENSE",
-      "sourceUrl": "https://github.com/ghostty-org/ghostty"
-    },
-    {
-      "bundles": [
-        "assets",
-        "web"
-      ],
-      "license": "MIT",
       "name": "Symbols Nerd Font Mono",
       "noticeFile": "apps/web/src/terminal/fonts/LICENSE.symbols-nerd-font",
       "sourceUrl": "https://github.com/ryanoasis/nerd-fonts"
