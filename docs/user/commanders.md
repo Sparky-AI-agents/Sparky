@@ -1,0 +1,44 @@
+# Commanders
+
+A Commander is a named persona with a picture. You can start a thread as one, and the lead Commander can hand work to helpers that wear their own pictures.
+
+## Start a thread as a Commander
+
+- **In a new thread's composer**, open the **Commander** picker beside the model picker and pick one. Choose **No Commander** to start a plain thread again.
+- **From the command palette**, run **New thread as** and the Commander's name.
+
+The thread keeps the Commander you picked, and its picture shows in the sidebar and the thread header. The thread keeps its own copy of the Commander, so editing or deleting the Commander later does not change that thread.
+
+## The built-in Commanders
+
+Sparky ships sixteen Commanders. The **Commander** is the lead. The other fifteen are helpers: Planner, Architect, UI Designer, Programmer, Debugger, Code Reviewer, QA Tester, Security Engineer, Database Engineer, DevOps Engineer, Mobile Developer, Data Analyst, Technical Writer, Support Agent and Researcher.
+
+You can start a thread as any of them.
+
+## What the lead does
+
+The lead Commander plans the work and delegates it. It splits a request into tasks and hands each one to a helper with `delegate_task`, naming the Commander that fits. Each helper runs as its own thread with that Commander's picture. The lead checks what comes back against your goal and tells you the outcome.
+
+The lead is read-only: it does not edit files or run commands itself, so the helpers do the building.
+
+## Your own Commanders
+
+Open **Settings → Commanders** to see the built-ins and your own.
+
+- **Scope.** With **All projects** selected, you edit the environment's list, which every project on that environment sees. With a project selected, you edit that project's list.
+- **Overriding.** A Commander with the same id as another replaces it in that scope. A project's Commander with the same id as one in the environment list replaces it for that project. Overriding a built-in works the same way, and **Reset** puts the built-in back.
+- **Create and edit.** Give each Commander a name, a one-line role, one of the sixteen pictures and its instructions. Read-only is on for any Commander that should plan and delegate without editing.
+- **Delete.** Deleting a Commander removes it from the list. Threads that already wear it keep their copy.
+
+## Read-only
+
+A read-only Commander is not allowed to change files or run commands itself.
+
+- **Claude:** Sparky denies the editing and shell tools, so the Commander cannot change files or run commands even if asked.
+- **Other providers:** Sparky only tells the agent to stay read-only. The agent follows that instruction, but Sparky does not block its tools.
+- **Pi and Antigravity:** Sparky sends neither the persona nor the read-only instruction, so these threads are not restricted.
+
+## Related
+
+- [Subagents and delegation](./subagents.md)
+- [Permission modes](./permission-modes.md)

@@ -4,10 +4,12 @@ Sparky supports running parallel agents—either spawned natively by a provider 
 
 ## Two kinds of subagents
 
-| Type                         | How it starts                                                                                                                                                        | Interactive?                                | Where approvals go                                       |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | -------------------------------------------------------- |
-| **Sparky-delegated subagent**    | Agent calls `delegate_task` (supports choosing another provider/model, or an isolated git worktree) | Yes—has its own composer                    | In the child thread (and surfaced via parent)            |
-| **Provider-native subagent** | Spawned internally by Claude, Codex, Grok Build, Antigravity, fx, or Pi                                                                                              | Read-only—message the parent thread instead | Bubbles up to the parent thread with the subagent's name |
+| Type                          | How it starts                                                                                       | Interactive?                                | Where approvals go                                       |
+| ----------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------- | -------------------------------------------------------- |
+| **Sparky-delegated subagent** | Agent calls `delegate_task` (supports choosing another provider/model, or an isolated git worktree) | Yes—has its own composer                    | In the child thread (and surfaced via parent)            |
+| **Provider-native subagent**  | Spawned internally by Claude, Codex, Grok Build, Antigravity, fx, or Pi                             | Read-only—message the parent thread instead | Bubbles up to the parent thread with the subagent's name |
+
+> Tip: A Commander is a named persona a thread can start as, and the lead Commander delegates to helpers that wear their own pictures. See [Commanders](./commanders.md).
 
 > Tip: Type `@` and part of a model name (such as `@opus` or `@opus:opencode`) in your prompt to tell the agent which model to delegate to without changing the current thread's model.
 
