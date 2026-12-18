@@ -29,7 +29,7 @@ pnpm run dist:desktop:linux
 
 The artifact builder compiles the native agent from its locked Rust workspace and stages it with the desktop app. This branch does not publish a release, and it does not add mobile, pairing or remote-computer features.
 
-[Source control](./docs/user/source-control.md) · [Permission modes](./docs/user/permission-modes.md) · [Documentation](./docs/README.md)
+[Build and test evidence](./docs/user/sparky-agent-verification.md) · [Source control](./docs/user/source-control.md) · [Permission modes](./docs/user/permission-modes.md) · [Documentation](./docs/README.md)
 
 ## Credits and licensing
 

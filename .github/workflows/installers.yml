@@ -5,9 +5,19 @@ name: Installers
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
+    inputs:
+      target:
+        description: "Windows-only preview (default), or explicitly request the original multi-platform matrix"
+        type: choice
+        required: true
+        default: windows-x64
+        options:
+          - windows-x64
+          - all-platforms
+      expected_sha:
+        description: "Exact 40-character commit reviewed for this Windows-only build"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -18,6 +28,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'all-platforms' && github.sha == inputs.expected_sha
     name: Build ${{ matrix.name }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
@@ -72,3 +83,64 @@ jobs:
           path: ${{ matrix.files }}
           if-no-files-found: error
           retention-days: 14
+
+  windows-preview:
+    name: Private Windows x64 installer
+    # A mismatched SHA launches no runner. No main push or tag triggers packaging.
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'windows-x64' && github.sha == inputs.expected_sha
+    runs-on: windows-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      DO_NOT_TRACK: "1"
+      SPARKY_OTEL_SDK_DISABLED: "true"
+    steps:
+      - name: Check out the reviewed revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Set up Vite+ and locked dependencies
+        uses: ./.github/actions/setup-ci-deps
+      - name: Build Windows x64 NSIS installer
+        run: vp run dist:desktop:win:x64
+      - name: Verify installer and bundled x64 native agent
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $installers = @(Get-ChildItem 'release/*.exe' -File)
+          if ($installers.Count -ne 1) { throw "Expected exactly one NSIS installer" }
+          $installer = $installers[0]
+          $work = Join-Path $env:RUNNER_TEMP 'sparky-installer-audit'
+          New-Item $work -ItemType Directory -Force | Out-Null
+          & 7z x $installer.FullName "-o$work" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "Could not extract NSIS installer" }
+          $payload = @(Get-ChildItem $work -Filter 'app-64.7z' -Recurse -File)
+          if ($payload.Count -ne 1) { throw "Windows x64 application archive is absent" }
+          $app = Join-Path $work 'app'
+          & 7z x $payload[0].FullName "-o$app" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "Invalid application archive" }
+          $exe = Join-Path $app 'resources/sparky-agent/sparky-agent.exe'
+          foreach ($name in @('resources/app.asar','resources/sparky-agent/provider.mjs','resources/sparky-agent/sparky-agent.exe')) {
+            if (!(Test-Path -LiteralPath (Join-Path $app $name) -PathType Leaf)) { throw "Missing $name" }
+          }
+          $bytes = [IO.File]::ReadAllBytes($exe)
+          if ($bytes.Length -lt 256 -or [BitConverter]::ToUInt16($bytes,0) -ne 0x5a4d) { throw "Native agent is not an EXE" }
+          $pe = [BitConverter]::ToInt32($bytes,0x3c)
+          if ($pe -lt 0 -or $pe + 6 -gt $bytes.Length -or [BitConverter]::ToUInt32($bytes,$pe) -ne 0x4550 -or [BitConverter]::ToUInt16($bytes,$pe+4) -ne 0x8664) { throw "Native agent is not x86-64 PE" }
+          $digest = (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$digest  $($installer.Name)" | Set-Content -Encoding ascii 'release/SHA256SUMS.txt'
+          "Private build from $env:GITHUB_SHA; installer $($installer.Name), $($installer.Length) bytes; x64 native agent verified." >> $env:GITHUB_STEP_SUMMARY
+      - name: Upload private installer artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sparky-windows-x64-${{ github.sha }}
+          path: |
+            release/*.exe
+            release/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
