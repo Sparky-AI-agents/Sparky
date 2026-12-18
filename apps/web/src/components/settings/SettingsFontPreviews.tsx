@@ -16,7 +16,7 @@ import { DEFAULT_COMPOSER_PLACEHOLDER } from "../../composerPlaceholder";
 import { useDiffThemeName, type DiffThemeName } from "../../lib/diffRendering";
 import { PREFERRED_HIGHLIGHTER } from "../../lib/syntaxHighlighting";
 import { hasCommandForKeyDown } from "~/shortcuts/dispatcher";
-import { GhosttyTerminalSurface } from "~/terminal/ghostty/surface";
+import { XtermTerminalSurface } from "~/terminal/xterm/surface";
 import { Skeleton } from "../ui/skeleton";
 
 const PREVIEW_SKILLS: ReadonlyArray<ServerProviderSkill> = [
@@ -25,7 +25,7 @@ const PREVIEW_SKILLS: ReadonlyArray<ServerProviderSkill> = [
 
 const PROMPT_PREVIEW_TEXT =
   "Use $frontend-design to fix the flaky test in " +
-  "[surface.test.ts](apps/web/src/terminal/ghostty/surface.test.ts) and align the header with " +
+  "the xterm surface tests and align the header with " +
   "[SettingsPanels.tsx](apps/web/src/components/settings/SettingsPanels.tsx) before shipping.";
 
 function noop() {}
@@ -159,11 +159,11 @@ function previewTerminalFont(family: string, size: number): { family?: string; s
 export function TerminalFontPreview({ family, size }: { family: string; size: number }) {
   const gt = useGT();
   const mountRef = useRef<HTMLDivElement>(null);
-  const [surface, setSurface] = useState<GhosttyTerminalSurface | null>(null);
+  const [surface, setSurface] = useState<XtermTerminalSurface | null>(null);
   const [initialFont] = useState(() => previewTerminalFont(family, size));
 
   // The box grows with the font so the whole transcript shows without scrolling.
-  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- applies the font to the Ghostty preview surface and resizes its DOM box to fit the rows
+  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- applies the font to the Xterm preview surface and resizes its DOM box to fit the rows
   useEffect(() => {
     if (!surface) return;
     void surface.setFont(previewTerminalFont(family, size)).then(() => {
@@ -177,7 +177,7 @@ export function TerminalFontPreview({ family, size }: { family: string; size: nu
   }, [surface, family, size]);
 
   // Palette changes may preserve light/dark mode; re-read terminal tokens for every theme change.
-  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- pushes theme tokens read from the DOM's computed styles into the Ghostty preview surface
+  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- pushes theme tokens read from the DOM's computed styles into the Xterm preview surface
   useEffect(() => {
     const mount = mountRef.current;
     if (!mount || !surface) return;
@@ -190,7 +190,7 @@ export function TerminalFontPreview({ family, size }: { family: string; size: nu
   const mountSurface = (mount: HTMLDivElement) => {
     mountRef.current = mount;
     let cancelled = false;
-    let created: GhosttyTerminalSurface | null = null;
+    let created: XtermTerminalSurface | null = null;
     let lineLength = 0;
 
     const echo = (data: string) => {
@@ -216,7 +216,7 @@ export function TerminalFontPreview({ family, size }: { family: string; size: nu
       lineLength += printable.length;
     };
 
-    void GhosttyTerminalSurface.create(mount, {
+    void XtermTerminalSurface.create(mount, {
       theme: terminalThemeFromApp(mount),
       font: initialFont,
       onData: echo,

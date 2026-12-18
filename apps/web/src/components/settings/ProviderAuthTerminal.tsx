@@ -1,7 +1,7 @@
 import type { ProviderAuthResponse } from "@sparky/contracts";
 import { useGT } from "gt-react";
 import { useEffect, useRef, useState } from "react";
-import { GhosttyTerminalSurface } from "../../terminal/ghostty/surface";
+import { XtermTerminalSurface } from "../../terminal/xterm/surface";
 import { ensureLocalApi } from "../../localApi";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { terminalThemeFromApp } from "../ThreadTerminalDrawer";
@@ -16,13 +16,13 @@ export default function ProviderAuthTerminal({
   readonly onResponse: (response: Extract<ProviderAuthResponse, { type: "terminal" }>) => void;
 }) {
   const gt = useGT();
-  const [surface, setSurface] = useState<GhosttyTerminalSurface | null>(null);
+  const [surface, setSurface] = useState<XtermTerminalSurface | null>(null);
   const written = useRef(0);
   const [error, setError] = useState<string | null>(null);
   // The surface captures its callbacks once at creation.
   const respond = useStableCallback(onResponse);
   const offset = outputOffset ?? output.length;
-  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- writes new auth output into the imperative Ghostty terminal surface
+  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- writes new auth output into the imperative Xterm terminal surface
   useEffect(() => {
     if (!surface) return;
     const delta = offset - written.current;
@@ -32,8 +32,8 @@ export default function ProviderAuthTerminal({
   }, [surface, output, offset]);
   const mountSurface = (element: HTMLDivElement) => {
     let disposed = false;
-    let created: GhosttyTerminalSurface | null = null;
-    void GhosttyTerminalSurface.create(element, {
+    let created: XtermTerminalSurface | null = null;
+    void XtermTerminalSurface.create(element, {
       theme: terminalThemeFromApp(element),
       font: { size: 13 },
       onData: (data) => respond({ type: "terminal", data }),

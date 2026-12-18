@@ -58,13 +58,13 @@ import { readTextFromClipboard, writeTextToClipboard } from "~/hooks/useCopyToCl
 import { cn } from "~/lib/utils";
 import { type TerminalContextSelection } from "~/lib/terminalContext";
 import {
-  GhosttyTerminalSurface,
-  type GhosttyTerminalSurfaceOptions,
+  XtermTerminalSurface,
+  type XtermTerminalSurfaceOptions,
   type TerminalFindMatch,
-} from "~/terminal/ghostty/surface";
+} from "~/terminal/xterm/surface";
 import { formatThreadFindCount } from "./chat/threadFind";
 import { FindBar } from "./FindBar";
-import { type GhosttyColor, type GhosttyTheme } from "~/terminal/ghostty/core";
+import { type TerminalColor, type TerminalTheme } from "~/terminal/xterm/surface";
 import { useOpenInPreferredEditor } from "../editorPreferences";
 import { isTerminalUrl, resolveTerminalLinkTarget } from "../terminal-links";
 import {
@@ -166,14 +166,14 @@ function readDrawerLayout(column: HTMLElement | null): Omit<DrawerLayout, "compo
 }
 
 function writeSystemMessage(
-  terminal: Pick<GhosttyTerminalSurface, "write">,
+  terminal: Pick<XtermTerminalSurface, "write">,
   message: string,
 ): void {
   terminal.write(`\r\n[terminal] ${message}\r\n`);
 }
 
 export function writeTerminalOutputUpdate(
-  terminal: Pick<GhosttyTerminalSurface, "resetAndWrite" | "write">,
+  terminal: Pick<XtermTerminalSurface, "resetAndWrite" | "write">,
   update: TerminalOutputUpdate,
 ): void {
   if (update.type === "reset") {
@@ -185,7 +185,7 @@ export function writeTerminalOutputUpdate(
 
 // Full-screen apps such as vim read their own modified arrows; shell motions would break them.
 export function terminalPromptNavigationData(
-  terminal: Pick<GhosttyTerminalSurface, "isAlternateScreen">,
+  terminal: Pick<XtermTerminalSurface, "isAlternateScreen">,
   event: KeyboardEvent,
   platform?: string,
 ): string | null {
@@ -197,7 +197,7 @@ const MAX_COMPARED_SELECTION_CELLS = 3_000;
 
 export function synchronizeTerminalOutput(
   terminal: Pick<
-    GhosttyTerminalSurface,
+    XtermTerminalSurface,
     "resetAndWrite" | "write" | "getSelection" | "getSelectionCellCount" | "clearSelection"
   >,
   session: Pick<TerminalSessionState, "output" | "version">,
@@ -240,7 +240,7 @@ export function synchronizeTerminalSession(
   return nextCursor;
 }
 
-function parseTerminalColor(value: string, fallback: GhosttyColor): GhosttyColor {
+function parseTerminalColor(value: string, fallback: TerminalColor): TerminalColor {
   if (typeof document === "undefined") return fallback;
 
   const canvas = document.createElement("canvas");
@@ -262,7 +262,7 @@ function parseTerminalColor(value: string, fallback: GhosttyColor): GhosttyColor
   };
 }
 
-function hexToGhosttyColor(hex: string): GhosttyColor {
+function hexToTerminalColor(hex: string): TerminalColor {
   const value = Number.parseInt(hex.slice(1), 16);
   return { r: (value >> 16) & 255, g: (value >> 8) & 255, b: value & 255 };
 }
@@ -285,7 +285,7 @@ const TERMINAL_PALETTES = {
     "#bc05bc",
     "#0598bc",
     "#a5a5a5",
-  ].map(hexToGhosttyColor),
+  ].map(hexToTerminalColor),
   dark: [
     "#000000",
     "#cd3131",
@@ -303,14 +303,14 @@ const TERMINAL_PALETTES = {
     "#d670d6",
     "#29b8db",
     "#e5e5e5",
-  ].map(hexToGhosttyColor),
+  ].map(hexToTerminalColor),
 };
 
 // Read visibility when WASM finishes loading, not when setup starts.
 function withLiveVisibility(
   visibleRef: { readonly current: boolean },
-  options: Omit<GhosttyTerminalSurfaceOptions, "visible">,
-): GhosttyTerminalSurfaceOptions {
+  options: Omit<XtermTerminalSurfaceOptions, "visible">,
+): XtermTerminalSurfaceOptions {
   return {
     ...options,
     get visible() {
@@ -350,7 +350,7 @@ function terminalFontOptions(family: string, size: number): { family?: string; s
   return trimmed.length > 0 ? { family: trimmed, size } : { size };
 }
 
-export function terminalThemeFromApp(mountElement?: HTMLElement | null): GhosttyTheme {
+export function terminalThemeFromApp(mountElement?: HTMLElement | null): TerminalTheme {
   const drawerSurface =
     mountElement?.closest("[data-thread-terminal-drawer]") ??
     document.querySelector("[data-thread-terminal-drawer]") ??
@@ -559,7 +559,7 @@ function TerminalSessionViewport({
   const readMessages = useEffectEvent(() => m);
   const containerRef = useRef<HTMLDivElement>(null);
   const autoFocusedRef = useRef(false);
-  const terminalRef = useRef<GhosttyTerminalSurface | null>(null);
+  const terminalRef = useRef<XtermTerminalSurface | null>(null);
   const visibleRef = useRef(visible);
   const environmentId = threadRef.environmentId;
   const canOperateTerminal = useEnvironmentScope(environmentId, AuthTerminalOperateScope);
@@ -719,7 +719,7 @@ function TerminalSessionViewport({
   // Null until a surface sees its first session, so one already closed while loading still closes.
   const synchronizedStatusRef = useRef<TerminalSessionState["status"] | null>(null);
   const synchronizeTerminalStatus = useEffectEvent(
-    (terminal: GhosttyTerminalSurface, status: TerminalSessionState["status"], version: number) => {
+    (terminal: XtermTerminalSurface, status: TerminalSessionState["status"], version: number) => {
       const synchronized = synchronizedStatusRef.current;
       if (version > 0 && status === "running") {
         hasHandledExitRef.current = false;
@@ -774,7 +774,7 @@ function TerminalSessionViewport({
     if (visible) consumePendingTerminalFocus(threadRef, terminalId);
   }, [terminalId, threadRef, visible]);
 
-  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- applies font family and size changes to the live Ghostty terminal surface
+  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- applies font family and size changes to the live Xterm terminal surface
   useEffect(() => {
     const current = terminalFontRef.current;
     if (current.family === terminalFontFamily && current.size === terminalFontSize) return;
@@ -782,7 +782,7 @@ function TerminalSessionViewport({
     void terminalRef.current?.setFont(terminalFontOptions(terminalFontFamily, terminalFontSize));
   }, [terminalFontFamily, terminalFontSize]);
 
-  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- creates the Ghostty terminal in the mount node and subscribes it to the terminal session
+  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- creates the Xterm terminal in the mount node and subscribes it to the terminal session
   useEffect(() => {
     const mount = containerRef.current;
     if (!mount) return;
@@ -790,7 +790,7 @@ function TerminalSessionViewport({
     const localApi = readLocalApi();
     let cancelled = false;
     let teardown: (() => void) | null = null;
-    let setupTerminal: GhosttyTerminalSurface | null = null;
+    let setupTerminal: XtermTerminalSurface | null = null;
     let setupCleanups: Array<() => void> = [];
 
     const setup = async (): Promise<(() => void) | null> => {
@@ -817,7 +817,7 @@ function TerminalSessionViewport({
           if (terminalRef.current) void showTerminalContextMenu(event);
         },
       });
-      const terminal = await GhosttyTerminalSurface.create(mount, terminalOptions);
+      const terminal = await XtermTerminalSurface.create(mount, terminalOptions);
       if (cancelled) {
         terminal.dispose();
         return null;
@@ -1349,7 +1349,7 @@ function TerminalSessionViewport({
         if (cancelled) return;
         const message =
           thrownErrorMessage(error, readMessages()) ??
-          readMessages()(msg("Unable to initialize libghostty-vt"));
+          readMessages()(msg("Unable to initialize terminal"));
         mount.textContent = readMessages()(
           msg`${{ message }}. Close and reopen the terminal to retry.`,
         );

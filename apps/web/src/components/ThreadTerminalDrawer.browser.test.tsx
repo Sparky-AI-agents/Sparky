@@ -14,7 +14,7 @@ import {
 import { Cause } from "effect";
 import { compileResolvedKeybindingsConfig, DEFAULT_KEYBINDINGS } from "@sparky/shared/keybindings";
 import { Atom, AsyncResult } from "effect/reactivity";
-import type { GhosttyTerminalSurfaceOptions } from "~/terminal/ghostty/surface";
+import type { XtermTerminalSurfaceOptions } from "~/terminal/xterm/surface";
 import { AppAtomRegistryProvider, appAtomRegistry } from "../rpc/atomRegistry";
 import { useRightPanelStore } from "../rightPanelStore";
 import { useTerminalUiStateStore } from "../terminalUiStateStore";
@@ -68,7 +68,7 @@ const fixture = vi.hoisted(() => ({
       readonly error?: string;
     },
   ) => {},
-  surfaceOptions: [] as GhosttyTerminalSurfaceOptions[],
+  surfaceOptions: [] as XtermTerminalSurfaceOptions[],
   surfaceMounts: [] as HTMLElement[],
   reportedSize: null as { cols: number; rows: number } | null,
   resizeCommand: {},
@@ -89,7 +89,7 @@ const fixture = vi.hoisted(() => ({
 }));
 
 // Every other surface method is a no-op; `then` stays undefined so awaiting the surface resolves to it.
-const createFakeSurface = (options: GhosttyTerminalSurfaceOptions): object =>
+const createFakeSurface = (options: XtermTerminalSurfaceOptions): object =>
   new Proxy(
     {
       input: document.createElement("textarea"),
@@ -111,9 +111,9 @@ const createFakeSurface = (options: GhosttyTerminalSurfaceOptions): object =>
         key === "then" ? undefined : key in target ? Reflect.get(target, key) : () => undefined,
     },
   );
-vi.mock("~/terminal/ghostty/surface", () => ({
-  GhosttyTerminalSurface: {
-    create: (mount: HTMLElement, options: GhosttyTerminalSurfaceOptions) =>
+vi.mock("~/terminal/xterm/surface", () => ({
+  XtermTerminalSurface: {
+    create: (mount: HTMLElement, options: XtermTerminalSurfaceOptions) =>
       new Promise((resolve) => {
         fixture.surfaceOptions.push(options);
         fixture.surfaceMounts.push(mount);
@@ -700,7 +700,7 @@ it("keeps writable terminals attached while hidden so terminal replies and chunk
   expect(fixture.writeFramings).toEqual([{ plainWrite: "start" }, { plainWrite: "end" }, {}]);
   expect(fixture.messages).toEqual(["\x1b[6n"]);
 
-  // Showing again keeps the same surface and incremental snapshots still append without resetting Ghostty.
+  // Showing again keeps the same surface and incremental snapshots still append without resetting Xterm.
   await screen.rerender(<Drawer threadRef={threadRef} visible onCloseTerminal={() => {}} />);
   await act(async () => {
     fixture.sessionEvent(threadRef, "snapshot", 123, {

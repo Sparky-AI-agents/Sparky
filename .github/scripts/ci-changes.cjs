@@ -25,7 +25,6 @@ const EXTRA_OWNERS = [
   [/^apps\/desktop\/gnome-extension\//, ["@sparky/scripts"]],
   [/^native\/browser-secret\//, ["@sparky/desktop"]],
   [/^native\/kde-snap-shot\//, ["@sparky/desktop"]],
-  [/^native\/libghostty-vt\//, ["@sparky/web"]],
 ];
 const RUST = /^native\/(resource-monitor|kde-snap-shot|hyprland-snap-shot)\//;
 
