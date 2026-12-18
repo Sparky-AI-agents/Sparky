@@ -374,8 +374,6 @@
   "apps/web/src/state/terminalSessions.test.ts",
   "apps/web/src/state/use-orchestration-command.test.ts",
   "apps/web/src/state/vcs.test.ts",
-  "apps/web/src/terminal/ghostty/core.test.ts",
-  "apps/web/src/terminal/ghostty/surface.test.ts",
   "apps/web/src/themeBackground.test.ts",
   "apps/web/src/versionSkew.test.ts",
   "apps/web/src/worktreeLayoutApproval.test.ts",
