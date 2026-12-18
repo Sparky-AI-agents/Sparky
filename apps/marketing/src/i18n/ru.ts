@@ -1,0 +1,95 @@
+import type { Messages } from "./en";
+
+export const ru: Messages = {
+  layout: {
+    defaultTitle: "Sparky",
+    defaultDescription: "Sparky. Открытый пульт управления ИИ-агентами для программирования.",
+    socialImageAlt:
+      "Sparky: открытый пульт управления ИИ-агентами для программирования. Claude Code, Codex, OpenCode, Grok Build, Muse Code и Antigravity.",
+    homeLabel: "Главная страница Sparky",
+    docs: "Документация",
+    webApp: "Веб-версия",
+    download: "Скачать",
+    starsLabel: "Поставить звезду Sparky на GitHub, звёзд: {stars}",
+    githubStars: "{stars} звёзд на GitHub",
+    language: "Язык",
+    mitLicensed: "Лицензия MIT",
+    terms: "Условия",
+    privacy: "Конфиденциальность",
+    security: "Безопасность",
+  },
+  home: {
+    title: "Sparky | Открытый пульт управления ИИ-агентами для программирования",
+    description: "Sparky. Открытый пульт управления ИИ-агентами для программирования.",
+    heroTitle: ["Открытый пульт", "управления", "ИИ-агентами для кода."],
+    heroSub:
+      "Управляйте Claude Code, Codex, Antigravity, OpenCode, Grok Build и Muse Code из одного окна. Пользуйтесь своей подпиской. Форкайте всё целиком.",
+    downloadForMac: "Скачать для macOS",
+    downloadForWindows: "Скачать для Windows",
+    downloadForLinux: "Скачать для Linux",
+    sourceLink: "Украдите наш код (легально)",
+    screenshotAlt: "Sparky запускает субагентов Claude, Codex, Muse и Gemini в одном треде",
+    endorsementsTitle: "Более {users} разработчиков не против",
+    endorsementsSub: "Некоторые даже написали об этом в X.",
+    endorsementsLabel: "Отзывы разработчиков",
+    readPost: "Читать пост {handle} в X",
+    harnessTitle: "Со своей подпиской",
+    harnessBody:
+      "Sparky не перепродаёт токены. Подключайте Claude Code, Codex, Antigravity, OpenCode, Grok Build или Muse Code с учётными данными, которые у вас уже есть. Мы управляем агентами, тариф остаётся вашим.",
+    googleSignIn: "Вход через Google",
+    harnessPoints: [
+      "Никакой перепродажи ключей. Никаких лимитов.",
+      "Меняйте модель прямо посреди треда.",
+      "Новые агенты каждую неделю.",
+    ],
+    gitVisualLabel:
+      "Схема работы с Git в Sparky: просмотр диффа, коммит и пуш изменений, создание пул-реквеста.",
+    prReady: "Готово",
+    prCommits: "3 коммита",
+    viewDiff: "Открыть дифф",
+    openPullRequest: "Создать пул-реквест",
+    commitPush: "Коммит и пуш",
+    gitTitle: "Одна кнопка для коммита, пуша и PR.",
+    gitBody:
+      "Каждый тред агента работает в своей ветке. Когда всё готово, одна кнопка открывает PR на GitHub со сгенерированным заголовком, описанием и списком изменений. Никаких плясок с терминалом.",
+    gitPoints: [
+      "Автоматические заголовки и описания PR",
+      "Просмотр диффа перед пушем",
+      "Черновые PR, стеки PR, правки PR",
+      "Работает с вашей текущей авторизацией GitHub",
+    ],
+    openTitle: "Что-то не нравится? Форкните.",
+    openPoints: [
+      { lead: "Измените интерфейс.", rest: "Перерисуйте каждый экран на свой вкус." },
+      { lead: "Добавьте агента.", rest: "Подключите свои инструменты, модели и сценарии." },
+      { lead: "Выпустите свою сборку.", rest: "Хостите сами или распространяйте как свою." },
+    ],
+    stars: "{stars} звёзд",
+    forkOnGithub: "Форкнуть на GitHub",
+    browseSource: "Исходный код",
+    ctaTitle: "Ваши агенты заслуживают лучшего, чем терминал.",
+    ctaSub:
+      "Sparky бесплатный, открытый и быстрый. Установите его, подключите провайдера, которому уже платите, и агенты сразу возьмутся за дело.",
+    otherPlatforms: "Другие платформы",
+  },
+  download: {
+    title: "Скачать Sparky для macOS, Windows и Linux | Sparky",
+    description:
+      "Скачайте официальное десктопное приложение Sparky для macOS, Windows или Linux. Единственный официальный сайт для загрузки: sparky.invalid.",
+    breadcrumb: "Скачать",
+    heading: "Скачать Sparky",
+    channelLabel: "Канал релизов",
+    stable: "Стабильный",
+    nightly: "Nightly",
+    intelNote: "Mac на Intel? {link}.",
+    intelLink: "Скачайте сборку x64",
+    linuxNote:
+      "Для обновления из приложения установите пакет .deb или запускайте файл AppImage напрямую. Распакованные копии не могут обновляться самостоятельно.",
+    terminal: "Терминал",
+    tryOnce: "Или попробуйте без установки:",
+    allBuilds: "Все сборки на {link}",
+    releasesPage: "странице релизов GitHub",
+    builtAgo: "Собрано {age}",
+    releasesFallback: "Релизы",
+  },
+};

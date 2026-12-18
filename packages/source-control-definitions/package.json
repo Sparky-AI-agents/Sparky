@@ -1,0 +1,22 @@
+{
+  "name": "@sparky/source-control-definitions",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./registry": {
+      "types": "./src/registry.ts",
+      "import": "./src/registry.ts"
+    }
+  },
+  "dependencies": {
+    "@sparky/source-control-azure-devops": "workspace:*",
+    "@sparky/source-control-bitbucket": "workspace:*",
+    "@sparky/source-control-core": "workspace:*",
+    "@sparky/source-control-cursor-origin": "workspace:*",
+    "@sparky/source-control-forgejo": "workspace:*",
+    "@sparky/source-control-gitcafe": "workspace:*",
+    "@sparky/source-control-github": "workspace:*",
+    "@sparky/source-control-gitlab": "workspace:*",
+    "@sparky/source-control-tanstack-source": "workspace:*"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "ARK85ZXQ4Z.com.sparky.app",
+          "ARK85ZXQ4Z.com.sparky.app.preview",
+          "ARK85ZXQ4Z.com.sparky.app.dev"
+        ],
+        "components": [{ "/": "/threads/*" }]
+      }
+    ]
+  }
+}

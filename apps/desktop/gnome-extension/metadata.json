@@ -1,0 +1,8 @@
+{
+  "uuid": "snap-shot@sparky.invalid",
+  "name": "Sparky SnapShots",
+  "description": "Allows Sparky to capture the focused window, identify it for optional accessibility text, and animate it into Sparky. Disable this extension to revoke access.",
+  "shell-version": ["45", "46", "47", "48", "49", "50", "51"],
+  "version": 3,
+  "url": "https://github.com/Sparky-AI-agents/sparky"
+}

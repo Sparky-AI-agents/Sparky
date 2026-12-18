@@ -1,0 +1,15 @@
+{
+  "name": "@sparky/secret-provider-definitions",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./registry": {
+      "types": "./src/registry.ts",
+      "import": "./src/registry.ts"
+    }
+  },
+  "dependencies": {
+    "@sparky/secret-provider-core": "workspace:*",
+    "@sparky/secret-provider-onepassword": "workspace:*"
+  }
+}

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sparky.invalid/sitemap.xml
+Sitemap: https://sparky.invalid/docs/sitemap.xml

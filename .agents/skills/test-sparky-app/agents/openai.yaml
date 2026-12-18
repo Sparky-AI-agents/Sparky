@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sparky App Testing"
+  short_description: "Test web and desktop in Sparky's Browser panel"
+  default_prompt: "Use $test-sparky-app to verify the affected web or desktop flow through Sparky's Browser panel."
