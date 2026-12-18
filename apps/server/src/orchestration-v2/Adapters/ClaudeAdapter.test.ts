@@ -581,20 +581,40 @@ describe("ClaudeAdapter query policy, launch args, MCP config & redaction", () =
     assert.isUndefined(options.extraArgs?.["dangerously-skip-permissions"]);
   });
 
-  it("puts a Commander's persona in the system prompt", () => {
-    const planner = BUILTIN_COMMANDERS.find((commander) => commander.id === "planner");
+  it("puts a Commander's persona in the system prompt and denies edit and shell tools only when it is read-only", () => {
+    const [lead, planner] = BUILTIN_COMMANDERS;
+    assert.isDefined(lead);
     assert.isDefined(planner);
-    const options = ClaudeAdapter.makeClaudeQueryOptions({
+    const base = {
       modelSelection: CLAUDE_TEST_MODEL_SELECTION,
       nativeThreadId: "native-commander",
       resume: false,
       cwd: "/workspace",
-      commander: planner!,
-    });
+      permissionMode: "bypassPermissions",
+    } as const;
+    const readOnly = ClaudeAdapter.makeClaudeQueryOptions({ ...base, commander: lead! });
+    assert.deepEqual(readOnly.disallowedTools, [
+      "Edit",
+      "MultiEdit",
+      "Write",
+      "NotebookEdit",
+      "Bash",
+      "PowerShell",
+      "Monitor",
+    ]);
+    // Children inherit the thread's modes and may never exceed them, so read-only is not a mode.
+    assert.equal(readOnly.permissionMode, "bypassPermissions");
     assert.include(
-      (options.systemPrompt as { readonly append?: string }).append,
+      (readOnly.systemPrompt as { readonly append?: string }).append,
+      "You are working as Commander",
+    );
+    const helper = ClaudeAdapter.makeClaudeQueryOptions({ ...base, commander: planner! });
+    assert.isUndefined(helper.disallowedTools);
+    assert.include(
+      (helper.systemPrompt as { readonly append?: string }).append,
       "You are working as Planner",
     );
+    assert.isUndefined(ClaudeAdapter.makeClaudeQueryOptions(base).disallowedTools);
   });
 
   it("passes workspace folders and every --add-dir and --plugin-dir launch directory to Claude", () => {
