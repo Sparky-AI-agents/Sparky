@@ -29,6 +29,7 @@ export * from "./server.ts";
 export * from "./settings.ts";
 export * from "./managedPolicy.ts";
 export * from "./agentTools.ts";
+export * from "./commander.ts";
 export * from "./git.ts";
 export * from "./vcs.ts";
 export * from "./sourceControl.ts";

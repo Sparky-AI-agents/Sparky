@@ -17,6 +17,7 @@ import {
   EnvironmentId,
   ForwardCompatibleNullable,
   CliArgsString,
+  ForwardCompatibleArray,
   ForwardCompatibleOptional,
   OmittedWhenNull,
   ProjectId,
@@ -79,6 +80,7 @@ import {
   McpServerProjectOverrides,
   McpServers,
 } from "./agentTools.ts";
+import { Commander } from "./commander.ts";
 
 export const TimestampFormat = Schema.Literals(["locale", "12-hour", "24-hour"]);
 export type TimestampFormat = typeof TimestampFormat.Type;
@@ -1285,6 +1287,7 @@ export const PROJECT_SCOPED_SERVER_SETTING_KEYS = [
   "speechProjectCustomWords",
   "mcpServers",
   "disabledSkills",
+  "commanders",
 ] as const;
 export type ProjectScopedServerSettingKey = (typeof PROJECT_SCOPED_SERVER_SETTING_KEYS)[number];
 
@@ -1328,6 +1331,8 @@ export const ProjectSettingsOverrides = Schema.Struct({
   // Sparse: merged per name over the environment's value, not a replacement.
   mcpServers: ForwardCompatibleOptional(McpServerProjectOverrides),
   disabledSkills: ForwardCompatibleOptional(DisabledSkillsProjectOverride),
+  // Merged by id over the environment's list, so a project adds to and overrides it.
+  commanders: ForwardCompatibleOptional(ForwardCompatibleArray(Commander)),
 } satisfies Record<ProjectScopedServerSettingKey | "providerInstances", unknown>);
 export type ProjectSettingsOverrides = typeof ProjectSettingsOverrides.Type;
 
@@ -1745,6 +1750,10 @@ export const ServerSettings = Schema.Struct({
   ),
   /** Skill names hidden from every agent on this environment. */
   disabledSkills: DisabledSkills.pipe(Schema.withDecodingDefault(Effect.succeed([]))),
+  /** Commanders on this environment. One with a built-in's id replaces it; a project's list replaces these by id. */
+  commanders: ForwardCompatibleArray(Commander).pipe(
+    Schema.withDecodingDefault(Effect.succeed([])),
+  ),
 });
 export type ServerSettings = typeof ServerSettings.Type;
 
@@ -2458,6 +2467,8 @@ export const ServerSettingsPatch = Schema.Struct({
     Schema.Struct({ projectId: ProjectId, name: McpServerName }),
   ),
   disabledSkills: Schema.optionalKey(DisabledSkills),
+  /** Replaces the environment's whole Commander list. */
+  commanders: Schema.optionalKey(Schema.Array(Commander)),
 });
 export type ServerSettingsPatch = typeof ServerSettingsPatch.Type;
 
