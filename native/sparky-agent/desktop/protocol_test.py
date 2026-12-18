@@ -1,17 +1,27 @@
-import subprocess,json,os,pathlib,sys,select,time,tempfile
+import subprocess,json,os,pathlib,sys,queue,threading,time,tempfile
 def note(msg):
  print(msg,flush=True)
  if os.getenv('SPARKY_QA_PRESENT'):time.sleep(1.5)
 tmp=tempfile.TemporaryDirectory(); root=pathlib.Path(tmp.name); (root/'home').mkdir(); (root/'project').mkdir()
-bridge=pathlib.Path(__file__).with_name('provider.mjs')
-p=subprocess.Popen(['node',str(bridge)],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,env={'PATH':os.environ['PATH'],'HOME':str(root/'home')})
+bridge=pathlib.Path(sys.argv[1]).resolve() if len(sys.argv)>1 else pathlib.Path(__file__).with_name('provider.mjs')
+env={k:os.environ[k] for k in ('PATH','SYSTEMROOT','WINDIR','TEMP','TMP','TMPDIR') if k in os.environ}
+env.update(HOME=str(root/'home'),USERPROFILE=str(root/'home'))
+p=subprocess.Popen(['node',str(bridge)],stdin=subprocess.PIPE,stdout=subprocess.PIPE,encoding='utf-8',env=env)
+lines=queue.Queue()
+def read_stdout():
+ try:
+  for line in p.stdout: lines.put(line)
+ finally: lines.put(None)
+threading.Thread(target=read_stdout,daemon=True).start()
 def send(**m):p.stdin.write(json.dumps({'jsonrpc':'2.0',**m})+'\n');p.stdin.flush()
 def recv():
- if not select.select([p.stdout],[],[],8)[0]:raise TimeoutError()
- line=p.stdout.readline();assert line;return json.loads(line)
+ try: line=lines.get(timeout=12)
+ except queue.Empty: raise TimeoutError('ACP frame timed out') from None
+ assert line, 'Sparky ACP bridge closed without replying'
+ return json.loads(line)
 def req(id,method,params):send(id=id,method=method,params=params);r=recv();assert r['id']==id and 'result' in r,r;return r['result']
 try:
- note('Starting the compiled Linux agent through its ACP adapter.')
+ note('Starting the installed native agent through its ACP adapter.')
  info=req(1,'initialize',{'protocolVersion':1})['agentInfo'];note('Agent: '+info['name']+'  |  protocol: ACP 1')
  x=req(2,'session/new',{'cwd':str(root/'project'),'mcpServers':[]});sid=x['sessionId'];note('Discovered '+str(len(x['models']['availableModels']))+' provider routes.')
  note('Selecting connected Codex. This test uses a model fixture, not a live account.')
@@ -50,4 +60,10 @@ try:
   if m.get('id')==10:assert m.get('result',{}).get('stopReason')=='end_turn';break
  note('PASS  Plan mode completed a separate read-only turn.')
  note('Finished. No real account credentials were used.')
-finally:p.stdin.close();p.wait(timeout=4);tmp.cleanup()
+finally:
+ p.stdin.close()
+ try: p.wait(timeout=4)
+ except subprocess.TimeoutExpired:
+  p.kill()
+  p.wait()
+ tmp.cleanup()

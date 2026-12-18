@@ -25,6 +25,7 @@ import {
   packWindowsServerAsar,
   pruneOnnxBindings,
   resolveMacFileExclusions,
+  resolveWindowsPayloadFileLimit,
   resolveMergedStageDependencies,
   StagePackageMutationOutsideStageError,
   stageWslRuntimeArchive,
@@ -35,6 +36,7 @@ import {
   WindowsPackagedPayloadValidationError,
   stageCursorSdkPlatformPackages,
   WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT,
+  WINDOWS_PRIVATE_PREVIEW_PAYLOAD_FILE_LIMIT,
   WINDOWS_SERVER_ASAR_IGNORE_GLOBS,
   WINDOWS_SERVER_ASAR_RESOURCE,
   WSL_RUNTIME_ARCHIVE_EXTRA_RESOURCE,
@@ -762,6 +764,31 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
       }),
     ),
   );
+
+  it("limits the measured larger file budget to the manual unsigned private x64 installer", () => {
+    const preview = {
+      arch: "x64",
+      signed: false,
+      privatePreviewRequested: true,
+      repository: "Sparky-AI-agents/sparky-private",
+      eventName: "workflow_dispatch",
+    } as const;
+    assert.equal(resolveWindowsPayloadFileLimit(preview), WINDOWS_PRIVATE_PREVIEW_PAYLOAD_FILE_LIMIT);
+    for (const variant of [
+      { arch: "arm64" },
+      { signed: true },
+      { privatePreviewRequested: false },
+      { repository: "Sparky-AI-agents/sparky" },
+      { repository: undefined },
+      { eventName: "push" },
+      { eventName: undefined },
+    ] as const) {
+      assert.equal(
+        resolveWindowsPayloadFileLimit({ ...preview, ...variant }),
+        WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT,
+      );
+    }
+  });
 
   it.effect("rejects a Windows payload that regresses above the file-count budget", () =>
     Effect.scoped(

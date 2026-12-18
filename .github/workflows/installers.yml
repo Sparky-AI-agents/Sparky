@@ -108,6 +108,8 @@ jobs:
         uses: ./.github/actions/setup-ci-deps
       - name: Build Windows x64 NSIS installer
         shell: bash
+        env:
+          SPARKY_WINDOWS_PRIVATE_INSTALLER_PREVIEW: "1"
         run: vp run dist:desktop:win:x64
       - name: Verify installer and bundled x64 native agent
         run: |
@@ -135,6 +137,14 @@ jobs:
           $digest = (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
           "$digest  $($installer.Name)" | Set-Content -Encoding ascii 'release/SHA256SUMS.txt'
           "Private build from $env:GITHUB_SHA; installer $($installer.Name), $($installer.Length) bytes; x64 native agent verified." >> $env:GITHUB_STEP_SUMMARY
+      - name: Install, launch and uninstall the exact x64 installer
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $installers = @(Get-ChildItem 'release/*.exe' -File)
+          if ($installers.Count -ne 1) { throw 'Expected exactly one installer to smoke test.' }
+          node scripts/windows-installer-smoke.mjs $installers[0].FullName
+          if ($LASTEXITCODE -ne 0) { throw "Windows installer smoke failed: $LASTEXITCODE" }
+          'Silent install, native offline ACP turn, desktop window and renderer, normal close, and silent uninstall verified.' >> $env:GITHUB_STEP_SUMMARY
       - name: Upload private installer artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

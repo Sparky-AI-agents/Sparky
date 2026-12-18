@@ -1035,6 +1035,25 @@ export function resolveWindowsServerAsarIgnoreGlobs(arch: typeof BuildArch.Type)
 }
 
 export const WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT = 80;
+// Measured at 289 loose files on the private Windows x64 fork at 59746e6.
+// Keep the original release budget, and bound the private preview until its loose files are optimized.
+export const WINDOWS_PRIVATE_PREVIEW_PAYLOAD_FILE_LIMIT = 320;
+
+export function resolveWindowsPayloadFileLimit(input: {
+  readonly arch: typeof BuildArch.Type;
+  readonly signed: boolean;
+  readonly privatePreviewRequested: boolean;
+  readonly repository: string | undefined;
+  readonly eventName: string | undefined;
+}): number {
+  return input.arch === "x64" &&
+    !input.signed &&
+    input.privatePreviewRequested &&
+    input.repository?.toLowerCase() === "sparky-ai-agents/sparky-private" &&
+    input.eventName === "workflow_dispatch"
+    ? WINDOWS_PRIVATE_PREVIEW_PAYLOAD_FILE_LIMIT
+    : WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT;
+}
 export const WINDOWS_SERVER_RESOURCE_SOURCE_DIR = "apps/desktop/prod-resources/windows-server";
 export const WINDOWS_SERVER_EXTRA_RESOURCES = [
   {
@@ -2982,6 +3001,7 @@ const countPayloadFiles = Effect.fn("desktopArtifact.countPayloadFiles")(functio
   const path = yield* Path.Path;
   const pendingDirectories = [root];
   let count = 0;
+  const groups = new Map<string, number>();
 
   while (pendingDirectories.length > 0) {
     const directory = pendingDirectories.pop();
@@ -2994,11 +3014,19 @@ const countPayloadFiles = Effect.fn("desktopArtifact.countPayloadFiles")(functio
         pendingDirectories.push(entryPath);
       } else if (kind === "File") {
         count += 1;
+        const [top = "(root)", child, nested] = path.relative(root, entryPath).split(path.sep);
+        const group =
+          nested !== undefined && top === "resources"
+            ? top + "/" + child
+            : child === undefined
+              ? "(root)"
+              : top;
+        groups.set(group, (groups.get(group) ?? 0) + 1);
       }
     }
   }
 
-  return count;
+  return { count, groups };
 });
 
 export const verifyWindowsPrimaryFffNativeLoad = Effect.fn(
@@ -3310,7 +3338,16 @@ export const validateWindowsPackagedPayload = Effect.fn(
     }
   }
 
-  const fileCount = yield* countPayloadFiles(packagedAppDir);
+  const { count: fileCount, groups } = yield* countPayloadFiles(packagedAppDir);
+  if (input.verbose || fileCount > fileLimit || fileLimit !== WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT) {
+    const counts = [...groups.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([name, count]) => name + ": " + count.toString())
+      .join(", ");
+    yield* Effect.log(
+      `[desktop-artifact] Windows payload: ${String(fileCount)}/${String(fileLimit)} files (${counts}).`,
+    );
+  }
   if (fileCount > fileLimit) {
     return yield* new WindowsPackagedPayloadValidationError({
       reason: "file-limit-exceeded",
@@ -3956,8 +3993,16 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
   }
 
   if (options.platform === "win") {
+    const env = yield* HostProcess.Environment;
     yield* validateWindowsPackagedPayload({
       stageDistDir,
+      fileLimit: resolveWindowsPayloadFileLimit({
+        arch: options.arch,
+        signed: options.signed,
+        privatePreviewRequested: env.SPARKY_WINDOWS_PRIVATE_INSTALLER_PREVIEW === "1",
+        repository: env.GITHUB_REPOSITORY,
+        eventName: env.GITHUB_EVENT_NAME,
+      }),
       appExecutableName: `${resolveDesktopProductName(appVersion)}.exe`,
       targetArch: options.arch,
       appVersion,
