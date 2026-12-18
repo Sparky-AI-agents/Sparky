@@ -17,7 +17,6 @@ import { hasMcpFailuresAtom } from "../../state/presentation";
 import { primaryServerKeybindingsAtom } from "../../state/server";
 import { cn } from "../../lib/utils";
 import { useIssuesSupported, usePullRequestsSupported } from "../../state/environments";
-import { SparkyWordmark } from "../SparkyWordmark";
 import {
   resolveEnvironmentIdentificationPillLabel,
   resolveSidebarStageBackdropVariant,
@@ -189,17 +188,9 @@ function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
 
 function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
   return (
-    <span className="inline-flex min-w-0 items-baseline gap-1 text-sm font-medium tracking-tight">
-      <SparkyWordmark aria-label="Sparky" className="h-[1cap] w-auto shrink-0" />
-      <span
-        className={cn(
-          "truncate [text-box:trim-both_cap_alphabetic] supports-[text-box:trim-both_cap_alphabetic]:py-1",
-          onBackdrop ? "text-white/70" : "text-muted-foreground",
-        )}
-      >
-        {/* oxlint-disable-next-line sparky/no-untranslated-copy -- product wordmark */}
-        {"Code"}
-      </span>
+    <span className={cn("inline-flex min-w-0 items-center gap-2 text-sm font-semibold tracking-tight", onBackdrop && "text-white")}>
+      <img src="/icon-192x192.png" alt="" width={22} height={22} className="size-[22px] shrink-0 dark:invert" />
+      <span>Sparky</span>
     </span>
   );
 }
