@@ -5,6 +5,7 @@ import { type AppModelOption } from "../../modelSelection";
 import { useGT, useMessages } from "gt-react";
 import { CircleAlertIcon } from "lucide-react";
 import { CompactComposerControlsMenu } from "./CompactComposerControlsMenu";
+import { ComposerCommanderPicker } from "./ComposerCommanderPicker";
 import { ComposerControl } from "./ComposerControl";
 import {
   ComposerFooterModeControls,
@@ -303,6 +304,13 @@ export function ComposerControlsBar(props: {
           />
         </div>
       </div>
+      {routeKind === "draft" && draftId ? (
+        <ComposerCommanderPicker
+          environmentId={environmentId}
+          draftId={draftId}
+          size={controlSize}
+        />
+      ) : null}
       {composerModelPicker}
     </>
   );

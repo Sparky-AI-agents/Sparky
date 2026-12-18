@@ -111,7 +111,9 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { startComposerTurn, threadEnvironment } from "../../state/threads";
 import { vcsEnvironment } from "../../state/vcs";
 import { runMobileComposerTransition } from "./draftHeroTransition";
-import { useClientSettingsHydrated } from "../../hooks/useSettings";
+import { useClientSettingsHydrated, useEnvironmentSettings } from "../../hooks/useSettings";
+import { commandersForProject } from "../../commanderSettings";
+import { findCommander } from "@sparky/shared/commanders";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { environmentPresentations } from "../../state/presentation";
 import {
@@ -427,6 +429,7 @@ export function useComposerSend(input: ComposerSendInput) {
   const refreshLocalStatus = useAtomCommand(vcsEnvironment.refreshLocalStatusForPicker, {
     reportFailure: false,
   });
+  const environmentSettings = useEnvironmentSettings(environmentId);
   const setComposerDraftPrompt = useComposerDraftStore((store) => store.setPrompt);
   const clearComposerDraftContent = useComposerDraftStore((store) => store.clearComposerContent);
   const sendToMultipleModels = useMultipleModelSend({
@@ -1634,6 +1637,14 @@ export function useComposerSend(input: ComposerSendInput) {
     let turnStartSucceeded = false;
     if (failure === null && turnAttachmentsResult._tag === "Success") {
       const sendGroup = draftSendGroup(draftThread?.group, environmentId);
+      // A Commander deleted since the draft picked it starts a plain thread, not a rejected launch.
+      const launchCommander =
+        draftThread?.commanderId === undefined
+          ? undefined
+          : findCommander(
+              commandersForProject(environmentSettings, draftThread.projectId),
+              draftThread.commanderId,
+            );
       const bootstrap =
         isLocalDraftThread || prepareWorktree
           ? {
@@ -1709,9 +1720,7 @@ export function useComposerSend(input: ComposerSendInput) {
           interactionMode: DEFAULT_INTERACTION_MODE,
           dispatchMode: turnDispatchMode,
           ...(freshArm === undefined ? {} : { freshContext: true }),
-          ...(bootstrap && draftThread?.commanderId
-            ? { commanderId: draftThread.commanderId }
-            : {}),
+          ...(bootstrap && launchCommander ? { commanderId: launchCommander.id } : {}),
           ...(bootstrap ? { bootstrap } : {}),
           createdAt: messageCreatedAt,
         },
