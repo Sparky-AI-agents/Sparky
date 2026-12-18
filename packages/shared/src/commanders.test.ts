@@ -15,6 +15,7 @@ import {
   resolveCommanders,
 } from "./commanders.ts";
 import { resolveProjectSettings } from "./projectSettings.ts";
+import { applyServerSettingsPatch } from "./serverSettings.ts";
 
 const decodeCommanders = Schema.decodeSync(Schema.Array(CommanderSchema));
 
@@ -73,5 +74,15 @@ describe("resolveCommanders", () => {
       "global",
       "project docs",
     ]);
+  });
+
+  it("replaces the whole list when settings are patched", () => {
+    const first = applyServerSettingsPatch(DEFAULT_SERVER_SETTINGS, {
+      commanders: [custom("docs", "one"), custom("ops", "two")],
+    });
+    const second = applyServerSettingsPatch(first, { commanders: [custom("docs", "three")] });
+
+    expect(DEFAULT_SERVER_SETTINGS.commanders).toEqual([]);
+    expect(second.commanders.map((commander) => commander.instructions)).toEqual(["three"]);
   });
 });
