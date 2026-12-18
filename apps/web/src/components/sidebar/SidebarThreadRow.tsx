@@ -97,6 +97,7 @@ import type { SidebarThreadSummary } from "../../types";
 import type { EnvironmentProject } from "@sparky/client-runtime/state/shell";
 import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
+import { CommanderAvatar } from "../CommanderAvatar";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import {
   AlarmClockFilledIcon,
@@ -1429,6 +1430,14 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       )}
       dir={textDirection(thread.title)}
     >
+      {thread.commander ? (
+        <CommanderAvatar
+          picture={thread.commander.picture}
+          name={thread.commander.name}
+          size={16}
+          className="me-1.5 inline-block align-middle"
+        />
+      ) : null}
       {thread.title}
       {isRegeneratingTitle ? (
         <ActivityShimmerOverlay className="truncate">{thread.title}</ActivityShimmerOverlay>

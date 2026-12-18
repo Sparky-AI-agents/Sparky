@@ -11,6 +11,7 @@ import {
   selectProjectGroupingSettings,
 } from "@sparky/client-runtime/state/project-grouping";
 import type { EnvironmentProject } from "@sparky/client-runtime/state/shell";
+import type { Commander } from "@sparky/contracts";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
@@ -50,6 +51,7 @@ import {
 import { observeResize } from "~/lib/observeResize";
 import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
+import { CommanderAvatar } from "../CommanderAvatar";
 import { useClientSettings } from "../../hooks/useSettings";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
@@ -57,6 +59,7 @@ interface ChatHeaderProps {
   activeThreadEnvironmentId: EnvironmentId;
   activeThreadId: ThreadId;
   activeThreadTitle: string;
+  activeThreadCommander?: Commander | null;
   activeThreadLinkOrigin?: string | null | undefined;
   isServerThread: boolean;
   activeProject: EnvironmentProject | null;
@@ -83,6 +86,7 @@ export const ChatHeader = memo(function ChatHeader({
   activeThreadEnvironmentId,
   activeThreadId,
   activeThreadTitle,
+  activeThreadCommander,
   activeThreadLinkOrigin,
   isServerThread,
   activeProject,
@@ -408,6 +412,13 @@ export const ChatHeader = memo(function ChatHeader({
               }
               label={<div dir={textDirection(activeThreadTitle)}>{activeThreadTitle}</div>}
             >
+              {activeThreadCommander ? (
+                <CommanderAvatar
+                  picture={activeThreadCommander.picture}
+                  name={activeThreadCommander.name}
+                  size={16}
+                />
+              ) : null}
               <h2 className="min-w-0" dir={textDirection(activeThreadTitle)}>
                 <WorkspaceBreadcrumbText>{activeThreadTitle}</WorkspaceBreadcrumbText>
               </h2>

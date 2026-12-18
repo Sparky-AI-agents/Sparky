@@ -359,6 +359,8 @@ import { ProviderSubagentBar } from "./chat/ProviderSubagentBar";
 import { getTriggerDisplayModelName } from "./chat/providerIconUtils";
 import { resolveScrollToEndClearance } from "./composerFooterLayout";
 import { ChatHeader } from "./chat/ChatHeader";
+import { commandersForProject } from "../commanderSettings";
+import { findCommander } from "@sparky/shared/commanders";
 import { useSideChat } from "./chat/useSideChat";
 import { sideThreadComposer, sideThreadKindOf } from "@sparky/client-runtime/side-thread";
 import { useOpenSurfaceInMainView } from "../hooks/useOpenSurfaceInMainView";
@@ -1028,6 +1030,13 @@ export default function ChatView(props: ChatViewProps) {
       })
     : null;
   const draftFallback = draftModelResolution?.fallback ? draftModelResolution : null;
+  const draftCommander =
+    draftThread?.commanderId === undefined
+      ? null
+      : (findCommander(
+          commandersForProject(settings, draftThread.projectId),
+          draftThread.commanderId,
+        ) ?? null);
   const localDraftThread = draftThread
     ? buildLocalDraftThread(
         threadId,
@@ -1035,6 +1044,7 @@ export default function ChatView(props: ChatViewProps) {
         (draftFallback ? draftFallback.selection : draftDefaultModelSelection) ??
           NO_PROVIDER_MODEL_SELECTION,
         messages,
+        draftCommander,
       )
     : undefined;
   const isServerThread = serverThread !== null;
@@ -4063,6 +4073,7 @@ export default function ChatView(props: ChatViewProps) {
               activeThreadId={activeThread.id}
               isServerThread={isServerThread}
               activeThreadTitle={activeThread.title}
+              activeThreadCommander={activeThread.commander ?? null}
               activeThreadLinkOrigin={
                 activeThreadShell?.linkOrigin == null
                   ? null
