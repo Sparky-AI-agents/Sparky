@@ -5200,7 +5200,11 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                       commanderSetupActive
                         ? commanderSetup.setup?.step === "picture"
                           ? gt`Type a number 1-16…`
-                          : gt`Type a name…`
+                          : commanderSetup.setup?.step === "job"
+                            ? gt`Describe the job…`
+                            : commanderSetup.setup?.step === "readOnly"
+                              ? gt`Type yes or no…`
+                              : gt`Type a name…`
                         : isComposerApprovalState
                           ? activePendingApproval?.supportsFeedback
                             ? gt`Send feedback to decline this request`

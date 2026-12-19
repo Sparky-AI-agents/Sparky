@@ -139,13 +139,13 @@ export function CommanderEditorDialog(props: {
                 <T>Picture</T>
               </Label>
               <div role="radiogroup" aria-label={gt`Picture`} className="grid grid-cols-8 gap-2">
-                {COMMANDER_PICTURES.map((option) => (
+                {COMMANDER_PICTURES.map((option, index) => (
                   <button
                     key={option}
                     type="button"
                     role="radio"
                     aria-checked={picture === option}
-                    aria-label={option}
+                    aria-label={gt`Picture ${{ number: index + 1 }}`}
                     onClick={() => setPicture(option)}
                     className={cn(
                       "flex aspect-square w-full items-center justify-center rounded-lg p-1 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",

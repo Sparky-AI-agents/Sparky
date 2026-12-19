@@ -64,6 +64,11 @@ export function CommanderSetupTranscript(props: {
               />
               <div className="grid min-w-0 flex-1 gap-2">
                 <p className="text-sm text-foreground">{text}</p>
+                {line.kind === "job-prompt" ? (
+                  <p className="text-xs text-muted-foreground">
+                    {gt`For example: Reviews pull requests for bugs and unclear code.`}
+                  </p>
+                ) : null}
                 {line.kind === "picture-grid" ? (
                   <PictureGrid
                     enabled={isLast && setup.step === "picture"}
@@ -172,16 +177,18 @@ function PictureChoice(props: {
   readonly disabled: boolean;
   readonly onPick: () => void;
 }) {
-  const label = BUILTIN_COMMANDERS.find((commander) => commander.picture === props.picture)?.name;
+  const gt = useGT();
+  // The picture is only a look, so the button shows its number and nothing else.
+  const label = gt`Picture ${{ number: props.number }}`;
   return (
     <button
       type="button"
       disabled={props.disabled}
-      aria-label={`${props.number} ${label ?? props.picture}`}
+      aria-label={label}
       onClick={props.onPick}
       aria-pressed={props.selected}
       className={cn(
-        "grid w-full min-w-0 justify-items-center gap-1 rounded-lg px-1 py-2 text-center text-xs hover:bg-accent focus-visible:bg-accent focus-visible:outline-none disabled:pointer-events-none",
+        "grid w-full min-w-0 justify-items-center rounded-lg px-1 py-2 text-center text-xs hover:bg-accent focus-visible:bg-accent focus-visible:outline-none disabled:pointer-events-none",
         props.selected
           ? "bg-accent ring-1 ring-inset ring-ring disabled:opacity-100"
           : props.dimmed
@@ -190,13 +197,10 @@ function PictureChoice(props: {
       )}
     >
       <span className="relative">
-        <CommanderAvatar picture={props.picture} name={label ?? props.picture} size={44} />
+        <CommanderAvatar picture={props.picture} name={label} size={44} />
         <span className="absolute -end-1 -top-1 flex size-4 items-center justify-center rounded-full bg-foreground text-3xs font-medium text-background">
           {props.number}
         </span>
-      </span>
-      <span className="line-clamp-2 w-full justify-self-stretch text-center text-2xs leading-tight text-muted-foreground">
-        {label}
       </span>
     </button>
   );
