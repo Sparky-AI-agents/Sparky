@@ -357,6 +357,20 @@ export const DesktopCliCommandStateSchema = Schema.Struct({
 });
 export type DesktopCliCommandState = typeof DesktopCliCommandStateSchema.Type;
 
+/** The OS login item for Sparky. `supported` is false where there is none, such as Linux. */
+export const DesktopLaunchAtLoginStateSchema = Schema.Struct({
+  supported: Schema.Boolean,
+  openAtLogin: Schema.Boolean,
+  startsMinimized: Schema.Boolean,
+});
+export type DesktopLaunchAtLoginState = typeof DesktopLaunchAtLoginStateSchema.Type;
+
+export const DesktopLaunchAtLoginSetInputSchema = Schema.Struct({
+  openAtLogin: Schema.Boolean,
+  startsMinimized: Schema.Boolean,
+});
+export type DesktopLaunchAtLoginSetInput = typeof DesktopLaunchAtLoginSetInputSchema.Type;
+
 export interface DesktopUpdateActionResult {
   accepted: boolean;
   completed: boolean;
@@ -1105,6 +1119,10 @@ export interface DesktopBridge {
     install: () => Promise<DesktopCliCommandState>;
     uninstall: () => Promise<DesktopCliCommandState>;
     addToPath: () => Promise<DesktopCliCommandState>;
+  };
+  launchAtLogin: {
+    getState: () => Promise<DesktopLaunchAtLoginState>;
+    set: (input: DesktopLaunchAtLoginSetInput) => Promise<DesktopLaunchAtLoginState>;
   };
   webLinks: {
     setReady: (ready: boolean) => Promise<void>;

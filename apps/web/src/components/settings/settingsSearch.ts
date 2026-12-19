@@ -1035,6 +1035,20 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("local environment agents run on this computer remote only turn off")],
   },
   {
+    id: "launch-at-login",
+    title: msg("Launch at login"),
+    to: "/settings/general",
+    searchTerms: [msg("start open sign in boot startup login computer background auto")],
+    desktopOnly: true,
+  },
+  {
+    id: "launch-at-login-minimized",
+    title: msg("Start minimized"),
+    to: "/settings/general",
+    searchTerms: [msg("hidden window tray background launch login start quietly")],
+    desktopOnly: true,
+  },
+  {
     id: "wsl-backend",
     title: msg("WSL backend"),
     to: "/settings/general",
