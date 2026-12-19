@@ -197,9 +197,9 @@ function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
       <img
         src="/icon-192x192.png"
         alt=""
-        width={22}
-        height={22}
-        className="size-[22px] shrink-0 dark:invert"
+        width={28}
+        height={28}
+        className="size-7 shrink-0 dark:invert"
       />
       <span>Sparky</span>
     </span>
