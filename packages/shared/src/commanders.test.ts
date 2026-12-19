@@ -4,6 +4,7 @@ import {
   Commander as CommanderSchema,
   DEFAULT_SERVER_SETTINGS,
   ProjectId,
+  ThreadId,
 } from "@sparky/contracts";
 import * as Schema from "effect/Schema";
 import { describe, expect, it } from "vite-plus/test";
@@ -11,6 +12,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   BUILTIN_COMMANDERS,
   findCommander,
+  isCommanderPeerSend,
   LEAD_COMMANDER_ID,
   resolveCommanders,
 } from "./commanders.ts";
@@ -84,5 +86,27 @@ describe("resolveCommanders", () => {
 
     expect(DEFAULT_SERVER_SETTINGS.commanders).toEqual([]);
     expect(second.commanders.map((commander) => commander.instructions)).toEqual(["three"]);
+  });
+});
+
+describe("isCommanderPeerSend", () => {
+  const planner = BUILTIN_COMMANDERS.find((commander) => commander.id === "planner")!;
+  const thread = (id: string, parentThreadId: string | null, commander?: typeof planner) => ({
+    id: ThreadId.make(id),
+    ...(commander === undefined ? {} : { commander }),
+    lineage: { parentThreadId: parentThreadId === null ? null : ThreadId.make(parentThreadId) },
+  });
+
+  it("treats two unrelated Commander threads as peers, but not a parent and its delegate or a plain thread", () => {
+    const lead = thread("thread:lead", null, planner);
+    const helper = thread("thread:helper", null, planner);
+    const delegate = thread("thread:delegate", "thread:lead", planner);
+    const plain = thread("thread:plain", null);
+
+    expect(isCommanderPeerSend(lead, helper)).toBe(true);
+    expect(isCommanderPeerSend(lead, delegate)).toBe(false);
+    expect(isCommanderPeerSend(delegate, lead)).toBe(false);
+    expect(isCommanderPeerSend(lead, plain)).toBe(false);
+    expect(isCommanderPeerSend(plain, lead)).toBe(false);
   });
 });

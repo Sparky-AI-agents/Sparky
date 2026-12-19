@@ -1,4 +1,4 @@
-import type { Commander, CommanderId } from "@sparky/contracts";
+import type { Commander, CommanderId, ThreadId } from "@sparky/contracts";
 
 /** The lead plans and delegates. It is read-only whatever a list says, so it never edits what its helpers build. */
 export const LEAD_COMMANDER_ID: CommanderId = "commander";
@@ -186,4 +186,21 @@ export function findCommander(
   id: string,
 ): Commander | undefined {
   return commanders.find((commander) => commander.id === id);
+}
+
+interface PeerEnd {
+  readonly id: ThreadId;
+  readonly commander?: Commander | undefined;
+  readonly lineage: { readonly parentThreadId: ThreadId | null };
+}
+
+/**
+ * A message from one Commander thread to another that is neither's parent or child: the
+ * recipient hides it from its transcript, and it may start or queue a run but never steer or
+ * restart one. Parent and child keep the delegation modes they already have.
+ */
+export function isCommanderPeerSend(sender: PeerEnd, target: PeerEnd): boolean {
+  if (sender.commander === undefined || target.commander === undefined) return false;
+  if (sender.id === target.id) return false;
+  return sender.lineage.parentThreadId !== target.id && target.lineage.parentThreadId !== sender.id;
 }

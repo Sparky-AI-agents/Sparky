@@ -24,6 +24,7 @@ import {
   ScheduledTaskSchedule,
   ScheduledTaskUpsertSchedule,
 } from "./scheduledTask.ts";
+import { Commander, CommanderId } from "./commander.ts";
 import { ProviderInteractionMode, ProviderRequestKind, RuntimeMode } from "./providerPolicy.ts";
 import { PullRequestState } from "./pullRequest.ts";
 import {
@@ -430,6 +431,14 @@ export const OrchestratorMcpThreadBackgroundTask = Schema.Struct({
 });
 export type OrchestratorMcpThreadBackgroundTask = typeof OrchestratorMcpThreadBackgroundTask.Type;
 
+/** The Commander a thread wears: enough to pick a peer, without its persona text. */
+export const OrchestratorMcpThreadCommander = Schema.Struct({
+  id: CommanderId,
+  name: Commander.fields.name,
+  role: Commander.fields.role,
+});
+export type OrchestratorMcpThreadCommander = typeof OrchestratorMcpThreadCommander.Type;
+
 export const OrchestratorMcpThreadListItem = Schema.Struct({
   threadId: ThreadId,
   projectId: ProjectId,
@@ -466,6 +475,8 @@ export const OrchestratorMcpThreadListItem = Schema.Struct({
   readOnly: OrchestratorMcpThreadReadOnly,
   /** The linked environment's thread that delegated this one; absent otherwise. */
   delegatedFrom: Schema.optional(OrchestrationV2DelegatedFrom),
+  /** The Commander this thread wears; absent for a plain thread. */
+  commander: Schema.optional(OrchestratorMcpThreadCommander),
   itemCount: NonNegativeInt,
   createdAt: IsoDateTime,
   updatedAt: IsoDateTime,

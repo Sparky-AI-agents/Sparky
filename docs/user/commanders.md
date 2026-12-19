@@ -30,6 +30,10 @@ Open **Settings → Commanders** to see the built-ins and your own.
 - **Create and edit.** Give each Commander a name, a one-line role, one of the sixteen pictures and its instructions. Read-only is on for any Commander that should plan and delegate without editing.
 - **Delete.** Deleting a Commander removes it from the list. Threads that already wear it keep their copy.
 
+## Commanders messaging each other
+
+A Commander thread can message another Commander's thread in the same environment, including one in another project. The message starts an idle thread's turn, or joins a busy one. It cannot restart another Commander or cut off its turn. Messages between Commanders stay out of the receiving thread's transcript. The agent there still reads them, and they stay in the event history for audit. Delegated work keeps its own rules.
+
 ## Read-only
 
 A read-only Commander is not allowed to change files or run commands itself.
