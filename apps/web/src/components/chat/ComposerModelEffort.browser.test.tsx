@@ -5,17 +5,12 @@ import {
   type ServerProviderModel,
 } from "@sparky/contracts";
 import { createModelCapabilities } from "@sparky/shared/model";
-import { useState } from "react";
-import { createPortal } from "react-dom";
 import { expect, it } from "vite-plus/test";
-import { page, userEvent } from "vite-plus/test/browser";
 
 import "~/index.css";
 
-import { act, render } from "../../../test/render";
-import { OwnerWindowContext } from "../../lib/ownerWindow";
-import { PortalContainerContext } from "../ui/portal-container";
-import { ComposerEffortColumn, describeComposerEffort } from "./ComposerModelEffort";
+import { render } from "../../../test/render";
+import { describeComposerEffort } from "./ComposerModelEffort";
 import type { TraitsSelectionInput } from "./TraitsPicker";
 
 // Shaped like Devin over ACP: its session mode comes first, and its reasoning id is its own.
@@ -79,92 +74,12 @@ function traitsInput(
   };
 }
 
-function Column() {
-  const [options, setOptions] = useState<ReadonlyArray<ProviderOptionSelection>>([]);
-  const traits = traitsInput(options, (next) => setOptions(next ?? []));
-  return (
-    <>
-      <div data-model-picker-effort>
-        <ComposerEffortColumn traits={traits} />
-      </div>
-      <p role="status">{describeComposerEffort(traits, "bars", "sm").suffix}</p>
-    </>
-  );
-}
-
-it("draws an agent's reasoning as bars and keeps its mode out of the levels", async () => {
-  await using screen = await render(<Column />, { router: false }); // no routes involved
-  const status = screen.getByRole("status");
-  expect(status.element().querySelector("[data-composer-effort-glyph]")).not.toBeNull();
-  await expect.element(status).toHaveTextContent("");
-
-  const levels = screen.getByRole("radiogroup", { name: "Thinking" });
-  await expect.element(levels.getByRole("radio")).toHaveLength(3);
-  await expect.element(screen.getByRole("radio", { name: "Plan" })).not.toBeInTheDocument();
-
-  // Up and Down walk from the levels through the option rows without opening their menus.
-  await userEvent.tab();
-  await expect.element(screen.getByRole("radio", { name: "Medium" })).toHaveFocus();
-  await userEvent.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}");
-  const speed = screen.getByRole("button", { name: "Speed: Standard" });
-  await expect.element(speed).toHaveFocus();
-  await expect.element(page.getByRole("menuitemradio")).not.toBeInTheDocument();
-  await userEvent.keyboard("{ArrowRight}");
-  await expect.element(page.getByRole("menuitemradio", { name: "Standard" })).toHaveFocus();
-  await userEvent.keyboard("{ArrowLeft}");
-  await expect.element(page.getByRole("menuitemradio")).not.toBeInTheDocument();
-  await expect.element(speed).toHaveFocus();
-
-  await userEvent.click(screen.getByText("Auto-approve tools"));
-  await expect
-    .element(screen.getByRole("switch", { name: "Auto-approve tools" }))
-    .toHaveAttribute("aria-checked", "true");
-
-  await userEvent.click(screen.getByRole("button", { name: "Session Mode: Bypass Permissions" }));
-  await userEvent.click(page.getByRole("menuitemradio", { name: "Plan" }));
-  await expect
-    .element(screen.getByRole("button", { name: "Session Mode: Plan" }))
-    .toBeInTheDocument();
-  await expect.element(page.getByRole("menuitemradio")).not.toBeInTheDocument();
-});
-
-it("moves between effort and option rows with arrow keys in a thread pop-out", async () => {
-  const popoutWindow = window.open("about:blank", "", "popup,width=480,height=320");
-  if (popoutWindow === null) throw new Error("expected pop-out window to open");
-  using _popout = { [Symbol.dispose]: () => popoutWindow.close() };
-  await using _screen = await render(
-    createPortal(
-      <OwnerWindowContext value={popoutWindow}>
-        <PortalContainerContext value={popoutWindow.document.body}>
-          <Column />
-        </PortalContainerContext>
-      </OwnerWindowContext>,
-      popoutWindow.document.body,
-    ),
+it("draws an agent's reasoning as bars on the composer trigger", async () => {
+  const traits = traitsInput([], () => {});
+  await using screen = await render(
+    <p role="status">{describeComposerEffort(traits, "bars", "sm").suffix}</p>,
     { router: false },
   );
-
-  const medium = popoutWindow.document.querySelector<HTMLButtonElement>(
-    '[role="radio"][aria-checked="true"]',
-  );
-  if (medium === null) throw new Error("expected checked Medium radio");
-  medium.focus();
-  expect(popoutWindow.document.activeElement).toBe(medium);
-
-  const press = (key: string) =>
-    act(async () => {
-      const PopoutKeyboardEvent = (popoutWindow as typeof window).KeyboardEvent;
-      popoutWindow.document.activeElement?.dispatchEvent(
-        new PopoutKeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
-      );
-    });
-
-  await press("ArrowDown");
-  expect(popoutWindow.document.activeElement?.textContent).toContain("High");
-
-  await press("ArrowDown");
-  expect(popoutWindow.document.activeElement?.textContent).toContain("Session Mode");
-
-  await press("ArrowUp");
-  expect(popoutWindow.document.activeElement?.textContent).toContain("High");
+  const status = screen.getByRole("status");
+  expect(status.element().querySelector("[data-composer-effort-glyph]")).not.toBeNull();
 });

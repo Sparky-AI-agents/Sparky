@@ -3016,10 +3016,19 @@ export default function ChatView(props: ChatViewProps) {
   // A typed /compact queues behind a running turn, so only the immediate compaction waits for idle.
   const compactDisabled = compactThreadUnavailable || isWorking || missingWorkspace !== null;
   // The context window is the current conversation's, so neither a handoff destination nor
-  // the fresh session armed by /clear inherits it.
+  // the fresh session armed by /clear inherits it. A model picked from another provider is such
+  // a destination, even before the send that performs the handoff.
+  const pickedProviderDriver =
+    providerInstanceEntries.find((entry) => entry.instanceId === selectedProviderByThreadId)
+      ?.driverKind ?? null;
+  const pickedHandoffDestination =
+    pickedProviderDriver !== null &&
+    lockedProvider !== null &&
+    pickedProviderDriver !== lockedProvider;
   const resumeCompactionDeadlineMs =
     activeContextWindow &&
     pendingHandoff === null &&
+    !pickedHandoffDestination &&
     !freshSessionPending &&
     resolveIdleCompaction(
       settings,

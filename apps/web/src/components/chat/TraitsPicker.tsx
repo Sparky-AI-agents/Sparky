@@ -23,8 +23,8 @@ import {
   resolveSelectableModel,
 } from "@sparky/shared/model";
 import { type M, mSource, msg, T, useMessages, type Msg } from "gt-react";
-import { memo } from "react";
-import { GaugeIcon } from "lucide-react";
+import { memo, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { CheckIcon, GaugeIcon, ZapIcon } from "lucide-react";
 import {
   Menu,
   MenuGroup,
@@ -32,6 +32,9 @@ import {
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator as MenuDivider,
+  MenuSub,
+  MenuSubPopup,
+  MenuSubTrigger,
   MenuTrigger,
 } from "../ui/menu";
 import { useComposerDraftStore, DraftId } from "../../composerDraftStore";
@@ -39,6 +42,9 @@ import { getProviderModelCapabilities, keepsUnavailableModelOptions } from "../.
 import type { MessageResolver } from "~/i18n/messages";
 import { cn } from "~/lib/utils";
 import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
+import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "../ui/slider";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { ComposerControl, ComposerControlIcon, type ComposerControlSize } from "./ComposerControl";
 import { useComposerMenuState } from "./useComposerMenuState";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -104,6 +110,7 @@ type TraitsPersistence =
     }
   | {
       threadRef?: undefined;
+      draftId?: undefined;
       onDraftModelOptionsChange?: never;
       onModelOptionsChange: (nextOptions: ProviderOptions | undefined) => void;
     };
@@ -307,6 +314,8 @@ export interface TraitsMenuContentProps {
   reportedModelSelection?: ModelSelection | null | undefined;
   allowPromptInjectedEffort?: boolean;
   includePlanAgent?: boolean | undefined;
+  /** Each trait opens as its own submenu, for embedding in another menu. */
+  nested?: boolean;
   triggerClassName?: string;
 }
 
@@ -324,6 +333,7 @@ export function useTraitsSelection({
   reportedModelSelection,
   allowPromptInjectedEffort = true,
   includePlanAgent,
+  nested: _nested,
   triggerClassName: _triggerClassName,
   ...persistence
 }: TraitsSelectionInput) {
@@ -388,13 +398,22 @@ export function useTraitsSelection({
   };
 }
 
-export const ULTRATHINK_IN_BODY_NOTE = msg(
+const ULTRATHINK_IN_BODY_NOTE = msg(
   'Your prompt contains "ultrathink" in the text. Remove it to change this option.',
 );
 
 type TraitsPickerProps = TraitsSelectionInput & { closeOnClick?: boolean };
 
-const TraitsMenuContent = memo(function TraitsMenuContentImpl({
+/** Upstream shows the context window as tokens, e.g. 200000 becomes 200K. */
+function formatContextWindowOptionLabel(label: string): string {
+  const tokenCount = Number(label.replaceAll(",", ""));
+  if (!/^\d[\d,]*(?:\.\d+)?$/u.test(label) || !Number.isFinite(tokenCount)) {
+    return label;
+  }
+  return `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(tokenCount / 1_000)}K`;
+}
+
+export const TraitsMenuContent = memo(function TraitsMenuContentImpl({
   closeOnClick = true,
   ...props
 }: TraitsPickerProps) {
@@ -409,6 +428,7 @@ const TraitsMenuContent = memo(function TraitsMenuContentImpl({
     hasAnyControls,
     modelIsUnavailable,
   } = traits;
+  const nested = props.nested === true;
 
   if (!hasAnyControls) {
     return null;
@@ -438,89 +458,440 @@ const TraitsMenuContent = memo(function TraitsMenuContentImpl({
 
   return (
     <>
-      {selectDescriptors.map((descriptor, index) => (
-        <div key={descriptor.id}>
-          {index > 0 ? <MenuDivider /> : null}
-          <MenuGroup>
-            <div className="px-2 pt-1.5 pb-1 font-medium text-muted-foreground text-xs">
-              {descriptor.label}
+      {selectDescriptors.map((descriptor, index) => {
+        const selectedValue = traits.selectValue(descriptor);
+        const selectedOptionLabel =
+          selectedValue === "ultrathink"
+            ? "Ultrathink"
+            : (descriptor.options.find((option) => option.id === selectedValue)?.label ??
+              selectedValue);
+        const ultrathinkNote =
+          ultrathinkInBodyText && descriptor.id === primarySelectDescriptor?.id ? (
+            <div className="px-2 pb-1.5 text-muted-foreground/80 text-xs">
+              {resolve(ULTRATHINK_IN_BODY_NOTE)}
             </div>
-            {ultrathinkInBodyText && descriptor.id === primarySelectDescriptor?.id ? (
-              <div className="px-2 pb-1.5 text-muted-foreground/80 text-xs">
-                {resolve(ULTRATHINK_IN_BODY_NOTE)}
-              </div>
-            ) : null}
-            <MenuRadioGroup
-              value={traits.selectValue(descriptor)}
-              onValueChange={(value) => traits.changeSelect(descriptor, value)}
-            >
-              {selectableProviderOptionChoices(descriptor).map((option) => (
-                <MenuRadioItem
-                  key={option.id}
-                  value={option.id}
-                  hideIndicator
-                  closeOnClick={closeOnClick}
-                  disabled={ultrathinkInBodyText && descriptor.id === primarySelectDescriptor?.id}
+          ) : null;
+
+        if (nested) {
+          return (
+            <MenuSub key={descriptor.id}>
+              <MenuSubTrigger className="grid grid-cols-[auto_minmax(0,1fr)_auto]">
+                <span>{descriptor.label}</span>
+                <span className="truncate text-right text-muted-foreground">
+                  {selectedOptionLabel}
+                </span>
+              </MenuSubTrigger>
+              <MenuSubPopup className="w-64">
+                {ultrathinkNote}
+                <MenuRadioGroup
+                  value={selectedValue}
+                  onValueChange={(value) => traits.changeSelect(descriptor, value)}
                 >
-                  <span className="flex w-full min-w-0 flex-col">
-                    <span className="flex min-w-0 items-center gap-1">
-                      <span className="min-w-0 truncate">{option.label}</span>
-                      {option.isDefault ? <DefaultBadge /> : null}
-                    </span>
-                    {option.description ? (
-                      <span className="max-w-56 text-pretty text-muted-foreground/80 text-xs">
-                        {option.description}
+                  {selectableProviderOptionChoices(descriptor).map((option) => (
+                    <MenuRadioItem
+                      key={option.id}
+                      value={option.id}
+                      hideIndicator
+                      closeOnClick={closeOnClick}
+                      disabled={
+                        ultrathinkInBodyText && descriptor.id === primarySelectDescriptor?.id
+                      }
+                    >
+                      <span className="flex w-full min-w-0 items-center justify-between gap-3">
+                        <span className="min-w-0 truncate">
+                          {descriptor.id === "contextWindow"
+                            ? formatContextWindowOptionLabel(option.label)
+                            : option.label}
+                          {option.isDefault ? (
+                            <>
+                              {" "}
+                              <DefaultBadge />
+                            </>
+                          ) : null}
+                        </span>
+                        {option.id === selectedValue ? (
+                          <CheckIcon className="size-3.5 shrink-0 text-foreground" />
+                        ) : null}
                       </span>
-                    ) : null}
-                  </span>
-                </MenuRadioItem>
-              ))}
-            </MenuRadioGroup>
-          </MenuGroup>
-        </div>
-      ))}
-      {booleanDescriptors.map((descriptor, index) => (
-        <div key={descriptor.id}>
-          {index > 0 || selectDescriptors.length > 0 ? <MenuDivider /> : null}
-          <MenuGroup>
-            <div className="px-2 py-1.5 font-medium text-muted-foreground text-xs">
-              {descriptor.label}
-            </div>
-            <MenuRadioGroup
-              value={descriptor.currentValue === true ? "on" : "off"}
-              onValueChange={(value) => traits.changeBoolean(descriptor.id, value === "on")}
-            >
-              {(["on", "off"] as const).map((value) => (
-                <MenuRadioItem key={value} value={value} hideIndicator closeOnClick={closeOnClick}>
-                  <span className="flex w-full min-w-0 items-center justify-between gap-3">
-                    <span>
-                      {value === "on" ? (
-                        <T context="toggle state">On</T>
-                      ) : (
-                        <T context="toggle state">Off</T>
-                      )}
+                    </MenuRadioItem>
+                  ))}
+                </MenuRadioGroup>
+              </MenuSubPopup>
+            </MenuSub>
+          );
+        }
+
+        return (
+          <div key={descriptor.id}>
+            {index > 0 ? <MenuDivider /> : null}
+            <MenuGroup>
+              <div className="px-2 pt-1.5 pb-1 font-medium text-muted-foreground text-xs">
+                {descriptor.label}
+              </div>
+              {ultrathinkNote}
+              <MenuRadioGroup
+                value={selectedValue}
+                onValueChange={(value) => traits.changeSelect(descriptor, value)}
+              >
+                {selectableProviderOptionChoices(descriptor).map((option) => (
+                  <MenuRadioItem
+                    key={option.id}
+                    value={option.id}
+                    hideIndicator
+                    closeOnClick={closeOnClick}
+                    disabled={ultrathinkInBodyText && descriptor.id === primarySelectDescriptor?.id}
+                  >
+                    <span className="flex w-full min-w-0 flex-col">
+                      <span className="flex min-w-0 items-center gap-1">
+                        <span className="min-w-0 truncate">{option.label}</span>
+                        {option.isDefault ? <DefaultBadge /> : null}
+                      </span>
+                      {option.description ? (
+                        <span className="max-w-56 text-pretty text-muted-foreground/80 text-xs">
+                          {option.description}
+                        </span>
+                      ) : null}
                     </span>
-                  </span>
-                </MenuRadioItem>
-              ))}
-            </MenuRadioGroup>
-          </MenuGroup>
-        </div>
-      ))}
+                  </MenuRadioItem>
+                ))}
+              </MenuRadioGroup>
+            </MenuGroup>
+          </div>
+        );
+      })}
+      {booleanDescriptors.map((descriptor, index) => {
+        const selectedValue = descriptor.currentValue === true ? "on" : "off";
+
+        if (nested) {
+          return (
+            <MenuSub key={descriptor.id}>
+              <MenuSubTrigger className="grid grid-cols-[auto_minmax(0,1fr)_auto]">
+                <span>{descriptor.label}</span>
+                <span className="truncate text-right text-muted-foreground">
+                  {selectedValue === "on" ? (
+                    <T context="toggle state">On</T>
+                  ) : (
+                    <T context="toggle state">Off</T>
+                  )}
+                </span>
+              </MenuSubTrigger>
+              <MenuSubPopup className="w-48">
+                <MenuRadioGroup
+                  value={selectedValue}
+                  onValueChange={(value) => traits.changeBoolean(descriptor.id, value === "on")}
+                >
+                  {(["on", "off"] as const).map((value) => (
+                    <MenuRadioItem
+                      key={value}
+                      value={value}
+                      hideIndicator
+                      closeOnClick={closeOnClick}
+                    >
+                      <span className="flex w-full min-w-0 items-center justify-between gap-3">
+                        <span>
+                          {value === "on" ? (
+                            <T context="toggle state">On</T>
+                          ) : (
+                            <T context="toggle state">Off</T>
+                          )}
+                        </span>
+                        {value === selectedValue ? (
+                          <CheckIcon className="size-3.5 shrink-0 text-foreground" />
+                        ) : null}
+                      </span>
+                    </MenuRadioItem>
+                  ))}
+                </MenuRadioGroup>
+              </MenuSubPopup>
+            </MenuSub>
+          );
+        }
+
+        return (
+          <div key={descriptor.id}>
+            {index > 0 || selectDescriptors.length > 0 ? <MenuDivider /> : null}
+            <MenuGroup>
+              <div className="px-2 py-1.5 font-medium text-muted-foreground text-xs">
+                {descriptor.label}
+              </div>
+              <MenuRadioGroup
+                value={selectedValue}
+                onValueChange={(value) => traits.changeBoolean(descriptor.id, value === "on")}
+              >
+                {(["on", "off"] as const).map((value) => (
+                  <MenuRadioItem
+                    key={value}
+                    value={value}
+                    hideIndicator
+                    closeOnClick={closeOnClick}
+                  >
+                    <span className="flex w-full min-w-0 items-center justify-between gap-3">
+                      <span>
+                        {value === "on" ? (
+                          <T context="toggle state">On</T>
+                        ) : (
+                          <T context="toggle state">Off</T>
+                        )}
+                      </span>
+                    </span>
+                  </MenuRadioItem>
+                ))}
+              </MenuRadioGroup>
+            </MenuGroup>
+          </div>
+        );
+      })}
     </>
   );
 });
+
+/** The fast-mode toggle that sits beside the composer's controls. */
+export const TraitsFastModeControl = memo(function TraitsFastModeControl(
+  props: TraitsSelectionInput & { placement?: "trigger" | "popup" },
+) {
+  const traits = useTraitsSelection(props);
+  const { fastModeDescriptor } = traits;
+  const fastModeEnabled = fastModeDescriptor?.currentValue === true;
+  const supported = fastModeDescriptor !== null;
+  const tooltip = supported
+    ? fastModeEnabled
+      ? "Turn Fast priority off"
+      : "Turn Fast priority on"
+    : "This provider doesn't support fast mode";
+  const isTriggerPlacement = props.placement === "trigger";
+
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <span
+            className="inline-flex shrink-0 rounded-full"
+            tabIndex={supported ? undefined : 0}
+            data-fast-mode-supported={supported ? "true" : "false"}
+          />
+        }
+      >
+        <Button
+          type="button"
+          size={isTriggerPlacement ? "icon-sm" : "icon-xs"}
+          variant="ghost"
+          aria-label={tooltip}
+          aria-pressed={supported ? fastModeEnabled : undefined}
+          disabled={!supported}
+          data-fast-mode-enabled={fastModeEnabled ? "true" : "false"}
+          onClick={() => {
+            if (fastModeDescriptor) traits.changeBoolean(fastModeDescriptor.id, !fastModeEnabled);
+          }}
+        >
+          <ZapIcon
+            className={cn(
+              "size-4 transition-colors duration-200 ease-out motion-reduce:transition-none",
+              fastModeEnabled
+                ? "fill-current text-foreground"
+                : supported
+                  ? "fill-transparent text-muted-foreground"
+                  : "fill-transparent text-muted-foreground/35 grayscale",
+            )}
+            aria-hidden
+          />
+        </Button>
+      </TooltipTrigger>
+      <TooltipPopup side="top">{tooltip}</TooltipPopup>
+    </Tooltip>
+  );
+});
+
+const SLIDER_SNAP_DURATION_MS = 240;
+
+type SliderSnapAnimation = {
+  indicatorWidthPercent: number;
+  keyIndex: number;
+  thumbOffsetPx: number;
+};
+
+/** Upstream's slider for the primary trait, e.g. effort, as a row of ticks. */
+export const TraitsSliderContent = memo(function TraitsSliderContent(props: TraitsSelectionInput) {
+  const traits = useTraitsSelection(props);
+  const { primarySelectDescriptor, ultrathinkInBodyText } = traits;
+  const options = primarySelectDescriptor?.options ?? [];
+  const selectedValue = primarySelectDescriptor ? traits.selectValue(primarySelectDescriptor) : "";
+  const selectedIndex = Math.max(
+    0,
+    options.findIndex((option) => option.id === selectedValue),
+  );
+  const [sliderRevision, setSliderRevision] = useState(0);
+  const [sliderSnap, setSliderSnap] = useState<SliderSnapAnimation | null>(null);
+  const sliderContentRef = useRef<HTMLDivElement>(null);
+  const snapTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- unmount cleanup: a pending snap timer must not fire into an unmounted slider
+  useEffect(() => {
+    return () => {
+      if (snapTimeoutRef.current !== null) {
+        clearTimeout(snapTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  if (!primarySelectDescriptor || options.length === 0) {
+    return null;
+  }
+
+  const optionCount = options.length;
+  const maxIndex = Math.max(0, optionCount - 1);
+  const previewIndex = Math.max(0, Math.min(maxIndex, selectedIndex));
+  const previewLabel = options[previewIndex]?.label ?? selectedValue;
+
+  const getSliderSnapAnimation = (nextIndex: number): SliderSnapAnimation | null => {
+    const sliderContent = sliderContentRef.current;
+    const control = sliderContent?.querySelector<HTMLElement>('[data-slot="slider-control"]');
+    const thumb = sliderContent?.querySelector<HTMLElement>('[data-slot="slider-thumb"]');
+    const targetTick = sliderContent?.querySelector<HTMLElement>(
+      `[data-slider-option-index="${nextIndex}"]`,
+    );
+    if (!control || !thumb || !targetTick) return null;
+
+    const controlRect = control.getBoundingClientRect();
+    const thumbRect = thumb.getBoundingClientRect();
+    const targetTickRect = targetTick.getBoundingClientRect();
+    if (controlRect.width === 0) return null;
+
+    const currentThumbCenter = thumbRect.left + thumbRect.width / 2;
+    const targetCenter = targetTickRect.left + targetTickRect.width / 2;
+    const indicatorWidthPercent = Math.max(
+      0,
+      Math.min(100, ((targetCenter - controlRect.left) / controlRect.width) * 100),
+    );
+
+    return {
+      indicatorWidthPercent,
+      keyIndex: selectedIndex,
+      thumbOffsetPx: targetCenter - currentThumbCenter,
+    };
+  };
+
+  const applyOption = (optionId: string) => {
+    if (ultrathinkInBodyText || optionId === selectedValue) return;
+    traits.changeSelect(primarySelectDescriptor, optionId);
+  };
+
+  const commitValue = (value: number | readonly number[], reason?: string) => {
+    const nextValue = typeof value === "number" ? value : (value[0] ?? 0);
+    const nextIndex = Math.max(0, Math.min(maxIndex, Math.round(nextValue)));
+    const option = options[nextIndex];
+    const shouldAnimateSnap =
+      Boolean(option) &&
+      (reason === "drag" || reason === "track-press") &&
+      Math.abs(nextValue - nextIndex) > 0.001;
+    const snapAnimation = shouldAnimateSnap ? getSliderSnapAnimation(nextIndex) : null;
+
+    if (snapTimeoutRef.current !== null) {
+      clearTimeout(snapTimeoutRef.current);
+      snapTimeoutRef.current = null;
+    }
+    if (snapAnimation) {
+      setSliderSnap(snapAnimation);
+      snapTimeoutRef.current = setTimeout(() => {
+        setSliderSnap(null);
+        setSliderRevision((revision) => revision + 1);
+        snapTimeoutRef.current = null;
+        if (option) applyOption(option.id);
+      }, SLIDER_SNAP_DURATION_MS);
+      return;
+    }
+
+    setSliderSnap(null);
+    setSliderRevision((revision) => revision + 1);
+    if (option) applyOption(option.id);
+  };
+
+  const handleSliderKeyDown = (event: KeyboardEvent) => {
+    let nextIndex: number | null = null;
+    if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
+      nextIndex = previewIndex - 1;
+    } else if (event.key === "ArrowRight" || event.key === "ArrowUp") {
+      nextIndex = previewIndex + 1;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = maxIndex;
+    }
+    if (nextIndex === null) return;
+    event.preventDefault();
+    commitValue(Math.max(0, Math.min(maxIndex, nextIndex)));
+  };
+
+  return (
+    <div ref={sliderContentRef} className="px-4 pb-1" data-traits-slider-content="true">
+      <Slider
+        key={`${primarySelectDescriptor.id}:${sliderSnap?.keyIndex ?? selectedIndex}:${sliderRevision}`}
+        aria-label={primarySelectDescriptor.label}
+        data-slider-snapping={sliderSnap ? "" : undefined}
+        disabled={ultrathinkInBodyText}
+        min={0}
+        max={maxIndex}
+        step={0.01}
+        largeStep={1}
+        thumbAlignment="edge"
+        defaultValue={selectedIndex}
+        onValueCommitted={(value, details) => commitValue(value, details.reason)}
+      >
+        <SliderControl>
+          <SliderTrack>
+            <SliderIndicator
+              style={sliderSnap ? { width: `${sliderSnap.indicatorWidthPercent}%` } : undefined}
+            />
+          </SliderTrack>
+          <div className="pointer-events-none absolute inset-x-4 inset-y-0" aria-hidden>
+            {options.map((option, index) => (
+              <span
+                key={option.id}
+                className={cn(
+                  "absolute top-1/2 size-1 -translate-x-1/2 -translate-y-1/2 rounded-full transition-[background-color,box-shadow,scale,opacity] duration-200 ease-out motion-reduce:transition-none",
+                  index === previewIndex
+                    ? "scale-150 bg-white shadow-md shadow-white/45"
+                    : index < selectedIndex
+                      ? "bg-white/70"
+                      : "bg-foreground/20",
+                )}
+                data-slider-option-index={index}
+                style={{ left: `${optionCount === 1 ? 50 : (index / (optionCount - 1)) * 100}%` }}
+              />
+            ))}
+          </div>
+          <SliderThumb
+            aria-label={`${primarySelectDescriptor.label}: ${previewLabel}`}
+            onKeyDown={handleSliderKeyDown}
+            style={
+              sliderSnap ? { transform: `translateX(${sliderSnap.thumbOffsetPx}px)` } : undefined
+            }
+          />
+        </SliderControl>
+      </Slider>
+      <div
+        key={previewLabel}
+        className="sr-only transition-opacity duration-150"
+        aria-live="polite"
+        data-slider-preview-label={previewLabel}
+      >
+        {previewLabel}
+      </div>
+    </div>
+  );
+});
+
+type TraitsPickerTriggerProps = TraitsPickerProps & {
+  size?: ComposerControlSize;
+  hidden?: boolean;
+  disabled?: boolean;
+};
 
 export const TraitsPicker = memo(function TraitsPicker({
   size = "sm",
   hidden = false,
   disabled = false,
   ...props
-}: TraitsPickerProps & {
-  size?: ComposerControlSize;
-  hidden?: boolean;
-  disabled?: boolean;
-}) {
+}: TraitsPickerTriggerProps) {
   const [isMenuOpen, setIsMenuOpen] = useComposerMenuState(hidden || disabled);
   const traits = useTraitsSelection(props);
   const resolve = useMessages();

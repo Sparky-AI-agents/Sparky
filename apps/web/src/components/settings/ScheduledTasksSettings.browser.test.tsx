@@ -22,6 +22,12 @@ import { act, render } from "../../../test/render";
 import { ScheduledTasksSettings } from "./ScheduledTasksSettings";
 import { ConfirmDialogHost } from "../ConfirmDialogHost";
 
+/** The picker lists its models as radio items under its Model submenu. */
+async function pickModel(name: string | RegExp) {
+  await page.getByRole("menuitem", { name: /^Model/ }).click();
+  await page.getByRole("menuitemradio", { name }).click();
+}
+
 const environmentId = EnvironmentId.make("laptop");
 const projectId = ProjectId.make("project");
 const task: ScheduledTask = {
@@ -293,7 +299,7 @@ describe("ScheduledTasksSettings", () => {
       }
       await fillTitleAndPrompt();
       await page.getByRole("button", { name: "GPT-5.4", exact: true }).click();
-      await page.getByRole("option", { name: /GPT-5.4/ }).click();
+      await pickModel(/GPT-5.4/);
       await expect.element(page.getByRole("button", { name: "High", exact: true })).toBeVisible();
       await page.getByRole("button", { name: editing ? "Save task" : "Create task" }).click();
       await vi.waitFor(() =>
@@ -328,7 +334,7 @@ describe("ScheduledTasksSettings", () => {
     await screen.rerender(<ScheduledTasksSettings />);
     await screen.rerender(<ScheduledTasksSettings taskId={task.id} />);
     await page.getByRole("button", { name: "GPT-5.4", exact: true }).click();
-    await page.getByRole("option", { name: /Plain model/ }).click();
+    await pickModel(/Plain model/);
     expect(page.getByRole("button", { name: "High", exact: true }).query()).toBeNull();
     await page.getByRole("button", { name: "Save task" }).click();
     await vi.waitFor(() =>
