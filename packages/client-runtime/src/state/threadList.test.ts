@@ -19,6 +19,25 @@ function shell(id: string, snoozedUntil: string | null): EnvironmentThreadShell 
 }
 
 describe("partitionThreadList", () => {
+  it("keeps a Commander thread out of Working, Snoozed and Settled", () => {
+    const commander = {
+      ...shell("commander", "2026-04-12T09:00:00.000Z"),
+      settledOverride: "settled",
+      commander: { name: "Ada" },
+    } as unknown as EnvironmentThreadShell;
+    const partition = partitionThreadList({
+      threads: [commander, shell("worker", null)],
+      now: "2026-04-10T12:00:00.000Z",
+      workingShelfEnabled: true,
+      isWorking: () => true,
+    });
+
+    expect(partition.activeThreads.map((thread) => thread.id)).toEqual(["commander"]);
+    expect(partition.workingThreads.map((thread) => thread.id)).toEqual(["worker"]);
+    expect(partition.snoozedThreads).toEqual([]);
+    expect(partition.settledThreads).toEqual([]);
+  });
+
   it("orders snoozed threads by wake time, missing or invalid wakes first, ties in input order", () => {
     const partition = partitionThreadList({
       threads: [

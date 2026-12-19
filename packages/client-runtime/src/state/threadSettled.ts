@@ -73,6 +73,11 @@ export function hasQueuedTurnStart(
   );
 }
 
+/** Commander threads never settle, snooze, or wait in Working; they stay in the main list. */
+export function isCommanderThread(thread: { readonly commander?: object | null | undefined }) {
+  return thread.commander != null;
+}
+
 export interface ThreadSnoozeShell extends QueuedThreadShell {
   readonly source?: Pick<EnvironmentThreadShell["source"], "pendingRuntimeRequest">;
   readonly snoozedUntil?: string | null;

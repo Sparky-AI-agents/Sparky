@@ -1361,10 +1361,12 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       </span>
     ) : null;
 
+  // A Commander row names its Commander where a project would show.
+  const rowProjectName = thread.commander?.name ?? props.projectDisplayName;
   const accessibility = resolveSidebarRowAccessibility({
     title: thread.title,
     statusLabel: pendingSync ? gt`Pending` : (topStatus?.label ?? null),
-    projectDisplayName: props.projectDisplayName,
+    projectDisplayName: rowProjectName,
     isActive: props.isActive,
   });
 
@@ -1653,15 +1655,15 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       case "projectIcon":
         return thread.commander ? null : projectFavicon;
       case "projectName":
-        return props.projectDisplayName ? (
+        return rowProjectName ? (
           <span
             className={cn(
               "truncate font-normal text-secondary-label text-xs",
               sidebarRowItemFlexClassName(token, titleStretches),
             )}
-            dir={textDirection(props.projectDisplayName)}
+            dir={textDirection(rowProjectName)}
           >
-            {props.projectDisplayName}
+            {rowProjectName}
           </span>
         ) : null;
       case "environment":

@@ -13,7 +13,11 @@ import {
   settlePromise,
   squashAtomCommandFailure,
 } from "@sparky/client-runtime/state/runtime";
-import { canSnooze, effectiveSnoozed } from "@sparky/client-runtime/state/thread-settled";
+import {
+  canSnooze,
+  effectiveSnoozed,
+  isCommanderThread,
+} from "@sparky/client-runtime/state/thread-settled";
 import {
   AuthOrchestrationOperateScope,
   type ScopedThreadRef,
@@ -133,10 +137,12 @@ export function useThreadActionMenu(input: {
     if (!thread) return null;
     const now = new Date();
     const configLoaded = readEnvironmentServerConfigLoaded(threadRef.environmentId);
+    const commander = isCommanderThread(thread);
     const supports = {
-      settlement: configLoaded,
-      autoSettleOptOut: readEnvironmentSupportsAutoSettleOptOut(threadRef.environmentId),
-      snooze: configLoaded,
+      settlement: configLoaded && !commander,
+      autoSettleOptOut:
+        !commander && readEnvironmentSupportsAutoSettleOptOut(threadRef.environmentId),
+      snooze: configLoaded && !commander,
       pinning: configLoaded,
       titleRegeneration: configLoaded,
     };

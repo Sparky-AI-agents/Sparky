@@ -4,7 +4,7 @@ A Commander is a named persona with a picture. You can start a thread as one, an
 
 ## Start a thread as a Commander
 
-- **In a new thread's composer**, type `/commander` at the start of the message. Sparky asks for a name, then for a picture from a numbered grid, and makes the Commander. New threads from that composer start as it. Press **Escape** or **Cancel** to stop.
+- **In a new thread's composer**, type `/commander`. A short chat appears in the conversation: the guide asks for a name, then for a picture. Type the picture's number (1 to 16) or click it. When the Commander is ready, choose **Start a thread as** its name to open a new thread with it, or **Create another**. Type `cancel` or press **Escape** to stop at any point. Nothing from this chat goes to the model.
 - **From the command palette**, run **New thread as** and the Commander's name.
 
 The thread keeps the Commander you picked, and its picture shows in the sidebar and the thread header. The thread keeps its own copy of the Commander, so editing or deleting the Commander later does not change that thread.

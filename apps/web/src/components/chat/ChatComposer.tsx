@@ -337,7 +337,6 @@ import {
   resolveProviderSlashCommandsForCwd,
 } from "@sparky/client-runtime/providerSkills";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
-import { useUpdateEnvironmentSettings } from "../../hooks/useSettings";
 import { Kbd } from "../ui/kbd";
 import { fillPendingSecretRequest } from "./SecretRequestCard";
 import { appendPendingKeys, hasPendingKeys, isPendingKey, usePendingKeys } from "./pendingKeys";
@@ -350,7 +349,6 @@ import {
   useSoftwareKeyboardOpen,
 } from "../../hooks/useSoftwareKeyboardOpen";
 import { useStableCallback } from "../../hooks/useStableCallback";
-import { commandersForProject } from "../../commanderSettings";
 import type { TimelineScrollKey } from "./pageScrollController";
 import { usePanelAnimationSettings } from "../../panelAnimations";
 import { readHostEnvironmentId } from "../../state/primaryEnvironment";
@@ -393,12 +391,7 @@ import {
 } from "./preparingComposerImages";
 import { HELD_COMPOSER_SEND_BANNER_ID } from "./ComposerHeldSendBanner";
 import { ComposerControlsBar } from "./ComposerControlsBar";
-import { CommanderSetupWizard } from "./CommanderSetupWizard";
-import {
-  answerCommanderSetup,
-  type CommanderSetupState,
-  startCommanderSetup,
-} from "./commanderSetup.logic";
+import type { CommanderSetupChat } from "./useCommanderSetupChat";
 import { composerCommandKeyHandler } from "./composerCommandKey";
 import { promptSuggestionToAccept, usePromptSuggestion } from "./usePromptSuggestion";
 import { useFreshSessionArmed } from "./freshSessionArms";
@@ -569,6 +562,10 @@ export interface ChatComposerProps {
 
   resolvedTheme: "light" | "dark";
   settings: UnifiedSettings;
+  /** The /commander chat, owned by ChatView so the timeline can show it. */
+  commanderSetup: CommanderSetupChat;
+  /** The Commander a new-thread draft will start as; its composer placeholder names it. */
+  draftCommanderName: string | null;
   keybindings: ResolvedKeybindingsConfig;
   getShortcutContext: (eventTarget: EventTarget | null) => ShortcutMatchContext;
   terminalOpen: boolean;
@@ -775,6 +772,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     compactDisabled,
     resolvedTheme,
     settings,
+    commanderSetup,
+    draftCommanderName,
     keybindings,
     getShortcutContext,
     terminalOpen,
@@ -1395,10 +1394,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const hasSoftwareKeyboard = useHasSoftwareKeyboard();
   const [isComposerFocused, setIsComposerFocused] = useState(false);
   const [composerSubmissionError, setComposerSubmissionError] = useState<string | null>(null);
-  const [commanderSetupState, setCommanderSetupState] = useState<{
-    readonly targetKey: string;
-    readonly setup: CommanderSetupState;
-  } | null>(null);
   const [composerMenuAnchor, setComposerMenuAnchor] = useState<HTMLDivElement | null>(null);
   const [hasWrappedPrompt, observeWrappedPrompt] = useComposerMultilinePrompt();
   const hasMultilinePrompt = prompt.includes("\n") || hasWrappedPrompt;
@@ -2629,7 +2624,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         });
         if (applied) {
           setComposerHighlightedItemId(null);
-          setCommanderSetup(startCommanderSetup());
+          commanderSetup.start();
         }
         return;
       }
@@ -2875,34 +2870,16 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       options?: { readonly afterDictation?: boolean },
     ) => void
   >(() => {});
-  const commanderSetup =
-    commanderSetupState?.targetKey === composerDraftTargetKey ? commanderSetupState.setup : null;
-  const commanderSetupActive = commanderSetup !== null && commanderSetup.step !== "done";
-  const setCommanderSetup = (setup: CommanderSetupState | null) =>
-    setCommanderSetupState(setup === null ? null : { targetKey: composerDraftTargetKey, setup });
-  const updateEnvironmentSettings = useUpdateEnvironmentSettings(environmentId);
-  const setDraftThreadContext = useComposerDraftStore((store) => store.setDraftThreadContext);
-  const answerCommanderSetupWith = (text: string) => {
-    if (commanderSetup === null || commanderSetup.step === "done") return;
-    const takenIds = new Set(commandersForProject(settings, null).map((entry) => entry.id));
-    const result = answerCommanderSetup(commanderSetup, text, takenIds);
-    setCommanderSetup(result.state);
-    const created = result.created;
-    if (created === null) return;
-    void updateEnvironmentSettings({ commanders: [...settings.commanders, created] });
-    if (typeof composerDraftTarget === "string") {
-      setDraftThreadContext(composerDraftTarget, { commanderId: created.id });
-    }
-  };
+  const commanderSetupActive = commanderSetup.active;
   // The composer's text is the answer while the setup waits for one. It is cleared, never sent or kept as a draft.
   const answerCommanderSetupFromComposer = () => {
     const { value } = readComposerSnapshot();
     if (value.length > 0) applyPromptReplacement(0, value.length, "", { expectedText: value });
     if (value.trim() === "/commander") {
-      setCommanderSetup(startCommanderSetup());
+      commanderSetup.start();
       return;
     }
-    answerCommanderSetupWith(value);
+    commanderSetup.answer(value);
   };
 
   const submitComposer = (
@@ -3246,7 +3223,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     }
     if (commanderSetupActive && !event.isComposing) {
       if (key === "Escape") {
-        setCommanderSetup(null);
+        commanderSetup.cancel();
         return true;
       }
       if (key === "Enter" && !event.shiftKey) {
@@ -5106,14 +5083,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                 isComposerCollapsedMobile && "hidden",
               )}
             >
-              {commanderSetup !== null ? (
-                <CommanderSetupWizard
-                  state={commanderSetup}
-                  isDraft={typeof composerDraftTarget === "string"}
-                  onAnswer={answerCommanderSetupWith}
-                  onCancel={() => setCommanderSetup(null)}
-                />
-              ) : null}
               {isStashMenuOpen && !composerMenuOpen && (
                 <ComposerCommandMenuLayer anchor={composerMenuAnchor} canOverflowTop>
                   <ComposerStashMenu
@@ -5228,21 +5197,27 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     citationVoiceDraft={citationVoiceDraft}
                     onPaste={onComposerPasteStable}
                     placeholder={
-                      isComposerApprovalState
-                        ? activePendingApproval?.supportsFeedback
-                          ? gt`Send feedback to decline this request`
-                          : gt`Send a message to decline and redirect the agent`
-                        : activePendingProgress
-                          ? isChoiceOnlyPendingQuestion
-                            ? gt`Choose an option above`
-                            : activePendingProgress.activeQuestion?.options.length === 0
-                              ? gt`Type your answer`
-                              : gt`Type your own answer, or leave this blank to use the selected option`
-                          : projectSelectionRequired
-                            ? gt`Choose a project above to start a thread`
-                            : showProviderUnavailable
-                              ? gt`Enable a provider in Settings to send a message`
-                              : (offeredPromptSuggestion ?? m(DEFAULT_COMPOSER_PLACEHOLDER))
+                      commanderSetupActive
+                        ? commanderSetup.setup?.step === "picture"
+                          ? gt`Type a number 1-16…`
+                          : gt`Type a name…`
+                        : isComposerApprovalState
+                          ? activePendingApproval?.supportsFeedback
+                            ? gt`Send feedback to decline this request`
+                            : gt`Send a message to decline and redirect the agent`
+                          : activePendingProgress
+                            ? isChoiceOnlyPendingQuestion
+                              ? gt`Choose an option above`
+                              : activePendingProgress.activeQuestion?.options.length === 0
+                                ? gt`Type your answer`
+                                : gt`Type your own answer, or leave this blank to use the selected option`
+                            : projectSelectionRequired
+                              ? gt`Choose a project above to start a thread`
+                              : showProviderUnavailable
+                                ? gt`Enable a provider in Settings to send a message`
+                                : draftCommanderName !== null
+                                  ? gt`Message ${{ name: draftCommanderName }}…`
+                                  : (offeredPromptSuggestion ?? m(DEFAULT_COMPOSER_PLACEHOLDER))
                     }
                     placeholderSuffix={
                       offeredPromptSuggestion !== null ? (
