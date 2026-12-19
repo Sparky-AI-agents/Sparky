@@ -138,7 +138,7 @@ export function CommanderEditorDialog(props: {
               <Label>
                 <T>Picture</T>
               </Label>
-              <div role="radiogroup" aria-label={gt`Picture`} className="grid grid-cols-8 gap-1.5">
+              <div role="radiogroup" aria-label={gt`Picture`} className="grid grid-cols-8 gap-2">
                 {COMMANDER_PICTURES.map((option) => (
                   <button
                     key={option}
@@ -148,11 +148,16 @@ export function CommanderEditorDialog(props: {
                     aria-label={option}
                     onClick={() => setPicture(option)}
                     className={cn(
-                      "grid place-items-center rounded-md p-1 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                      picture === option && "bg-accent ring-1 ring-inset ring-ring",
+                      "flex aspect-square w-full items-center justify-center rounded-lg p-1 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                      picture === option && "bg-accent ring-2 ring-inset ring-ring",
                     )}
                   >
-                    <CommanderAvatar picture={option} name={option} size={32} />
+                    <CommanderAvatar
+                      picture={option}
+                      name={option}
+                      size={32}
+                      className="size-full"
+                    />
                   </button>
                 ))}
               </div>
@@ -169,7 +174,7 @@ export function CommanderEditorDialog(props: {
                 onChange={(event) => setInstructions(event.target.value)}
               />
             </div>
-            <div className="flex items-start justify-between gap-4">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
               <div className="grid gap-0.5">
                 <Label htmlFor={`${formId}-read-only`}>
                   <T>Read-only</T>

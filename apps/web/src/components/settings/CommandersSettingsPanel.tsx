@@ -5,9 +5,11 @@ import { PencilIcon, PlusIcon, RotateCcwIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 
 import { CommanderAvatar } from "../CommanderAvatar";
+import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { CommanderEditorDialog } from "./CommanderEditorDialog";
-import { SettingsPageContainer, SettingsRow, SettingsSection } from "./settingsLayout";
+import { ITEM_ROW_CLASSNAME, ITEM_ROW_INNER_CLASSNAME } from "./itemRows";
+import { SettingsPageContainer, SettingsSection } from "./settingsLayout";
 import { useSettingsScope } from "./SettingsScopeContext";
 import { useScopedSettingsWriteAllowed, useUpdateScopedSettings } from "./useScopedSettings";
 
@@ -75,82 +77,87 @@ export function CommandersSettingsPanel() {
             ? gt`Who this project's threads can start as. A project entry with the same id replaces the environment's.`
             : gt`Who threads on this environment can start as. A built-in can be overridden by its id.`
         }
+        headerAction={
+          <Button
+            size="xs"
+            variant="outline"
+            title={gt`A persona with its own picture, instructions and read-only setting.`}
+            disabled={!canWrite}
+            onClick={() => setEditor({ initial: null })}
+          >
+            <PlusIcon className="size-3.5" />
+            <T>New Commander</T>
+          </Button>
+        }
       >
-        {offered.map((commander) => {
-          const inOwn = ownList.some((entry) => entry.id === commander.id);
-          const builtIn = BUILTIN_IDS.has(commander.id);
-          return (
-            <SettingsRow
-              key={commander.id}
-              title={
-                <span className="inline-flex min-w-0 items-center gap-2">
-                  <CommanderAvatar picture={commander.picture} name={commander.name} size={24} />
-                  <span className="truncate">{commander.name}</span>
-                  {commander.readOnly ? (
-                    <span className="shrink-0 text-muted-foreground text-xs">
-                      <T>Read-only</T>
-                    </span>
-                  ) : null}
-                </span>
-              }
-              description={`${commander.role} · ${sourceLabel(commander, inOwn)}`}
-              control={
-                <span className="inline-flex items-center gap-1.5">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    aria-label={gt`Edit ${{ name: commander.name }}`}
-                    disabled={!canWrite}
-                    onClick={() => setEditor({ initial: commander })}
-                  >
-                    <PencilIcon className="size-3.5" />
-                    <T>Edit</T>
-                  </Button>
-                  {inOwn ? (
+        <>
+          {offered.map((commander) => {
+            const inOwn = ownList.some((entry) => entry.id === commander.id);
+            const builtIn = BUILTIN_IDS.has(commander.id);
+            return (
+              <div key={commander.id} className={ITEM_ROW_CLASSNAME}>
+                <div className={ITEM_ROW_INNER_CLASSNAME}>
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <CommanderAvatar
+                      picture={commander.picture}
+                      name={commander.name}
+                      size={40}
+                      className="size-10 rounded-lg"
+                    />
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                        <span className="min-w-0 truncate text-sm font-medium text-foreground">
+                          {commander.name}
+                        </span>
+                        {commander.readOnly ? (
+                          <Badge size="sm" variant="secondary">
+                            <T>Read-only</T>
+                          </Badge>
+                        ) : null}
+                        <Badge size="sm" variant="outline">
+                          {sourceLabel(commander, inOwn)}
+                        </Badge>
+                      </div>
+                      <p className="truncate text-xs text-muted-foreground">{commander.role}</p>
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                     <Button
-                      size="sm"
-                      variant="ghost"
-                      aria-label={
-                        builtIn
-                          ? gt`Reset ${{ name: commander.name }} to the built-in`
-                          : gt`Delete ${{ name: commander.name }}`
-                      }
+                      size="xs"
+                      variant="outline"
+                      aria-label={gt`Edit ${{ name: commander.name }}`}
                       disabled={!canWrite}
-                      onClick={() => write(ownList.filter((entry) => entry.id !== commander.id))}
+                      onClick={() => setEditor({ initial: commander })}
                     >
-                      {builtIn ? (
-                        <RotateCcwIcon className="size-3.5" />
-                      ) : (
-                        <Trash2Icon className="size-3.5" />
-                      )}
-                      {builtIn ? <T>Reset</T> : <T>Delete</T>}
+                      <PencilIcon className="size-3.5" />
+                      <T>Edit</T>
                     </Button>
-                  ) : null}
-                </span>
-              }
-            />
-          );
-        })}
-        <SettingsRow
-          title={
-            <span className="inline-flex items-center gap-2">
-              <PlusIcon className="size-3.5 text-muted-foreground" />
-              <T>New Commander</T>
-            </span>
-          }
-          description={gt`A persona with its own picture, instructions and read-only setting.`}
-          control={
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={!canWrite}
-              onClick={() => setEditor({ initial: null })}
-            >
-              <PlusIcon className="size-3.5" />
-              <T>Add</T>
-            </Button>
-          }
-        />
+                    {inOwn ? (
+                      <Button
+                        size="xs"
+                        variant="ghost"
+                        aria-label={
+                          builtIn
+                            ? gt`Reset ${{ name: commander.name }} to the built-in`
+                            : gt`Delete ${{ name: commander.name }}`
+                        }
+                        disabled={!canWrite}
+                        onClick={() => write(ownList.filter((entry) => entry.id !== commander.id))}
+                      >
+                        {builtIn ? (
+                          <RotateCcwIcon className="size-3.5" />
+                        ) : (
+                          <Trash2Icon className="size-3.5" />
+                        )}
+                        {builtIn ? <T>Reset</T> : <T>Delete</T>}
+                      </Button>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </>
       </SettingsSection>
       {editor === null ? null : (
         <CommanderEditorDialog

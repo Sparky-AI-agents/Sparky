@@ -2,6 +2,7 @@ import { COMMANDER_PICTURES, type CommanderPicture } from "@sparky/contracts";
 import { BUILTIN_COMMANDERS } from "@sparky/shared/commanders";
 import { useGT, useMessages } from "gt-react";
 
+import { cn } from "~/lib/utils";
 import { CommanderAvatar } from "../CommanderAvatar";
 import { Button } from "../ui/button";
 import {
@@ -58,14 +59,15 @@ export function CommanderSetupTranscript(props: {
                 name={
                   BUILTIN_COMMANDERS.find((c) => c.picture === GUIDE_PICTURE)?.name ?? "Commander"
                 }
-                size={24}
-                className="mt-0.5"
+                size={20}
+                className="shrink-0"
               />
               <div className="grid min-w-0 flex-1 gap-2">
                 <p className="text-sm text-foreground">{text}</p>
                 {line.kind === "picture-grid" ? (
                   <PictureGrid
                     enabled={isLast && setup.step === "picture"}
+                    chosen={chosenPictureNumber(setup.transcript, index)}
                     onPick={props.onPickPicture}
                   />
                 ) : null}
@@ -83,7 +85,7 @@ export function CommanderSetupTranscript(props: {
           );
         })}
         {active ? (
-          <p className="ms-8 text-xs text-muted-foreground">
+          <p className="ms-7 text-xs text-muted-foreground">
             {gt`Type your answer below, or 'cancel' to stop.`}
           </p>
         ) : null}
@@ -92,17 +94,33 @@ export function CommanderSetupTranscript(props: {
   );
 }
 
+/** The number the user typed or clicked right after the picture grid at `gridIndex`, if any. */
+function chosenPictureNumber(
+  transcript: ReadonlyArray<CommanderSetupLine>,
+  gridIndex: number,
+): number | null {
+  const next = transcript[gridIndex + 1];
+  if (next?.role !== "user" || typeof next.text !== "string") return null;
+  const number = Number.parseInt(next.text.replace(/[^0-9]/g, ""), 10);
+  return Number.isInteger(number) && number >= 1 && number <= COMMANDER_PICTURES.length
+    ? number
+    : null;
+}
+
 function PictureGrid(props: {
   readonly enabled: boolean;
+  readonly chosen: number | null;
   readonly onPick: (text: string) => void;
 }) {
   return (
-    <div className="grid grid-cols-4 gap-x-0.5 gap-y-2 sm:grid-cols-8">
+    <div className="grid grid-cols-4 content-start items-start gap-x-2 gap-y-2">
       {COMMANDER_PICTURES.map((picture, index) => (
         <PictureChoice
           key={picture}
           picture={picture}
           number={index + 1}
+          selected={props.chosen === index + 1}
+          dimmed={props.chosen !== null && props.chosen !== index + 1}
           disabled={!props.enabled}
           onPick={() => props.onPick(String(index + 1))}
         />
@@ -125,7 +143,10 @@ function DoneCard(props: {
     <div className="grid gap-3 rounded-2xl border border-border bg-card p-3">
       <div className="flex items-center gap-3">
         <CommanderAvatar picture={commander.picture} name={commander.name} size={56} />
-        <p className="min-w-0 text-sm text-muted-foreground">{commander.role}</p>
+        <div className="grid min-w-0 gap-0.5">
+          <p className="truncate text-sm font-medium text-foreground">{commander.name}</p>
+          <p className="min-w-0 text-sm text-muted-foreground">{commander.role}</p>
+        </div>
       </div>
       {props.showActions ? (
         <div className="flex flex-wrap gap-2">
@@ -146,6 +167,8 @@ function DoneCard(props: {
 function PictureChoice(props: {
   readonly picture: CommanderPicture;
   readonly number: number;
+  readonly selected: boolean;
+  readonly dimmed: boolean;
   readonly disabled: boolean;
   readonly onPick: () => void;
 }) {
@@ -156,10 +179,18 @@ function PictureChoice(props: {
       disabled={props.disabled}
       aria-label={`${props.number} ${label ?? props.picture}`}
       onClick={props.onPick}
-      className="grid w-full min-w-0 justify-items-center gap-1 rounded-lg px-0 py-1.5 text-center text-xs hover:bg-accent focus-visible:bg-accent focus-visible:outline-none disabled:pointer-events-none disabled:opacity-60"
+      aria-pressed={props.selected}
+      className={cn(
+        "grid w-full min-w-0 justify-items-center gap-1 rounded-lg px-1 py-2 text-center text-xs hover:bg-accent focus-visible:bg-accent focus-visible:outline-none disabled:pointer-events-none",
+        props.selected
+          ? "bg-accent ring-1 ring-inset ring-ring disabled:opacity-100"
+          : props.dimmed
+            ? "disabled:opacity-40"
+            : "disabled:opacity-60",
+      )}
     >
       <span className="relative">
-        <CommanderAvatar picture={props.picture} name={label ?? props.picture} size={40} />
+        <CommanderAvatar picture={props.picture} name={label ?? props.picture} size={44} />
         <span className="absolute -end-1 -top-1 flex size-4 items-center justify-center rounded-full bg-foreground text-3xs font-medium text-background">
           {props.number}
         </span>
