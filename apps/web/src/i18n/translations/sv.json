@@ -39223,5 +39223,67 @@
   "1d39176684bf17b3": "Det gick inte att infoga färdighetens instruktioner. Välj en fullständig, läsbar lokal färdighetsfil.",
   "c626556267b04869": "Dikteringen skickades inte. Spara nycklarna säkert eller ta bort dem från det ursprungliga utkastet och skicka igen.",
   "215ec8bfe5df602c": "Infogar fortfarande färdighetens instruktioner i det här meddelandet.",
-  "3f03e263cdc77407": "Skicka igen när de visas i utkastet."
+  "3f03e263cdc77407": "Skicka igen när de visas i utkastet.",
+  "6aa79ed8b01f4fd5": [
+    "Ny tråd som ",
+    [
+      "name"
+    ]
+  ],
+  "1d28e83fd64dbcac": [
+    "Befälhavare: ",
+    [
+      "name"
+    ]
+  ],
+  "7d449fcd276a9e06": "Starta tråden som befälhavare",
+  "1a8f0a59e832e9fc": "Befälhavare",
+  "7857259113bbc978": "Ingen befälhavare",
+  "68143cae61e728ac": [
+    "Ge befälhavaren ett namn på högst ",
+    [
+      "max"
+    ],
+    " tecken."
+  ],
+  "a20223ff6f605621": [
+    "Beskriv rollen med högst ",
+    [
+      "max"
+    ],
+    " tecken."
+  ],
+  "8a0564e62d31abca": [
+    "Skriv instruktionerna med högst ",
+    [
+      "max"
+    ],
+    " tecken."
+  ],
+  "d3588de444ca0930": "Använd ett namn med minst en bokstav eller siffra.",
+  "3f62a0fafc2d8788": "En befälhavare med det här namnet finns redan. Välj ett annat namn.",
+  "b1d30b485dc7fa69": "Bild",
+  "53e6db1861032ff5": "Bild",
+  "5f9a9a67a93f3cee": "Ny befälhavare",
+  "216f05b7dd0a7368": "Redigera befälhavare",
+  "d4b3fe97dd0501a8": "Instruktioner",
+  "cc42401a4110b7c4": "Befälhavare",
+  "aba29e77e52bca46": "Ta bort",
+  "b2647d8e29f10e71": "Lägg till",
+  "882899ce03a4baa3": "Roll",
+  "8843356d199a5122": "En persona med egen bild, egna instruktioner och inställning för skrivskyddad.",
+  "769730ddd3b6d251": "Från miljön",
+  "22b38166d0fc3e59": "Som vem trådarna i projektet kan starta. En projektpost med samma id ersätter miljöns.",
+  "ab18d6d261477540": "Som vem trådar i miljön kan starta. En inbyggd kan åsidosättas med sitt id.",
+  "38c90f2f3296cefc": [
+    "Återställ ",
+    [
+      "name"
+    ],
+    " till den inbyggda"
+  ],
+  "cb0143468ec4af43": "Åsidosatt",
+  "9df697d5f989cd8f": "Det här projektet",
+  "78f7d8dfef341e2f": "befälhavare persona agent roll bild skrivskyddad tråd starta ledare hjälpare delegera",
+  "b7b6111bed1afba9": "Planerar och delegerar endast. Dess egna redigerings- och skalverktyg nekas i Claude; andra leverantörer ombeds följa det."
 }

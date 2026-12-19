@@ -39321,5 +39321,67 @@
   "1d39176684bf17b3": "Couldn't insert skill instructions. Choose a complete, readable local skill file.",
   "c626556267b04869": "Dictation wasn’t sent. Secure or remove the keys in the original draft, then send again.",
   "215ec8bfe5df602c": "Still inserting skill instructions into this message.",
-  "3f03e263cdc77407": "Send again once they appear in the draft."
+  "3f03e263cdc77407": "Send again once they appear in the draft.",
+  "6aa79ed8b01f4fd5": [
+    "New thread as ",
+    [
+      "name"
+    ]
+  ],
+  "1d28e83fd64dbcac": [
+    "Commander: ",
+    [
+      "name"
+    ]
+  ],
+  "7d449fcd276a9e06": "Start the thread as a Commander",
+  "1a8f0a59e832e9fc": "Commander",
+  "7857259113bbc978": "No Commander",
+  "68143cae61e728ac": [
+    "Give the Commander a name of up to ",
+    [
+      "max"
+    ],
+    " characters."
+  ],
+  "a20223ff6f605621": [
+    "Describe the role in up to ",
+    [
+      "max"
+    ],
+    " characters."
+  ],
+  "8a0564e62d31abca": [
+    "Write the instructions in up to ",
+    [
+      "max"
+    ],
+    " characters."
+  ],
+  "d3588de444ca0930": "Use a name with at least one letter or digit.",
+  "3f62a0fafc2d8788": "A Commander with this name already exists. Pick another name.",
+  "b1d30b485dc7fa69": "Picture",
+  "53e6db1861032ff5": "Picture",
+  "5f9a9a67a93f3cee": "New Commander",
+  "216f05b7dd0a7368": "Edit Commander",
+  "d4b3fe97dd0501a8": "Instructions",
+  "cc42401a4110b7c4": "Commanders",
+  "aba29e77e52bca46": "Delete",
+  "b2647d8e29f10e71": "Add",
+  "882899ce03a4baa3": "Role",
+  "8843356d199a5122": "A persona with its own picture, instructions and read-only setting.",
+  "769730ddd3b6d251": "From the environment",
+  "22b38166d0fc3e59": "Who this project's threads can start as. A project entry with the same id replaces the environment's.",
+  "ab18d6d261477540": "Who threads on this environment can start as. A built-in can be overridden by its id.",
+  "38c90f2f3296cefc": [
+    "Reset ",
+    [
+      "name"
+    ],
+    " to the built-in"
+  ],
+  "cb0143468ec4af43": "Overridden",
+  "9df697d5f989cd8f": "This project",
+  "78f7d8dfef341e2f": "commander persona agent role picture read only start thread lead helper delegate",
+  "b7b6111bed1afba9": "Plans and delegates only. Its own edit and shell tools are denied on Claude; other providers are asked to follow it."
 }

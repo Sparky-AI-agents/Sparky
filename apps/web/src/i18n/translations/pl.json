@@ -46789,5 +46789,67 @@
   "1d39176684bf17b3": "Nie udało się wstawić instrukcji umiejętności. Wybierz kompletny, czytelny lokalny plik umiejętności.",
   "c626556267b04869": "Nie wysłano podyktowanej wiadomości. Zabezpiecz lub usuń klucze w pierwotnej wersji roboczej i wyślij ponownie.",
   "215ec8bfe5df602c": "Nadal trwa wstawianie instrukcji umiejętności do tej wiadomości.",
-  "3f03e263cdc77407": "Wyślij ponownie, gdy pojawią się w wersji roboczej."
+  "3f03e263cdc77407": "Wyślij ponownie, gdy pojawią się w wersji roboczej.",
+  "6aa79ed8b01f4fd5": [
+    "Nowy wątek jako ",
+    [
+      "name"
+    ]
+  ],
+  "1d28e83fd64dbcac": [
+    "Dowódca: ",
+    [
+      "name"
+    ]
+  ],
+  "7d449fcd276a9e06": "Rozpocznij wątek jako dowódca",
+  "1a8f0a59e832e9fc": "Dowódca",
+  "7857259113bbc978": "Bez dowódcy",
+  "68143cae61e728ac": [
+    "Nazwa dowódcy może mieć najwyżej ",
+    [
+      "max"
+    ],
+    " znaków."
+  ],
+  "a20223ff6f605621": [
+    "Opisz rolę w najwyżej ",
+    [
+      "max"
+    ],
+    " znakach."
+  ],
+  "8a0564e62d31abca": [
+    "Napisz instrukcje w najwyżej ",
+    [
+      "max"
+    ],
+    " znakach."
+  ],
+  "d3588de444ca0930": "Użyj nazwy zawierającej co najmniej jedną literę lub cyfrę.",
+  "3f62a0fafc2d8788": "Dowódca o tej nazwie już istnieje. Wybierz inną nazwę.",
+  "b1d30b485dc7fa69": "Obraz",
+  "53e6db1861032ff5": "Obraz",
+  "5f9a9a67a93f3cee": "Nowy dowódca",
+  "216f05b7dd0a7368": "Edytuj dowódcę",
+  "d4b3fe97dd0501a8": "Instrukcje",
+  "cc42401a4110b7c4": "Dowódcy",
+  "aba29e77e52bca46": "Usuń",
+  "b2647d8e29f10e71": "Dodaj",
+  "882899ce03a4baa3": "Rola",
+  "8843356d199a5122": "Persona z własnym obrazem, instrukcjami i ustawieniem tylko do odczytu.",
+  "769730ddd3b6d251": "Ze środowiska",
+  "22b38166d0fc3e59": "Kim mogą być wątki tego projektu. Wpis projektu o tym samym identyfikatorze zastępuje wpis środowiska.",
+  "ab18d6d261477540": "Kim mogą być wątki w tym środowisku. Wbudowanego dowódcę można nadpisać jego identyfikatorem.",
+  "38c90f2f3296cefc": [
+    "Przywróć ",
+    [
+      "name"
+    ],
+    " do wbudowanego"
+  ],
+  "cb0143468ec4af43": "Nadpisany",
+  "9df697d5f989cd8f": "Ten projekt",
+  "78f7d8dfef341e2f": "dowódca persona agent rola obraz tylko do odczytu wątek start lider pomocnik deleguj",
+  "b7b6111bed1afba9": "Tylko planuje i deleguje. Na Claude jego własne narzędzia edycji i powłoki są zablokowane; inni dostawcy są proszeni o jego przestrzeganie."
 }

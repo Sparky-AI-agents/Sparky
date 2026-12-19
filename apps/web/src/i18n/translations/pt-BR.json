@@ -39260,5 +39260,67 @@
   "1d39176684bf17b3": "Não foi possível inserir as instruções da habilidade. Escolha um arquivo de habilidade local completo e legível.",
   "c626556267b04869": "O ditado não foi enviado. Proteja ou remova as chaves do rascunho original e envie novamente.",
   "215ec8bfe5df602c": "Ainda inserindo as instruções da habilidade nesta mensagem.",
-  "3f03e263cdc77407": "Envie novamente quando elas aparecerem no rascunho."
+  "3f03e263cdc77407": "Envie novamente quando elas aparecerem no rascunho.",
+  "6aa79ed8b01f4fd5": [
+    "Nova conversa como ",
+    [
+      "name"
+    ]
+  ],
+  "1d28e83fd64dbcac": [
+    "Comandante: ",
+    [
+      "name"
+    ]
+  ],
+  "7d449fcd276a9e06": "Iniciar a conversa como comandante",
+  "1a8f0a59e832e9fc": "Comandante",
+  "7857259113bbc978": "Sem comandante",
+  "68143cae61e728ac": [
+    "Dê ao comandante um nome de até ",
+    [
+      "max"
+    ],
+    " caracteres."
+  ],
+  "a20223ff6f605621": [
+    "Descreva o papel em até ",
+    [
+      "max"
+    ],
+    " caracteres."
+  ],
+  "8a0564e62d31abca": [
+    "Escreva as instruções em até ",
+    [
+      "max"
+    ],
+    " caracteres."
+  ],
+  "d3588de444ca0930": "Use um nome com pelo menos uma letra ou um número.",
+  "3f62a0fafc2d8788": "Já existe um comandante com este nome. Escolha outro.",
+  "b1d30b485dc7fa69": "Imagem",
+  "53e6db1861032ff5": "Imagem",
+  "5f9a9a67a93f3cee": "Novo comandante",
+  "216f05b7dd0a7368": "Editar comandante",
+  "d4b3fe97dd0501a8": "Instruções",
+  "cc42401a4110b7c4": "Comandantes",
+  "aba29e77e52bca46": "Excluir",
+  "b2647d8e29f10e71": "Adicionar",
+  "882899ce03a4baa3": "Papel",
+  "8843356d199a5122": "Uma persona com imagem, instruções e opção somente leitura próprias.",
+  "769730ddd3b6d251": "Do ambiente",
+  "22b38166d0fc3e59": "Como quem as conversas deste projeto podem começar. Uma entrada do projeto com o mesmo id substitui a do ambiente.",
+  "ab18d6d261477540": "Como quem as conversas neste ambiente podem começar. Um integrado pode ser substituído pelo seu id.",
+  "38c90f2f3296cefc": [
+    "Redefinir ",
+    [
+      "name"
+    ],
+    " para o integrado"
+  ],
+  "cb0143468ec4af43": "Substituído",
+  "9df697d5f989cd8f": "Este projeto",
+  "78f7d8dfef341e2f": "comandante persona agente papel imagem somente leitura iniciar conversa líder auxiliar delegar",
+  "b7b6111bed1afba9": "Apenas planeja e delega. Suas próprias ferramentas de edição e shell são negadas no Claude; os demais provedores são instruídos a segui-la."
 }

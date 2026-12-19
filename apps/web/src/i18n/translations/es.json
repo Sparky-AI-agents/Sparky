@@ -39316,5 +39316,67 @@
   "1d39176684bf17b3": "No se pudieron insertar las instrucciones de la habilidad. Elige un archivo de habilidad local completo y legible.",
   "c626556267b04869": "No se envió el dictado. Guarda de forma segura o elimina las claves del borrador original y vuelve a enviarlo.",
   "215ec8bfe5df602c": "Aún se están insertando las instrucciones de la habilidad en este mensaje.",
-  "3f03e263cdc77407": "Vuelve a enviar cuando aparezcan en el borrador."
+  "3f03e263cdc77407": "Vuelve a enviar cuando aparezcan en el borrador.",
+  "6aa79ed8b01f4fd5": [
+    "Nuevo hilo como ",
+    [
+      "name"
+    ]
+  ],
+  "1d28e83fd64dbcac": [
+    "Comandante: ",
+    [
+      "name"
+    ]
+  ],
+  "7d449fcd276a9e06": "Iniciar el hilo como comandante",
+  "1a8f0a59e832e9fc": "Comandante",
+  "7857259113bbc978": "Sin comandante",
+  "68143cae61e728ac": [
+    "Dale al comandante un nombre de hasta ",
+    [
+      "max"
+    ],
+    " caracteres."
+  ],
+  "a20223ff6f605621": [
+    "Describe el rol en hasta ",
+    [
+      "max"
+    ],
+    " caracteres."
+  ],
+  "8a0564e62d31abca": [
+    "Escribe las instrucciones en hasta ",
+    [
+      "max"
+    ],
+    " caracteres."
+  ],
+  "d3588de444ca0930": "Usa un nombre con al menos una letra o un dígito.",
+  "3f62a0fafc2d8788": "Ya existe un comandante con este nombre. Elige otro.",
+  "b1d30b485dc7fa69": "Imagen",
+  "53e6db1861032ff5": "Imagen",
+  "5f9a9a67a93f3cee": "Nuevo comandante",
+  "216f05b7dd0a7368": "Editar comandante",
+  "d4b3fe97dd0501a8": "Instrucciones",
+  "cc42401a4110b7c4": "Comandantes",
+  "aba29e77e52bca46": "Eliminar",
+  "b2647d8e29f10e71": "Añadir",
+  "882899ce03a4baa3": "Rol",
+  "8843356d199a5122": "Una personalidad con su propia imagen, instrucciones y ajuste de solo lectura.",
+  "769730ddd3b6d251": "Del entorno",
+  "22b38166d0fc3e59": "Como quién pueden iniciar los hilos de este proyecto. Una entrada del proyecto con el mismo id reemplaza la del entorno.",
+  "ab18d6d261477540": "Como quién pueden iniciar hilos en este entorno. Un integrado puede sustituirse por su id.",
+  "38c90f2f3296cefc": [
+    "Restablecer ",
+    [
+      "name"
+    ],
+    " al integrado"
+  ],
+  "cb0143468ec4af43": "Sustituido",
+  "9df697d5f989cd8f": "Este proyecto",
+  "78f7d8dfef341e2f": "comandante personalidad agente rol imagen solo lectura iniciar hilo líder ayudante delegar",
+  "b7b6111bed1afba9": "Solo planifica y delega. Sus propias herramientas de edición y shell se deniegan en Claude; a otros proveedores se les pide que lo sigan."
 }

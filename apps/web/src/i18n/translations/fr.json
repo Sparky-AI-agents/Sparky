@@ -39097,5 +39097,67 @@
   "1d39176684bf17b3": "Impossible d'insérer les instructions de la compétence. Choisissez un fichier de compétence local complet et lisible.",
   "c626556267b04869": "La dictée n’a pas été envoyée. Sécurisez ou retirez les clés du brouillon d’origine, puis renvoyez-le.",
   "215ec8bfe5df602c": "Insertion des instructions de la compétence dans ce message en cours.",
-  "3f03e263cdc77407": "Renvoyez quand elles apparaissent dans le brouillon."
+  "3f03e263cdc77407": "Renvoyez quand elles apparaissent dans le brouillon.",
+  "6aa79ed8b01f4fd5": [
+    "Nouveau fil en tant que ",
+    [
+      "name"
+    ]
+  ],
+  "1d28e83fd64dbcac": [
+    "Commandant : ",
+    [
+      "name"
+    ]
+  ],
+  "7d449fcd276a9e06": "Démarrer le fil en tant que commandant",
+  "1a8f0a59e832e9fc": "Commandant",
+  "7857259113bbc978": "Aucun commandant",
+  "68143cae61e728ac": [
+    "Donnez au commandant un nom d'au plus ",
+    [
+      "max"
+    ],
+    " caractères."
+  ],
+  "a20223ff6f605621": [
+    "Décrivez le rôle en ",
+    [
+      "max"
+    ],
+    " caractères au plus."
+  ],
+  "8a0564e62d31abca": [
+    "Rédigez les instructions en ",
+    [
+      "max"
+    ],
+    " caractères au plus."
+  ],
+  "d3588de444ca0930": "Utilisez un nom contenant au moins une lettre ou un chiffre.",
+  "3f62a0fafc2d8788": "Un commandant porte déjà ce nom. Choisissez-en un autre.",
+  "b1d30b485dc7fa69": "Image",
+  "53e6db1861032ff5": "Image",
+  "5f9a9a67a93f3cee": "Nouveau commandant",
+  "216f05b7dd0a7368": "Modifier le commandant",
+  "d4b3fe97dd0501a8": "Instructions",
+  "cc42401a4110b7c4": "Commandants",
+  "aba29e77e52bca46": "Supprimer",
+  "b2647d8e29f10e71": "Ajouter",
+  "882899ce03a4baa3": "Rôle",
+  "8843356d199a5122": "Une persona avec sa propre image, ses instructions et son réglage de lecture seule.",
+  "769730ddd3b6d251": "De l'environnement",
+  "22b38166d0fc3e59": "En tant que qui les fils de ce projet peuvent démarrer. Une entrée du projet avec le même identifiant remplace celle de l'environnement.",
+  "ab18d6d261477540": "En tant que qui les fils de cet environnement peuvent démarrer. Un commandant intégré peut être remplacé par son identifiant.",
+  "38c90f2f3296cefc": [
+    "Rétablir ",
+    [
+      "name"
+    ],
+    " dans sa version intégrée"
+  ],
+  "cb0143468ec4af43": "Remplacé",
+  "9df697d5f989cd8f": "Ce projet",
+  "78f7d8dfef341e2f": "commandant persona agent rôle image lecture seule démarrer fil chef aide déléguer",
+  "b7b6111bed1afba9": "Planifie et délègue seulement. Ses propres outils de modification et de shell sont refusés sur Claude ; les autres fournisseurs sont invités à le suivre."
 }

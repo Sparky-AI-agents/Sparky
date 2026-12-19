@@ -39286,5 +39286,66 @@
   "1d39176684bf17b3": "Die Skill-Anweisungen konnten nicht eingefügt werden. Wähle eine vollständige, lesbare lokale Skill-Datei.",
   "c626556267b04869": "Das Diktat wurde nicht gesendet. Sichere oder entferne die Schlüssel im ursprünglichen Entwurf und sende ihn erneut.",
   "215ec8bfe5df602c": "Die Skill-Anweisungen werden noch in diese Nachricht eingefügt.",
-  "3f03e263cdc77407": "Sende erneut, sobald sie im Entwurf erscheinen."
+  "3f03e263cdc77407": "Sende erneut, sobald sie im Entwurf erscheinen.",
+  "6aa79ed8b01f4fd5": [
+    "Neuer Thread als ",
+    [
+      "name"
+    ]
+  ],
+  "1d28e83fd64dbcac": [
+    "Kommandant: ",
+    [
+      "name"
+    ]
+  ],
+  "7d449fcd276a9e06": "Thread als Kommandant starten",
+  "1a8f0a59e832e9fc": "Kommandant",
+  "7857259113bbc978": "Kein Kommandant",
+  "68143cae61e728ac": [
+    "Gib dem Kommandanten einen Namen mit höchstens ",
+    [
+      "max"
+    ],
+    " Zeichen."
+  ],
+  "a20223ff6f605621": [
+    "Beschreibe die Rolle mit höchstens ",
+    [
+      "max"
+    ],
+    " Zeichen."
+  ],
+  "8a0564e62d31abca": [
+    "Schreibe die Anweisungen mit höchstens ",
+    [
+      "max"
+    ],
+    " Zeichen."
+  ],
+  "d3588de444ca0930": "Verwende einen Namen mit mindestens einem Buchstaben oder einer Ziffer.",
+  "3f62a0fafc2d8788": "Ein Kommandant mit diesem Namen existiert bereits. Wähle einen anderen Namen.",
+  "b1d30b485dc7fa69": "Bild",
+  "53e6db1861032ff5": "Bild",
+  "5f9a9a67a93f3cee": "Neuer Kommandant",
+  "216f05b7dd0a7368": "Kommandant bearbeiten",
+  "d4b3fe97dd0501a8": "Anweisungen",
+  "cc42401a4110b7c4": "Kommandanten",
+  "aba29e77e52bca46": "Löschen",
+  "b2647d8e29f10e71": "Hinzufügen",
+  "882899ce03a4baa3": "Rolle",
+  "8843356d199a5122": "Eine Persona mit eigenem Bild, eigenen Anweisungen und Nur-Lesen-Einstellung.",
+  "769730ddd3b6d251": "Von der Umgebung",
+  "22b38166d0fc3e59": "Als wen die Threads dieses Projekts starten können. Ein Projekteintrag mit derselben ID ersetzt den der Umgebung.",
+  "ab18d6d261477540": "Als wen Threads auf dieser Umgebung starten können. Ein eingebauter Kommandant kann über seine ID überschrieben werden.",
+  "38c90f2f3296cefc": [
+    [
+      "name"
+    ],
+    " auf das eingebaute Original zurücksetzen"
+  ],
+  "cb0143468ec4af43": "Überschrieben",
+  "9df697d5f989cd8f": "Dieses Projekt",
+  "78f7d8dfef341e2f": "kommandant persona agent rolle bild nur lesen thread starten führung helfer delegieren",
+  "b7b6111bed1afba9": "Nur planen und delegieren. Eigene Bearbeitungs- und Shell-Werkzeuge werden bei Claude verweigert; andere Anbieter werden angewiesen, sich daran zu halten."
 }
