@@ -39328,15 +39328,6 @@
       "name"
     ]
   ],
-  "1d28e83fd64dbcac": [
-    "Commander: ",
-    [
-      "name"
-    ]
-  ],
-  "7d449fcd276a9e06": "Start the thread as a Commander",
-  "1a8f0a59e832e9fc": "Commander",
-  "7857259113bbc978": "No Commander",
   "68143cae61e728ac": [
     "Give the Commander a name of up to ",
     [
@@ -39383,5 +39374,45 @@
   "cb0143468ec4af43": "Overridden",
   "9df697d5f989cd8f": "This project",
   "78f7d8dfef341e2f": "commander persona agent role picture read only start thread lead helper delegate",
-  "b7b6111bed1afba9": "Plans and delegates only. Its own edit and shell tools are denied on Claude; other providers are asked to follow it."
+  "b7b6111bed1afba9": "Plans and delegates only. Its own edit and shell tools are denied on Claude; other providers are asked to follow it.",
+  "79e456b837b4e80d": "Type a name for the Commander first.",
+  "91c190df9aa01ab9": "Create a Commander",
+  "fd8db428f44786ac": [
+    "Type a number from 1 to ",
+    [
+      "max"
+    ],
+    "."
+  ],
+  "81dd6a9ac70a4262": "What should we call your Commander?",
+  "68f1030f5c881ff6": "Pick a picture: type its number.",
+  "d82560424ff5b56b": "New Commander",
+  "cb16d69914596e2c": [
+    "Commander ",
+    [
+      "name"
+    ],
+    " is ready"
+  ],
+  "132fa322d14a72c7": [
+    "A Commander is chosen when a thread starts. Start a new thread to use ",
+    [
+      "name"
+    ],
+    "."
+  ],
+  "9ec66e59417ca769": [
+    "Keep the name to ",
+    [
+      "max"
+    ],
+    " characters or fewer."
+  ],
+  "3b6b3368ee6a3e1c": [
+    "New threads from this composer will start as ",
+    [
+      "name"
+    ],
+    "."
+  ]
 }

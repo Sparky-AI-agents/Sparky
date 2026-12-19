@@ -39230,15 +39230,6 @@
       "name"
     ]
   ],
-  "1d28e83fd64dbcac": [
-    "Befälhavare: ",
-    [
-      "name"
-    ]
-  ],
-  "7d449fcd276a9e06": "Starta tråden som befälhavare",
-  "1a8f0a59e832e9fc": "Befälhavare",
-  "7857259113bbc978": "Ingen befälhavare",
   "68143cae61e728ac": [
     "Ge befälhavaren ett namn på högst ",
     [
@@ -39285,5 +39276,45 @@
   "cb0143468ec4af43": "Åsidosatt",
   "9df697d5f989cd8f": "Det här projektet",
   "78f7d8dfef341e2f": "befälhavare persona agent roll bild skrivskyddad tråd starta ledare hjälpare delegera",
-  "b7b6111bed1afba9": "Planerar och delegerar endast. Dess egna redigerings- och skalverktyg nekas i Claude; andra leverantörer ombeds följa det."
+  "b7b6111bed1afba9": "Planerar och delegerar endast. Dess egna redigerings- och skalverktyg nekas i Claude; andra leverantörer ombeds följa det.",
+  "79e456b837b4e80d": "Skriv först ett namn på befälhavaren.",
+  "91c190df9aa01ab9": "Skapa en befälhavare",
+  "fd8db428f44786ac": [
+    "Skriv ett tal från 1 till ",
+    [
+      "max"
+    ],
+    "."
+  ],
+  "81dd6a9ac70a4262": "Vad ska vi kalla din befälhavare?",
+  "68f1030f5c881ff6": "Välj en bild: skriv dess nummer.",
+  "d82560424ff5b56b": "Ny befälhavare",
+  "cb16d69914596e2c": [
+    "Befälhavaren ",
+    [
+      "name"
+    ],
+    " är redo"
+  ],
+  "132fa322d14a72c7": [
+    "En befälhavare väljs när en tråd startar. Starta en ny tråd för att använda ",
+    [
+      "name"
+    ],
+    "."
+  ],
+  "9ec66e59417ca769": [
+    "Namnet får vara högst ",
+    [
+      "max"
+    ],
+    " tecken långt."
+  ],
+  "3b6b3368ee6a3e1c": [
+    "Nya trådar från den här rutan startar som ",
+    [
+      "name"
+    ],
+    "."
+  ]
 }

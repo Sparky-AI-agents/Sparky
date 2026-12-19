@@ -39104,15 +39104,6 @@
       "name"
     ]
   ],
-  "1d28e83fd64dbcac": [
-    "Commandant : ",
-    [
-      "name"
-    ]
-  ],
-  "7d449fcd276a9e06": "Démarrer le fil en tant que commandant",
-  "1a8f0a59e832e9fc": "Commandant",
-  "7857259113bbc978": "Aucun commandant",
   "68143cae61e728ac": [
     "Donnez au commandant un nom d'au plus ",
     [
@@ -39159,5 +39150,45 @@
   "cb0143468ec4af43": "Remplacé",
   "9df697d5f989cd8f": "Ce projet",
   "78f7d8dfef341e2f": "commandant persona agent rôle image lecture seule démarrer fil chef aide déléguer",
-  "b7b6111bed1afba9": "Planifie et délègue seulement. Ses propres outils de modification et de shell sont refusés sur Claude ; les autres fournisseurs sont invités à le suivre."
+  "b7b6111bed1afba9": "Planifie et délègue seulement. Ses propres outils de modification et de shell sont refusés sur Claude ; les autres fournisseurs sont invités à le suivre.",
+  "79e456b837b4e80d": "Saisissez d’abord un nom pour le commandant.",
+  "91c190df9aa01ab9": "Créer un commandant",
+  "fd8db428f44786ac": [
+    "Saisissez un nombre de 1 à ",
+    [
+      "max"
+    ],
+    "."
+  ],
+  "81dd6a9ac70a4262": "Comment appeler votre commandant ?",
+  "68f1030f5c881ff6": "Choisissez une image : saisissez son numéro.",
+  "d82560424ff5b56b": "Nouveau commandant",
+  "cb16d69914596e2c": [
+    "Le commandant ",
+    [
+      "name"
+    ],
+    " est prêt"
+  ],
+  "132fa322d14a72c7": [
+    "Le commandant est choisi au démarrage d’un fil. Démarrez un nouveau fil pour utiliser ",
+    [
+      "name"
+    ],
+    "."
+  ],
+  "9ec66e59417ca769": [
+    "Le nom doit comporter ",
+    [
+      "max"
+    ],
+    " caractères ou moins."
+  ],
+  "3b6b3368ee6a3e1c": [
+    "Les nouveaux fils lancés depuis cette zone démarreront en tant que ",
+    [
+      "name"
+    ],
+    "."
+  ]
 }

@@ -39293,15 +39293,6 @@
       "name"
     ]
   ],
-  "1d28e83fd64dbcac": [
-    "Kommandant: ",
-    [
-      "name"
-    ]
-  ],
-  "7d449fcd276a9e06": "Thread als Kommandant starten",
-  "1a8f0a59e832e9fc": "Kommandant",
-  "7857259113bbc978": "Kein Kommandant",
   "68143cae61e728ac": [
     "Gib dem Kommandanten einen Namen mit höchstens ",
     [
@@ -39347,5 +39338,45 @@
   "cb0143468ec4af43": "Überschrieben",
   "9df697d5f989cd8f": "Dieses Projekt",
   "78f7d8dfef341e2f": "kommandant persona agent rolle bild nur lesen thread starten führung helfer delegieren",
-  "b7b6111bed1afba9": "Nur planen und delegieren. Eigene Bearbeitungs- und Shell-Werkzeuge werden bei Claude verweigert; andere Anbieter werden angewiesen, sich daran zu halten."
+  "b7b6111bed1afba9": "Nur planen und delegieren. Eigene Bearbeitungs- und Shell-Werkzeuge werden bei Claude verweigert; andere Anbieter werden angewiesen, sich daran zu halten.",
+  "79e456b837b4e80d": "Gib zuerst einen Namen für den Kommandanten ein.",
+  "91c190df9aa01ab9": "Kommandanten erstellen",
+  "fd8db428f44786ac": [
+    "Gib eine Zahl von 1 bis ",
+    [
+      "max"
+    ],
+    " ein."
+  ],
+  "81dd6a9ac70a4262": "Wie sollen wir deinen Kommandanten nennen?",
+  "68f1030f5c881ff6": "Wähle ein Bild: Gib seine Nummer ein.",
+  "d82560424ff5b56b": "Neuer Kommandant",
+  "cb16d69914596e2c": [
+    "Kommandant ",
+    [
+      "name"
+    ],
+    " ist bereit"
+  ],
+  "132fa322d14a72c7": [
+    "Ein Kommandant wird beim Start eines Threads gewählt. Starte einen neuen Thread, um ",
+    [
+      "name"
+    ],
+    " zu nutzen."
+  ],
+  "9ec66e59417ca769": [
+    "Der Name darf höchstens ",
+    [
+      "max"
+    ],
+    " Zeichen lang sein."
+  ],
+  "3b6b3368ee6a3e1c": [
+    "Neue Threads aus diesem Eingabefeld starten als ",
+    [
+      "name"
+    ],
+    "."
+  ]
 }

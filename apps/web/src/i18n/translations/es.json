@@ -39323,15 +39323,6 @@
       "name"
     ]
   ],
-  "1d28e83fd64dbcac": [
-    "Comandante: ",
-    [
-      "name"
-    ]
-  ],
-  "7d449fcd276a9e06": "Iniciar el hilo como comandante",
-  "1a8f0a59e832e9fc": "Comandante",
-  "7857259113bbc978": "Sin comandante",
   "68143cae61e728ac": [
     "Dale al comandante un nombre de hasta ",
     [
@@ -39378,5 +39369,45 @@
   "cb0143468ec4af43": "Sustituido",
   "9df697d5f989cd8f": "Este proyecto",
   "78f7d8dfef341e2f": "comandante personalidad agente rol imagen solo lectura iniciar hilo líder ayudante delegar",
-  "b7b6111bed1afba9": "Solo planifica y delega. Sus propias herramientas de edición y shell se deniegan en Claude; a otros proveedores se les pide que lo sigan."
+  "b7b6111bed1afba9": "Solo planifica y delega. Sus propias herramientas de edición y shell se deniegan en Claude; a otros proveedores se les pide que lo sigan.",
+  "79e456b837b4e80d": "Escribe primero un nombre para el comandante.",
+  "91c190df9aa01ab9": "Crear un comandante",
+  "fd8db428f44786ac": [
+    "Escribe un número del 1 al ",
+    [
+      "max"
+    ],
+    "."
+  ],
+  "81dd6a9ac70a4262": "¿Cómo llamamos a tu comandante?",
+  "68f1030f5c881ff6": "Elige una imagen: escribe su número.",
+  "d82560424ff5b56b": "Nuevo comandante",
+  "cb16d69914596e2c": [
+    "El comandante ",
+    [
+      "name"
+    ],
+    " está listo"
+  ],
+  "132fa322d14a72c7": [
+    "El comandante se elige al iniciar un hilo. Inicia un hilo nuevo para usar a ",
+    [
+      "name"
+    ],
+    "."
+  ],
+  "9ec66e59417ca769": [
+    "El nombre debe tener ",
+    [
+      "max"
+    ],
+    " caracteres o menos."
+  ],
+  "3b6b3368ee6a3e1c": [
+    "Los hilos nuevos desde este cuadro empezarán como ",
+    [
+      "name"
+    ],
+    "."
+  ]
 }

@@ -39267,15 +39267,6 @@
       "name"
     ]
   ],
-  "1d28e83fd64dbcac": [
-    "Comandante: ",
-    [
-      "name"
-    ]
-  ],
-  "7d449fcd276a9e06": "Iniciar a conversa como comandante",
-  "1a8f0a59e832e9fc": "Comandante",
-  "7857259113bbc978": "Sem comandante",
   "68143cae61e728ac": [
     "Dê ao comandante um nome de até ",
     [
@@ -39322,5 +39313,45 @@
   "cb0143468ec4af43": "Substituído",
   "9df697d5f989cd8f": "Este projeto",
   "78f7d8dfef341e2f": "comandante persona agente papel imagem somente leitura iniciar conversa líder auxiliar delegar",
-  "b7b6111bed1afba9": "Apenas planeja e delega. Suas próprias ferramentas de edição e shell são negadas no Claude; os demais provedores são instruídos a segui-la."
+  "b7b6111bed1afba9": "Apenas planeja e delega. Suas próprias ferramentas de edição e shell são negadas no Claude; os demais provedores são instruídos a segui-la.",
+  "79e456b837b4e80d": "Digite primeiro um nome para o comandante.",
+  "91c190df9aa01ab9": "Criar um comandante",
+  "fd8db428f44786ac": [
+    "Digite um número de 1 a ",
+    [
+      "max"
+    ],
+    "."
+  ],
+  "81dd6a9ac70a4262": "Como devemos chamar seu comandante?",
+  "68f1030f5c881ff6": "Escolha uma imagem: digite o número dela.",
+  "d82560424ff5b56b": "Novo comandante",
+  "cb16d69914596e2c": [
+    "O comandante ",
+    [
+      "name"
+    ],
+    " está pronto"
+  ],
+  "132fa322d14a72c7": [
+    "O comandante é escolhido quando uma conversa começa. Inicie uma nova conversa para usar ",
+    [
+      "name"
+    ],
+    "."
+  ],
+  "9ec66e59417ca769": [
+    "O nome deve ter ",
+    [
+      "max"
+    ],
+    " caracteres ou menos."
+  ],
+  "3b6b3368ee6a3e1c": [
+    "As novas conversas iniciadas deste campo começarão como ",
+    [
+      "name"
+    ],
+    "."
+  ]
 }
