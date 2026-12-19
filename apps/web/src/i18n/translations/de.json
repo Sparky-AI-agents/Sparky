@@ -39339,7 +39339,6 @@
   "9df697d5f989cd8f": "Dieses Projekt",
   "78f7d8dfef341e2f": "kommandant persona agent rolle bild nur lesen thread starten führung helfer delegieren",
   "b7b6111bed1afba9": "Nur planen und delegieren. Eigene Bearbeitungs- und Shell-Werkzeuge werden bei Claude verweigert; andere Anbieter werden angewiesen, sich daran zu halten.",
-  "79e456b837b4e80d": "Gib zuerst einen Namen für den Kommandanten ein.",
   "91c190df9aa01ab9": "Kommandanten erstellen",
   "fd8db428f44786ac": [
     "Gib eine Zahl von 1 bis ",
@@ -39348,23 +39347,7 @@
     ],
     " ein."
   ],
-  "81dd6a9ac70a4262": "Wie sollen wir deinen Kommandanten nennen?",
-  "68f1030f5c881ff6": "Wähle ein Bild: Gib seine Nummer ein.",
   "d82560424ff5b56b": "Neuer Kommandant",
-  "cb16d69914596e2c": [
-    "Kommandant ",
-    [
-      "name"
-    ],
-    " ist bereit"
-  ],
-  "132fa322d14a72c7": [
-    "Ein Kommandant wird beim Start eines Threads gewählt. Starte einen neuen Thread, um ",
-    [
-      "name"
-    ],
-    " zu nutzen."
-  ],
   "9ec66e59417ca769": [
     "Der Name darf höchstens ",
     [
@@ -39372,11 +39355,46 @@
     ],
     " Zeichen lang sein."
   ],
-  "3b6b3368ee6a3e1c": [
-    "Neue Threads aus diesem Eingabefeld starten als ",
+  "71778f1bd612fe17": "Hallo, ich bin dein Kommandanten-Guide. Lass uns einen einrichten. Wie sollen wir deinen Kommandanten nennen?",
+  "5110ce09ee6fcb7c": "Gib bitte zuerst einen Namen ein.",
+  "940ce9642e02a4f2": [
+    "Schön, ",
     [
       "name"
     ],
-    "."
+    ". Wähle jetzt ein Bild: Gib seine Nummer ein."
+  ],
+  "d421c4603103cd68": [
+    "Fertig! ",
+    [
+      "name"
+    ],
+    " ist bereit."
+  ],
+  "02991d622e3a1f5c": "Okay, abgebrochen.",
+  "cde9a199c14a9133": "Gib unten deine Antwort ein oder 'cancel' zum Abbrechen.",
+  "ec66551d90c0e46c": [
+    "Thread als ",
+    [
+      "name"
+    ],
+    " starten"
+  ],
+  "382a29b6b13a2520": "Weiteren erstellen",
+  "be79d07f1a313bbd": "Name eingeben…",
+  "48647f95bc5b5fa3": "Zahl von 1 bis 16 eingeben…",
+  "f58e907572a8cf27": [
+    "Bereit. Gib unten deine erste Nachricht ein, um einen Thread als ",
+    [
+      "name"
+    ],
+    " zu starten."
+  ],
+  "045907e328e47e16": [
+    "Nachricht an ",
+    [
+      "name"
+    ],
+    "…"
   ]
 }

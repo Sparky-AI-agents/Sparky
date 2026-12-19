@@ -39151,7 +39151,6 @@
   "9df697d5f989cd8f": "Ce projet",
   "78f7d8dfef341e2f": "commandant persona agent rôle image lecture seule démarrer fil chef aide déléguer",
   "b7b6111bed1afba9": "Planifie et délègue seulement. Ses propres outils de modification et de shell sont refusés sur Claude ; les autres fournisseurs sont invités à le suivre.",
-  "79e456b837b4e80d": "Saisissez d’abord un nom pour le commandant.",
   "91c190df9aa01ab9": "Créer un commandant",
   "fd8db428f44786ac": [
     "Saisissez un nombre de 1 à ",
@@ -39160,23 +39159,7 @@
     ],
     "."
   ],
-  "81dd6a9ac70a4262": "Comment appeler votre commandant ?",
-  "68f1030f5c881ff6": "Choisissez une image : saisissez son numéro.",
   "d82560424ff5b56b": "Nouveau commandant",
-  "cb16d69914596e2c": [
-    "Le commandant ",
-    [
-      "name"
-    ],
-    " est prêt"
-  ],
-  "132fa322d14a72c7": [
-    "Le commandant est choisi au démarrage d’un fil. Démarrez un nouveau fil pour utiliser ",
-    [
-      "name"
-    ],
-    "."
-  ],
   "9ec66e59417ca769": [
     "Le nom doit comporter ",
     [
@@ -39184,11 +39167,45 @@
     ],
     " caractères ou moins."
   ],
-  "3b6b3368ee6a3e1c": [
-    "Les nouveaux fils lancés depuis cette zone démarreront en tant que ",
+  "71778f1bd612fe17": "Bonjour, je suis votre guide des commandants. Créons-en un. Comment appeler votre commandant ?",
+  "5110ce09ee6fcb7c": "Saisissez d’abord un nom.",
+  "940ce9642e02a4f2": [
+    "Très bien, ",
+    [
+      "name"
+    ],
+    ". Choisissez maintenant une image : saisissez son numéro."
+  ],
+  "d421c4603103cd68": [
+    "Terminé ! ",
+    [
+      "name"
+    ],
+    " est prêt."
+  ],
+  "02991d622e3a1f5c": "D’accord, annulé.",
+  "cde9a199c14a9133": "Saisissez votre réponse ci-dessous, ou 'cancel' pour arrêter.",
+  "ec66551d90c0e46c": [
+    "Démarrer un fil en tant que ",
+    [
+      "name"
+    ]
+  ],
+  "382a29b6b13a2520": "En créer un autre",
+  "be79d07f1a313bbd": "Saisissez un nom…",
+  "48647f95bc5b5fa3": "Saisissez un nombre de 1 à 16…",
+  "f58e907572a8cf27": [
+    "Prêt. Saisissez votre premier message ci-dessous pour démarrer un fil en tant que ",
     [
       "name"
     ],
     "."
+  ],
+  "045907e328e47e16": [
+    "Message à ",
+    [
+      "name"
+    ],
+    "…"
   ]
 }

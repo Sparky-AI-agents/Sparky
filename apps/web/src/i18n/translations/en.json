@@ -39375,7 +39375,6 @@
   "9df697d5f989cd8f": "This project",
   "78f7d8dfef341e2f": "commander persona agent role picture read only start thread lead helper delegate",
   "b7b6111bed1afba9": "Plans and delegates only. Its own edit and shell tools are denied on Claude; other providers are asked to follow it.",
-  "79e456b837b4e80d": "Type a name for the Commander first.",
   "91c190df9aa01ab9": "Create a Commander",
   "fd8db428f44786ac": [
     "Type a number from 1 to ",
@@ -39384,23 +39383,7 @@
     ],
     "."
   ],
-  "81dd6a9ac70a4262": "What should we call your Commander?",
-  "68f1030f5c881ff6": "Pick a picture: type its number.",
   "d82560424ff5b56b": "New Commander",
-  "cb16d69914596e2c": [
-    "Commander ",
-    [
-      "name"
-    ],
-    " is ready"
-  ],
-  "132fa322d14a72c7": [
-    "A Commander is chosen when a thread starts. Start a new thread to use ",
-    [
-      "name"
-    ],
-    "."
-  ],
   "9ec66e59417ca769": [
     "Keep the name to ",
     [
@@ -39408,11 +39391,45 @@
     ],
     " characters or fewer."
   ],
-  "3b6b3368ee6a3e1c": [
-    "New threads from this composer will start as ",
+  "71778f1bd612fe17": "Hi, I'm your Commander guide. Let's set one up. What should we call your Commander?",
+  "5110ce09ee6fcb7c": "Please type a name first.",
+  "940ce9642e02a4f2": [
+    "Nice, ",
+    [
+      "name"
+    ],
+    ". Now pick a picture: type its number."
+  ],
+  "d421c4603103cd68": [
+    "Done! ",
+    [
+      "name"
+    ],
+    " is ready."
+  ],
+  "02991d622e3a1f5c": "Okay, cancelled.",
+  "cde9a199c14a9133": "Type your answer below, or 'cancel' to stop.",
+  "ec66551d90c0e46c": [
+    "Start a thread as ",
+    [
+      "name"
+    ]
+  ],
+  "382a29b6b13a2520": "Create another",
+  "be79d07f1a313bbd": "Type a name…",
+  "48647f95bc5b5fa3": "Type a number 1-16…",
+  "f58e907572a8cf27": [
+    "Ready. Type your first message below to start a thread as ",
     [
       "name"
     ],
     "."
+  ],
+  "045907e328e47e16": [
+    "Message ",
+    [
+      "name"
+    ],
+    "…"
   ]
 }

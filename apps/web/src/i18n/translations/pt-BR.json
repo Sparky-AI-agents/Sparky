@@ -39314,7 +39314,6 @@
   "9df697d5f989cd8f": "Este projeto",
   "78f7d8dfef341e2f": "comandante persona agente papel imagem somente leitura iniciar conversa líder auxiliar delegar",
   "b7b6111bed1afba9": "Apenas planeja e delega. Suas próprias ferramentas de edição e shell são negadas no Claude; os demais provedores são instruídos a segui-la.",
-  "79e456b837b4e80d": "Digite primeiro um nome para o comandante.",
   "91c190df9aa01ab9": "Criar um comandante",
   "fd8db428f44786ac": [
     "Digite um número de 1 a ",
@@ -39323,23 +39322,7 @@
     ],
     "."
   ],
-  "81dd6a9ac70a4262": "Como devemos chamar seu comandante?",
-  "68f1030f5c881ff6": "Escolha uma imagem: digite o número dela.",
   "d82560424ff5b56b": "Novo comandante",
-  "cb16d69914596e2c": [
-    "O comandante ",
-    [
-      "name"
-    ],
-    " está pronto"
-  ],
-  "132fa322d14a72c7": [
-    "O comandante é escolhido quando uma conversa começa. Inicie uma nova conversa para usar ",
-    [
-      "name"
-    ],
-    "."
-  ],
   "9ec66e59417ca769": [
     "O nome deve ter ",
     [
@@ -39347,11 +39330,45 @@
     ],
     " caracteres ou menos."
   ],
-  "3b6b3368ee6a3e1c": [
-    "As novas conversas iniciadas deste campo começarão como ",
+  "71778f1bd612fe17": "Oi, sou seu guia de comandantes. Vamos criar um. Como devemos chamar seu comandante?",
+  "5110ce09ee6fcb7c": "Digite primeiro um nome.",
+  "940ce9642e02a4f2": [
+    "Legal, ",
+    [
+      "name"
+    ],
+    ". Agora escolha uma imagem: digite o número dela."
+  ],
+  "d421c4603103cd68": [
+    "Pronto! ",
+    [
+      "name"
+    ],
+    " está pronto."
+  ],
+  "02991d622e3a1f5c": "Certo, cancelado.",
+  "cde9a199c14a9133": "Digite sua resposta abaixo, ou 'cancel' para parar.",
+  "ec66551d90c0e46c": [
+    "Iniciar uma conversa como ",
+    [
+      "name"
+    ]
+  ],
+  "382a29b6b13a2520": "Criar outro",
+  "be79d07f1a313bbd": "Digite um nome…",
+  "48647f95bc5b5fa3": "Digite um número de 1 a 16…",
+  "f58e907572a8cf27": [
+    "Pronto. Digite sua primeira mensagem abaixo para iniciar uma conversa como ",
     [
       "name"
     ],
     "."
+  ],
+  "045907e328e47e16": [
+    "Mensagem para ",
+    [
+      "name"
+    ],
+    "…"
   ]
 }

@@ -39370,7 +39370,6 @@
   "9df697d5f989cd8f": "Este proyecto",
   "78f7d8dfef341e2f": "comandante personalidad agente rol imagen solo lectura iniciar hilo líder ayudante delegar",
   "b7b6111bed1afba9": "Solo planifica y delega. Sus propias herramientas de edición y shell se deniegan en Claude; a otros proveedores se les pide que lo sigan.",
-  "79e456b837b4e80d": "Escribe primero un nombre para el comandante.",
   "91c190df9aa01ab9": "Crear un comandante",
   "fd8db428f44786ac": [
     "Escribe un número del 1 al ",
@@ -39379,23 +39378,7 @@
     ],
     "."
   ],
-  "81dd6a9ac70a4262": "¿Cómo llamamos a tu comandante?",
-  "68f1030f5c881ff6": "Elige una imagen: escribe su número.",
   "d82560424ff5b56b": "Nuevo comandante",
-  "cb16d69914596e2c": [
-    "El comandante ",
-    [
-      "name"
-    ],
-    " está listo"
-  ],
-  "132fa322d14a72c7": [
-    "El comandante se elige al iniciar un hilo. Inicia un hilo nuevo para usar a ",
-    [
-      "name"
-    ],
-    "."
-  ],
   "9ec66e59417ca769": [
     "El nombre debe tener ",
     [
@@ -39403,11 +39386,45 @@
     ],
     " caracteres o menos."
   ],
-  "3b6b3368ee6a3e1c": [
-    "Los hilos nuevos desde este cuadro empezarán como ",
+  "71778f1bd612fe17": "Hola, soy tu guía de comandantes. Vamos a crear uno. ¿Cómo llamamos a tu comandante?",
+  "5110ce09ee6fcb7c": "Escribe primero un nombre.",
+  "940ce9642e02a4f2": [
+    "Bien, ",
+    [
+      "name"
+    ],
+    ". Ahora elige una imagen: escribe su número."
+  ],
+  "d421c4603103cd68": [
+    "¡Listo! ",
+    [
+      "name"
+    ],
+    " está preparado."
+  ],
+  "02991d622e3a1f5c": "De acuerdo, cancelado.",
+  "cde9a199c14a9133": "Escribe tu respuesta abajo, o 'cancel' para parar.",
+  "ec66551d90c0e46c": [
+    "Iniciar un hilo como ",
+    [
+      "name"
+    ]
+  ],
+  "382a29b6b13a2520": "Crear otro",
+  "be79d07f1a313bbd": "Escribe un nombre…",
+  "48647f95bc5b5fa3": "Escribe un número del 1 al 16…",
+  "f58e907572a8cf27": [
+    "Listo. Escribe tu primer mensaje abajo para iniciar un hilo como ",
     [
       "name"
     ],
     "."
+  ],
+  "045907e328e47e16": [
+    "Mensaje a ",
+    [
+      "name"
+    ],
+    "…"
   ]
 }

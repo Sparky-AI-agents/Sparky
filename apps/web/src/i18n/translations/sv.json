@@ -39277,7 +39277,6 @@
   "9df697d5f989cd8f": "Det här projektet",
   "78f7d8dfef341e2f": "befälhavare persona agent roll bild skrivskyddad tråd starta ledare hjälpare delegera",
   "b7b6111bed1afba9": "Planerar och delegerar endast. Dess egna redigerings- och skalverktyg nekas i Claude; andra leverantörer ombeds följa det.",
-  "79e456b837b4e80d": "Skriv först ett namn på befälhavaren.",
   "91c190df9aa01ab9": "Skapa en befälhavare",
   "fd8db428f44786ac": [
     "Skriv ett tal från 1 till ",
@@ -39286,23 +39285,7 @@
     ],
     "."
   ],
-  "81dd6a9ac70a4262": "Vad ska vi kalla din befälhavare?",
-  "68f1030f5c881ff6": "Välj en bild: skriv dess nummer.",
   "d82560424ff5b56b": "Ny befälhavare",
-  "cb16d69914596e2c": [
-    "Befälhavaren ",
-    [
-      "name"
-    ],
-    " är redo"
-  ],
-  "132fa322d14a72c7": [
-    "En befälhavare väljs när en tråd startar. Starta en ny tråd för att använda ",
-    [
-      "name"
-    ],
-    "."
-  ],
   "9ec66e59417ca769": [
     "Namnet får vara högst ",
     [
@@ -39310,11 +39293,45 @@
     ],
     " tecken långt."
   ],
-  "3b6b3368ee6a3e1c": [
-    "Nya trådar från den här rutan startar som ",
+  "71778f1bd612fe17": "Hej, jag är din guide för befälhavare. Vi skapar en. Vad ska vi kalla din befälhavare?",
+  "5110ce09ee6fcb7c": "Skriv först ett namn.",
+  "940ce9642e02a4f2": [
+    "Fint, ",
+    [
+      "name"
+    ],
+    ". Välj nu en bild: skriv dess nummer."
+  ],
+  "d421c4603103cd68": [
+    "Klart! ",
+    [
+      "name"
+    ],
+    " är redo."
+  ],
+  "02991d622e3a1f5c": "Okej, avbrutet.",
+  "cde9a199c14a9133": "Skriv ditt svar nedan, eller 'cancel' för att avbryta.",
+  "ec66551d90c0e46c": [
+    "Starta en tråd som ",
+    [
+      "name"
+    ]
+  ],
+  "382a29b6b13a2520": "Skapa en till",
+  "be79d07f1a313bbd": "Skriv ett namn…",
+  "48647f95bc5b5fa3": "Skriv ett tal från 1 till 16…",
+  "f58e907572a8cf27": [
+    "Redo. Skriv ditt första meddelande nedan för att starta en tråd som ",
     [
       "name"
     ],
     "."
+  ],
+  "045907e328e47e16": [
+    "Meddelande till ",
+    [
+      "name"
+    ],
+    "…"
   ]
 }

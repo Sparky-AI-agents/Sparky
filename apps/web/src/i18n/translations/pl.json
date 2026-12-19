@@ -46843,7 +46843,6 @@
   "9df697d5f989cd8f": "Ten projekt",
   "78f7d8dfef341e2f": "dowódca persona agent rola obraz tylko do odczytu wątek start lider pomocnik deleguj",
   "b7b6111bed1afba9": "Tylko planuje i deleguje. Na Claude jego własne narzędzia edycji i powłoki są zablokowane; inni dostawcy są proszeni o jego przestrzeganie.",
-  "79e456b837b4e80d": "Najpierw wpisz nazwę dowódcy.",
   "91c190df9aa01ab9": "Utwórz dowódcę",
   "fd8db428f44786ac": [
     "Wpisz liczbę od 1 do ",
@@ -46852,23 +46851,7 @@
     ],
     "."
   ],
-  "81dd6a9ac70a4262": "Jak nazwiemy Twojego dowódcę?",
-  "68f1030f5c881ff6": "Wybierz obrazek: wpisz jego numer.",
   "d82560424ff5b56b": "Nowy dowódca",
-  "cb16d69914596e2c": [
-    "Dowódca ",
-    [
-      "name"
-    ],
-    " jest gotowy"
-  ],
-  "132fa322d14a72c7": [
-    "Dowódcę wybiera się przy rozpoczynaniu wątku. Rozpocznij nowy wątek, aby użyć: ",
-    [
-      "name"
-    ],
-    "."
-  ],
   "9ec66e59417ca769": [
     "Nazwa może mieć co najwyżej ",
     [
@@ -46876,11 +46859,45 @@
     ],
     " znaków."
   ],
-  "3b6b3368ee6a3e1c": [
-    "Nowe wątki z tego pola wystartują jako ",
+  "71778f1bd612fe17": "Cześć, jestem Twoim przewodnikiem po dowódcach. Stwórzmy jednego. Jak nazwiemy Twojego dowódcę?",
+  "5110ce09ee6fcb7c": "Najpierw wpisz nazwę.",
+  "940ce9642e02a4f2": [
+    "Świetnie, ",
+    [
+      "name"
+    ],
+    ". Teraz wybierz obrazek: wpisz jego numer."
+  ],
+  "d421c4603103cd68": [
+    "Gotowe! ",
+    [
+      "name"
+    ],
+    " jest gotowy."
+  ],
+  "02991d622e3a1f5c": "Dobrze, anulowano.",
+  "cde9a199c14a9133": "Wpisz odpowiedź poniżej lub 'cancel', aby przerwać.",
+  "ec66551d90c0e46c": [
+    "Rozpocznij wątek jako ",
+    [
+      "name"
+    ]
+  ],
+  "382a29b6b13a2520": "Utwórz kolejnego",
+  "be79d07f1a313bbd": "Wpisz nazwę…",
+  "48647f95bc5b5fa3": "Wpisz liczbę od 1 do 16…",
+  "f58e907572a8cf27": [
+    "Gotowe. Wpisz poniżej pierwszą wiadomość, aby rozpocząć wątek jako ",
     [
       "name"
     ],
     "."
+  ],
+  "045907e328e47e16": [
+    "Wiadomość do: ",
+    [
+      "name"
+    ],
+    "…"
   ]
 }
