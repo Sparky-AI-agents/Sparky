@@ -2205,15 +2205,15 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         >
           <div
             className={cn(
-              thread.commander ? "flex h-full min-w-0 items-center gap-1.5" : "contents",
+              thread.commander ? "flex h-full min-w-0 items-start gap-2" : "contents",
             )}
           >
             {thread.commander ? (
               <CommanderAvatar
                 picture={thread.commander.picture}
                 name={thread.commander.name}
-                size={36}
-                className="self-center"
+                size={40}
+                className="mt-px shrink-0 self-start"
               />
             ) : null}
             <div className={cn(thread.commander ? "flex min-w-0 flex-1 flex-col" : "contents")}>
