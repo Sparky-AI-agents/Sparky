@@ -39431,5 +39431,37 @@
       "name"
     ],
     "…"
-  ]
+  ],
+  "405913519c8c8584": [
+    "What should ",
+    [
+      "name"
+    ],
+    " do? Describe its job in a sentence or two."
+  ],
+  "cf578cb07aa27d69": "For example: Reviews pull requests for bugs and unclear code.",
+  "c8e21e8d521a9abb": "Please describe the job first.",
+  "c766fcb842510686": [
+    "Keep it to ",
+    [
+      "max"
+    ],
+    " characters or fewer."
+  ],
+  "345ec1fc009dad2f": [
+    "Should ",
+    [
+      "name"
+    ],
+    " only plan and delegate, without editing files or running commands? Type yes or no."
+  ],
+  "d1936ceacdda1439": "Please answer yes or no.",
+  "b5949d9079210d14": [
+    "Picture ",
+    [
+      "number"
+    ]
+  ],
+  "3719e5a2aeecb17d": "Describe the job…",
+  "31bcda3ab61de4fb": "Type yes or no…"
 }

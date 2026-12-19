@@ -39396,5 +39396,37 @@
       "name"
     ],
     "…"
-  ]
+  ],
+  "405913519c8c8584": [
+    "Was soll ",
+    [
+      "name"
+    ],
+    " tun? Beschreibe die Aufgabe in ein oder zwei Sätzen."
+  ],
+  "cf578cb07aa27d69": "Zum Beispiel: Prüft Pull Requests auf Fehler und unklaren Code.",
+  "c8e21e8d521a9abb": "Bitte beschreibe zuerst die Aufgabe.",
+  "c766fcb842510686": [
+    "Maximal ",
+    [
+      "max"
+    ],
+    " Zeichen."
+  ],
+  "345ec1fc009dad2f": [
+    "Soll ",
+    [
+      "name"
+    ],
+    " nur planen und delegieren, ohne Dateien zu bearbeiten oder Befehle auszuführen? Antworte mit ja oder nein (yes oder no)."
+  ],
+  "d1936ceacdda1439": "Bitte antworte mit yes oder no.",
+  "b5949d9079210d14": [
+    "Bild ",
+    [
+      "number"
+    ]
+  ],
+  "3719e5a2aeecb17d": "Aufgabe beschreiben…",
+  "31bcda3ab61de4fb": "yes oder no eingeben…"
 }

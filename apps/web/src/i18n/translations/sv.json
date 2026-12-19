@@ -39333,5 +39333,37 @@
       "name"
     ],
     "…"
-  ]
+  ],
+  "405913519c8c8584": [
+    "Vad ska ",
+    [
+      "name"
+    ],
+    " göra? Beskriv uppgiften i en eller två meningar."
+  ],
+  "cf578cb07aa27d69": "Till exempel: Granskar pull requests efter buggar och oklar kod.",
+  "c8e21e8d521a9abb": "Beskriv först uppgiften.",
+  "c766fcb842510686": [
+    "Högst ",
+    [
+      "max"
+    ],
+    " tecken."
+  ],
+  "345ec1fc009dad2f": [
+    "Ska ",
+    [
+      "name"
+    ],
+    " bara planera och delegera, utan att redigera filer eller köra kommandon? Skriv yes eller no."
+  ],
+  "d1936ceacdda1439": "Svara yes eller no.",
+  "b5949d9079210d14": [
+    "Bild ",
+    [
+      "number"
+    ]
+  ],
+  "3719e5a2aeecb17d": "Beskriv uppgiften…",
+  "31bcda3ab61de4fb": "Skriv yes eller no…"
 }

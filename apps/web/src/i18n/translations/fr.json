@@ -39207,5 +39207,35 @@
       "name"
     ],
     "…"
-  ]
+  ],
+  "405913519c8c8584": [
+    "Que doit faire ",
+    [
+      "name"
+    ],
+    " ? Décrivez sa mission en une ou deux phrases."
+  ],
+  "cf578cb07aa27d69": "Par exemple : Relit les pull requests pour repérer les bogues et le code peu clair.",
+  "c8e21e8d521a9abb": "Décrivez d’abord la mission.",
+  "c766fcb842510686": [
+    [
+      "max"
+    ],
+    " caractères maximum."
+  ],
+  "345ec1fc009dad2f": [
+    [
+      "name"
+    ],
+    " doit-il seulement planifier et déléguer, sans modifier de fichiers ni lancer de commandes ? Saisissez yes ou no."
+  ],
+  "d1936ceacdda1439": "Répondez par yes ou no.",
+  "b5949d9079210d14": [
+    "Image ",
+    [
+      "number"
+    ]
+  ],
+  "3719e5a2aeecb17d": "Décrivez la mission…",
+  "31bcda3ab61de4fb": "Saisissez yes ou no…"
 }

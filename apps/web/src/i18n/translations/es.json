@@ -39426,5 +39426,37 @@
       "name"
     ],
     "…"
-  ]
+  ],
+  "405913519c8c8584": [
+    "¿Qué debe hacer ",
+    [
+      "name"
+    ],
+    "? Describe su trabajo en una o dos frases."
+  ],
+  "cf578cb07aa27d69": "Por ejemplo: Revisa pull requests en busca de errores y código poco claro.",
+  "c8e21e8d521a9abb": "Describe primero el trabajo.",
+  "c766fcb842510686": [
+    "Máximo ",
+    [
+      "max"
+    ],
+    " caracteres."
+  ],
+  "345ec1fc009dad2f": [
+    "¿Debe ",
+    [
+      "name"
+    ],
+    " solo planificar y delegar, sin editar archivos ni ejecutar comandos? Escribe yes o no (no)."
+  ],
+  "d1936ceacdda1439": "Responde yes o no.",
+  "b5949d9079210d14": [
+    "Imagen ",
+    [
+      "number"
+    ]
+  ],
+  "3719e5a2aeecb17d": "Describe el trabajo…",
+  "31bcda3ab61de4fb": "Escribe yes o no…"
 }

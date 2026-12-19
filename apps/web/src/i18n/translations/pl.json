@@ -46899,5 +46899,37 @@
       "name"
     ],
     "…"
-  ]
+  ],
+  "405913519c8c8584": [
+    "Co ma robić ",
+    [
+      "name"
+    ],
+    "? Opisz jego zadanie w jednym lub dwóch zdaniach."
+  ],
+  "cf578cb07aa27d69": "Na przykład: Sprawdza pull requesty pod kątem błędów i niejasnego kodu.",
+  "c8e21e8d521a9abb": "Najpierw opisz zadanie.",
+  "c766fcb842510686": [
+    "Maksymalnie ",
+    [
+      "max"
+    ],
+    " znaków."
+  ],
+  "345ec1fc009dad2f": [
+    "Czy ",
+    [
+      "name"
+    ],
+    " ma tylko planować i delegować, bez edytowania plików i uruchamiania poleceń? Wpisz yes lub no."
+  ],
+  "d1936ceacdda1439": "Odpowiedz yes lub no.",
+  "b5949d9079210d14": [
+    "Obrazek ",
+    [
+      "number"
+    ]
+  ],
+  "3719e5a2aeecb17d": "Opisz zadanie…",
+  "31bcda3ab61de4fb": "Wpisz yes lub no…"
 }
