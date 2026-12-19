@@ -36,6 +36,7 @@ import {
   OLDER_THREAD_USER_TURN_LIMIT,
   type DeferredWorkMode,
 } from "./threadHistoryPaging.ts";
+import * as ThreadExportService from "./ThreadExportService.ts";
 import * as ThreadManagementService from "./ThreadManagementService.ts";
 import * as ProjectStore from "./ProjectStore.ts";
 import {
@@ -65,6 +66,16 @@ function isThreadNotFound(error: unknown): boolean {
   );
 }
 
+const failThreadExportRead = Effect.fnUntraced(function* (error: unknown) {
+  if (isThreadTranscriptTooLargeError(error)) {
+    return yield* failEnvironmentInvalidRequest("thread_transcript_too_large");
+  }
+  if (isThreadNotFound(error)) {
+    return yield* failEnvironmentNotFound("thread_not_found");
+  }
+  return yield* failEnvironmentInternal("orchestration_thread_snapshot_failed", error);
+});
+
 export const layer = HttpApiBuilder.group(
   EnvironmentHttpApi,
   "orchestration",
@@ -72,6 +83,7 @@ export const layer = HttpApiBuilder.group(
     const sql = yield* SqlClient.SqlClient;
     const environment = yield* ServerEnvironment.ServerEnvironmentIdentity;
     const threadManagement = yield* ThreadManagementService.ThreadManagementService;
+    const threadExport = yield* ThreadExportService.ThreadExportService;
     const applicationEvents = yield* OrchestrationEventStore.OrchestrationEventStore;
     const projectStore = yield* ProjectStore.ProjectStoreV2;
     const projectEnrichment = yield* ProjectEnrichmentService.ProjectEnrichmentService;
@@ -254,24 +266,51 @@ export const layer = HttpApiBuilder.group(
         Effect.fn("environment.orchestration.threadTranscript")(function* (args) {
           yield* annotateEnvironmentRequest(args.endpoint.identifier);
           yield* requireEnvironmentScope(AuthOrchestrationReadScope);
-          return yield* threadManagement.getThreadTranscript(args.params.threadId).pipe(
-            Effect.provideService(ServerEnvironment.ServerEnvironmentIdentity, environment),
-            traceLocalHandlerWork,
-            Effect.catch(
-              Effect.fnUntraced(function* (error) {
-                if (isThreadTranscriptTooLargeError(error)) {
-                  return yield* failEnvironmentInvalidRequest("thread_transcript_too_large");
-                }
-                if (isThreadNotFound(error)) {
-                  return yield* failEnvironmentNotFound("thread_not_found");
-                }
-                return yield* failEnvironmentInternal(
-                  "orchestration_thread_snapshot_failed",
-                  error,
-                );
-              }),
-            ),
-          );
+          return yield* threadManagement
+            .getThreadTranscript(args.params.threadId)
+            .pipe(
+              Effect.provideService(ServerEnvironment.ServerEnvironmentIdentity, environment),
+              traceLocalHandlerWork,
+              Effect.catch(failThreadExportRead),
+            );
+        }),
+      )
+      .handle(
+        "threadMarkdownExport",
+        Effect.fn("environment.orchestration.threadMarkdownExport")(function* (args) {
+          yield* annotateEnvironmentRequest(args.endpoint.identifier);
+          yield* requireEnvironmentScope(AuthOrchestrationReadScope);
+          return yield* threadExport
+            .markdownForThread(args.params.threadId)
+            .pipe(
+              Effect.provideService(ServerEnvironment.ServerEnvironmentIdentity, environment),
+              traceLocalHandlerWork,
+              Effect.catch(failThreadExportRead),
+            );
+        }),
+      )
+      .handle(
+        "threadExportCount",
+        Effect.fn("environment.orchestration.threadExportCount")(function* (args) {
+          yield* annotateEnvironmentRequest(args.endpoint.identifier);
+          yield* requireEnvironmentScope(AuthOrchestrationReadScope);
+          return yield* threadExport
+            .countThreads()
+            .pipe(traceLocalHandlerWork, Effect.catch(failThreadExportRead));
+        }),
+      )
+      .handle(
+        "threadsZipExport",
+        Effect.fn("environment.orchestration.threadsZipExport")(function* (args) {
+          yield* annotateEnvironmentRequest(args.endpoint.identifier);
+          yield* requireEnvironmentScope(AuthOrchestrationReadScope);
+          return yield* threadExport
+            .zipThreads()
+            .pipe(
+              Effect.provideService(ServerEnvironment.ServerEnvironmentIdentity, environment),
+              traceLocalHandlerWork,
+              Effect.catch(failThreadExportRead),
+            );
         }),
       )
       .handle(

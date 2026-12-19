@@ -65,6 +65,7 @@ import {
 import { buildPhysicalToLogicalProjectKeyMap } from "../sidebarProjectGrouping";
 import { threadRuntimeCanArchive } from "@sparky/client-runtime/state/models";
 import { useCopyToClipboard } from "./useCopyToClipboard";
+import { useExportThreadMarkdown } from "./useExportThreadMarkdown";
 import { useNewThreadHandler } from "./useHandleNewThread";
 import { useClientSettings } from "./useSettings";
 import { canTurnThreadIntoProject, useThreadActions } from "./useThreadActions";
@@ -91,6 +92,7 @@ export function useThreadActionMenu(input: {
   const m = useMessages();
   const { threadRef, projectCwd, onStartRename, onFind, shortcutLabel } = input;
   const router = useRouter();
+  const exportThreadMarkdown = useExportThreadMarkdown();
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const projectGroupingSettings = useClientSettings(selectProjectGroupingSettings);
   const {
@@ -381,6 +383,9 @@ export function useThreadActionMenu(input: {
           return;
         case "copy-thread-id":
           copyThreadIdToClipboard(thread.id, { threadId: thread.id });
+          return;
+        case "export-markdown":
+          void exportThreadMarkdown(threadRef);
           return;
         case "archive": {
           if (confirmThreadArchive) {

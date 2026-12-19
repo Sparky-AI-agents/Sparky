@@ -31,6 +31,7 @@ export type ThreadActionMenuId =
   | "copy-branch"
   | "copy-thread"
   | "copy-thread-id"
+  | "export-markdown"
   | "archive"
   | "delete";
 
@@ -167,6 +168,7 @@ export function threadActionRequiresOperate(action: ThreadActionMenuId): boolean
     "copy-branch",
     "copy-thread",
     "copy-thread-id",
+    "export-markdown",
   ].includes(action);
 }
 
@@ -304,6 +306,12 @@ function copyChildren(
       label: resolve(msg({ context: "copy the file path" })`Path`),
       icon: "folder",
       separatorBefore: !branch,
+    },
+    {
+      id: "export-markdown",
+      label: resolve(msg("Export as Markdown")),
+      icon: "download",
+      separatorBefore: true,
     },
   ];
 }

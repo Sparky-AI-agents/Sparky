@@ -132,6 +132,9 @@ vi.mock("./useCopyToClipboard", () => ({
 vi.mock("./useHandleNewThread", () => ({
   useNewThreadHandler: () => async () => recordEffect("draft"),
 }));
+vi.mock("./useExportThreadMarkdown", () => ({
+  useExportThreadMarkdown: () => async () => recordEffect("export-markdown"),
+}));
 vi.mock("./useSettings", () => ({
   useClientSettings: (select: (settings: unknown) => unknown) =>
     select({

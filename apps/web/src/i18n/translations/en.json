@@ -13638,6 +13638,7 @@
   "b342eb56e62beedd": "Follow settings",
   "8f769eaef1b7d7e8": "Never",
   "53f81ff92ff07943": "Thread ID",
+  "4a373ecac533c305": "Export as Markdown",
   "875235e18aff9e7e": "Archive thread",
   "22cdd22bba830acc": "Delete",
   "6ac6617c5cc58099": "Title generation failed.",
@@ -27865,6 +27866,33 @@
   "3a8efe91af5691da": "Includes ignored files, except node_modules.",
   "57b6da999c6ba69d": "Deletes untracked and ignored files, including .env.",
   "1076a32182269155": "Keeps edits and untracked files. Deletes ignored files, including .env.",
+  "e38792a58e047701": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Export ",
+          [
+            "count"
+          ],
+          " thread to a zip file?"
+        ],
+        "other": [
+          "Export ",
+          [
+            "count"
+          ],
+          " threads to a zip file?"
+        ]
+      }
+    ]
+  ],
+  "46ea6ec47d23f2a2": "Export threads",
+  "e945189a705ddb0e": "Export all threads",
+  "89f7ce6d6a1fe082": "Save every thread as a Markdown file, in one zip.",
+  "e08a045c583268a4": "Exporting…",
+  "3f9d11c226deb3e7": "Export",
   "574584b1cd0a6a88": "Keep worktrees with local changes",
   "4c9d23857ae8ff93": "Artifacts and logs",
   "e065d797ff57c64b": "Delete old browser artifacts",
@@ -31597,6 +31625,7 @@
   "97f8c83ea826b655": "Could not unpin environment",
   "fd9d8d170c75cbb5": "Failed to pin the environment.",
   "4836930a469c8a9c": "Failed to unpin the environment.",
+  "37e38ae2fc8b30e1": "Could not save the export",
   "57b997ea239b01eb": "The environment did not receive credentials for this request.",
   "4e35f20768655e8d": "The environment session has expired.",
   "3db2fe8775c0c11c": "The environment session was revoked.",

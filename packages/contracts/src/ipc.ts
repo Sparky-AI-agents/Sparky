@@ -440,6 +440,14 @@ export const PickFolderOptionsSchema = Schema.Struct({
   targetEnvironmentId: Schema.optionalKey(Schema.String),
 });
 
+/** `contents` is text, or base64 when `encoding` says so. */
+export const DesktopSaveFileInputSchema = Schema.Struct({
+  fileName: Schema.String,
+  contents: Schema.String,
+  encoding: Schema.Literals(["utf8", "base64"]),
+});
+export type DesktopSaveFileInput = typeof DesktopSaveFileInputSchema.Type;
+
 /** Oversized files have empty text so the main process never loads their contents. */
 export interface PickedThemeFile {
   name: string;
@@ -1054,6 +1062,8 @@ export interface DesktopBridge {
   setWslDistro: (distro: string | null) => Promise<DesktopWslState>;
   setWslOnly: (enabled: boolean) => Promise<DesktopWslState>;
   pickFolder: (options?: PickFolderOptions) => Promise<string | null>;
+  /** Resolves false when the user cancels the save dialog. */
+  saveFile: (input: DesktopSaveFileInput) => Promise<boolean>;
   /** Maps a Windows path to the one a local backend (`primary` or `wsl:…`) sees; null when it cannot. */
   toLocalBackendPath: (backendId: string, windowsPath: string) => Promise<string | null>;
   pickProjectFavicon: (initialPath?: string) => Promise<string | null>;

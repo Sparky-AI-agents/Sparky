@@ -13631,6 +13631,7 @@
   "b342eb56e62beedd": "Följ inställningarna",
   "8f769eaef1b7d7e8": "Aldrig",
   "53f81ff92ff07943": "Tråd-ID",
+  "4a373ecac533c305": "Exportera som Markdown",
   "875235e18aff9e7e": "Arkivera tråd",
   "22cdd22bba830acc": "Ta bort",
   "6ac6617c5cc58099": "Titelgenereringen misslyckades.",
@@ -27806,6 +27807,33 @@
   "3a8efe91af5691da": "Inkluderar ignorerade filer, utom node_modules.",
   "57b6da999c6ba69d": "Tar bort ospårade och ignorerade filer, inklusive .env.",
   "1076a32182269155": "Behåller redigeringar och ospårade filer. Tar bort ignorerade filer, inklusive .env.",
+  "e38792a58e047701": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Exportera ",
+          [
+            "count"
+          ],
+          " tråd till en ZIP-fil?"
+        ],
+        "other": [
+          "Exportera ",
+          [
+            "count"
+          ],
+          " trådar till en ZIP-fil?"
+        ]
+      }
+    ]
+  ],
+  "46ea6ec47d23f2a2": "Exportera trådar",
+  "e945189a705ddb0e": "Exportera alla trådar",
+  "89f7ce6d6a1fe082": "Sparar varje tråd som en Markdown-fil, i en ZIP-fil.",
+  "e08a045c583268a4": "Exporterar…",
+  "3f9d11c226deb3e7": "Exportera",
   "574584b1cd0a6a88": "Behåll worktrees med lokala ändringar",
   "4c9d23857ae8ff93": "Artefakter och loggar",
   "e065d797ff57c64b": "Ta bort gamla webbläsarartefakter",
@@ -31497,6 +31525,7 @@
   "97f8c83ea826b655": "Kunde inte lossa miljön",
   "fd9d8d170c75cbb5": "Det gick inte att fästa miljön.",
   "4836930a469c8a9c": "Det gick inte att lossa miljön.",
+  "37e38ae2fc8b30e1": "Det gick inte att spara exporten",
   "57b997ea239b01eb": "Miljön tog inte emot några autentiseringsuppgifter för den här begäran.",
   "4e35f20768655e8d": "Miljösessionen har gått ut.",
   "3db2fe8775c0c11c": "Miljösessionen har återkallats.",

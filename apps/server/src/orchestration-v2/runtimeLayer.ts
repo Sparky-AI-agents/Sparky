@@ -57,6 +57,7 @@ import * as RunFinalizationService from "./RunFinalizationService.ts";
 import * as ResourceCleanupService from "./ResourceCleanupService.ts";
 import * as RuntimePolicy from "./RuntimePolicy.ts";
 import * as RuntimeRequestService from "./RuntimeRequestService.ts";
+import * as ThreadExportService from "./ThreadExportService.ts";
 import * as ThreadManagementService from "./ThreadManagementService.ts";
 import * as ProcessRunner from "../processRunner.ts";
 import * as WorkflowRuntime from "../workflows/WorkflowRuntime.ts";
@@ -277,6 +278,9 @@ const layerThreadManagementProvided = ThreadManagementService.layerWithLegacyImp
     ),
   ),
 );
+const layerThreadExportProvided = ThreadExportService.layer.pipe(
+  Layer.provide(layerThreadManagementProvided),
+);
 export const layerProjectSetupScriptRunner = ProjectSetupScriptRunner.layer.pipe(
   Layer.provide(layerProjectService),
   // Whether a thread came from a linked environment, which skips setup.
@@ -403,6 +407,7 @@ export const layerCore = Layer.mergeAll(
   layerMcpAppRequestsProvided,
   layerMcpSignInProvided,
   layerThreadManagementProvided,
+  layerThreadExportProvided,
   layerEffectWorkerProvided,
   layerProviderSessionManagerProvided,
   layerProviderAuthServiceProvided,
