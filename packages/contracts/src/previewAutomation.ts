@@ -434,7 +434,6 @@ export const PreviewAutomationScrollInput = Schema.Struct({
 );
 export type PreviewAutomationScrollInput = typeof PreviewAutomationScrollInput.Type;
 
-/** Strict input for each `preview_act` action. */
 export const PreviewAutomationActInputs = {
   click: PreviewAutomationClickInput,
   type: PreviewAutomationTypeInput,

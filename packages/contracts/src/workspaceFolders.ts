@@ -34,7 +34,6 @@ export const WorkspaceScanFoldersInput = Schema.Struct({
 export type WorkspaceScanFoldersInput = typeof WorkspaceScanFoldersInput.Type;
 
 export const WorkspaceScannedFolder = Schema.Struct({
-  /** Absolute path on the environment. */
   path: TrimmedNonEmptyString,
   name: TrimmedNonEmptyString,
   isGitRepository: Schema.Boolean,
@@ -44,7 +43,6 @@ export const WorkspaceScannedFolder = Schema.Struct({
 export type WorkspaceScannedFolder = typeof WorkspaceScannedFolder.Type;
 
 export const WorkspaceScanFoldersResult = Schema.Struct({
-  /** Resolved path of the scanned folder. */
   workspaceRoot: TrimmedNonEmptyString,
   isGitRepository: Schema.Boolean,
   /** The `.code-workspace` file the listed folders came from, when one was read. */
@@ -72,7 +70,6 @@ export type TaskFolderRepository = typeof TaskFolderRepository.Type;
 export const TaskFolder = Schema.Struct({
   root: TrimmedNonEmptyString,
   projectId: ProjectId,
-  /** The project folder this was laid out from. */
   projectRoot: TrimmedNonEmptyString,
   /** The folder `root` stands in for: a path below it sits at the same place below `root`. */
   anchor: TrimmedNonEmptyString,
@@ -98,7 +95,6 @@ export type WorkspaceTaskFolderResult = typeof WorkspaceTaskFolderResult.Type;
 
 export const WorkspaceAddTaskFolderRepositoryInput = Schema.Struct({
   threadId: ThreadId,
-  /** One of the project's tracked Git folders. */
   repositoryPath: NonBlankString,
 });
 export type WorkspaceAddTaskFolderRepositoryInput =

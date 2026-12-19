@@ -124,7 +124,9 @@ describe("link round trips", () => {
     });
     const path = promptLinkAppPath(link);
     expect(path).toBe(new URL(link).pathname + new URL(link).search);
-    expect(new URL(link).searchParams.get("repo")).toBe("https://bitbucket.org/Sparky-AI-agents/sparky");
+    expect(new URL(link).searchParams.get("repo")).toBe(
+      "https://bitbucket.org/Sparky-AI-agents/sparky",
+    );
     const parsed = parseNewThreadLink(new URL(link).search, {
       ...noSourceControl,
       repository: (url) => ({ host: "bitbucket.org", path: "Sparky-AI-agents/sparky", url }),
@@ -158,7 +160,6 @@ describe("link round trips", () => {
     expect(promptLinkAppPath("https://app.sparky.invalid/threads/env-1/thread-1?prompt=go")).toBe(
       "/env-1/thread-1?prompt=go",
     );
-    // The web app's own thread route, reloaded, is no link.
     expect(promptLinkAppPath("https://app.sparky.invalid/env-1/thread-1")).toBeNull();
     expect(promptLinkAppPath("https://app.sparky.invalid/threads/env-1")).toBeNull();
     expect(promptLinkAppPath("https://app.sparky.invalid/settings/general")).toBeNull();

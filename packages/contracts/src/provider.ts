@@ -82,8 +82,6 @@ export class ProviderMcpSignInError extends Schema.TaggedError<ProviderMcpSignIn
   }
 }
 
-// ── Labs MCP gateway: sign-ins Sparky holds for the environment's servers ──
-
 /**
  * Why the gateway can't serve a server. `turned-off`: switched off in settings, which still
  * lists it so a sign-in it holds can be signed out; `labs-off`: the MCP gateway Labs setting is off;

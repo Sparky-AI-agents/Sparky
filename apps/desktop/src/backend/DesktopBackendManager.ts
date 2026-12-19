@@ -256,7 +256,6 @@ export const PRIMARY_INSTANCE_ID: BackendInstanceId = BackendInstanceId(
 export interface BackendStartupFailure {
   readonly reason: string;
   readonly kind: "generic" | "managed-policy" | "incompatible-database";
-  /** Tail of the last run's stdout and stderr. */
   readonly output: string;
 }
 
@@ -675,10 +674,7 @@ export const runBackendProcess = Effect.fn("runBackendProcess")(function* (
     ),
   );
 
-  yield* probeReadiness().pipe(
-    Effect.repeat({ while: (ready) => !ready }),
-    Effect.forkScoped,
-  );
+  yield* probeReadiness().pipe(Effect.repeat({ while: (ready) => !ready }), Effect.forkScoped);
 
   const exit = yield* handle.exitCode.pipe(
     Effect.withSpan("desktop.backendProcess.awaitExit"),

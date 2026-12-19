@@ -181,8 +181,6 @@ export function mcpServerTransportSummary(transport: McpServerTransport): string
     : transport.url;
 }
 
-// ── Listing ──────────────────────────────────────────────────────────
-
 export const AgentToolsListInput = Schema.Struct({
   /** Report what this thread's sessions get, its overrides included. */
   threadId: Schema.optional(ThreadId),
@@ -226,8 +224,6 @@ export class AgentToolsListError extends Schema.TaggedError<AgentToolsListError>
     cause: Schema.optional(Schema.Defect()),
   },
 ) {}
-
-// ── Servers agents configure themselves ─────────────────────────────
 
 /** Where an agent's own config names a server. */
 export const AgentMcpServerSource = Schema.Struct({

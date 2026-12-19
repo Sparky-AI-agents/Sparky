@@ -234,7 +234,6 @@ export const IssueCapabilities = Schema.Struct({
   assignees: Schema.Boolean,
   /** Reactions can be read and written on the issue and its comments. */
   reactions: Schema.Boolean,
-  /** The scope offers starting points for a new issue. */
   templates: Schema.Boolean,
   /** The tracker reports linked change requests of its own accord. */
   linkedPullRequests: Schema.Boolean,
@@ -350,7 +349,6 @@ export const IssueListInput = Schema.Struct({
 });
 export type IssueListInput = typeof IssueListInput.Type;
 
-/** One tracker account the workspace has projects on, and whether it can be read right now. */
 export const IssueTrackerSummary = Schema.Struct({
   tracker: IssueTrackerKind,
   host: TrimmedNonEmptyString,
@@ -434,7 +432,6 @@ export type IssueUpdateInput = typeof IssueUpdateInput.Type;
 /** Moves the issue to one of the states the tracker declared in `capabilities.states`. */
 export const IssueSetStateInput = Schema.Struct({
   ...IssueRef.fields,
-  /** The name of one of the issue's `states`. */
   state: TrimmedNonEmptyString,
 });
 export type IssueSetStateInput = typeof IssueSetStateInput.Type;
@@ -562,7 +559,6 @@ export class IssueOperationError extends Schema.TaggedError<IssueOperationError>
 
 export type IssueError = IssueUnavailableError | IssueOperationError;
 
-/** Who created a thread ↔ issue link. */
 export const ThreadIssueLinkSource = Schema.Literals(["manual", "agent"]);
 export type ThreadIssueLinkSource = typeof ThreadIssueLinkSource.Type;
 
@@ -706,7 +702,6 @@ export const IssueTrackerConnection = Schema.Struct({
 export type IssueTrackerConnection = typeof IssueTrackerConnection.Type;
 
 export const IssueTrackerConnectionList = Schema.Struct({
-  /** Each standalone tracker's first account. */
   trackers: Schema.Array(IssueTrackerConnection),
   /** The accounts added beside a tracker's first, oldest first. Absent from older servers. */
   accounts: Schema.optional(Schema.Array(IssueTrackerConnection)),

@@ -109,7 +109,6 @@ export interface IssueBinding {
 
 /** A git remote's host, as `recognizeRemote` reads it. */
 export interface GitRemoteHost {
-  /** Trimmed. */
   readonly remoteUrl: string;
   /** Lower case. Keeps the port of an HTTP remote, never an SSH one. */
   readonly host: string;

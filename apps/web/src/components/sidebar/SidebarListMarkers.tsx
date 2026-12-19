@@ -113,7 +113,6 @@ export function SidebarDragBoundary(props: {
 export function SidebarSectionHeader(props: {
   marker: "working-header" | "snoozed-header" | "settled-header";
   label: string;
-  /** A muted trailing count. */
   count: number;
   className?: string;
   dragging?: boolean;

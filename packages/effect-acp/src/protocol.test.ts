@@ -127,7 +127,6 @@ it.layer(NodeServices.layer)("effect-acp protocol", (it) => {
             },
           })}\n`,
         );
-        // Frames split across reads, with one read ending one frame and starting the next.
         const wire = new Uint8Array([...updateFrame, ...completionFrame, ...cancelledToolFrame]);
         const splits = [10, updateFrame.length + 10, wire.length];
         let start = 0;

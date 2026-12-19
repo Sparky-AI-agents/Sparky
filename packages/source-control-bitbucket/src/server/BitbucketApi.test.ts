@@ -305,7 +305,10 @@ it.effect.each([false, true])(
       response: () =>
         Response.json({
           ...bitbucketPullRequest,
-          source: { ...bitbucketPullRequest.source, repository: { full_name: "Sparky-AI-agents/sparky" } },
+          source: {
+            ...bitbucketPullRequest.source,
+            repository: { full_name: "Sparky-AI-agents/sparky" },
+          },
         }),
     });
     return Effect.gen(function* () {
@@ -430,7 +433,10 @@ it.effect("prefers an explicit repository and uses context when the repository i
       remoteName: "origin",
       remoteUrl: "alice+ci@bitbucket.org:another/context.git",
     };
-    for (const repository of ["Sparky-AI-agents/sparky", "https://bitbucket.org/Sparky-AI-agents/sparky.git"]) {
+    for (const repository of [
+      "Sparky-AI-agents/sparky",
+      "https://bitbucket.org/Sparky-AI-agents/sparky.git",
+    ]) {
       yield* bitbucket.getRepositoryCloneUrls({ cwd: "/repo", context, repository });
     }
     yield* bitbucket.getDefaultBranch({ cwd: "/repo", context });
@@ -477,7 +483,6 @@ it.effect("sends a self-hosted Bitbucket remote nowhere unless an API base url i
     const requestedUrls = (setup: ReturnType<typeof makeLayer>) =>
       setup.execute.mock.calls.map(([request]) => request.url).toSorted();
 
-    // A self-hosted remote in the checkout, then a self-hosted context beside a Cloud remote.
     for (const [setup, withContext] of [
       [makeLayer({ response, env: cloudEnv, remoteUrl }), false],
       [makeLayer({ response, env: cloudEnv }), true],

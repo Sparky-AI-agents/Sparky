@@ -13,7 +13,6 @@ export interface CdpRelayTarget {
   readonly sessionDetached?: (owner: string) => void;
   /** Whether a page session, by owner as `send` names it, gets the page's screencast frames. */
   readonly receivesScreencast: (owner: string | undefined) => boolean;
-  /** Acknowledges a native screencast frame, letting Chromium send the next one. */
   readonly ackScreencastFrame: (frameId: number) => void;
   /** The page's own CDP target id; Playwright keys the main frame by it. */
   readonly targetId: () => Promise<string>;

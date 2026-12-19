@@ -70,7 +70,6 @@ export class DesktopCliCommand extends Context.Service<
     readonly state: Effect.Effect<DesktopCliCommandState>;
     readonly install: Effect.Effect<DesktopCliCommandState, DesktopCliCommandError>;
     readonly uninstall: Effect.Effect<DesktopCliCommandState, DesktopCliCommandError>;
-    /** Adds the installed command's folder to PATH in the user's shell startup file. */
     readonly addToPath: Effect.Effect<DesktopCliCommandState, DesktopCliCommandError>;
     /** Installs the command on a fresh install's first launch; removing it in Settings sticks. */
     readonly installOnFirstLaunch: Effect.Effect<void>;
@@ -471,7 +470,9 @@ export const make = Effect.gen(function* () {
           const present =
             (yield* exists(other)) || Option.isSome(yield* fs.readLink(other).pipe(Effect.option));
           if (present && (windows || !(yield* isOurLink(other)))) {
-            return yield* logInfo("left the sparky command to Settings beside another sparky", { other });
+            return yield* logInfo("left the sparky command to Settings beside another sparky", {
+              other,
+            });
           }
         }
       }

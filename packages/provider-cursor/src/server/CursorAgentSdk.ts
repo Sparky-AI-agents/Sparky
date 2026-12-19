@@ -133,7 +133,6 @@ export interface CursorAgentSdkSendInput<Error> {
 }
 
 interface CursorBackgroundShellRef {
-  /** The shell id Cursor gave the agent. */
   readonly id: string;
   readonly pid: number | undefined;
   readonly command: string;

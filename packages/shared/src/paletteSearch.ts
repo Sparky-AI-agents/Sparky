@@ -1963,7 +1963,6 @@ export interface ThreadSearchSubject {
     readonly scope: string;
     readonly url: string;
   }>;
-  /** Latest user activity, in epoch ms. */
   readonly activityAt: number | null;
   readonly opens?: ThreadOpenStats | null;
   /** True for agent/system-created threads the user never opened or wrote in. */

@@ -827,7 +827,6 @@ describe("withLiveTextDeltas", () => {
         const t4 = atMs(200);
         const t5 = atMs(250);
         const batches: Array<ReadonlyArray<OrchestrationV2ThreadStreamItem>> = [
-          // Initial chunk.
           [
             eventItem(1, {
               type: "message.updated",

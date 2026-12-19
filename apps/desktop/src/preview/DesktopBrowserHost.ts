@@ -170,7 +170,6 @@ interface AttachedTab {
   readonly capturing: Set<object>;
   /** Each wait on the guest's next frame, as whether it still waits; the guest is prodded until none do. */
   readonly frameWaits: Set<() => boolean>;
-  /** Sessions of the guest's cross-site frames that Chromium attached, by frame id. */
   readonly frameSessions: Map<string, string>;
   /** Input sent to a frame session, waiting to learn if the frame detaches first. */
   readonly frameDetachListeners: Map<string, Set<() => void>>;

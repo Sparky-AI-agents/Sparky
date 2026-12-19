@@ -74,7 +74,6 @@ export function resolveRuntimeMode(
   );
 }
 
-/** The same, for interaction modes. */
 export function resolveInteractionMode(
   parentMode: ProviderInteractionMode,
   requested: OrchestratorMcpInteractionMode | undefined,

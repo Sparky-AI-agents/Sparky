@@ -33,7 +33,6 @@ interface JsonRpcMessage {
 }
 
 export interface ReplayTurn {
-  /** Frames the agent sends: session updates and agent-to-client requests. */
   readonly frames: ReadonlyArray<{ readonly frame: LogicalFrame; readonly afterMs?: number }>;
   readonly stopReason: string;
 }

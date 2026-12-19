@@ -2169,7 +2169,6 @@ describe("PiAdapter", () => {
           usage,
         },
       });
-      // A tool call then the answer: two model requests in one turn.
       yield* fake.emitAll(
         pi.promptAck(),
         pi.agentStart,

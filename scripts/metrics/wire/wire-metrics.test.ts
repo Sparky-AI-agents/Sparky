@@ -335,7 +335,6 @@ describe("wire metrics report helpers", () => {
       server: makeServerBenchmark({ includeCommandStream: true }),
       client: makeClientBenchmark(),
     };
-    // Remove command-output-stream from both modes with recalculated bucket/composite sums.
     const afterMissingScenario: WireSnapshot = {
       schemaVersion: 1,
       server: makeServerBenchmark({ includeCommandStream: false }),
@@ -347,7 +346,6 @@ describe("wire metrics report helpers", () => {
     expect(missingComparison.markdown).toContain("Uncompressed | command-output-stream");
     expect(missingComparison.markdown).toContain("MISSING");
 
-    // Complete snapshot with lower measurements still passes cleanly.
     const improvedComplete: WireSnapshot = {
       schemaVersion: 1,
       server: makeServerBenchmark({

@@ -86,7 +86,6 @@ export const WorkflowStep = Schema.Struct({
   status: Schema.Literals(["running", "completed", "failed"]),
   attempts: Schema.Number,
   detail: Schema.NullOr(Schema.String),
-  /** The thread an agent step ran in. */
   threadId: Schema.NullOr(Schema.String),
   /** The linked environment that thread is in; null when it is this one. */
   environmentId: Schema.NullOr(Schema.String),
@@ -163,9 +162,7 @@ export const WorkflowDefinitionFile = Schema.Struct({
 });
 export type WorkflowDefinitionFile = typeof WorkflowDefinitionFile.Type;
 
-/** The files that define this server's workflows. */
 export const WorkflowDefinitionFiles = Schema.Struct({
-  /** The folder the files are in. */
   directory: Schema.String,
   /** The server was pointed at one file: no file can be added beside it or taken away. */
   single: Schema.Boolean,
@@ -184,7 +181,6 @@ export const WorkflowDefinitionSaveInput = Schema.Struct({
 });
 export const WorkflowDefinitionDeleteInput = Schema.Struct({ name: Schema.String });
 export const WorkflowDefinitionChangeResult = Schema.Struct({
-  /** The file was written or deleted. */
   changed: Schema.Boolean,
   /** Empty when the change is what runs now. With `changed`, why it does not run yet. */
   problems: Schema.Array(WorkflowDefinitionProblem),
@@ -215,7 +211,6 @@ export const WorkflowRunsSnapshot = Schema.Struct({
 export const WorkflowCounts = Schema.Struct({
   /** Open questions and paused runs: what waits on a person. */
   needsYou: Schema.Number,
-  /** Runs that have not ended. */
   active: Schema.Number,
   /** Runs there have ever been, so a client knows whether workflows are in use at all. */
   total: Schema.Number,
@@ -227,7 +222,6 @@ export type WorkflowRunsSnapshot = typeof WorkflowRunsSnapshot.Type;
 export const WorkflowRunsChange = Schema.TaggedStruct("changed", {
   /** Runs new to the list or different from what was last sent. */
   runs: Schema.Array(WorkflowRun),
-  /** Runs that left the list. */
   removed: Schema.Array(Schema.String),
   /** Questions newly asked or different from what was last sent. */
   questions: Schema.Array(WorkflowQuestion),

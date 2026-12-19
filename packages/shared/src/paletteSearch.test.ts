@@ -159,11 +159,8 @@ describe("scoreThreadSearch", () => {
         thread("Share auth across worktrees"),
       ]),
     ).toEqual(["Share auth across worktrees", "Fix oauth redirect"]);
-    // Two letters are too little to go on.
     expect(rankTitles("re", threads)).toEqual(["Relay pairing", "Release checklist"]);
-    // Once the query leaves the pick behind, the better match wins again.
     expect(rankTitles("rela", threads)).toEqual(["Relay pairing"]);
-    // An old pick fades with the thread's last open.
     const stale = [
       thread("Release checklist", {
         opens: {
@@ -185,7 +182,6 @@ describe("scoreThreadSearch", () => {
       }),
     ];
     expect(rankTitles("rel", reopened)).toEqual(["Relay pairing", "Release checklist"]);
-    // The latest pick for a query wins over an earlier one with a better title match.
     const repicked = [
       thread("Deploy", {
         opens: { openedAt: NOW - DAY, score: 1, picks: [{ query: "deploy", at: NOW - DAY }] },
@@ -264,12 +260,10 @@ describe("scoreThreadSearch", () => {
     expect(rankTitles("22889", [thread("Stats", { pullRequests: [{ number: 22189 }] })])).toEqual(
       [],
     );
-    // A transposed letter in a longer word still forgives one.
     expect(rankTitles("sparkycoed", [thread("sparkycode perf audit"), thread("Other")])).toEqual([
       "sparkycode perf audit",
     ]);
     expect(rankTitles("oath2", [thread("Fix oauth2 redirect")])).toEqual(["Fix oauth2 redirect"]);
-    // A typo beats a mid-word accident: "ilde" is "idle", not the middle of "Builder".
     expect(
       rankTitles("ilde", [thread("Typesafe App Builder"), thread("De-risk idle tunnel cleanup")]),
     ).toEqual(["De-risk idle tunnel cleanup", "Typesafe App Builder"]);
@@ -281,10 +275,8 @@ describe("scoreThreadSearch", () => {
     ]);
     expect(rankTitles("sidb", [thread("Fix sidebar lag")])).toEqual(["Fix sidebar lag"]);
     expect(rankTitles("cron", [thread("Config cleanup")])).toEqual([]);
-    // Filler words in a phrase-style query are not required, but alone they are.
     expect(rankTitles("fix the sidebar", [thread("Fix Sidebar Lag")])).toEqual(["Fix Sidebar Lag"]);
     expect(rankTitles("the", [thread("Fix sidebar lag")])).toEqual([]);
-    // A typed straight apostrophe finds a curly one.
     expect(rankTitles("don't", [thread("Don’t merge yet")])).toEqual(["Don’t merge yet"]);
     // An omitted apostrophe still finds the word, and a joined query may still skip past one.
     expect(rankTitles("dont", [thread("Don’t merge yet")])).toEqual(["Don’t merge yet"]);
@@ -293,7 +285,6 @@ describe("scoreThreadSearch", () => {
     ]);
     // Both paths at every apostrophe meet again, so a failing query must not try each combination.
     expect(rankTitles(`${"a".repeat(4500)}b`, [thread(`${"a'a ".repeat(3000)}end`)])).toEqual([]);
-    // Typos count across camelCase joins.
     expect(rankTitles("githbu", [thread("GitHub API usage"), thread("Other")])).toEqual([
       "GitHub API usage",
     ]);
@@ -316,7 +307,6 @@ describe("scoreThreadSearch beyond Latin text and titles", () => {
       ],
     });
     expect(scoreThreadSearch("fix ci", scattered, NOW)).toBeNull();
-    // The project explains its own words; one field explains the rest.
     const lakebed = thread("Weekly notes", {
       projectTitle: "lakebed",
       environmentLabel: "BeeBox",
@@ -351,7 +341,6 @@ describe("scoreThreadSearch beyond Latin text and titles", () => {
     expect(rankTitles("sidebar lag", threads)).toHaveLength(4);
     expect(rankTitles('"sidebar lag"', threads)).toEqual(["Fix sidebar lag"]);
     expect(rankTitles("“Sidebar  Lag”", threads)).toEqual(["Fix sidebar lag"]);
-    // No typos and no optional filler.
     expect(rankTitles('"sidebra lag"', threads)).toEqual([]);
     expect(rankTitles('"fix the sidebar"', threads)).toEqual([]);
     // Without its closing quote the query is still being typed.
@@ -365,7 +354,6 @@ describe("scoreThreadSearch beyond Latin text and titles", () => {
     expect(rankTitles('"open किताब"', [thread("Open किताबें"), thread("Open किताब")])).toEqual([
       "Open किताब",
     ]);
-    // A long run of quotes inside a query folds at once, and quotes around nothing match nothing.
     const quotes = '"'.repeat(34);
     expect(foldSearchQuery(`a${quotes}x`)).toBe(`a${quotes}x`);
     expect(scoreThreadSearch(foldSearchQuery('"#"'), thread('Fix "" handling'), NOW)).toBeNull();
@@ -383,7 +371,6 @@ describe("scoreThreadSearch beyond Latin text and titles", () => {
       ranges: [{ start: 15, end: 27 }],
     });
     expect(scoreThreadSearch(foldSearchQuery('"payloads mcp"'), subject, NOW)).toBeNull();
-    // A branch or pull request pasted in quotes still finds its thread.
     for (const query of ['"sparky/cleanup-payloads"', '"#22889"', '"pr 22889"']) {
       expect(scoreThreadSearch(foldSearchQuery(query), subject, NOW), query).not.toBeNull();
     }
@@ -488,7 +475,6 @@ describe("scoreThreadSearch with heavy use and loose input", () => {
   it("reads a word and the start of the next typed together, highlighting each part", () => {
     const threads = [thread("Fix sidebar lag"), thread("Unrelated work")];
     expect(rankTitles("fixsid", threads)).toEqual(["Fix sidebar lag"]);
-    // A later "F" can start the run.
     expect(rankTitles("fixsid", [thread("Feature: Fix sidebar lag")])).toEqual([
       "Feature: Fix sidebar lag",
     ]);
@@ -496,7 +482,6 @@ describe("scoreThreadSearch with heavy use and loose input", () => {
       { start: 0, end: 3 },
       { start: 4, end: 7 },
     ]);
-    // Initials are not words typed together.
     expect(rankTitles("fsl", threads)).toEqual([]);
   });
 
@@ -523,7 +508,10 @@ describe("scoreThreadSearch with heavy use and loose input", () => {
       pullRequests: [
         {
           number: 22889,
-          references: ["Sparky-AI-agents/sparky#22889", "https://github.com/Sparky-AI-agents/sparky/pull/22889"],
+          references: [
+            "Sparky-AI-agents/sparky#22889",
+            "https://github.com/Sparky-AI-agents/sparky/pull/22889",
+          ],
         },
       ],
     });
@@ -567,14 +555,16 @@ describe("scoreThreadSearch with heavy use and loose input", () => {
       thread("Crash report", { issues: [issue("#22889", `${issueUrl}#top`)] }),
     ];
     const others = [
-      thread("Longer number", { ...busy, pullRequests: [pullRequest("Sparky-AI-agents/sparky", 228890)] }),
+      thread("Longer number", {
+        ...busy,
+        pullRequests: [pullRequest("Sparky-AI-agents/sparky", 228890)],
+      }),
       thread("Repo named issues", { pullRequests: [pullRequest("acme/issues", 7)] }),
       thread("Linear work", {
         issues: [issue("ENG-41", "https://linear.app/acme/issue/ENG-41/x")],
       }),
     ];
     const rankWith = (query: string) => {
-      // A pinned thread titled with the query, and one picked for it, both rank below.
       const opens = {
         openedAt: NOW,
         score: 12,
@@ -599,7 +589,6 @@ describe("scoreThreadSearch with heavy use and loose input", () => {
       expect(rankWith(query)[1], query).not.toBe("Shipped it");
     }
     expect(rankWith("eng-41")[0]).toBe("Linear work");
-    // Malformed references, shorter numbers, and other items in a repo named "issues" name nothing.
     const unlinked = ["Shipped it", "Crash report", "Repo named issues"];
     for (const query of [
       `${url}abc`,
@@ -632,7 +621,6 @@ describe("rankMessageMatches", () => {
         }),
       ],
     ]);
-    // Environment A sent two whole words, environment B a prefix and two more.
     const matches = [
       { key: "a-word", quality: 1 },
       { key: "a-word-2", quality: 1 },
@@ -645,7 +633,6 @@ describe("rankMessageMatches", () => {
         (match) => match.key,
       ),
     ).toEqual(["b-picked", "b-recent", "a-word", "a-word-2", "b-prefix"]);
-    // A palette lists title matches above, so they use up no message rows.
     const titled = new Map([...subjects, ["c-titled", thread("Needle cleanup")]]);
     expect(
       rankMessageMatches(
@@ -853,16 +840,12 @@ describe("scoreMessageMatch", () => {
       ["明天部署部署到生产环境", "部署", { quality: 1, offset: 2 }],
       ["gannet’s gannet's", "gannet's", { quality: 1, offset: 9 }],
       ["gannet's gannet’s", "gannet’s", { quality: 1, offset: 0 }],
-      // In double quotes, only the words together as typed, as whole words.
       ["the missing osprey files", '"missing osprey files"', { quality: 1.25, offset: 4 }],
       ["Missing osprey\n  files", "“missing osprey files”", { quality: 1.25, offset: 0 }],
       ["missing the osprey files", '"missing osprey files"', null],
       ["osprey files missing", '"missing osprey files"', null],
-      // No further apart than the server's index reads.
       [`missing${" ".repeat(17)}osprey files`, '"missing osprey files"', null],
-      // Whole words by the rule single words follow.
       ["quickFix JSONSchema", '"fix JSON"', { quality: 1.25, offset: 5 }],
-      // Past a place where the phrase only starts a longer word, emoji first or not.
       ["🚀 launching, then 🚀 launch", '"🚀 launch"', { quality: 1.25, offset: 19 }],
       ["changed file", '"file"', { quality: 1, offset: 8 }],
       ["changed files", '"file"', null],
@@ -871,33 +854,27 @@ describe("scoreMessageMatch", () => {
     ] as const) {
       expect(scoreMessageMatch(text, query), `${query} in ${text}`).toEqual(expected);
     }
-    // Words written together as typed rank above the same words apart, and
-    // the snippet starts where they are together.
     const together = "Run the tests, then vp run dev to check";
     expect(scoreMessageMatch(together, "vp run dev")).toEqual({
       quality: 1.25,
       offset: together.indexOf("vp run dev"),
     });
-    // Find searches each paragraph apart, so a blank line parts the words.
     expect(scoreMessageMatch("The alpha\n\nbravo update", "alpha bravo")?.quality).toBe(1.1);
     expect(scoreMessageMatch("The alpha\nbravo update", "alpha bravo")?.quality).toBe(1.25);
     expect(scoreMessageMatch("The alpha\n\nbravo update", '"alpha bravo"')).toBeNull();
     // A heading renders as its own block; a shell comment in fenced code does not.
     expect(scoreMessageMatch("# Quartz\nDiagnostics on", "quartz diagnostics")?.quality).toBe(1.1);
     expect(scoreMessageMatch("~~~\n# install\nnpm i\n~~~", "install npm")?.quality).toBe(1.25);
-    // Near each other ranks above far apart.
     expect(scoreMessageMatch("dev notes: vp is slow, run it", "vp run dev")?.quality).toBe(1.1);
     const far = `run the tests. ${"More notes. ".repeat(10)}Then dev mode, then vp`;
     expect(scoreMessageMatch(far, "vp run dev")?.quality).toBe(1);
     expect(scoreMessageMatch("I don\u2019t know why", "don't know")?.quality).toBe(1.25);
     expect(scoreMessageMatch("Le Café open late", "cafe open")?.quality).toBe(1.25);
     expect(scoreMessageMatch("The cafe open late", "café open")?.quality).toBe(1.25);
-    // The snippet starts where the words meet, not at an early one.
     const phrase = `The plan. ${"More notes. ".repeat(10)}Since the last fix, the sidebar works`;
     expect(scoreMessageMatch(phrase, "fix the sidebar")?.offset).toBe(phrase.indexOf("fix,"));
     const apart = `The lakebed app. ${"Notes. ".repeat(30)}Lakebed page perf is slow`;
     expect(apart.slice(scoreMessageMatch(apart, "lakebed perf")?.offset)).toMatch(/^Lakebed page/);
-    // Only where a word counts: not "fix" in "prefix".
     const prefix = `fix ${"unrelated words ".repeat(40)}prefix has CI`;
     expect(scoreMessageMatch(prefix, "fix ci")?.offset).toBe(0);
     const padding = "padding ".repeat(40);
@@ -918,7 +895,6 @@ describe("scoreMessageMatch", () => {
       offset: 11,
     });
     expect(scoreMessageMatch("7cafe52bb8, then the cafe", "cafe")?.quality).toBe(1);
-    // A whole word beats a word prefix: "mode" prefers "mode" over "model".
     expect(scoreMessageMatch("model settings", "mode")?.quality).toBe(0.8);
     expect(scoreMessageMatch("The model and the mode switch", "mode")).toEqual({
       quality: 1,

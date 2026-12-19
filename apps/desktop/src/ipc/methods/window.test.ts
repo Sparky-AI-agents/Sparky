@@ -19,7 +19,6 @@ import * as DesktopBackendConfiguration from "../../backend/DesktopBackendConfig
 import * as DesktopBackendManager from "../../backend/DesktopBackendManager.ts";
 import * as DesktopBackendPool from "../../backend/DesktopBackendPool.ts";
 import * as DesktopAppSettings from "../../settings/DesktopAppSettings.ts";
-import * as DesktopShellEnvironment from "../../shell/DesktopShellEnvironment.ts";
 import * as DesktopWslEnvironment from "../../wsl/DesktopWslEnvironment.ts";
 import * as ElectronDialog from "../../electron/ElectronDialog.ts";
 import * as ElectronWindow from "../../electron/ElectronWindow.ts";
@@ -193,7 +192,6 @@ describe("pickFolder", () => {
       );
       // An unpooled target has no known distro, so the renderer routes the folder.
       assert.strictEqual(yield* pick("wsl:Arch", debian), debian);
-      // WSL-only mode runs the WSL backend as the primary instance.
       const primaryOnly = {
         wslOnly: true,
         instances: [

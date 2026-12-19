@@ -29,7 +29,6 @@ interface Sent {
   readonly host: string;
   readonly path: string;
   readonly form: URLSearchParams;
-  /** The bearer token, if any. */
   readonly token: string | undefined;
 }
 

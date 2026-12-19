@@ -135,7 +135,6 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
       // Add to PATH appends one line, once, and keeps a final line with no newline intact.
       const zshrc = path.join(home, ".zshrc");
       yield* fs.writeFileString(zshrc, "# mine");
-      // A folder already on PATH needs nothing.
       env.PATH = path.join(home, ".local", "bin");
       yield* command.addToPath;
       expect(yield* fs.readFileString(zshrc)).toBe("# mine");
@@ -153,7 +152,6 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
       yield* command.installOnFirstLaunch;
       expect(yield* fs.exists(link)).toBe(false);
 
-      // Also when first launch was put off (no shell PATH yet) and the user removed it meanwhile.
       const laterHome = yield* fs.makeTempDirectoryScoped();
       const later = yield* commandIn({ home: laterHome, env });
       yield* later.install;

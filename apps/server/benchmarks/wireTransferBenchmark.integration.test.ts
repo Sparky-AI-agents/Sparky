@@ -1154,7 +1154,6 @@ const runModeBenchmark = Effect.fn("wireBench.runModeBenchmark")(function* (
 
       const scenarios: WireScenarioInput[] = [];
 
-      // ── Bucket 1: Cold Connect & Config ───────────────────────────────────────────────────
       const wsConfig = yield* openWs();
       const configQueue = yield* Queue.unbounded<ServerConfigStreamEvent>();
       yield* wsConfig.client[WS_METHODS.subscribeServerConfig](CLIENT_SERVER_CONFIG_OPT_INS).pipe(
@@ -1377,7 +1376,6 @@ const runModeBenchmark = Effect.fn("wireBench.runModeBenchmark")(function* (
       );
       yield* wsShell.close;
 
-      // ── Bucket 2: Thread Open & Paging ────────────────────────────────────────────────────
       const foldedColdHttp = yield* httpGet(
         `/api/orchestration/threads/${FOLDED_THREAD_ID}/bounded?${CLIENT_BOUNDED_QUERY}`,
       );
@@ -1484,7 +1482,6 @@ const runModeBenchmark = Effect.fn("wireBench.runModeBenchmark")(function* (
         }),
       );
 
-      // ── Bucket 3: Active Streaming Turn & WS Framing ──────────────────────────────────────
       const wsStream = yield* openWs();
       const streamAfterSequence = (yield* projectionStore.getThreadSnapshot(STREAM_THREAD_ID))
         .snapshotSequence;
@@ -1899,7 +1896,6 @@ const runModeBenchmark = Effect.fn("wireBench.runModeBenchmark")(function* (
       );
       yield* wsControl.close;
 
-      // ── Bucket 4: Reconnect & Resume ──────────────────────────────────────────────────────
       const latestShellSnapshot = yield* projectionStore.getShellSnapshot();
       const shellResumeHttp = yield* httpGet(
         `/api/orchestration/shell?${CLIENT_SHELL_QUERY}&resumeFrom=${latestShellSnapshot.snapshotSequence}`,
@@ -1987,7 +1983,6 @@ const runModeBenchmark = Effect.fn("wireBench.runModeBenchmark")(function* (
       );
       yield* wsShortResume.close;
 
-      // ── Bucket 5: Terminal, VCS, Diff & SSE ───────────────────────────────────────────────
       // Real TerminalManager + OutputProtocol + Ws.layer terminalAttach burst + detach + re-attach.
       const wsTerm1 = yield* openWs();
       const termQueue1 = yield* Queue.unbounded<TerminalAttachStreamEvent>();
@@ -2207,7 +2202,6 @@ const runModeBenchmark = Effect.fn("wireBench.runModeBenchmark")(function* (
         }),
       );
 
-      // ── Bucket 6: Telemetry & Diagnostics ─────────────────────────────────────────────────
       const wsTelemetry = yield* openWs();
       const poll1 = yield* wsTelemetry.client[WS_METHODS.serverGetResourceTelemetryHistory]({
         windowMs: 300_000,

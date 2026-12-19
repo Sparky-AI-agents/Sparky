@@ -436,7 +436,6 @@ test("renders wire transfer and client wire sections and handles jitter, regress
   assert.match(splitBaselines, /Client wire baseline: \[`3333333`\]/);
   assert.match(splitBaselines, /Wire and Client wire baseline uses the latest successful `main`/);
 
-  // Client-only PR (server tests skipped) uses accurate heading/status with no thread-transfer table.
   const clientOnly = renderComment({
     currentClientWire: clientWireBenchmark({ lifecycleObserved: 1 }),
     baselineClientWire: clientWireBenchmark(),
@@ -449,7 +448,6 @@ test("renders wire transfer and client wire sections and handles jitter, regress
   assert.match(clientOnly, /−2 \(−66\.7%\)/);
   assert.doesNotMatch(clientOnly, /\| Provider \| Metric \|/);
 
-  // Decoded-only ceiling failure names the failed decoded dimension and ceiling in the scenario row.
   const decodedOnlyFailed = renderComment({
     currentWire: wireBenchmark({ decodedDelta: 20_000 }),
     baselineWire: wireBenchmark(),
@@ -593,12 +591,9 @@ test("preserves a fuller same-SHA comment when a partial rerun produces fewer or
     return updated;
   };
 
-  // Nested subset (001 vs 111) is preserved.
   assert.equal(await runCase("111", { thread: false, wire: false, client: true }), false);
   // Disjoint fewer suites (001 vs 110) is ALSO preserved so client-only reruns never wipe server suites.
   assert.equal(await runCase("110", { thread: false, wire: false, client: true }), false);
-  // Expanding from 110 to 111 replaces the comment.
   assert.equal(await runCase("110", { thread: true, wire: true, client: true }), true);
-  // Equal coverage (111 to 111) updates in place.
   assert.equal(await runCase("111", { thread: true, wire: true, client: true }), true);
 });

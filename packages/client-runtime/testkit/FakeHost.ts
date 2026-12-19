@@ -264,7 +264,6 @@ export interface HostEndpointBehavior {
   socketSilent: boolean;
   /** Suppress Pong replies to client Ping frames without silencing other traffic. */
   suppressPong: boolean;
-  /** Count of aborted HTTP requests on this origin. */
   abortedHttpCount: number;
 }
 

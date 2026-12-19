@@ -278,7 +278,6 @@ it.layer(NodeServices.layer)("effect-codex-app-server protocol", (it) => {
         const bytes = encoder.encode(
           `${firstLine}\n${secondLine}\n{"method":"éé"}${framing === "unfinished" ? "" : "\n"}`,
         );
-        // Split a UTF-8 sequence on both sides of the byte limit.
         const firstSplit = bytes.indexOf(0xc3) + 1;
         yield* Queue.offer(input, bytes.subarray(0, firstSplit));
         if (framing === "unfinished") {

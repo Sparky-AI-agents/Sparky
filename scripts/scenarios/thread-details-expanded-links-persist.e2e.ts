@@ -102,7 +102,6 @@ test(
     await detailsCard.getByText("First linked issue", { exact: true }).waitFor();
     await showMoreButtons.nth(1).waitFor();
 
-    // Expand both collapsed lists in Thread Details.
     await showMoreButtons.nth(0).tap();
     await prList.waitFor();
     await showMoreButtons.nth(0).tap();
@@ -120,7 +119,6 @@ test(
     const prExpandedAfterReturn = await prList.isVisible();
     const issueExpandedAfterReturn = await issueList.isVisible();
 
-    // Reload the app and check that persistence survives a full page reload.
     await sparky.open(stackedThread);
     await detailsCard.getByText("#102: Second pull request", { exact: true }).waitFor();
     await detailsCard.getByText("First linked issue", { exact: true }).waitFor();
@@ -146,7 +144,6 @@ test(
       "Expanded issue list stays expanded after reloading the page",
     ).toBe(true);
 
-    // Collapsing again persists too.
     await detailsCard.getByRole("button", "Show less", { exact: true }).nth(0).tap();
     await prList.waitFor({ state: "detached" });
     await sidebar.getByRole("button", /^Other thread/).tap();

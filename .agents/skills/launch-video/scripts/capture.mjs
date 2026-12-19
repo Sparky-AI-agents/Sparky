@@ -65,7 +65,6 @@ const server = NodeHttp.createServer((req, res) => {
 }).listen(0, "127.0.0.1");
 await new Promise((resolve) => server.once("listening", resolve));
 
-// Every animation in the story and in its beat iframes, paused at `ms`.
 const seek = (ms) => {
   const docs = [
     document,

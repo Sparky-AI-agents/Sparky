@@ -210,7 +210,6 @@ window.Kit = (() => {
       anim(t, [{ opacity: 0 }, { opacity: 1 }], { at, dur, ease: "ease-out" }),
     fadeOut: (t, at, dur = 0.3) =>
       anim(t, [{ opacity: 1 }, { opacity: 0 }], { at, dur, ease: "ease-in" }),
-    // Spring pop: scales up from `from` with an overshoot.
     pop: (t, at, { from = 0.6, dur = 0.55, origin = "center" } = {}) => {
       el(t).style.transformOrigin = origin;
       return anim(
@@ -223,7 +222,6 @@ window.Kit = (() => {
         { at, dur, ease: SPRING },
       );
     },
-    // Rise into place from below (or any offset), springy.
     rise: (t, at, { y = 24, x = 0, dur = 0.6 } = {}) =>
       anim(
         t,
@@ -244,21 +242,18 @@ window.Kit = (() => {
     // The same entrance on each match, `step` seconds apart.
     stagger: (targets, at, step = 0.07, fn = "rise", opts) =>
       all(targets).map((node, i) => motion[fn](node, at + i * step, opts)),
-    // Typewriter: reveals the element left to right in `chars` steps.
     type: (t, at, dur, chars = 30) =>
       anim(t, [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], {
         at,
         dur,
         ease: `steps(${chars}, end)`,
       }),
-    // Button squash on click.
     press: (t, at) =>
       anim(
         t,
         [{ transform: "none" }, { transform: "scale(.9)", offset: 0.35 }, { transform: "none" }],
         { at, dur: 0.3, ease: "ease-out", fill: "none" },
       ),
-    // Primary-blue glow ring that blooms and settles around the element (an overlay).
     glow: (t, at, dur = 1.4) =>
       overlay(
         t,
@@ -290,7 +285,6 @@ window.Kit = (() => {
           ease: "cubic-bezier(.4,0,.2,1)",
         });
       }),
-    // Wipes an element in from one side (dashed lines, a drag line following the pointer).
     reveal: (t, at, dur = 0.5, from = "left") => {
       const start = {
         left: "inset(0 100% 0 0)",
@@ -304,7 +298,6 @@ window.Kit = (() => {
         ease: "linear",
       });
     },
-    // A punch: brief scale-up pulse that draws the eye.
     punch: (t, at, scale = 1.06) =>
       anim(
         t,

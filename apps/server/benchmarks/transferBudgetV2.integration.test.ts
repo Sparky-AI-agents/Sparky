@@ -606,7 +606,6 @@ it.live("reports V2 thread HTTP and WebSocket transfer budgets", () =>
           });
           assert.deepEqual(idleThreadResume.kinds, ["synchronized"]);
 
-          // The transfer thread plus the long-turn thread.
           const earlierThreads = decodedShell.threads.length + 1;
           // The fleet's project is in a repository. Earlier phases have no project, as on `main`.
           yield* (yield* ProjectStore.ProjectStoreV2).apply(fleetProjectCreated);

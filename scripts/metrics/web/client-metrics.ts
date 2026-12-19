@@ -730,7 +730,6 @@ const idleCpu = Effect.fn("clientMetrics.idleCpu")(function* (
   return idle;
 });
 
-/** One page under test and what its probes collected. */
 interface Harness {
   readonly page: Page;
   readonly seeded: Seeded;

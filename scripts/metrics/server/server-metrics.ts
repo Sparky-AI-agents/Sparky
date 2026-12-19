@@ -1613,7 +1613,6 @@ interface RunOptions {
   readonly threads: ReadonlyArray<number>;
   readonly only: ReadonlyArray<string>;
   readonly soakMinutes: number;
-  /** A seeded base dir for the busy scenario. */
   readonly seed: string | undefined;
   readonly ballastMB: number;
   /** Also runs the upper-bound stress cases, such as the 20-client reconnect storm. */

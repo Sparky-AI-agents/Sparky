@@ -39,7 +39,6 @@ export interface ForgeRequest {
   readonly at: number;
   readonly method: string;
   readonly path: string;
-  /** The GraphQL operation name, for GraphQL requests. */
   readonly operation: string | undefined;
   readonly status: number;
 }

@@ -50,7 +50,6 @@ export function createdPullRequestKey(
  */
 export const linkCreatedPullRequest: <E>(input: {
   readonly threadId: ThreadId;
-  /** Where the action ran. */
   readonly cwd: string;
   readonly result: Pick<GitRunStackedActionResult, "pr">;
   readonly commandId: Effect.Effect<CommandId, E>;

@@ -24,7 +24,6 @@ import { parseUrl } from "@sparky/shared/url";
 
 export interface WorkflowQuestionChoice {
   readonly value: string;
-  /** What picking it does. */
   readonly description: string | null;
   /** The server refuses it without a reason. */
   readonly requireReason: boolean;

@@ -923,7 +923,6 @@ it.layer(driverLayer, { excludeTestServices: true })("AcpRegistryDriver", (it) =
       yield* Fiber.join(reached);
     });
 
-  // A session's report: the model select plus the current model's own effort levels.
   const liveSession = (
     models: ReadonlyArray<string>,
     model: string,

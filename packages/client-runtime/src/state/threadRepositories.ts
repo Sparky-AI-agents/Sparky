@@ -24,7 +24,6 @@ type ChangedFiles = OrchestrationV2Checkpoint["files"];
 /** One tracked Git repository a thread reaches. */
 export interface ThreadRepositoryScope {
   readonly scopeId: CheckpointScopeId;
-  /** Display name. */
   readonly name: string;
   /** Stable identity; matches `ThreadTurnDiff.repositories[].repositoryPath`. */
   readonly repositoryPath: string;

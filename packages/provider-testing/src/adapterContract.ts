@@ -110,11 +110,9 @@ export interface AdapterContractDriver<R = never, E = never, LE = never> {
   readonly liveClock?: boolean;
   /** Run `basicTurn` against a symlinked workspace directory (default `true`). */
   readonly symlinkedWorkspace?: boolean;
-  /** Open session + basic single-turn completion. */
   readonly basicTurn: (
     ctx: ContractContext,
   ) => Effect.Effect<ContractFixture, E, R | AdapterHarness.TestServices | Scope.Scope>;
-  /** Two sequential turns on one thread. */
   readonly multiTurn: (
     ctx: ContractContext,
   ) => Effect.Effect<ContractFixture, E, R | AdapterHarness.TestServices | Scope.Scope>;
@@ -124,7 +122,6 @@ export interface AdapterContractDriver<R = never, E = never, LE = never> {
   ) => Effect.Effect<ContractFixture, E, R | AdapterHarness.TestServices | Scope.Scope>;
   /** Active turn interrupted via `interruptTurn` (also exercises active-turn scope teardown). */
   readonly interruptTurn: ContractScenario<InterruptibleFixture, R, E>;
-  /** Runtime approval / user-input request round-trip. */
   readonly runtimeRequest: ContractScenario<RuntimeRequestFixture, R, E>;
   /** Provider turn failure -> `turn.terminal` with `status: "failed"` and non-null `failure`. */
   readonly turnFailure: ContractScenario<ContractFixture, R, E>;

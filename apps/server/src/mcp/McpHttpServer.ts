@@ -11,7 +11,6 @@ import * as Fiber from "effect/Fiber";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
-import * as FeatureFlags from "@sparky/shared/FeatureFlags";
 import * as Path from "effect/Path";
 import * as Predicate from "effect/Predicate";
 import * as Ref from "effect/Ref";
@@ -67,7 +66,10 @@ import {
   MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH,
   MAX_TOOL_OUTPUT_IMAGES,
 } from "@sparky/shared/toolOutput";
-import { resolveSparkyMcpToolId, type SparkyMcpToolId } from "@sparky/shared/sparkyMcpToolPresentation";
+import {
+  resolveSparkyMcpToolId,
+  type SparkyMcpToolId,
+} from "@sparky/shared/sparkyMcpToolPresentation";
 import * as McpProviderSessions from "@sparky/provider-core/server/McpProviderSessions";
 import {
   CODEX_DIRECT_ONLY_SPARKY_TOOL_SET,
@@ -1535,7 +1537,6 @@ type RequirePresentation<Tools> = [Exclude<keyof Tools & string, SparkyMcpToolId
   ? unknown
   : { readonly missingSparkyMcpToolPresentation: Exclude<keyof Tools & string, SparkyMcpToolId> };
 
-/** Registers one of Sparky's own toolkits. */
 const servedToolkitRegistration = <Tools extends Record<string, Tool.Any>, EX, RX>(
   toolkit: Toolkit.Toolkit<Tools>,
   handlers: McpToolAccess.HandlersLayer<Tools, EX, RX> & RequirePresentation<Tools>,

@@ -1599,7 +1599,6 @@ const make = Effect.gen(function* () {
       const cancelledMessageIds = later
         .filter((candidate) => candidate.status === "cancelled")
         .map((candidate) => candidate.userMessageId);
-      // Send now cancels a queued run and moves its message into the running turn.
       const steeredMessageIds =
         cancelledMessageIds.length === 0
           ? new Set()
