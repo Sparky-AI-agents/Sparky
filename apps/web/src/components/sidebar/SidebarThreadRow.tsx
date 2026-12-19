@@ -2204,9 +2204,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           style={{ "--sidebar-card-height": cardHeight } as CSSProperties}
         >
           <div
-            className={cn(
-              thread.commander ? "flex h-full min-w-0 items-start gap-2" : "contents",
-            )}
+            className={cn(thread.commander ? "flex h-full min-w-0 items-start gap-2" : "contents")}
           >
             {thread.commander ? (
               <CommanderAvatar
