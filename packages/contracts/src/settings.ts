@@ -380,6 +380,11 @@ export type HtmlPreviewWidth = typeof HtmlPreviewWidth.Type;
 export const EffortDisplay = Schema.Literals(["label", "bars"]);
 export type EffortDisplay = typeof EffortDisplay.Type;
 
+/** How the model picker opens: a menu of providers and models, or a slider per trait. */
+export const ModelSelectorStyle = Schema.Literals(["menu", "slider"]);
+export type ModelSelectorStyle = typeof ModelSelectorStyle.Type;
+const DEFAULT_MODEL_SELECTOR_STYLE: ModelSelectorStyle = "menu";
+
 export const ToolCallVisibility = Schema.Literals(["showAll", "hideSuccessful", "hideAll", "zen"]);
 export type ToolCallVisibility = typeof ToolCallVisibility.Type;
 
@@ -447,6 +452,9 @@ export const ClientSettingsSchema = Schema.Struct({
   ),
   usageLimitsShowUsed: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   effortDisplay: EffortDisplay.pipe(Schema.withDecodingDefault(Effect.succeed("label" as const))),
+  modelSelectorStyle: ModelSelectorStyle.pipe(
+    Schema.withDecodingDefault(Effect.succeed(DEFAULT_MODEL_SELECTOR_STYLE)),
+  ),
   loadBalancingEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   loadBalancingWeights: LoadBalancingWeights.pipe(Schema.withDecodingDefault(Effect.succeed({}))),
   appearanceContrast: AppearanceContrast.pipe(

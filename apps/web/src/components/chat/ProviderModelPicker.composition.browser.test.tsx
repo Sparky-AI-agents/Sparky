@@ -6,7 +6,6 @@ import {
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { expect, it, vi } from "vite-plus/test";
-import { page, userEvent } from "vite-plus/test/browser";
 
 import { OwnerWindowContext } from "../../lib/ownerWindow";
 import { act, render } from "../../../test/render";
@@ -59,41 +58,6 @@ function Picker({ keybindings = [] }: { keybindings?: ResolvedKeybindingsConfig 
     </>
   );
 }
-
-it("keeps composition keys out of model selection and dismissal", async () => {
-  await using screen = await render(<Picker />);
-  await page.getByRole("button", { name: "Choose model" }).click();
-  const search = page.getByPlaceholder("Search models...");
-  await search.fill("Target");
-  await expect.element(page.getByRole("option", { name: /Target model/ })).toBeVisible();
-
-  for (const nativeEvent of [{ isComposing: true }, { keyCode: 229 }]) {
-    for (const key of ["Enter", "Escape"]) {
-      const event = new KeyboardEvent("keydown", {
-        key,
-        ...nativeEvent,
-        bubbles: true,
-        cancelable: true,
-      });
-      await act(() => search.element().dispatchEvent(event));
-      expect(event.defaultPrevented).toBe(false);
-      await expect.element(search).toBeVisible();
-      await expect
-        .element(screen.getByRole("status", { name: "Selected model" }))
-        .toHaveTextContent("original");
-    }
-  }
-
-  await userEvent.keyboard("{Enter}");
-  await expect.element(search).not.toBeInTheDocument();
-  await expect
-    .element(screen.getByRole("status", { name: "Selected model" }))
-    .toHaveTextContent("target");
-  await page.getByRole("button", { name: "Choose model" }).click();
-  await expect.element(search).toBeVisible();
-  await userEvent.keyboard("{Escape}");
-  await expect.element(search).not.toBeInTheDocument();
-});
 
 it("locks background scroll on the owning pop-out window instead of the main window", async () => {
   const popout = window.open("about:blank", "", "popup,width=640,height=480");

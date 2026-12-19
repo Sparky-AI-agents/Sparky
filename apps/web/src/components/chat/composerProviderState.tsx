@@ -1,4 +1,4 @@
-import { type M, mSource } from "gt-react";
+import { type M, mSource, msg } from "gt-react";
 import {
   type ModelCapabilities,
   type ModelSelection,
@@ -10,18 +10,24 @@ import {
 } from "@sparky/contracts";
 import {
   buildExplicitProviderOptionSelectionsFromDescriptors,
+  getProviderOptionCurrentLabel,
   getProviderOptionCurrentValue,
   getProviderOptionDescriptors,
   isClaudeUltrathinkPrompt,
   resolveSelectableModel,
   withImplicitFastModeDefault,
 } from "@sparky/shared/model";
+import type { ReactNode } from "react";
 
 import type { DraftId } from "../../composerDraftStore";
 import { getProviderModelCapabilities, keepsUnavailableModelOptions } from "../../providerModels";
 import {
   getReasoningTraitStep,
+  getTraitsSectionVisibility,
   type PromptUltrathink,
+  TraitsFastModeControl,
+  TraitsMenuContent,
+  TraitsSliderContent,
   type TraitsSelectionInput,
 } from "./TraitsPicker";
 
@@ -34,9 +40,9 @@ type ComposerProviderStateInput = {
   includePlanAgent?: boolean | undefined;
 };
 
-type ComposerPromptInjectionState = "none" | "ultrathink";
+export type ComposerPromptInjectionState = "none" | "ultrathink";
 
-type ComposerProviderState = {
+export type ComposerProviderState = {
   provider: ProviderDriverKind;
   promptEffort: string | null;
   modelOptionsForDispatch: ReadonlyArray<ProviderOptionSelection> | undefined;
@@ -58,6 +64,14 @@ type ComposerTraitsTarget = {
   promptUltrathink: PromptUltrathink;
   onPromptEdit: (edit: (prompt: string) => string) => void;
   includePlanAgent?: boolean | undefined;
+};
+
+/** Everything a traits control needs, as the composer holds it. */
+export type TraitsRenderInput = TraitsSelectionInput;
+
+export type FastModeState = {
+  supported: boolean;
+  enabled: boolean;
 };
 
 export function getComposerPromptInjectionState(prompt: string): ComposerPromptInjectionState {
@@ -203,4 +217,56 @@ export function resolveComposerTraitsInput(
   const persistence = threadRef ? { threadRef } : draftId ? { draftId } : null;
   if (!persistence) return null;
   return { ...rest, ...persistence, modelOptions: selections };
+}
+
+function hasWritableTarget(input: TraitsRenderInput): boolean {
+  return input.threadRef !== undefined || input.draftId !== undefined;
+}
+
+function visibilityFor(input: TraitsRenderInput) {
+  return getTraitsSectionVisibility({
+    provider: input.provider,
+    models: input.models,
+    model: input.model,
+    promptUltrathink: input.promptUltrathink,
+    modelOptions: input.modelOptions,
+    allowPromptInjectedEffort: input.allowPromptInjectedEffort ?? true,
+    includePlanAgent: input.includePlanAgent,
+  });
+}
+
+export function renderProviderTraitsMenuContent(input: TraitsRenderInput): ReactNode {
+  // The picker embeds traits only as nested submenus of the model menu.
+  if (!input.nested || !hasWritableTarget(input)) return null;
+  return <TraitsMenuContent {...input} />;
+}
+
+export function renderProviderTraitsSliderContent(input: TraitsRenderInput): ReactNode {
+  if (!hasWritableTarget(input) || !visibilityFor(input).primarySelectDescriptor) return null;
+  return <TraitsSliderContent {...input} />;
+}
+
+export function renderProviderFastModeControl(
+  input: TraitsRenderInput,
+  placement: "trigger" | "popup",
+): ReactNode {
+  if (!hasWritableTarget(input)) return null;
+  return <TraitsFastModeControl {...input} placement={placement} />;
+}
+
+export function getProviderFastModeState(input: TraitsRenderInput): FastModeState {
+  const { fastModeDescriptor } = visibilityFor(input);
+  return {
+    supported: fastModeDescriptor !== null,
+    enabled: fastModeDescriptor?.currentValue === true,
+  };
+}
+
+const ULTRATHINK_LABEL = msg("Ultrathink");
+
+export function getProviderTraitsPrimaryLabel(input: TraitsRenderInput): string | null {
+  const { primarySelectDescriptor, ultrathinkPromptControlled } = visibilityFor(input);
+  if (!primarySelectDescriptor) return null;
+  if (ultrathinkPromptControlled) return mSource(ULTRATHINK_LABEL);
+  return getProviderOptionCurrentLabel(primarySelectDescriptor) ?? null;
 }
