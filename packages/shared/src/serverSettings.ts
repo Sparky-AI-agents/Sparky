@@ -719,6 +719,7 @@ export function applyServerSettingsPatch(
       ? { mcpServers: mergeSettingsEntries(current.mcpServers, mcpServersPatch) }
       : {}),
     ...(patch.disabledSkills !== undefined ? { disabledSkills: patch.disabledSkills } : {}),
+    ...(patch.commanders !== undefined ? { commanders: patch.commanders } : {}),
     ...(patch.sourceControlWriterModelSelection !== undefined
       ? { sourceControlWriterModelSelection: patch.sourceControlWriterModelSelection }
       : {}),

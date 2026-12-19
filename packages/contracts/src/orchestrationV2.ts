@@ -53,6 +53,7 @@ import { ChatAttachment } from "./chatAttachment.ts";
 import { StoredThreadTags, ThreadTag } from "./threadTags.ts";
 import { ThreadTitleRegenerationOutcome } from "./threadTitle.ts";
 import { ThreadToolOverrides } from "./agentTools.ts";
+import { Commander, CommanderId } from "./commander.ts";
 import {
   OrchestrationSearchThreadsInput,
   OrchestrationSearchThreadsResult,
@@ -650,6 +651,8 @@ export const OrchestrationV2AppThread = Schema.Struct({
   group: Schema.optional(Schema.NullOr(ThreadGroup)),
   /** MCP servers and skills this thread switches on or off. Absent: tools follow settings. */
   toolOverrides: Schema.optional(ThreadToolOverrides),
+  /** The Commander this thread wears, copied at creation. Absent: a plain thread. */
+  commander: Schema.optional(Commander),
   lastVisitedAt: Schema.NullOr(Schema.DateTimeUtc).pipe(
     Schema.withDecodingDefault(Effect.succeed(null)),
   ),
@@ -2775,6 +2778,8 @@ export const OrchestrationV2ThreadShell = Schema.Struct({
   group: Schema.optional(Schema.NullOr(ThreadGroup)),
   /** MCP servers and skills this thread switches on or off. Absent: tools follow settings. */
   toolOverrides: Schema.optional(ThreadToolOverrides),
+  /** The Commander this thread wears, copied at creation. Absent: a plain thread. */
+  commander: Schema.optional(Commander),
   lastVisitedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
   opens: Schema.optional(LenientThreadOpens),
   titleRegeneration: Schema.optional(
@@ -2863,6 +2868,7 @@ export const OrchestrationV2ThreadShellPatch = Schema.Struct({
   tags: OrchestrationV2ThreadShell.fields.tags,
   group: OrchestrationV2ThreadShell.fields.group,
   toolOverrides: OrchestrationV2ThreadShell.fields.toolOverrides,
+  commander: OrchestrationV2ThreadShell.fields.commander,
   lastVisitedAt: OrchestrationV2ThreadShell.fields.lastVisitedAt,
   opens: OrchestrationV2ThreadShell.fields.opens,
   titleRegeneration: OrchestrationV2ThreadShell.fields.titleRegeneration,
@@ -3535,6 +3541,8 @@ export const OrchestrationV2Command = Schema.Union([
     branch: Schema.NullOr(GitRefName),
     worktreePath: Schema.NullOr(TrimmedNonEmptyString),
     toolOverrides: Schema.optional(ThreadToolOverrides),
+    /** A copy of the Commander the new thread wears. */
+    commander: Schema.optional(Commander),
     /** The group the new thread starts in. Ignored while Thread groups is off. */
     group: Schema.optional(ThreadGroup),
     /** Only the server sets this; a client's thread.create never carries one. */
@@ -4022,6 +4030,8 @@ export const OrchestrationV2Command = Schema.Union([
     runtimeMode: RuntimeMode,
     interactionMode: ProviderInteractionMode,
     workspaceStrategy: Schema.optional(OrchestrationV2ThreadLaunchWorkspaceStrategy),
+    /** A copy of the Commander the child wears. Never inherited from the parent. */
+    commander: Schema.optional(Commander),
     // Defaults to settled_only; fire-and-forget wakes require always.
     completionWake: Schema.optional(Schema.Literals(["always", "settled_only"])),
     createdAt: Schema.optional(Schema.DateTimeUtc),
@@ -4468,6 +4478,8 @@ export const OrchestrationV2ThreadLaunchInput = Schema.Struct({
   ]),
   /** The group a new thread starts in. Ignored for an existing thread or while Thread groups is off. */
   group: Schema.optional(ThreadGroup),
+  /** Starts the thread as this Commander, resolved for the project. Ignored for an existing thread. */
+  commanderId: Schema.optional(CommanderId),
   initialMessage: Schema.optional(
     Schema.Struct({
       messageId: Schema.optional(MessageId),

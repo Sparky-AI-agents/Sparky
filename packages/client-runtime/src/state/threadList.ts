@@ -16,7 +16,7 @@ import {
   type ThreadSearchShell,
 } from "./threadSearch.ts";
 import { adjacentGroupMembers, placePinnedGroups } from "./threadGroups.ts";
-import { effectiveSnoozed } from "./threadSettled.ts";
+import { effectiveSnoozed, isCommanderThread } from "./threadSettled.ts";
 import { isShownUnderParent, movedThreadCopyKeys } from "./threadShell.ts";
 import {
   sortActiveThreadsByOrderKey,
@@ -132,6 +132,7 @@ export function resolveThreadListSection(input: {
 export type PartitionableThread = Pick<
   EnvironmentThreadShell,
   | "archivedAt"
+  | "commander"
   | "createdAt"
   | "environmentId"
   | "handoff"
@@ -228,8 +229,10 @@ export function partitionThreadList<T extends PartitionableThread>(
       );
       continue;
     }
-    const isSnoozed = effectiveSnoozed(thread, { now: input.now });
-    const isSettled = thread.settledOverride === "settled" && queuedThreadKeys?.has(key) !== true;
+    const commander = isCommanderThread(thread);
+    const isSnoozed = !commander && effectiveSnoozed(thread, { now: input.now });
+    const isSettled =
+      !commander && thread.settledOverride === "settled" && queuedThreadKeys?.has(key) !== true;
     const isPinned = thread.pinnedAt != null;
     const section = resolveThreadListSection({
       snoozed: isSnoozed,
@@ -237,6 +240,7 @@ export function partitionThreadList<T extends PartitionableThread>(
       pinned: isPinned,
       // A group stays in place while its members work, so its threads never wait in Working.
       working:
+        !commander &&
         !isSnoozed &&
         !isSettled &&
         !isPinned &&

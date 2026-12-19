@@ -1,3 +1,4 @@
+import type { Commander } from "@sparky/contracts";
 import { toServerClock } from "@sparky/client-runtime/clock";
 import { deriveThreadTitleSeed } from "@sparky/client-runtime/operations";
 import { replaceComposerContextReferences } from "@sparky/shared/composerContextReferences";
@@ -515,6 +516,7 @@ export function buildLocalDraftThread(
   draftThread: DraftThreadState,
   fallbackModelSelection: ModelSelection,
   resolve: MessageResolver = mSource,
+  commander: Commander | null = null,
 ): Thread {
   const timestamp = DateTime.makeUnsafe(draftThread.createdAt);
   return presentThreadShell(draftThread.environmentId, {
@@ -547,6 +549,7 @@ export function buildLocalDraftThread(
     settledOverride: null,
     settledAt: null,
     deletedAt: null,
+    ...(commander ? { commander } : {}),
   });
 }
 

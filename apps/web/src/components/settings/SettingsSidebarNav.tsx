@@ -1,10 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ComponentType,
-  type KeyboardEvent,
-} from "react";
+import { useEffect, useRef, useState, type ComponentType, type KeyboardEvent } from "react";
 import { flushSync } from "react-dom";
 import {
   CircleAlertIcon,
@@ -12,6 +6,7 @@ import {
   FlaskConicalIcon,
   BotIcon,
   PlugIcon,
+  UserRoundIcon,
   createLucideIcon,
   CalendarClockIcon,
   FileDiffIcon,
@@ -82,7 +77,6 @@ const SnapShotIcon = createLucideIcon("snap-shot", [
   ["circle", { cx: "12", cy: "12", r: "1.5", key: "lens" }],
 ]);
 
-
 const SETTINGS_SECTION_ICONS: Readonly<
   Record<SettingsPath, ComponentType<{ className?: string }>>
 > = {
@@ -97,6 +91,7 @@ const SETTINGS_SECTION_ICONS: Readonly<
   "/settings/snap-shot": SnapShotIcon,
   "/settings/providers": BotIcon,
   "/settings/tools": PlugIcon,
+  "/settings/commanders": UserRoundIcon,
   "/settings/threads": MessagesSquareIcon,
   "/settings/browser": GlobeIcon,
   "/settings/scheduled-tasks": CalendarClockIcon,

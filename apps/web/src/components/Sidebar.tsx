@@ -30,6 +30,7 @@ import { restrictToFirstScrollableAncestor, restrictToVerticalAxis } from "@dnd-
 import {
   canSnooze,
   effectiveSnoozed,
+  isCommanderThread,
   threadWokeAt,
 } from "@sparky/client-runtime/state/thread-settled";
 import {
@@ -779,12 +780,16 @@ function partitionSidebarThreads(input: SidebarThreadPartitionInput) {
             const grouped = optimisticDrop.group
               ? { ...projected, group: optimisticDrop.group.to }
               : projected;
+            const commander = isCommanderThread(thread);
             const section: SidebarSection =
               optimisticDrop.section === "pinned"
                 ? "pinned"
-                : optimisticDrop.section === "settled"
+                : optimisticDrop.section === "settled" && !commander
                   ? "settled"
-                  : workingShelfEnabled && !grouped.group && isThreadWorking(projected)
+                  : workingShelfEnabled &&
+                      !commander &&
+                      !grouped.group &&
+                      isThreadWorking(projected)
                     ? "working"
                     : "active";
             return {
@@ -1873,6 +1878,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   ) => {
     void (async () => {
       const threadKey = scopedThreadKey(threadRef);
+      const shell = readThreadShell(threadRef);
+      if (shell && isCommanderThread(shell)) return;
       if (settlingThreadKeysRef.current.has(threadKey)) return;
       settlingThreadKeysRef.current.add(threadKey);
       const navigateAfterSettle = planForwardNavigation(threadKey, opts.coSettlingKeys);
@@ -2954,7 +2961,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         return thread ? [thread] : [];
       });
       const settlingThreads = selectedThreads.filter(
-        (thread) => thread.settledOverride !== "settled",
+        (thread) => thread.settledOverride !== "settled" && !isCommanderThread(thread),
       );
       const canSnoozeSelection = selectedThreads.every(
         (thread) =>
@@ -4051,8 +4058,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                 ? "unsettle"
                                 : "settle"
                           }
-                          settlementSupported={serverConfigs.has(thread.environmentId)}
-                          snoozeSupported={serverConfigs.has(thread.environmentId)}
+                          settlementSupported={
+                            serverConfigs.has(thread.environmentId) && !isCommanderThread(thread)
+                          }
+                          snoozeSupported={
+                            serverConfigs.has(thread.environmentId) && !isCommanderThread(thread)
+                          }
                           pinningSupported={serverConfigs.has(thread.environmentId)}
                           multiplePullRequestsSupported={serverConfigs.has(thread.environmentId)}
                           isPinned={thread.pinnedAt != null}

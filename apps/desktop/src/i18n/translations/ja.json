@@ -1,176 +1,95 @@
 {
-  "eb8939d7f18bd058": "Sparky の起動に失敗しました",
-  "eb7a98801da6a8d7": "この Sparky ホームは利用できません",
-  "a296e790f9a214aa": [
-    [
-      "requestedApp"
-    ],
-    " に切り替えますか？"
-  ],
+  "0ea5565e4dcb4f83": "Sparky failed to start",
+  "62a4af4e0cebb6b5": "This Sparky home is unavailable",
+  "a296e790f9a214aa": [["requestedApp"], " に切り替えますか？"],
   "0ce4afa127b42905": [
     "切り替えると ",
-    [
-      "runningApp"
-    ],
+    ["runningApp"],
     " が終了します。ローカルターミナルのコマンドは停止し、実行中のエージェントが中断される可能性があります。"
   ],
-  "ca6445ddae9080f7": [
-    [
-      "requestedApp"
-    ],
-    " に切り替える"
-  ],
-  "a1f25b9eb19f653d": [
-    [
-      "requestedApp"
-    ],
-    " に切り替えられません"
-  ],
+  "ca6445ddae9080f7": [["requestedApp"], " に切り替える"],
+  "a1f25b9eb19f653d": [["requestedApp"], " に切り替えられません"],
   "e596d72661bcd5cc": "アプリがインストールされていて、開く権限があることを確認してください。",
   "bc6141a0927f0417": [
     "このメッセージの後、",
-    [
-      "runningApp"
-    ],
+    ["runningApp"],
     " が終了します。続けるには ",
-    [
-      "requestedApp"
-    ],
+    ["requestedApp"],
     " を手動で開いてください。"
   ],
-  "64e0499bb84f2dbc": "このデバイス、LAN、または Tailnet で実行中の Sparky 開発サーバーのルート URL を入力してください。",
+  "b36434df66fc1112": "Enter the root URL of a running Sparky development server on this device, your LAN or your tailnet.",
   "be9c862bf6362cf6": "index.html を含むビルドフォルダーのフルパスを入力してください。",
   "2fcf62b16083c240": "フロントエンドの設定を保存できませんでした",
   "e65bbe9fcd576a10": "OK",
   "0d4569fb5cff90e0": "新しいバージョンを確認しています…",
   "be924a534cb8ecc5": [
     "バージョン ",
-    [
-      "version"
-    ],
+    ["version"],
     " を利用できます。修正が含まれている可能性があります。"
   ],
-  "72dea87608e4858d": [
-    [
-      "version"
-    ],
-    " に更新"
-  ],
-  "6c20f0e321c37953": [
-    [
-      "version"
-    ],
-    " をダウンロードしています。"
-  ],
-  "c94fd55a1205c79a": [
-    [
-      "version"
-    ],
-    " をダウンロードしています (",
-    [
-      "percent"
-    ],
-    "%)。"
-  ],
+  "72dea87608e4858d": [["version"], " に更新"],
+  "6c20f0e321c37953": [["version"], " をダウンロードしています。"],
+  "c94fd55a1205c79a": [["version"], " をダウンロードしています (", ["percent"], "%)。"],
   "542df728e6d87def": "リリースページで更新を確認してください。",
   "c53bda742e62e95f": "リリースを開く",
-  "d9798df2bfdb7606": "組織の管理ポリシーにより Sparky の起動が停止されました。以下の詳細を IT 管理者に送ってください。",
-  "1b72f23fba113a64": "このバージョンの Sparky は、データベースのマイグレーション履歴に対応していません。最後にデータベースに書き込んだビルドを使用するか、互換性のある更新版をインストールしてください。",
-  "c92718b6fe31d19d": "Sparky を起動できませんでした",
+  "8557b0abf609101d": "Your organization's managed policy stopped Sparky from starting. Send the details below to your IT administrator.",
   "2a1bb6d6e945a5e9": "詳細をコピー",
   "36376190a4b2e0fa": "終了",
   "8ac85f6f6b935f15": "サーバーは何も出力しませんでした。",
-  "4b99117c06a10209": [
-    "バージョン ",
-    [
-      "version"
-    ],
-    "。ログ: ",
-    [
-      "logDir"
-    ]
+  "5f95b2023981be04": "This version of Sparky does not support the database’s migration history. Use the build that last wrote to the database or install a compatible update.",
+  "4b99117c06a10209": ["バージョン ", ["version"], "。ログ: ", ["logDir"]],
+  "b4e7120b74c20751": [
+    "Version ",
+    ["version"],
+    ". Sparky tries again in the background. Logs: ",
+    ["logDir"]
   ],
-  "c7854618856ecd2f": [
-    "バージョン ",
-    [
-      "version"
-    ],
-    "。Sparky はバックグラウンドで再試行します。ログ: ",
-    [
-      "logDir"
-    ]
-  ],
+  "f55e9626527033da": "Sparky could not start",
   "4f12f349194f1c68": "WSL バックエンドはまだ利用できません",
-  "1f0546c43b56fda7": "今回の起動では Windows バックエンドを使用し、次回アプリの起動時に WSL を再試行します。",
+  "2587cc50f0ece2d7": "Sparky will use the Windows backend for this launch and retry WSL the next time the app starts.",
   "1d2cdba7f33a334f": "WSL バックエンドを起動できませんでした",
-  "c3833e8fb4e7d79b": "Sparky を開けるように Windows バックエンドに切り替えます。WSL ディストリビューションを修正したら、設定 > 共有とアクセスで WSL バックエンドを再度有効にしてください。",
-  "f2fcf18e12c0e62e": "バックグラウンドサービスなどの別の Sparky サーバーがこのデータディレクトリを使用しているか、古いバックグラウンドサービスがこのディレクトリ用に設定されています。そのサーバーを停止するか、`sparky update` を試してください。古いランチャーが更新できない場合は、`sparky service uninstall` を実行し、必要に応じて最新の CLI から `sparky service install` で再インストールしてください。`sparky` がない、または古い場合は `npx sparky@latest` を使い、各コマンドにサービスの Sparky ホームを指定した `--base-dir` を渡してください。その後、Sparky を開き直してください。別の SPARKY_HOME を設定して、実行中のサーバーとペアリングすることもできます。",
-  "f0c0472d40ded9c8": [
-    "バックグラウンドサービスなどの別の Sparky サーバーがこのデータディレクトリを使用しているか、古いバックグラウンドサービスがこのディレクトリ用に設定されています。そのサーバーを停止するか、`sparky update` を試してください。古いランチャーが更新できない場合は、`sparky service uninstall` を実行し、必要に応じて最新の CLI から `sparky service install` で再インストールしてください。`sparky` がない、または古い場合は `npx sparky@latest` を使い、各コマンドに `",
-    [
-      "flag"
-    ],
-    "` を渡してください。その後、Sparky を開き直してください。別の SPARKY_HOME を設定して、実行中のサーバーとペアリングすることもできます。"
+  "d370a370a065e7e9": "Falling back to the Windows backend so Sparky can open. Re-enable the WSL backend from Settings > Sharing & access once the WSL distro is fixed.",
+  "5c7d12b60c598288": "Another Sparky server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `sparky update`. If the older launcher cannot update, run `sparky service uninstall` and optionally reinstall with `sparky service install` from a current CLI. Use `npx sparky@latest` if `sparky` is missing or outdated, and pass `--base-dir` with the service's Sparky home to each command. Then reopen Sparky. You can also set a separate SPARKY_HOME and pair with the running server.",
+  "a3cfb4473a44c375": [
+    "Another Sparky server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `sparky update`. If the older launcher cannot update, run `sparky service uninstall` and optionally reinstall with `sparky service install` from a current CLI. Use `npx sparky@latest` if `sparky` is missing or outdated, and pass `",
+    ["flag"],
+    "` to each command. Then reopen Sparky. You can also set a separate SPARKY_HOME and pair with the running server."
   ],
-  "da633553704329ef": [
-    "Sparky のバックグラウンドサービスがこの Sparky ホームを使用しています (PID ",
-    [
-      "pid"
-    ],
-    "、ポート ",
-    [
-      "port"
-    ],
-    "、バージョン ",
-    [
-      "version"
-    ],
-    ")。`",
-    [
-      "command"
-    ],
-    "` で停止し、Sparky を開き直してください。別の SPARKY_HOME を設定して、実行中のサーバーとペアリングすることもできます。"
+  "c41bf2d617646875": [
+    "The Sparky background service is using this Sparky home (PID ",
+    ["pid"],
+    ", port ",
+    ["port"],
+    ", version ",
+    ["version"],
+    "). Stop it with `",
+    ["command"],
+    "` and reopen Sparky. You can also set a separate SPARKY_HOME and pair with the running server."
   ],
-  "8d2a42527fff502b": [
-    "Sparky のバックグラウンドサービスがこの Sparky ホームを使用しています (PID ",
-    [
-      "pid"
-    ],
-    "、ポート ",
-    [
-      "port"
-    ],
-    ")。`",
-    [
-      "command"
-    ],
-    "` で停止し、Sparky を開き直してください。別の SPARKY_HOME を設定して、実行中のサーバーとペアリングすることもできます。"
+  "dfa7eddbe075c4bf": [
+    "The Sparky background service is using this Sparky home (PID ",
+    ["pid"],
+    ", port ",
+    ["port"],
+    "). Stop it with `",
+    ["command"],
+    "` and reopen Sparky. You can also set a separate SPARKY_HOME and pair with the running server."
   ],
-  "57a607f86f2e172e": [
-    "別の Sparky サーバー (`sparky serve` や SSH 経由で起動したものなど) がこの Sparky ホームを使用しています (PID ",
-    [
-      "pid"
-    ],
-    "、ポート ",
-    [
-      "port"
-    ],
-    "、バージョン ",
-    [
-      "version"
-    ],
-    ")。別のマシンの Sparky アプリが SSH 経由で起動した場合、そのアプリが再起動します。そのアプリで SSH 環境を削除するか切断するか、アプリを終了してください。その後サーバーを停止し、Sparky を開き直してください。別の SPARKY_HOME を設定して、実行中のサーバーとペアリングすることもできます。"
+  "bb685e1e1457f3be": [
+    "Another Sparky server (for example `sparky serve`) is using this Sparky home (PID ",
+    ["pid"],
+    ", port ",
+    ["port"],
+    ", version ",
+    ["version"],
+    "). Stop that server, then reopen Sparky. You can also set a separate SPARKY_HOME and pair with the running server."
   ],
-  "ced465c680b76749": [
-    "別の Sparky サーバー (`sparky serve` や SSH 経由で起動したものなど) がこの Sparky ホームを使用しています (PID ",
-    [
-      "pid"
-    ],
-    "、ポート ",
-    [
-      "port"
-    ],
-    ")。別のマシンの Sparky アプリが SSH 経由で起動した場合、そのアプリが再起動します。そのアプリで SSH 環境を削除するか切断するか、アプリを終了してください。その後サーバーを停止し、Sparky を開き直してください。別の SPARKY_HOME を設定して、実行中のサーバーとペアリングすることもできます。"
+  "bb8603c1cba3010c": [
+    "Another Sparky server (for example `sparky serve`) is using this Sparky home (PID ",
+    ["pid"],
+    ", port ",
+    ["port"],
+    "). Stop that server, then reopen Sparky. You can also set a separate SPARKY_HOME and pair with the running server."
   ],
   "8d0e24a49eef1cd1": "開発サーバーを確認してから、もう一度お試しください。",
   "84da4a267b180590": "このフォルダーに Web アプリをビルドしてください。index.html が現れるとウィンドウが再読み込みされます。",
@@ -181,115 +100,46 @@
   "bec9cd92b8557fb9": "アクセシビリティを設定",
   "b4083a48aa3b4572": "フルディスクアクセスを設定",
   "399c67c8d01fcfa7": "権限ヘルパーを閉じる",
-  "66f4021184b218f3": "↑ Sparky を上のリストにドラッグしてください",
-  "0ba0dfc92fae4ea6": "Sparky をシステム設定にドラッグするか、クリックして Finder で表示",
+  "f5ebbdaa746383c4": "↑ Drag Sparky into the list above",
+  "3ed93988d2a9cdfd": "Drag Sparky to System Settings, or click to reveal in Finder",
   "8930286b4c6e67d8": "この証明書は信頼された認証局によって発行されていません。",
   "fafa28a9a0c86ad8": "この証明書はこのアドレス用ではありません。",
   "534feb3050ddeb82": "この証明書は期限切れか、まだ有効になっていません。",
-  "b5c3a0e2519a5be0": [
-    [
-      "origin"
-    ],
-    " がカメラとマイクの使用を求めています"
-  ],
-  "b1ae3d5ae4066f18": [
-    [
-      "origin"
-    ],
-    " がマイクの使用を求めています"
-  ],
-  "fae6dfa023d0a4a4": [
-    [
-      "origin"
-    ],
-    " がカメラの使用を求めています"
-  ],
-  "30a8ef3bc97aaaae": "macOS により Sparky のカメラとマイクの使用がブロックされました",
-  "124158efd50f261b": "macOS により Sparky のマイクの使用がブロックされました",
-  "f000bce73720651f": "macOS により Sparky のカメラの使用がブロックされました",
+  "b5c3a0e2519a5be0": [["origin"], " がカメラとマイクの使用を求めています"],
+  "b1ae3d5ae4066f18": [["origin"], " がマイクの使用を求めています"],
+  "fae6dfa023d0a4a4": [["origin"], " がカメラの使用を求めています"],
+  "1ad5e44c226c79f1": "macOS blocked Sparky from using your camera and microphone",
+  "4f0d708503aa7d3f": "macOS blocked Sparky from using your microphone",
+  "e8d5308abc673ed2": "macOS blocked Sparky from using your camera",
   "c345d00924a92be1": "開く",
   "744985ab3a0d1e4e": "キャンセル",
-  "7fbe6d61df6b59b8": [
-    "この ",
-    [
-      "protocol"
-    ],
-    " リンクを開きますか？"
-  ],
+  "7fbe6d61df6b59b8": ["この ", ["protocol"], " リンクを開きますか？"],
   "e2bde7802b0fb8b2": [
     "ブラウザー内のページが別のアプリケーションを開こうとしています:\n\n",
-    [
-      "url"
-    ]
+    ["url"]
   ],
   "c4e4ae0b8fe1b147": "信頼して記憶",
-  "1c99bdb4ea717497": [
-    [
-      "host"
-    ],
-    " の証明書は信頼されていません"
-  ],
-  "cf80c5ce72c27154": [
-    "発行先: ",
-    [
-      "name"
-    ]
-  ],
-  "b6276c40af82225c": [
-    "発行者: ",
-    [
-      "name"
-    ]
-  ],
-  "d6aea91e5a2a33c0": [
-    "有効期間: ",
-    [
-      "start"
-    ],
-    " – ",
-    [
-      "end"
-    ]
-  ],
-  "b6885e2f5a4dda1a": [
-    "フィンガープリント: ",
-    [
-      "fingerprint"
-    ]
-  ],
+  "1c99bdb4ea717497": [["host"], " の証明書は信頼されていません"],
+  "cf80c5ce72c27154": ["発行先: ", ["name"]],
+  "b6276c40af82225c": ["発行者: ", ["name"]],
+  "d6aea91e5a2a33c0": ["有効期間: ", ["start"], " – ", ["end"]],
+  "b6885e2f5a4dda1a": ["フィンガープリント: ", ["fingerprint"]],
   "adb80c5e0028772a": "この証明書がサイトのものであると確信できる場合にのみ信頼してください。このブラウザープロファイルの Cookie を消去すると、この設定は失われます。",
-  "08b5d738539b7463": [
-    [
-      "host"
-    ],
-    " の証明書を信頼できませんでした"
-  ],
-  "ee00a5e4bf95c9bf": "Sparky はこの承認を保存できなかったため、ページはブロックされたままです。ディスクがいっぱいでないこと、データフォルダーに書き込めることを確認してから、もう一度お試しください。",
+  "08b5d738539b7463": [["host"], " の証明書を信頼できませんでした"],
+  "f17faae172ebc553": "Sparky could not save this approval, so the page stays blocked. Check that the disk is not full and its data folder is writable, then try again.",
   "68efd8afc5acda41": "許可",
   "b99b41c2bbd45a69": "ブロック",
-  "50f30c68d9047924": [
-    [
-      "origin"
-    ],
-    " が位置情報へのアクセスを求めています"
-  ],
+  "50f30c68d9047924": [["origin"], " が位置情報へのアクセスを求めています"],
   "d2531b5fc19c58b3": [
-    [
-      "origin"
-    ],
+    ["origin"],
     " がクリップボードにコピーされたテキストと画像の表示を求めています"
   ],
-  "3e5d36d1fd7f2bf4": "システム設定 › プライバシーとセキュリティで Sparky を許可してから、Sparky を再起動してください。",
+  "c6188f056940af84": "Allow Sparky in System Settings › Privacy & Security, then restart Sparky.",
   "3dc72d36f773ee32": "離れる",
   "21da1557b49dac2b": "とどまる",
   "91e43e48467582a4": "このページを離れますか？",
   "024cc23f99870bbd": "行った変更が保存されない可能性があります。",
-  "2605288cfd106cc8": [
-    "プレビュー · ",
-    [
-      "title"
-    ]
-  ],
+  "2605288cfd106cc8": ["プレビュー · ", ["title"]],
   "5fc83e63e028cfed": "ブラウザープレビュー",
   "9a977b37cce7d9ea": "名前のないパスキー",
   "8cfcc2b2943aae3e": "パスキーを選択",
@@ -297,98 +147,44 @@
   "936b24e87270b744": "Nightly",
   "e0b83984bb26f730": "安定版",
   "401d077e95c45668": "最新の状態です",
-  "8fad8b3d58041567": [
-    "Sparky ",
-    [
-      "version"
-    ],
-    " が現在利用できる最新バージョンです。"
-  ],
+  "151c2ba6b7cae5b0": ["Sparky ", ["version"], " is currently the newest version available."],
   "bc180ba81f137d59": "更新があります",
-  "a26766a65f6111e3": "Sparky の新しいバージョンを利用できます。",
-  "e63b9fa18a099b0c": [
-    "Sparky ",
-    [
-      "version"
-    ],
-    " を利用できます。"
-  ],
-  "ea99dc48faea2f7d": [
-    "Sparky ",
-    [
-      "version"
-    ],
-    " を実行しています。"
-  ],
+  "85e45c24f993210b": "A new version of Sparky is available.",
+  "3088f44a8df52ebb": ["You're running Sparky ", ["version"], "."],
   "716c7a6c7bba40ad": "ダウンロード",
   "e821adbeb7085e2f": "後で",
   "6b1b0f96f8c91702": "更新をダウンロード中",
-  "c9d7dc5db1cde9e3": "Sparky の新しいバージョンはすでにダウンロード中です。",
-  "5145d26d268fab9c": [
-    "Sparky ",
-    [
-      "version"
-    ],
-    " はすでにダウンロード中です。"
-  ],
+  "b06251a687144fb3": "A new version of Sparky is already downloading.",
+  "8d13f93c85adf1f0": ["Sparky ", ["version"], " is already downloading."],
   "e53efea34895f488": "更新の準備ができました",
-  "5565c71b971fc3dd": "Sparky の新しいバージョンをインストールする準備ができました。",
-  "302750b9666e25e9": [
-    "Sparky ",
-    [
-      "version"
-    ],
-    " をインストールする準備ができました。"
-  ],
-  "20e91b9d22c2f46f": "インストールするために Sparky が再起動します。実行中のタスクは中断されます。",
+  "6763e39bb0c9d73a": "A new version of Sparky is ready to install.",
+  "87b463dfe9e84e18": ["Sparky ", ["version"], " is ready to install."],
+  "060949e58472d0b1": "Sparky will restart to install it. Any running tasks will be interrupted.",
   "2a756fa33474e953": "再起動",
   "ff98238d55935e08": "更新の確認に失敗しました",
   "fd5639b545281ae6": "更新を確認できませんでした。",
   "e370358afa225f8f": [
     "この ",
-    [
-      "build"
-    ],
+    ["build"],
     " ビルドは ",
-    [
-      "saved"
-    ],
+    ["saved"],
     " トラックから単独では更新できません。更新トラックを ",
-    [
-      "build"
-    ],
+    ["build"],
     " に戻すか、更新トラックの横にある「レビュー」を使って ",
-    [
-      "saved"
-    ],
+    ["saved"],
     " への切り替えを再試行してください。"
   ],
   "1f5f812f6dfbddce": "不明なエラーが発生しました。しばらくしてからもう一度お試しください。",
   "21f3082feec7a4a3": "更新を利用できません",
   "f50c240922fc42a6": "現在、自動更新は利用できません。",
-  "461d2709ee66419a": [
-    [
-      "appName"
-    ],
-    " について"
-  ],
+  "461d2709ee66419a": [["appName"], " について"],
   "7899be6b2ab267c9": "更新を確認...",
   "87111169e6f002e4": "設定...",
   "4a68edd86ac8138e": "サービス",
-  "ea5807311cde5ccb": [
-    [
-      "appName"
-    ],
-    " を隠す"
-  ],
+  "ea5807311cde5ccb": [["appName"], " を隠す"],
   "ed6261c81e85b1be": "ほかを隠す",
   "683ee862a8f20cb3": "すべてを表示",
-  "3b81d07d6c446645": [
-    [
-      "appName"
-    ],
-    " を終了"
-  ],
+  "3b81d07d6c446645": [["appName"], " を終了"],
   "0d91c5bf1f88e860": "ファイル",
   "3d4f5cfdfbc1ee83": "開発者ツールを閉じる",
   "2fc9e196cf9b50a6": "ウィンドウを閉じる",
@@ -424,12 +220,12 @@
   "212f81a832f97856": "すべてを手前に移動",
   "b6cdad5a66a21f36": "ヘルプ",
   "cfbdf75fdb0c8102": "カスタムフロントエンド",
-  "a2177e063575e325": "起動時にこのフロントエンドを読み込みます。「表示」からいつでも元に戻せます。",
+  "00acfc2798f7f9ec": "Sparky will load this frontend at startup. Switch back anytime from View.",
   "8186594f19285dea": "開発サーバーの URL またはビルドフォルダー",
   "d0e24bc088b596e9": "参照…",
   "823f1de841139edb": "信頼できるコードのみを使用してください。",
   "bcc8af7701664bbc": "このフロントエンドと今後の変更は、接続済みの環境にアクセスし、あなたの権限でコマンドを実行できます。",
-  "913be9aaf7c9ef7c": "ご自身の責任でご使用ください。Sparky の責任には制限があります。",
+  "bab09d3035533047": "Use at your own risk. Sparky’ liability is limited.",
   "5b9857a9cd0e7a6f": "利用規約",
   "da5fddb339325f89": "カスタムフロントエンドガイド",
   "cb27bf7770f47446": "信頼して使用",
@@ -444,6 +240,7 @@
   "a99041bf11de0677": "デスクトップの構成",
   "4188ef53a7b02ef1": "画像",
   "c38ec1ad5100c82e": "手動更新が必要です",
+  "38dc6283eb6add53": ["Sparky ", ["version"], " is available."],
   "50423d47fe8e463f": "このコピーでは更新をインストールできません。AppImage を直接実行するか、Ubuntu または Debian で .deb パッケージをインストールしてください。",
   "9836bb67559ddebc": "ダウンロードページを開く"
 }

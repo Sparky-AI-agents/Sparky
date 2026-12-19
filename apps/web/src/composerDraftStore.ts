@@ -43,6 +43,7 @@ import {
   type ScopedThreadRef,
   ThreadId,
   SnapShotSource,
+  CommanderId,
 } from "@sparky/contracts";
 import {
   lazyScopedThreadKeySet,
@@ -489,6 +490,7 @@ const PersistedDraftThreadState = Schema.Struct({
   ),
   worktreeRepositories: Schema.optionalKey(Schema.Array(Schema.String)),
   group: Schema.optionalKey(ThreadGroup),
+  commanderId: Schema.optionalKey(CommanderId),
   promotedTo: Schema.optionalKey(
     Schema.NullOr(
       Schema.Struct({
@@ -608,6 +610,8 @@ export interface DraftSessionState {
    * own draft for the project: it is never the one an ordinary New thread opens.
    */
   group?: ThreadGroup;
+  /** The Commander the thread starts as; cleared when the draft moves to another project. */
+  commanderId?: CommanderId;
   promotedTo?: ScopedThreadRef | null;
 }
 
@@ -725,6 +729,8 @@ interface ComposerDraftStoreState {
       loadBalancedEnvironmentId?: EnvironmentId | null;
       checkoutPullRequest?: DraftCheckoutPullRequest | null;
       worktreeRepositories?: ReadonlyArray<string> | null;
+      /** Null clears the Commander. Omitted keeps it. */
+      commanderId?: CommanderId | null;
     },
   ) => void;
   clearProjectDraftThreadId: (projectRef: ScopedProjectRef) => void;
@@ -1867,6 +1873,7 @@ function createDraftThreadState(
     projectChanged,
   );
   const group = options?.group === undefined ? existingThread?.group : options.group;
+  const commanderId = projectChanged ? undefined : existingThread?.commanderId;
   return {
     threadId,
     environmentId: projectRef.environmentId,
@@ -1899,6 +1906,7 @@ function createDraftThreadState(
       ? { worktreeRepositories: existingThread.worktreeRepositories }
       : {}),
     ...(group ? { group } : {}),
+    ...(commanderId ? { commanderId } : {}),
     promotedTo: null,
   };
 }
@@ -1963,6 +1971,7 @@ function draftThreadsEqual(left: DraftThreadState | undefined, right: DraftThrea
     checkoutPullRequestsEqual(left.checkoutPullRequest, right.checkoutPullRequest) &&
     worktreeRepositoriesEqual(left.worktreeRepositories, right.worktreeRepositories) &&
     sameThreadGroup(left.group, right.group) &&
+    left.commanderId === right.commanderId &&
     scopedThreadRefsEqual(left.promotedTo, right.promotedTo)
   );
 }
@@ -3016,6 +3025,7 @@ function toHydratedDraftThreadState(
       ? { worktreeRepositories: persistedDraftThread.worktreeRepositories }
       : {}),
     ...(persistedDraftThread.group ? { group: persistedDraftThread.group } : {}),
+    ...(persistedDraftThread.commanderId ? { commanderId: persistedDraftThread.commanderId } : {}),
     promotedTo: persistedDraftThread.promotedTo
       ? scopeThreadRef(
           persistedDraftThread.promotedTo.environmentId as EnvironmentId,
@@ -3283,6 +3293,12 @@ const composerDraftStore = create<ComposerDraftStoreState>()(
               options.checkoutPullRequest,
               projectChanged,
             );
+            const nextCommanderId =
+              options.commanderId === undefined
+                ? projectChanged
+                  ? undefined
+                  : existing.commanderId
+                : (options.commanderId ?? undefined);
             const worktreeRepositories =
               options.worktreeRepositories === undefined
                 ? projectChanged
@@ -3318,6 +3334,7 @@ const composerDraftStore = create<ComposerDraftStoreState>()(
               ...(checkoutPullRequest ? { checkoutPullRequest } : {}),
               ...(worktreeRepositories ? { worktreeRepositories } : {}),
               ...(existing.group ? { group: existing.group } : {}),
+              ...(nextCommanderId ? { commanderId: nextCommanderId } : {}),
               promotedTo: existing.promotedTo ?? null,
             };
             const isUnchanged =
@@ -3342,6 +3359,7 @@ const composerDraftStore = create<ComposerDraftStoreState>()(
                 nextDraftThread.worktreeRepositories,
                 existing.worktreeRepositories,
               ) &&
+              nextDraftThread.commanderId === existing.commanderId &&
               scopedThreadRefsEqual(nextDraftThread.promotedTo, existing.promotedTo);
             if (isUnchanged) {
               return state;

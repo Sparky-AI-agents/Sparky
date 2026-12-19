@@ -218,6 +218,10 @@
       "types": "./src/serverSettings.ts",
       "import": "./src/serverSettings.ts"
     },
+    "./commanders": {
+      "types": "./src/commanders.ts",
+      "import": "./src/commanders.ts"
+    },
     "./agentTools": {
       "types": "./src/agentTools.ts",
       "import": "./src/agentTools.ts"

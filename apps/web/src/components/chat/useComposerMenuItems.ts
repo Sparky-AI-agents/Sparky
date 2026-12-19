@@ -62,6 +62,7 @@ const COMPOSER_PULL_REQUEST_LIST_LIMIT = 99;
 const COMPOSER_PULL_REQUEST_RESULT_LIMIT = 12;
 // React Compiler will not cache `items` around inline gt`` calls, which re-rendered every row per keypress.
 const MODEL_COMMAND_DESCRIPTION = msg("Switch response model for this thread");
+const COMMANDER_COMMAND_DESCRIPTION = msg("Create a Commander");
 const SIDE_COMMAND_DESCRIPTION = msg("Ask a side question in a new side chat");
 const BTW_COMMAND_DESCRIPTION = msg("Same as /side");
 const CLEAR_COMMAND_DESCRIPTION = msg("Start a fresh session; earlier messages stay visible");
@@ -280,6 +281,13 @@ export function useComposerMenuItems({
           command: "model",
           label: "/model",
           description: messages(MODEL_COMMAND_DESCRIPTION),
+        },
+        {
+          id: "slash:commander",
+          type: "slash-command",
+          command: "commander",
+          label: "/commander",
+          description: messages(COMMANDER_COMMAND_DESCRIPTION),
         },
         ...(sideChatAvailable
           ? ([

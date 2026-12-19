@@ -339,6 +339,8 @@ import {
   type ComposerPromptHistory,
 } from "./chat/composerPromptHistory";
 import { DraftHeroHeadline } from "./chat/DraftHeroHeadline";
+import { CommanderSetupTranscript } from "./chat/CommanderSetupTranscript";
+import { useCommanderSetupChat } from "./chat/useCommanderSetupChat";
 import { ExpandedImageDialogHost, openExpandedImagePreview } from "./chat/ExpandedImageDialog";
 import { pendingDraftWork } from "./chat/pendingDraftWork";
 import {
@@ -359,6 +361,8 @@ import { ProviderSubagentBar } from "./chat/ProviderSubagentBar";
 import { getTriggerDisplayModelName } from "./chat/providerIconUtils";
 import { resolveScrollToEndClearance } from "./composerFooterLayout";
 import { ChatHeader } from "./chat/ChatHeader";
+import { commandersForProject } from "../commanderSettings";
+import { findCommander } from "@sparky/shared/commanders";
 import { useSideChat } from "./chat/useSideChat";
 import { sideThreadComposer, sideThreadKindOf } from "@sparky/client-runtime/side-thread";
 import { useOpenSurfaceInMainView } from "../hooks/useOpenSurfaceInMainView";
@@ -1028,6 +1032,13 @@ export default function ChatView(props: ChatViewProps) {
       })
     : null;
   const draftFallback = draftModelResolution?.fallback ? draftModelResolution : null;
+  const draftCommander =
+    draftThread?.commanderId === undefined
+      ? null
+      : (findCommander(
+          commandersForProject(settings, draftThread.projectId),
+          draftThread.commanderId,
+        ) ?? null);
   const localDraftThread = draftThread
     ? buildLocalDraftThread(
         threadId,
@@ -1035,6 +1046,7 @@ export default function ChatView(props: ChatViewProps) {
         (draftFallback ? draftFallback.selection : draftDefaultModelSelection) ??
           NO_PROVIDER_MODEL_SELECTION,
         messages,
+        draftCommander,
       )
     : undefined;
   const isServerThread = serverThread !== null;
@@ -1408,6 +1420,12 @@ export default function ChatView(props: ChatViewProps) {
       ? scopeProjectRef(activeThreadEnvironmentId, activeThreadProjectId)
       : null;
   const activeProject = useProject(activeProjectRef);
+  const commanderSetup = useCommanderSetupChat({
+    environmentId,
+    draftTarget: composerDraftTarget,
+    projectRef: activeProjectRef,
+    settings,
+  });
   const canMoveWorkspace = useAtomValue(canMoveThreadWorkspaceAtom(environmentId));
   const workspacePath = activeThread?.worktreePath ?? activeProject?.workspaceRoot;
   const missingPath = missingWorkspacePath(serverRuntime?.lastError);
@@ -1998,7 +2016,8 @@ export default function ChatView(props: ChatViewProps) {
     activeThreadKey !== null && dockedDraftHeroThreadKey === activeThreadKey;
   const isDraftHeroState = resolveDraftHeroState({
     isLocalDraftThread,
-    hasTimelineEntries: draftTimelineEntries.length > 0,
+    // An open /commander chat is the conversation, so the draft hero steps aside for it.
+    hasTimelineEntries: draftTimelineEntries.length > 0 || commanderSetup.setup !== null,
     isWorking,
     draftHeroDockRequested,
     backgroundSubmissionPending,
@@ -4072,6 +4091,7 @@ export default function ChatView(props: ChatViewProps) {
               activeThreadId={activeThread.id}
               isServerThread={isServerThread}
               activeThreadTitle={activeThread.title}
+              activeThreadCommander={activeThread.commander ?? null}
               activeThreadLinkOrigin={
                 activeThreadShell?.linkOrigin == null
                   ? null
@@ -4198,7 +4218,31 @@ export default function ChatView(props: ChatViewProps) {
                     : {})}
                   {...(onOpenWorktreeSetupTerminal ? { onOpenWorktreeSetupTerminal } : {})}
                   isPreparingWorktree={isPreparingWorktree}
-                  footer={timelineFooter}
+                  footer={
+                    commanderSetup.setup === null ? (
+                      timelineFooter
+                    ) : (
+                      <>
+                        {timelineFooter}
+                        <CommanderSetupTranscript
+                          setup={commanderSetup.setup}
+                          canStartThread={commanderSetup.canStartThread}
+                          onPickPicture={(text) => {
+                            commanderSetup.answer(text);
+                            composerRef.current?.focusAtEnd();
+                          }}
+                          onStartThread={() => {
+                            commanderSetup.startThreadAs();
+                            composerRef.current?.focusAtEnd();
+                          }}
+                          onRestart={() => {
+                            commanderSetup.start();
+                            composerRef.current?.focusAtEnd();
+                          }}
+                        />
+                      </>
+                    )
+                  }
                   footerStatus={
                     shownThreadSyncPhase === null ? null : (
                       <ThreadSyncStatus phase={shownThreadSyncPhase} />
@@ -4453,6 +4497,8 @@ export default function ChatView(props: ChatViewProps) {
                                 compactDisabled={compactDisabled}
                                 resolvedTheme={resolvedTheme}
                                 settings={settings}
+                                commanderSetup={commanderSetup}
+                                draftCommanderName={draftCommander?.name ?? null}
                                 keybindings={keybindings}
                                 getShortcutContext={getShortcutContextStable}
                                 terminalOpen={Boolean(terminalUiState.terminalOpen)}

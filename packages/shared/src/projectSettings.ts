@@ -19,6 +19,7 @@ import {
   type ThreadEnvMode,
   type WorktreeCleanupRules,
 } from "@sparky/contracts";
+import { mergeProjectCommanders } from "./commanders.ts";
 import { readCustomModelEntries } from "./model.ts";
 import { isWindowsAbsolutePath, normalizeProjectPathForComparison } from "./path.ts";
 import { fallbackTextGenerationModelSelection } from "./serverSettings.ts";
@@ -147,6 +148,11 @@ function resolveProjectOverrides(
     // or skill added to the environment later still reaches the project.
     if (key === "mcpServers") {
       effective[key] = mergeProjectMcpServers(settings.mcpServers, overrides.mcpServers);
+      sources[key] = "project";
+      continue;
+    }
+    if (key === "commanders") {
+      effective[key] = mergeProjectCommanders(settings.commanders, overrides.commanders);
       sources[key] = "project";
       continue;
     }

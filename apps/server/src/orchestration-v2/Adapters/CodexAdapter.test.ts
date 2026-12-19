@@ -296,6 +296,34 @@ describe("CodexAdapter runtime policy", () => {
     }),
   );
 
+  it.effect("sends a Commander's persona as its own application entry", () =>
+    Effect.gen(function* () {
+      const params = yield* CodexAdapter.buildCodexTurnStartParams({
+        nativeThreadId: "native-commander",
+        codexInput: [{ type: "text", text: "go" }],
+        runtimePolicy: { runtimeMode: "full-access", interactionMode: "default", cwd: null },
+        modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+        commander: {
+          id: "planner",
+          name: "Planner",
+          role: "Plans the work",
+          picture: "planner",
+          instructions: "Plan only.",
+          readOnly: false,
+        },
+      });
+      assert.deepEqual(params.additionalContext, {
+        sparky_commander: {
+          kind: "application",
+          value: `<commander_persona>
+You are working as Planner: Plans the work.
+Plan only.
+</commander_persona>`,
+        },
+      });
+    }),
+  );
+
   it.effect("sends MCP app model context as untrusted Codex context", () =>
     Effect.gen(function* () {
       const policy = { runtimeMode: "full-access", interactionMode: "default", cwd: null } as const;
@@ -610,7 +638,8 @@ const CODEX_TEST_RUNTIME_POLICY = ProviderAdapter.ProviderAdapterRuntimePolicy.m
 });
 const SPARKY_THREAD_ENV_KEY = "shell_environment_policy.set.SPARKY_THREAD_ID";
 const threadEnvOf = (params: unknown) =>
-  Predicate.hasProperty(params, "config") && Predicate.hasProperty(params.config, SPARKY_THREAD_ENV_KEY)
+  Predicate.hasProperty(params, "config") &&
+  Predicate.hasProperty(params.config, SPARKY_THREAD_ENV_KEY)
     ? params.config[SPARKY_THREAD_ENV_KEY]
     : undefined;
 

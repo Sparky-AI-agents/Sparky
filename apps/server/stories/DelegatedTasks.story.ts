@@ -1,4 +1,5 @@
 import { assert, describe, it } from "@effect/vitest";
+import { BUILTIN_COMMANDERS, findCommander } from "@sparky/shared/commanders";
 import * as Effect from "effect/Effect";
 import * as ProjectionStore from "../src/orchestration-v2/ProjectionStore.ts";
 import { Provider, Story, Thread } from "../testkit/story/Story.ts";
@@ -421,6 +422,42 @@ describe("Regressions: Delegated Completion & Restart Recovery", () => {
           p.messages.some((message) => message.delegatedCompletion?.taskIds.includes(task.id)),
         );
       }),
+    );
+  });
+});
+
+describe("Spec: Delegating as a Commander", () => {
+  const story = Story.make({ name: "delegated-commanders" });
+  const builtin = (id: string) => {
+    const commander = findCommander(BUILTIN_COMMANDERS, id);
+    if (commander === undefined) throw new Error(`No built-in Commander ${id}`);
+    return commander;
+  };
+  const lead = builtin("commander");
+  const qaTester = builtin("qa-tester");
+
+  it.effect("a helper wears the Commander it is given and never inherits the lead", () => {
+    const parent = Thread.ref("commander-parent");
+    const named = Thread.ref("commander-named");
+    const plain = Thread.ref("commander-plain");
+    return story(
+      Story.when(Thread.create(parent, { commander: lead })),
+      Story.when(Thread.send(parent, "plan the work")),
+      Story.call(Provider.startTurn, { threadId: parent, commanderId: "commander" }),
+      Story.succeed(Provider.startTurn),
+      Story.emit(Provider.turnRunning(parent)),
+      Story.when(Thread.delegate(parent, "test it", { as: named, commander: qaTester })),
+      Story.call(Provider.startTurn, { threadId: named, commanderId: "qa-tester" }),
+      Story.succeed(Provider.startTurn),
+      Story.emit(Provider.turnRunning(named)),
+      Story.when(Thread.delegate(parent, "look around", { as: plain })),
+      Story.call(Provider.startTurn, { threadId: plain, commanderId: undefined }),
+      Story.succeed(Provider.startTurn),
+      Story.emit(Provider.turnRunning(plain)),
+      Story.projection(parent, (p) => assert.deepEqual(p.thread.commander, lead)),
+      Story.projection(named, (p) => assert.deepEqual(p.thread.commander, qaTester)),
+      Story.projection(plain, (p) => assert.isUndefined(p.thread.commander)),
+      Story.emit(Provider.turnCompleted(parent)),
     );
   });
 });

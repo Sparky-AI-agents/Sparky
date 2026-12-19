@@ -1,0 +1,88 @@
+import {
+  COMMANDER_PICTURES,
+  type Commander,
+  Commander as CommanderSchema,
+  DEFAULT_SERVER_SETTINGS,
+  ProjectId,
+} from "@sparky/contracts";
+import * as Schema from "effect/Schema";
+import { describe, expect, it } from "vite-plus/test";
+
+import {
+  BUILTIN_COMMANDERS,
+  findCommander,
+  LEAD_COMMANDER_ID,
+  resolveCommanders,
+} from "./commanders.ts";
+import { resolveProjectSettings } from "./projectSettings.ts";
+import { applyServerSettingsPatch } from "./serverSettings.ts";
+
+const decodeCommanders = Schema.decodeSync(Schema.Array(CommanderSchema));
+
+const custom = (id: string, instructions: string): Commander => ({
+  id,
+  name: id,
+  role: "Custom",
+  picture: "programmer",
+  instructions,
+  readOnly: false,
+});
+
+describe("resolveCommanders", () => {
+  it("ships one valid built-in per picture", () => {
+    expect(() => decodeCommanders(BUILTIN_COMMANDERS)).not.toThrow();
+    expect(BUILTIN_COMMANDERS.map((commander) => commander.picture)).toEqual([
+      ...COMMANDER_PICTURES,
+    ]);
+  });
+
+  it("lets the project beat the environment, and the environment beat the built-ins, by id", () => {
+    const resolved = resolveCommanders({
+      global: [custom("programmer", "global"), custom("docs", "global docs")],
+      project: [custom("programmer", "project"), custom("docs", "project docs")],
+    });
+
+    expect(findCommander(resolved, "programmer")?.instructions).toBe("project");
+    expect(findCommander(resolved, "docs")?.instructions).toBe("project docs");
+    expect(findCommander(resolved, "planner")).toEqual(
+      BUILTIN_COMMANDERS.find((commander) => commander.id === "planner"),
+    );
+    expect(resolved).toHaveLength(BUILTIN_COMMANDERS.length + 1);
+  });
+
+  it("keeps the lead read-only even when a list overrides it", () => {
+    const resolved = resolveCommanders({ global: [custom(LEAD_COMMANDER_ID, "mine")] });
+
+    expect(findCommander(resolved, LEAD_COMMANDER_ID)).toMatchObject({
+      instructions: "mine",
+      readOnly: true,
+    });
+  });
+
+  it("gives a project the environment's list with its own entries on top", () => {
+    const projectId = ProjectId.make("project-a");
+    const { settings } = resolveProjectSettings(
+      {
+        ...DEFAULT_SERVER_SETTINGS,
+        commanders: [custom("programmer", "global"), custom("docs", "global docs")],
+        projectSettingsOverrides: { [projectId]: { commanders: [custom("docs", "project docs")] } },
+      },
+      projectId,
+    );
+
+    expect(settings.commanders.map((commander) => commander.instructions)).toEqual([
+      "global",
+      "project docs",
+    ]);
+  });
+
+  it("replaces the whole list when settings are patched", () => {
+    const first = applyServerSettingsPatch(DEFAULT_SERVER_SETTINGS, {
+      commanders: [custom("docs", "one"), custom("ops", "two")],
+    });
+    const second = applyServerSettingsPatch(first, { commanders: [custom("docs", "three")] });
+
+    expect(DEFAULT_SERVER_SETTINGS.commanders).toEqual([]);
+    expect(second.commanders.map((commander) => commander.instructions)).toEqual(["three"]);
+  });
+});

@@ -3766,6 +3766,7 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
                 model: turn.modelSelection.model,
                 agentFeedback: hasSparkyMcp ? turn.agentFeedback : "off",
                 runtimePolicy: turn.runtimePolicy,
+                commander: turn.appThread.commander,
               }),
             ]
               .filter(Boolean)

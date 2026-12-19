@@ -29,6 +29,7 @@ export type SettingsPath =
   | "/settings/snap-shot"
   | "/settings/providers"
   | "/settings/tools"
+  | "/settings/commanders"
   | "/settings/threads"
   | "/settings/browser"
   | "/settings/scheduled-tasks"
@@ -105,6 +106,7 @@ export const SETTINGS_SECTION_LABELS: Readonly<Record<SettingsPath, string>> = {
   "/settings/browser": msg("Browser"),
   "/settings/scheduled-tasks": msg("Scheduled tasks"),
   "/settings/tools": msg("Tools"),
+  "/settings/commanders": msg("Commanders"),
   "/settings/source-control": msg("Source control & issues"),
   "/settings/worktrees": msg("Worktrees"),
   "/settings/secrets": msg("Secrets"),
@@ -147,6 +149,7 @@ const ALL_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
     paths: [
       "/settings/providers",
       "/settings/tools",
+      "/settings/commanders",
       "/settings/threads",
       "/settings/browser",
       "/settings/scheduled-tasks",
@@ -1299,6 +1302,14 @@ const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/scheduled-tasks",
   },
   {
+    id: "commanders",
+    title: msg("Commanders"),
+    to: "/settings/commanders",
+    searchTerms: [
+      msg("commander persona agent role picture read only start thread lead helper delegate"),
+    ],
+  },
+  {
     id: "mcp-servers",
     title: msg("MCP servers"),
     to: "/settings/tools",
@@ -1524,7 +1535,9 @@ const SETTINGS_SEARCH_ITEMS = [
     title: msg("Actions"),
     to: "/settings/projects",
     scope: "project-defaults",
-    searchTerms: [msg("commands scripts setup run dev server checkout worktree sparky.json import")],
+    searchTerms: [
+      msg("commands scripts setup run dev server checkout worktree sparky.json import"),
+    ],
   },
   {
     id: "project-repositories",
@@ -1577,6 +1590,7 @@ const SETTINGS_CATEGORY_SCOPES: Readonly<Record<SettingsPath, SettingsSearchScop
   "/settings/secrets": null,
   "/settings/scheduled-tasks": null,
   "/settings/tools": null,
+  "/settings/commanders": "project-defaults",
   "/settings/maintenance": null,
   "/settings/labs": null,
   "/settings/about": null,

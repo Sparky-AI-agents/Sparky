@@ -391,6 +391,7 @@ import {
 } from "./preparingComposerImages";
 import { HELD_COMPOSER_SEND_BANNER_ID } from "./ComposerHeldSendBanner";
 import { ComposerControlsBar } from "./ComposerControlsBar";
+import type { CommanderSetupChat } from "./useCommanderSetupChat";
 import { composerCommandKeyHandler } from "./composerCommandKey";
 import { promptSuggestionToAccept, usePromptSuggestion } from "./usePromptSuggestion";
 import { useFreshSessionArmed } from "./freshSessionArms";
@@ -561,6 +562,10 @@ export interface ChatComposerProps {
 
   resolvedTheme: "light" | "dark";
   settings: UnifiedSettings;
+  /** The /commander chat, owned by ChatView so the timeline can show it. */
+  commanderSetup: CommanderSetupChat;
+  /** The Commander a new-thread draft will start as; its composer placeholder names it. */
+  draftCommanderName: string | null;
   keybindings: ResolvedKeybindingsConfig;
   getShortcutContext: (eventTarget: EventTarget | null) => ShortcutMatchContext;
   terminalOpen: boolean;
@@ -767,6 +772,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     compactDisabled,
     resolvedTheme,
     settings,
+    commanderSetup,
+    draftCommanderName,
     keybindings,
     getShortcutContext,
     terminalOpen,
@@ -2611,6 +2618,16 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       return;
     }
     if (item.type === "slash-command") {
+      if (item.command === "commander") {
+        const applied = applyPromptReplacement(trigger.rangeStart, trigger.rangeEnd, "", {
+          expectedText: snapshot.value.slice(trigger.rangeStart, trigger.rangeEnd),
+        });
+        if (applied) {
+          setComposerHighlightedItemId(null);
+          commanderSetup.start();
+        }
+        return;
+      }
       if (item.command === "model") {
         const applied = applyPromptReplacement(trigger.rangeStart, trigger.rangeEnd, "", {
           expectedText: snapshot.value.slice(trigger.rangeStart, trigger.rangeEnd),
@@ -2853,6 +2870,18 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       options?: { readonly afterDictation?: boolean },
     ) => void
   >(() => {});
+  const commanderSetupActive = commanderSetup.active;
+  // The composer's text is the answer while the setup waits for one. It is cleared, never sent or kept as a draft.
+  const answerCommanderSetupFromComposer = () => {
+    const { value } = readComposerSnapshot();
+    if (value.length > 0) applyPromptReplacement(0, value.length, "", { expectedText: value });
+    if (value.trim() === "/commander") {
+      commanderSetup.start();
+      return;
+    }
+    commanderSetup.answer(value);
+  };
+
   const submitComposer = (
     event?: { preventDefault: () => void },
     dispatchMode?: ComposerDispatchMode,
@@ -2863,6 +2892,11 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       readonly ctrlEnter?: boolean;
     },
   ) => {
+    if (commanderSetupActive) {
+      event?.preventDefault();
+      answerCommanderSetupFromComposer();
+      return false;
+    }
     if (voiceInputActive && !options?.afterDictation) {
       event?.preventDefault();
       const queuedOwnerKey = attachmentTargetKey;
@@ -3186,6 +3220,16 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     if (key === "Escape" && composerSendHeld && !event.isComposing) {
       cancelHeldSend();
       return true;
+    }
+    if (commanderSetupActive && !event.isComposing) {
+      if (key === "Escape") {
+        commanderSetup.cancel();
+        return true;
+      }
+      if (key === "Enter" && !event.shiftKey) {
+        answerCommanderSetupFromComposer();
+        return true;
+      }
     }
     return composerCommandKeyHandler({
       keybindings,
@@ -5152,21 +5196,31 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     citationVoiceDraft={citationVoiceDraft}
                     onPaste={onComposerPasteStable}
                     placeholder={
-                      isComposerApprovalState
-                        ? activePendingApproval?.supportsFeedback
-                          ? gt`Send feedback to decline this request`
-                          : gt`Send a message to decline and redirect the agent`
-                        : activePendingProgress
-                          ? isChoiceOnlyPendingQuestion
-                            ? gt`Choose an option above`
-                            : activePendingProgress.activeQuestion?.options.length === 0
-                              ? gt`Type your answer`
-                              : gt`Type your own answer, or leave this blank to use the selected option`
-                          : projectSelectionRequired
-                            ? gt`Choose a project above to start a thread`
-                            : showProviderUnavailable
-                              ? gt`Enable a provider in Settings to send a message`
-                              : (offeredPromptSuggestion ?? m(DEFAULT_COMPOSER_PLACEHOLDER))
+                      commanderSetupActive
+                        ? commanderSetup.setup?.step === "picture"
+                          ? gt`Type a number 1-16…`
+                          : commanderSetup.setup?.step === "job"
+                            ? gt`Describe the job…`
+                            : commanderSetup.setup?.step === "readOnly"
+                              ? gt`Type yes or no…`
+                              : gt`Type a name…`
+                        : isComposerApprovalState
+                          ? activePendingApproval?.supportsFeedback
+                            ? gt`Send feedback to decline this request`
+                            : gt`Send a message to decline and redirect the agent`
+                          : activePendingProgress
+                            ? isChoiceOnlyPendingQuestion
+                              ? gt`Choose an option above`
+                              : activePendingProgress.activeQuestion?.options.length === 0
+                                ? gt`Type your answer`
+                                : gt`Type your own answer, or leave this blank to use the selected option`
+                            : projectSelectionRequired
+                              ? gt`Choose a project above to start a thread`
+                              : showProviderUnavailable
+                                ? gt`Enable a provider in Settings to send a message`
+                                : draftCommanderName !== null
+                                  ? gt`Message ${{ name: draftCommanderName }}…`
+                                  : (offeredPromptSuggestion ?? m(DEFAULT_COMPOSER_PLACEHOLDER))
                     }
                     placeholderSuffix={
                       offeredPromptSuggestion !== null ? (

@@ -55,6 +55,7 @@ import type * as McpProviderSession from "@sparky/provider-core/server/mcpSessio
 import { SPARKY_CODE_BROWSER_TOOL_INSTRUCTIONS } from "@sparky/provider-core/server/orchestrationInstructions";
 import * as AdapterHarness from "@sparky/provider-testing/adapterHarness";
 import * as HostProcess from "@sparky/shared/HostProcess";
+import { BUILTIN_COMMANDERS } from "@sparky/shared/commanders";
 import { formatClaudeResumeCompactionQuestion } from "@sparky/shared/claudeCompaction";
 import { backgroundWorkHoldsCompletion } from "@sparky/shared/orchestrationV2PendingBackgroundWork";
 import { mcpAppFromToolItem, toolOutputImages } from "@sparky/shared/toolOutput";
@@ -580,6 +581,42 @@ describe("ClaudeAdapter query policy, launch args, MCP config & redaction", () =
     assert.isUndefined(options.extraArgs?.["dangerously-skip-permissions"]);
   });
 
+  it("puts a Commander's persona in the system prompt and denies edit and shell tools only when it is read-only", () => {
+    const [lead, planner] = BUILTIN_COMMANDERS;
+    assert.isDefined(lead);
+    assert.isDefined(planner);
+    const base = {
+      modelSelection: CLAUDE_TEST_MODEL_SELECTION,
+      nativeThreadId: "native-commander",
+      resume: false,
+      cwd: "/workspace",
+      permissionMode: "bypassPermissions",
+    } as const;
+    const readOnly = ClaudeAdapter.makeClaudeQueryOptions({ ...base, commander: lead! });
+    assert.deepEqual(readOnly.disallowedTools, [
+      "Edit",
+      "MultiEdit",
+      "Write",
+      "NotebookEdit",
+      "Bash",
+      "PowerShell",
+      "Monitor",
+    ]);
+    // Children inherit the thread's modes and may never exceed them, so read-only is not a mode.
+    assert.equal(readOnly.permissionMode, "bypassPermissions");
+    assert.include(
+      (readOnly.systemPrompt as { readonly append?: string }).append,
+      "You are working as Commander",
+    );
+    const helper = ClaudeAdapter.makeClaudeQueryOptions({ ...base, commander: planner! });
+    assert.isUndefined(helper.disallowedTools);
+    assert.include(
+      (helper.systemPrompt as { readonly append?: string }).append,
+      "You are working as Planner",
+    );
+    assert.isUndefined(ClaudeAdapter.makeClaudeQueryOptions(base).disallowedTools);
+  });
+
   it("passes workspace folders and every --add-dir and --plugin-dir launch directory to Claude", () => {
     const options = ClaudeAdapter.makeClaudeQueryOptions({
       modelSelection: CLAUDE_TEST_MODEL_SELECTION,
@@ -722,7 +759,7 @@ describe("ClaudeAdapter query policy, launch args, MCP config & redaction", () =
   });
 
   const SPARKY_MCP_SERVERS = {
-    "sparky": {
+    sparky: {
       type: "http",
       url: "http://127.0.0.1:43123/mcp",
       headers: { Authorization: "Bearer secret-claude-token" },
@@ -932,7 +969,7 @@ describe("ClaudeAdapter query policy, launch args, MCP config & redaction", () =
         resume: false,
         cwd: "/workspace",
         ...(input.mcp
-          ? { mcpServers: { "sparky": { type: "http" as const, url: "http://127.0.0.1/mcp" } } }
+          ? { mcpServers: { sparky: { type: "http" as const, url: "http://127.0.0.1/mcp" } } }
           : {}),
         browserToolsAvailable: input.browserToolsAvailable ?? false,
         agentFeedback: input.agentFeedback ?? "off",
@@ -957,17 +994,14 @@ describe("ClaudeAdapter query policy, launch args, MCP config & redaction", () =
         ),
       );
     };
-    assert.deepEqual(
-      await subagentContext({ mcp: true, browserToolsAvailable: true }),
-      [
-        {
-          hookSpecificOutput: {
-            hookEventName: "SubagentStart",
-            additionalContext: `${SPARKY_CODE_BROWSER_TOOL_INSTRUCTIONS.trim()} ${NOT_INSTALLED_BROWSER_RULE}`,
-          },
+    assert.deepEqual(await subagentContext({ mcp: true, browserToolsAvailable: true }), [
+      {
+        hookSpecificOutput: {
+          hookEventName: "SubagentStart",
+          additionalContext: `${SPARKY_CODE_BROWSER_TOOL_INSTRUCTIONS.trim()} ${NOT_INSTALLED_BROWSER_RULE}`,
         },
-      ],
-    );
+      },
+    ]);
     assert.deepEqual(await subagentContext({ mcp: true, browserToolsAvailable: false }), []);
     assert.deepEqual(await subagentContext({ mcp: false, browserToolsAvailable: true }), []);
     assert.notInclude(
@@ -983,7 +1017,9 @@ describe("ClaudeAdapter query policy, launch args, MCP config & redaction", () =
     () =>
       Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
-        const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "sparky-claude-append-cwd-" });
+        const cwd = yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "sparky-claude-append-cwd-",
+        });
         const home = yield* fileSystem.makeTempDirectoryScoped({ prefix: "sparky-claude-home-" });
         yield* fileSystem.writeFileString(NodePath.join(cwd, "rules.md"), "File sentinel\n");
         yield* fileSystem.makeDirectory(NodePath.join(home, ".claude"));
@@ -1092,7 +1128,9 @@ describe("ClaudeAdapter query policy, launch args, MCP config & redaction", () =
     () =>
       Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
-        const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "sparky-claude-gate-cwd-" });
+        const cwd = yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "sparky-claude-gate-cwd-",
+        });
         const log: Array<string> = [];
         const h = yield* makeClaudeHarness({
           runtimePolicy: { cwd },
@@ -1204,7 +1242,7 @@ describe("ClaudeAdapter query policy, launch args, MCP config & redaction", () =
             resume: false,
             cwd: null,
             environment: { PATH: "/usr/bin" },
-            mcpServers: { "sparky": sparkyMcpServer },
+            mcpServers: { sparky: sparkyMcpServer },
           }),
           pathToClaudeCodeExecutable: "/opt/claude/cli.js",
           spawnClaudeCodeProcess: spawn,
@@ -1213,7 +1251,7 @@ describe("ClaudeAdapter query policy, launch args, MCP config & redaction", () =
       yield* session.close;
       assert.deepInclude(controlRequests, {
         subtype: "mcp_set_servers",
-        servers: { "sparky": sparkyMcpServer },
+        servers: { sparky: sparkyMcpServer },
       });
       assert.deepInclude(
         controlRequests.find((r) => Reflect.get(r, "subtype") === "initialize"),
@@ -1265,7 +1303,9 @@ describe("ClaudeAdapter query policy, launch args, MCP config & redaction", () =
         const fileSystem = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
         const idAllocator = yield* IdAllocator.IdAllocatorV2;
-        const configDir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "sparky-claude-id-" });
+        const configDir = yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "sparky-claude-id-",
+        });
         if (imported !== undefined) {
           // An unreadable copy in another project must not hide the readable one.
           yield* fileSystem.makeDirectory(
@@ -1326,7 +1366,9 @@ describe("ClaudeAdapter query policy, launch args, MCP config & redaction", () =
       Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const configDir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "sparky-claude-empty-" });
+        const configDir = yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "sparky-claude-empty-",
+        });
         const projectDir = path.join(configDir, "projects", "-workspace");
         yield* fileSystem.makeDirectory(projectDir, { recursive: true });
         yield* fileSystem.writeFileString(
@@ -1794,7 +1836,9 @@ describe("ClaudeAdapter approvals, permissions, settings restrictions & plan mod
       const fileSystem = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const home = yield* fileSystem.makeTempDirectoryScoped({ prefix: "sparky-claude-remote-" });
-      const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "sparky-claude-remote-cwd-" });
+      const cwd = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "sparky-claude-remote-cwd-",
+      });
       const remoteFile = path.join(home, "remote-settings.json");
       const openWith = (launchArgs = "") =>
         Effect.scoped(
@@ -2032,7 +2076,9 @@ describe("ClaudeAdapter approvals, permissions, settings restrictions & plan mod
         assert.deepEqual(calls[0]?.settingSources, ["project", "local"]);
 
         // Missing custom settings is benign; unreadable dir, malformed JSON, or transient resolver failure downgrades only that turn.
-        const failHome = yield* fileSystem.makeTempDirectoryScoped({ prefix: "sparky-claude-pfail-" });
+        const failHome = yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "sparky-claude-pfail-",
+        });
         const settingsFile = path.join(failHome, "settings.json");
         const openFailHome = Effect.scoped(
           Effect.gen(function* () {
@@ -2789,7 +2835,9 @@ describe("ClaudeAdapter attachments, native fork & background compaction", () =>
   it.effect("forks a session from its original directory after the workspace root changes", () =>
     Effect.gen(function* () {
       const fileSystem = yield* FileSystem.FileSystem;
-      const configDir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "sparky-claude-root-" });
+      const configDir = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "sparky-claude-root-",
+      });
       const sourceCursor = "aaaaaaaa-0000-4000-8000-000000000002";
       const projectDir = NodePath.join(configDir, "projects", "-old-workspace");
       yield* fileSystem.makeDirectory(projectDir, { recursive: true });
@@ -3745,7 +3793,9 @@ describe("ClaudeAdapter skills, steering & model/selection updates", () => {
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const homePath = yield* fs.makeTempDirectoryScoped({ prefix: "sparky-claude-skill-dispatch-" });
+      const homePath = yield* fs.makeTempDirectoryScoped({
+        prefix: "sparky-claude-skill-dispatch-",
+      });
       for (const [name, userOnly] of [
         ["interrogate", true],
         ["implement", true],
@@ -3790,7 +3840,9 @@ describe("ClaudeAdapter skills, steering & model/selection updates", () => {
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const homePath = yield* fs.makeTempDirectoryScoped({ prefix: "sparky-claude-skill-steer-" });
+        const homePath = yield* fs.makeTempDirectoryScoped({
+          prefix: "sparky-claude-skill-steer-",
+        });
         for (const name of ["full-send", "review"]) {
           const dir = path.join(homePath, "skills", name);
           yield* fs.makeDirectory(dir, { recursive: true });
@@ -4341,7 +4393,9 @@ describe("ClaudeAdapter skills, steering & model/selection updates", () => {
     Effect.gen(function* () {
       const fileSystem = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const configDir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "sparky-claude-stale-" });
+      const configDir = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "sparky-claude-stale-",
+      });
       const projectDir = path.join(configDir, "projects", "-workspace");
       yield* fileSystem.makeDirectory(projectDir, { recursive: true });
       const h = yield* makeClaudeHarness({ environment: { CLAUDE_CONFIG_DIR: configDir } });
@@ -6090,7 +6144,9 @@ describe("ClaudeAdapter streaming, thinking, tool outputs, errors, usage & compa
       const fileSystem = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const home = yield* fileSystem.makeTempDirectoryScoped({ prefix: "sparky-claude-compact-" });
-      const project = yield* fileSystem.makeTempDirectoryScoped({ prefix: "sparky-claude-compact-" });
+      const project = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "sparky-claude-compact-",
+      });
       if ("userSettings" in row && row.userSettings !== undefined) {
         yield* fileSystem.writeFileString(path.join(home, "settings.json"), row.userSettings);
       }
@@ -6768,7 +6824,9 @@ describe("ClaudeAdapter rollback", () => {
       Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const configDir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "sparky-claude-rb-" });
+        const configDir = yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "sparky-claude-rb-",
+        });
         let allocations = 0;
         const h = yield* makeClaudeHarness({
           environment: { CLAUDE_CONFIG_DIR: configDir },
