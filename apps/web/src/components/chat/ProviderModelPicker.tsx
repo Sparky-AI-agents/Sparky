@@ -160,12 +160,13 @@ function ModelMenuItems({
   disabledReason: (model: string) => string | null;
   onPick: (model: string) => void;
 }) {
-  const rowLabel = (model: ModelEsque) => {
+  const rowLabel = (model: ModelEsque, checked = false) => {
     const Icon = getModelProviderPresentation(model)?.Icon;
     return (
       <span className="flex min-w-0 items-center gap-2">
         {Icon ? <Icon className="size-4 shrink-0" aria-hidden /> : null}
         <span className="min-w-0 flex-1 truncate">{getDisplayModelName(model)}</span>
+        {checked ? <CheckIcon className="size-3.5 shrink-0" aria-hidden /> : null}
       </span>
     );
   };
@@ -196,10 +197,7 @@ function ModelMenuItems({
           disabled={Boolean(disabledReason(model.slug))}
           title={disabledReason(model.slug) ?? undefined}
         >
-          {rowLabel(model)}
-          {model.slug === checkedSlug ? (
-            <CheckIcon className="size-3.5 shrink-0" aria-hidden />
-          ) : null}
+          {rowLabel(model, model.slug === checkedSlug)}
         </MenuRadioItem>
       ))}
     </MenuRadioGroup>
