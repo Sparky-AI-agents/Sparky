@@ -337,6 +337,7 @@ import {
   resolveProviderSlashCommandsForCwd,
 } from "@sparky/client-runtime/providerSkills";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { useUpdateEnvironmentSettings } from "../../hooks/useSettings";
 import { Kbd } from "../ui/kbd";
 import { fillPendingSecretRequest } from "./SecretRequestCard";
 import { appendPendingKeys, hasPendingKeys, isPendingKey, usePendingKeys } from "./pendingKeys";
@@ -349,6 +350,7 @@ import {
   useSoftwareKeyboardOpen,
 } from "../../hooks/useSoftwareKeyboardOpen";
 import { useStableCallback } from "../../hooks/useStableCallback";
+import { commandersForProject } from "../../commanderSettings";
 import type { TimelineScrollKey } from "./pageScrollController";
 import { usePanelAnimationSettings } from "../../panelAnimations";
 import { readHostEnvironmentId } from "../../state/primaryEnvironment";
@@ -391,6 +393,12 @@ import {
 } from "./preparingComposerImages";
 import { HELD_COMPOSER_SEND_BANNER_ID } from "./ComposerHeldSendBanner";
 import { ComposerControlsBar } from "./ComposerControlsBar";
+import { CommanderSetupWizard } from "./CommanderSetupWizard";
+import {
+  answerCommanderSetup,
+  type CommanderSetupState,
+  startCommanderSetup,
+} from "./commanderSetup.logic";
 import { composerCommandKeyHandler } from "./composerCommandKey";
 import { promptSuggestionToAccept, usePromptSuggestion } from "./usePromptSuggestion";
 import { useFreshSessionArmed } from "./freshSessionArms";
@@ -1387,6 +1395,10 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const hasSoftwareKeyboard = useHasSoftwareKeyboard();
   const [isComposerFocused, setIsComposerFocused] = useState(false);
   const [composerSubmissionError, setComposerSubmissionError] = useState<string | null>(null);
+  const [commanderSetupState, setCommanderSetupState] = useState<{
+    readonly targetKey: string;
+    readonly setup: CommanderSetupState;
+  } | null>(null);
   const [composerMenuAnchor, setComposerMenuAnchor] = useState<HTMLDivElement | null>(null);
   const [hasWrappedPrompt, observeWrappedPrompt] = useComposerMultilinePrompt();
   const hasMultilinePrompt = prompt.includes("\n") || hasWrappedPrompt;
@@ -2611,6 +2623,16 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       return;
     }
     if (item.type === "slash-command") {
+      if (item.command === "commander") {
+        const applied = applyPromptReplacement(trigger.rangeStart, trigger.rangeEnd, "", {
+          expectedText: snapshot.value.slice(trigger.rangeStart, trigger.rangeEnd),
+        });
+        if (applied) {
+          setComposerHighlightedItemId(null);
+          setCommanderSetup(startCommanderSetup());
+        }
+        return;
+      }
       if (item.command === "model") {
         const applied = applyPromptReplacement(trigger.rangeStart, trigger.rangeEnd, "", {
           expectedText: snapshot.value.slice(trigger.rangeStart, trigger.rangeEnd),
@@ -2853,6 +2875,36 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       options?: { readonly afterDictation?: boolean },
     ) => void
   >(() => {});
+  const commanderSetup =
+    commanderSetupState?.targetKey === composerDraftTargetKey ? commanderSetupState.setup : null;
+  const commanderSetupActive = commanderSetup !== null && commanderSetup.step !== "done";
+  const setCommanderSetup = (setup: CommanderSetupState | null) =>
+    setCommanderSetupState(setup === null ? null : { targetKey: composerDraftTargetKey, setup });
+  const updateEnvironmentSettings = useUpdateEnvironmentSettings(environmentId);
+  const setDraftThreadContext = useComposerDraftStore((store) => store.setDraftThreadContext);
+  const answerCommanderSetupWith = (text: string) => {
+    if (commanderSetup === null || commanderSetup.step === "done") return;
+    const takenIds = new Set(commandersForProject(settings, null).map((entry) => entry.id));
+    const result = answerCommanderSetup(commanderSetup, text, takenIds);
+    setCommanderSetup(result.state);
+    const created = result.created;
+    if (created === null) return;
+    void updateEnvironmentSettings({ commanders: [...settings.commanders, created] });
+    if (typeof composerDraftTarget === "string") {
+      setDraftThreadContext(composerDraftTarget, { commanderId: created.id });
+    }
+  };
+  // The composer's text is the answer while the setup waits for one. It is cleared, never sent or kept as a draft.
+  const answerCommanderSetupFromComposer = () => {
+    const { value } = readComposerSnapshot();
+    if (value.length > 0) applyPromptReplacement(0, value.length, "", { expectedText: value });
+    if (value.trim() === "/commander") {
+      setCommanderSetup(startCommanderSetup());
+      return;
+    }
+    answerCommanderSetupWith(value);
+  };
+
   const submitComposer = (
     event?: { preventDefault: () => void },
     dispatchMode?: ComposerDispatchMode,
@@ -2863,6 +2915,11 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       readonly ctrlEnter?: boolean;
     },
   ) => {
+    if (commanderSetupActive) {
+      event?.preventDefault();
+      answerCommanderSetupFromComposer();
+      return false;
+    }
     if (voiceInputActive && !options?.afterDictation) {
       event?.preventDefault();
       const queuedOwnerKey = attachmentTargetKey;
@@ -3186,6 +3243,16 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     if (key === "Escape" && composerSendHeld && !event.isComposing) {
       cancelHeldSend();
       return true;
+    }
+    if (commanderSetupActive && !event.isComposing) {
+      if (key === "Escape") {
+        setCommanderSetup(null);
+        return true;
+      }
+      if (key === "Enter" && !event.shiftKey) {
+        answerCommanderSetupFromComposer();
+        return true;
+      }
     }
     return composerCommandKeyHandler({
       keybindings,
@@ -5039,6 +5106,14 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                 isComposerCollapsedMobile && "hidden",
               )}
             >
+              {commanderSetup !== null ? (
+                <CommanderSetupWizard
+                  state={commanderSetup}
+                  isDraft={typeof composerDraftTarget === "string"}
+                  onAnswer={answerCommanderSetupWith}
+                  onCancel={() => setCommanderSetup(null)}
+                />
+              ) : null}
               {isStashMenuOpen && !composerMenuOpen && (
                 <ComposerCommandMenuLayer anchor={composerMenuAnchor} canOverflowTop>
                   <ComposerStashMenu

@@ -3,6 +3,17 @@ import type { Commander, CommanderId } from "@sparky/contracts";
 /** The lead plans and delegates. It is read-only whatever a list says, so it never edits what its helpers build. */
 export const LEAD_COMMANDER_ID: CommanderId = "commander";
 
+/** A Commander id from a name: lowercase words joined by dashes. */
+export function commanderIdFromName(name: string): string {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 64)
+    .replace(/-+$/, "");
+}
+
 const helper = (
   entry: Pick<Commander, "id" | "name" | "role" | "picture" | "instructions">,
 ): Commander => ({ ...entry, readOnly: false });

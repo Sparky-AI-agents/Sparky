@@ -7,7 +7,7 @@ import {
   CommanderId,
   type CommanderPicture,
 } from "@sparky/contracts";
-import { LEAD_COMMANDER_ID } from "@sparky/shared/commanders";
+import { commanderIdFromName, LEAD_COMMANDER_ID } from "@sparky/shared/commanders";
 import { T, useGT } from "gt-react";
 import * as Schema from "effect/Schema";
 import { useId, useState } from "react";
@@ -29,17 +29,6 @@ import { Switch } from "../ui/switch";
 import { Textarea } from "../ui/textarea";
 
 const isCommanderId = Schema.is(CommanderId);
-
-/** A Commander id from a name: lowercase words joined by dashes. */
-function commanderIdFromName(name: string): string {
-  return name
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 64)
-    .replace(/-+$/, "");
-}
 
 /**
  * Creates or edits one Commander in the scope the panel is showing. `initial` is the entry being
