@@ -658,6 +658,15 @@ it.effect.each([
     heldWarning: true,
     movedTo: { runId: "run:1", status: "completed" },
   },
+  // Two failures already in a row: a turn that fails now is the third, and pauses the task.
+  {
+    status: "failed",
+    error: "Weekly usage limit reached",
+    mode: "queue",
+    heldWarning: false,
+    seededFailures: 2,
+  },
+  { status: "completed", error: null, mode: "queue", heldWarning: false, seededFailures: 2 },
 ] as const)("a $mode run that ends $status (held: $heldWarning) records it", (outcome) =>
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient;
@@ -747,6 +756,9 @@ it.effect.each([
         runtimeMode: "full-access",
         interactionMode: "default",
       });
+      if ("seededFailures" in outcome) {
+        yield* sql`UPDATE scheduled_tasks SET consecutive_failures = ${outcome.seededFailures} WHERE task_id = ${task.id}`;
+      }
       yield* service.runNow({ id: task.id });
       if (outcome.mode === "auto") {
         yield* effectWorker.drain();
@@ -898,6 +910,18 @@ it.effect.each([
       );
       assert.equal(finalTask?.lastRunError, outcome.error);
       assert.equal(finalTask?.runCount, 1);
+      if ("seededFailures" in outcome) {
+        const [row] = yield* sql<{ consecutive_failures: number }>`
+          SELECT consecutive_failures FROM scheduled_tasks WHERE task_id = ${task.id}
+        `;
+        const failed = outcome.status === "failed";
+        assert.equal(row?.consecutive_failures, failed ? 3 : 0);
+        assert.equal(finalTask?.enabled, !failed);
+        assert.equal(
+          finalTask?.pausedReason,
+          failed ? "Paused after 3 failed runs in a row." : undefined,
+        );
+      }
     }).pipe(Effect.provide(layer));
   }).pipe(Effect.provide(SqlitePersistence.layerMemory)),
 );
@@ -1345,6 +1369,55 @@ it.effect("a launch that fails because the project is gone records that reason",
 
       assert.equal(task.lastRunStatus, "failed");
       assert.equal(task.lastRunError, "Project not found.");
+    }).pipe(Effect.provide(layer));
+  }).pipe(Effect.provide(SqlitePersistence.layerMemory)),
+);
+
+it.effect("three failed runs in a row pause the task until it is resumed", () =>
+  Effect.gen(function* () {
+    const sql = yield* SqlClient.SqlClient;
+    const layer = makeScheduledTaskServiceLayer({
+      sql,
+      scheduler: { register: () => Effect.void },
+    });
+    yield* Effect.gen(function* () {
+      const service = yield* ScheduledTaskService.ScheduledTaskService;
+      const id = ScheduledTaskId.make("task:flaky");
+      yield* service.upsert({
+        id,
+        title: "Flaky check",
+        prompt: "Check the build",
+        enabled: true,
+        schedule: { type: "interval", everyMs: 60_000 },
+        projectId: ProjectId.make("project:removed"),
+        workspaceStrategy: { type: "root" },
+        modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+        runtimeMode: "full-access",
+        interactionMode: "default",
+        threadMode: "new_thread",
+      } as const);
+
+      yield* service.runNow({ id });
+      yield* service.runNow({ id });
+      const beforePause = yield* service.find(id);
+      assert.equal(beforePause?.enabled, true);
+      assert.equal(beforePause?.pausedReason, undefined);
+
+      yield* service.runNow({ id });
+      const paused = yield* service.find(id);
+      assert.equal(paused?.enabled, false);
+      assert.equal(paused?.nextRunAt, null);
+      assert.equal(paused?.pausedReason, "Paused after 3 failed runs in a row.");
+
+      const resumed = (yield* service.setEnabled({ id, enabled: true })).task;
+      assert.equal(resumed.enabled, true);
+      assert.equal(resumed.pausedReason, undefined);
+
+      // Resuming starts the streak over, so one more failure does not pause it again.
+      yield* service.runNow({ id });
+      const afterResume = yield* service.find(id);
+      assert.equal(afterResume?.enabled, true);
+      assert.equal(afterResume?.pausedReason, undefined);
     }).pipe(Effect.provide(layer));
   }).pipe(Effect.provide(SqlitePersistence.layerMemory)),
 );

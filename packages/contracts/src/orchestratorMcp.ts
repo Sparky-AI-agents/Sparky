@@ -828,6 +828,10 @@ export const OrchestratorMcpScheduledTask = Schema.Struct({
   blockedByPolicy: Schema.optional(Schema.String).annotate({
     description: "Present when an administrator's policy stops this task from running.",
   }),
+  pausedReason: Schema.optional(Schema.String).annotate({
+    description:
+      "Present when repeated failed runs paused the task. Set `enabled=true` with `schedule_task` to resume it.",
+  }),
 });
 export type OrchestratorMcpScheduledTask = typeof OrchestratorMcpScheduledTask.Type;
 

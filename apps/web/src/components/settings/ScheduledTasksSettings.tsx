@@ -954,7 +954,7 @@ function ScheduledTaskRow({
   const remove = useAtomCommand(serverEnvironment.deleteScheduledTask, {
     label: "scheduled task delete",
   });
-  const act = async (action: "toggle" | "run" | "delete") => {
+  const act = async (action: "toggle" | "resume" | "run" | "delete") => {
     if (busy || !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope)) return;
     if (action === "delete") {
       const message = `${gt`Delete "${{ title: task.title }}"?`}\n${gt`This cannot be undone.`}`;
@@ -965,8 +965,11 @@ function ScheduledTaskRow({
     }
     setBusy(true);
     const result =
-      action === "toggle"
-        ? await toggle({ environmentId, input: { id: task.id, enabled: !task.enabled } })
+      action === "toggle" || action === "resume"
+        ? await toggle({
+            environmentId,
+            input: { id: task.id, enabled: action === "resume" || !task.enabled },
+          })
         : action === "run"
           ? await run({ environmentId, input: { id: task.id } })
           : await remove({ environmentId, input: { id: task.id } });
@@ -1021,11 +1024,24 @@ function ScheduledTaskRow({
           {task.threadId !== null && scheduledTaskThreadMode(task) !== "new_thread" ? (
             <ScheduledTaskThreadLink environmentId={environmentId} threadId={task.threadId} />
           ) : null}
+          {task.pausedReason !== undefined ? (
+            <span className="text-destructive">{task.pausedReason}</span>
+          ) : null}
           {task.lastRunError ? <span className="text-destructive">{task.lastRunError}</span> : null}
         </div>
       }
       control={
         <div className="flex items-center gap-2">
+          {task.pausedReason !== undefined ? (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busy || !canOperate}
+              onClick={() => void act("resume")}
+            >
+              <T>Resume</T>
+            </Button>
+          ) : null}
           <Switch
             checked={task.enabled}
             disabled={busy || !canOperate}
