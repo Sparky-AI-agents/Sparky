@@ -5,7 +5,6 @@
   "exports": {
     "./list-format": "./src/listFormat.ts",
     "./read-aloud": "./src/readAloud.ts",
-    "./welcome-motion": "./src/welcomeMotion.ts",
     "./navigation-entries": {
       "types": "./src/navigationEntries.ts",
       "default": "./src/navigationEntries.ts"
@@ -218,10 +217,6 @@
       "types": "./src/providerSkills.ts",
       "default": "./src/providerSkills.ts"
     },
-    "./providerUpdateRequiredModels": {
-      "types": "./src/providerUpdateRequiredModels.ts",
-      "default": "./src/providerUpdateRequiredModels.ts"
-    },
     "./providerSubProviders": {
       "types": "./src/providerSubProviders.ts",
       "default": "./src/providerSubProviders.ts"
@@ -321,10 +316,6 @@
     "./state/presentation": {
       "types": "./src/state/presentation.ts",
       "default": "./src/state/presentation.ts"
-    },
-    "./state/previewTunnel": {
-      "types": "./src/state/previewTunnel.ts",
-      "default": "./src/state/previewTunnel.ts"
     },
     "./state/environmentHttpAuth": {
       "types": "./src/state/environmentHttpAuth.ts",
@@ -739,13 +730,11 @@
     "emojibase-data": "18.0.0",
     "gt-i18n": "12.0.0-samsara.21",
     "jszip": "3.10.1",
-    "three": "0.180.0",
     "unbash": "^5.0.0"
   },
   "devDependencies": {
     "@effect/vitest": "catalog:",
     "@types/mdast": "^4.0.4",
-    "@types/three": "0.180.0",
     "remark-gfm": "catalog:",
     "remark-parse": "catalog:",
     "unified": "catalog:",

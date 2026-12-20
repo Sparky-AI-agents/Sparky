@@ -97,26 +97,6 @@ export const bootstrapRemoteBearerSession = Effect.fn(
     }),
   );
 });
-
-export const fetchRemoteSessionState = Effect.fn(
-  "clientRuntime.authorization.fetchRemoteSessionState",
-)(function* (input: {
-  readonly httpBaseUrl: string;
-  readonly bearerToken: string;
-  readonly timeoutMs?: number;
-}) {
-  const client = yield* makeEnvironmentHttpApiGroupClient(input.httpBaseUrl, "auth");
-  return yield* executeEnvironmentHttpRequest(
-    environmentEndpointUrl(input.httpBaseUrl, "/api/auth/session"),
-    input.timeoutMs ?? DEFAULT_REMOTE_REQUEST_TIMEOUT_MS,
-    client.session({
-      headers: {
-        authorization: `Bearer ${input.bearerToken}`,
-      },
-    }),
-  );
-});
-
 const webSocketTicketPath = (use: AuthWebSocketTicketUse | undefined) =>
   use === undefined ? "/api/auth/websocket-ticket" : `/api/auth/websocket-ticket/${use}`;
 
@@ -125,7 +105,7 @@ const webSocketTicketPath = (use: AuthWebSocketTicketUse | undefined) =>
  * Its tickets are the unbound kind it always issued, so the bare path is the
  * right request there, not an error.
  */
-export const issueWebSocketTicketWithFallback = <E, R>(
+const issueWebSocketTicketWithFallback = <E, R>(
   use: AuthWebSocketTicketUse | undefined,
   issue: (
     use: AuthWebSocketTicketUse | undefined,
@@ -175,17 +155,17 @@ function rpcSocketUrl(wsBaseUrl: string): URL {
 
 export const resolveDirectBearerWebSocketConnection = Effect.fn(
   "clientRuntime.authorization.resolveDirectBearerWebSocketConnection",
-)(function* (input: {
+)(function (input: {
   readonly wsBaseUrl: string;
   readonly bearerToken: string;
   readonly clientMetadata?: AuthClientPresentationMetadata;
 }) {
   const url = rpcSocketUrl(input.wsBaseUrl);
   appendClientConnectionParams(url, input.clientMetadata);
-  return {
+  return Effect.succeed({
     socketUrl: url.toString(),
     socketHeaders: { authorization: `Bearer ${input.bearerToken}` },
-  };
+  });
 });
 
 export const resolveRemoteWebSocketConnectionUrl = Effect.fn(

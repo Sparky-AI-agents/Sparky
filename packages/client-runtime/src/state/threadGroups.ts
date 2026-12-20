@@ -154,11 +154,6 @@ export interface ThreadGroupRow {
   readonly heading: string | null;
   readonly differences: GroupDifferences;
 }
-
-export function groupRowsEqual(a: ThreadGroupRow | undefined, b: ThreadGroupRow | undefined) {
-  return a === b || (a?.heading === b?.heading && a?.differences === b?.differences);
-}
-
 // Native virtual lists render a heading with the first row so that shelf offsets
 // and swipe targets still refer to individual threads. `loaded` is every loaded thread of the
 // shelf when `threads` is one page of it: a group with members below the page counts as "3+".
@@ -218,21 +213,6 @@ export function threadGroupCollapsed(
     threadGroupStartsCollapsed(section)
   );
 }
-
-const MAX_TOGGLED_THREAD_GROUPS = 200;
-
-/** Flips a group's saved toggle. Ids the list does not show stay saved; the cap bounds storage. */
-export function toggleThreadGroupCollapse(
-  toggled: readonly string[],
-  section: ThreadListSection,
-  groupId: string,
-): string[] {
-  const key = threadGroupCollapseKey(section, groupId);
-  return toggled.includes(key)
-    ? toggled.filter((id) => id !== key)
-    : [...toggled, key].slice(-MAX_TOGGLED_THREAD_GROUPS);
-}
-
 type Listed = Grouped & {
   readonly archivedAt: string | null;
   readonly settledOverride: "settled" | "active" | null;
@@ -268,22 +248,4 @@ export function createListedThreadGroupsCache() {
     }
     return previous;
   };
-}
-
-/** A rename or ungroup covers every member, including threads a filter hides. */
-export function threadGroupEditTargets<T extends Listed>(
-  threads: readonly T[],
-  groupId: string,
-): T[] {
-  return threads.filter((thread) => thread.group?.id === groupId && thread.archivedAt === null);
-}
-
-/** A typed group name the contract accepts, or null when nothing is left. */
-export function threadGroupName(raw: string) {
-  const name = raw
-    .replace(/\p{Cc}/gu, " ")
-    .trim()
-    .slice(0, 80)
-    .trim();
-  return name.length > 0 ? name : null;
 }

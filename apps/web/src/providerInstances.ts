@@ -81,11 +81,6 @@ export function isProviderInstancePickerReady(entry: ProviderInstanceEntry): boo
     entry.models.length > 0
   );
 }
-
-export function isProviderInstancePickerVisible(entry: ProviderInstanceEntry): boolean {
-  return entry.enabled;
-}
-
 export function deriveProviderInstanceEntries(
   providers: ReadonlyArray<ServerProvider>,
 ): ReadonlyArray<ProviderInstanceEntry> {

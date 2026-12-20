@@ -610,7 +610,7 @@ export interface ViewedImageAsset {
  * A tool reports the literal path it read, not a markdown destination. Escape what markdown
  * resolution would decode or split off, so a name like Grok's `sessions/%2FUsers...` survives.
  */
-export function viewedImageMarkdownSource(path: string): string {
+function viewedImageMarkdownSource(path: string): string {
   return /^file:/i.test(path) ? path : path.replace(/[%#?]/g, encodeURIComponent);
 }
 
@@ -953,7 +953,11 @@ export function summarizeToolGroup(
     count: group.entries.length,
     priority: summaryActionPriority(action),
     ...(group.sparkyAction
-      ? summarizeSparkyToolCalls(group.sparkyAction, group.entries.map(sparkyToolSummaryCall), resolve)
+      ? summarizeSparkyToolCalls(
+          group.sparkyAction,
+          group.entries.map(sparkyToolSummaryCall),
+          resolve,
+        )
       : {
           label: toolGroupActionLabel(
             group.action,

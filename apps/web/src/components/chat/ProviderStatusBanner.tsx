@@ -119,7 +119,7 @@ export function welcomeSetupFor(status: ServerProvider): "install" | "signIn" | 
 }
 
 /** Components pass `useMessages()` so the message follows a language switch. */
-export function getProviderStatusMessage(
+function getProviderStatusMessage(
   status: ServerProvider,
   resolve: MessageResolver = mSource,
 ): string {

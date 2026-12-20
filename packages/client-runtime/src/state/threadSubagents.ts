@@ -156,18 +156,6 @@ export interface SubagentThreadTarget {
   readonly environmentId: EnvironmentId;
   readonly threadId: ThreadId;
 }
-
-/** Where an agent's thread opens: in this environment, when it has a thread here. */
-export function subagentThreadTarget(
-  subagent: Pick<Subagent, "childThreadId">,
-  environmentId: EnvironmentId,
-): SubagentThreadTarget | null {
-  if (subagent.childThreadId !== null) {
-    return { environmentId, threadId: subagent.childThreadId };
-  }
-  return null;
-}
-
 /** How an agent row's Stop reaches the agent, or null when it offers none. */
 export function resolveSubagentStopTarget(
   subagent: Pick<

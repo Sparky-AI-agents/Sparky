@@ -30,7 +30,7 @@ import { readEnvironmentSupportsServerBrowser } from "../../state/entities";
  * over chat unless the open panel already has the tab, or focusing an existing
  * panel tab when the reveal is forced.
  */
-export function revealServerTabs(
+function revealServerTabs(
   threadRef: ScopedThreadRef,
   sessions: ReadonlyArray<PreviewSessionSnapshot>,
   options: { readonly autoShowFloatingPreview: boolean },
@@ -84,7 +84,7 @@ export function panelBrowserTabId(
  * preview sessions. Server-hosted sessions are only complete once the first
  * list has loaded; before that, a missing session is not a closed one.
  */
-export function followPreviewSessions(
+function followPreviewSessions(
   threadRef: ScopedThreadRef,
   state: ThreadPreviewState,
   previous?: ThreadPreviewState,
