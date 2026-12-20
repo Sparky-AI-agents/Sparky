@@ -21,7 +21,6 @@ import {
 
 import { cn } from "~/lib/utils";
 import { providerClients } from "../settings/providerDriverMeta";
-import { SparkyLogo } from "../SparkyLogo";
 import { ProviderPackageIcon } from "./ProviderPackageIcon";
 import {
   AcpRegistryAgentIcon,
@@ -103,11 +102,6 @@ export const ProviderInstanceIcon = memo(function ProviderInstanceIcon(props: {
     agentId: props.acpRegistryAgentId,
     iconUrl: props.acpRegistryIconUrl,
   });
-  // The bundled agent is a local ACP launcher seeded as "Sparky"; local agents carry no registry logo.
-  const isSparkyAgent =
-    isAcpRegistry &&
-    acpRegistryIconUrl === null &&
-    props.displayName.trim().toLowerCase() === "sparky";
   // A custom OpenAI-compatible endpoint has no brand: show its name, marked with the protocol.
   const isCustomEndpoint = props.driverKind === "openaiCompatible";
   const [firstGlyph, ...restGlyphs] = isCustomEndpoint
@@ -165,9 +159,7 @@ export const ProviderInstanceIcon = memo(function ProviderInstanceIcon(props: {
       style={accentStyle}
       data-provider-accent-color={accentColor}
     >
-      {isSparkyAgent ? (
-        <SparkyLogo className={cn("size-5 shrink-0", iconClassName)} aria-hidden />
-      ) : isAcpRegistry ? (
+      {isAcpRegistry ? (
         <AcpRegistryAgentIcon
           className={cn("size-5 rounded-none bg-transparent", iconClassName)}
           fallbackClassName="size-full"

@@ -137,6 +137,22 @@ const normalizeProviderInstances = (settings: ServerSettings): ServerSettings =>
   };
 };
 
+// The Sparky provider was removed. Its saved instance is dropped on load, so it is never offered
+// or launched again; threads that used it keep the id and report the removal.
+const REMOVED_PROVIDER_INSTANCE_IDS: ReadonlySet<string> = new Set(["sparkyAgent"]);
+function withoutRemovedProviderInstances(settings: ServerSettings): ServerSettings {
+  const removed = Object.keys(settings.providerInstances).filter((id) =>
+    REMOVED_PROVIDER_INSTANCE_IDS.has(id),
+  );
+  if (removed.length === 0) return settings;
+  return {
+    ...settings,
+    providerInstances: Object.fromEntries(
+      Object.entries(settings.providerInstances).filter(([id]) => !removed.includes(id)),
+    ),
+  };
+}
+
 // Older builds named these providers "Cursor" and "Grok". The flag is saved with the next write,
 // so the rename happens once and users can pick those names again.
 function migrateProviderDisplayNames(settings: ServerSettings): ServerSettings {
@@ -1148,11 +1164,13 @@ const make = Effect.gen(function* () {
             ),
           );
 
-    const loaded = migrateProviderDisplayNames(
-      normalizeProviderInstances(
-        legacyProviders === undefined
-          ? settings
-          : migrateLegacyProviderSettings(settings, legacyProviders, yield* readProviderHistory),
+    const loaded = withoutRemovedProviderInstances(
+      migrateProviderDisplayNames(
+        normalizeProviderInstances(
+          legacyProviders === undefined
+            ? settings
+            : migrateLegacyProviderSettings(settings, legacyProviders, yield* readProviderHistory),
+        ),
       ),
     );
     const folded = settingsFileTrusted

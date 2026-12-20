@@ -142,3 +142,15 @@ it.effect(
       assert.instanceOf(error.cause, ProviderSetupError);
     }),
 );
+
+it.effect("reports a thread on the removed Sparky provider as a readable lookup error", () =>
+  Effect.gen(function* () {
+    const registry = yield* ProviderAdapterRegistry.ProviderAdapterRegistryV2;
+    const error = yield* Effect.flip(registry.get(ProviderInstanceId.make("sparkyAgent")));
+    assert.equal(error._tag, "ProviderAdapterRegistryLookupError");
+    assert.equal(
+      error.message,
+      "The Sparky provider was removed. Choose another provider to continue.",
+    );
+  }).pipe(Effect.provide(ProviderAdapterRegistry.layerFromAdapters([personalAdapter]))),
+);

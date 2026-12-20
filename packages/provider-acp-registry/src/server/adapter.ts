@@ -1,4 +1,3 @@
-import { SparkyConnection } from "@sparky/provider-core/server/textGeneration";
 import { extractClaudeSubagentUpdate, isClaudeProvisionalSubagentTool } from "./claudeAcp.ts";
 import {
   normalizeDevinSessionUpdate,
@@ -193,9 +192,6 @@ export const makeAcpRegistryAdapter = Effect.fn("makeAcpRegistryAdapter")(functi
   const runtimeCoordinator = Option.getOrUndefined(
     yield* Effect.serviceOption(AcpRegistryRuntimeCoordinator.AcpRegistryRuntimeCoordinator),
   );
-  const connected=yield* SparkyConnection;
-  // The child cannot choose an account, model, or project: the active host turn binds all three.
-  const isSparky=options.instanceId==="sparkyAgent" && options.settings.source==="local" && connected.isBundledLauncher(options.settings.commandPath, options.settings.commandArgs ?? []);
   const registryAgentId = options.settings.source === "local" ? "" : options.settings.agentId;
   const startupKey =
     options.settings.source === "local" ? `local:${options.instanceId}` : registryAgentId;
@@ -307,13 +303,6 @@ export const makeAcpRegistryAdapter = Effect.fn("makeAcpRegistryAdapter")(functi
             ),
         }),
     ...(isVibe ? { registerExtensions: registerMistralVibeAcpExtensions } : {}),
-    ...(isSparky ? {registerExtensions:(context:AcpAdapterExtensionContext)=>
-      context.runtime.handleExtRequest("_sparky/inference",Schema.Struct({sessionId:Schema.String,prompt:Schema.String.check(Schema.isMaxLength(2_000_000))}),({sessionId,prompt})=>Effect.gen(function*(){
-        const turn=context.selectedTurn ? yield* context.selectedTurn(sessionId) : undefined;
-        if (!turn || !turn.model.startsWith("connected/")) return yield* EffectAcpErrors.AcpRequestError.internalError("No matching active connected-model turn.");
-        return yield* connected.complete({...turn,prompt}).pipe(Effect.mapError(()=>EffectAcpErrors.AcpRequestError.internalError("The selected connection could not serve this model.")));
-      })),
-    }:{}),
     // Both take effect only when the agent negotiates ACP v2.
     followAgentWorkState: true,
     extractSubagentSessionEvent: extractAcpSubagentSessionEvent,
