@@ -30141,5 +30141,11 @@
   "937d77947d23394d": "This environment session is no longer valid (invalid_credential). Refresh the page or quit and reopen Sparky.",
   "efa1ef790d5991b2": "This is Sparky. Your agent’s response is ready to read aloud.",
   "ffae2a22227826ca": "Run multi-step workflows from files in the workflows folder of this server's Sparky home. Open them from the command palette. While off, nothing in that folder runs; runs wait until it is on again.",
-  "2e6850e4f48c60bd": "Home Screen widgets aren't supported on this platform. The next version of the Sparky phone app can add this widget."
+  "2e6850e4f48c60bd": "Home Screen widgets aren't supported on this platform. The next version of the Sparky phone app can add this widget.",
+  "b5ae324991b3cf42": "无法删除备注",
+  "338b0222d3ee6596": "Commander 备注",
+  "69ae5379974983ea": "Commander 会在此线程的每一轮读取这些备注。删除某条备注，它就会忘记。",
+  "e89879bab2d2dcf7": "还没有备注。请让 Commander 记住某件事。",
+  "ca5f9da157b9e762": "删除备注",
+  "03bc13d8a97731d8": "Commander 备注…"
 }

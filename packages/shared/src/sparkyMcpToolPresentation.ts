@@ -267,7 +267,10 @@ const SPARKY_MCP_TOOL_DEFINITIONS = {
     ["Hand off", "Handing off", "Handed off", "thread to a git worktree"],
     "worktree-handoff",
   ),
-  sparky_worktree_status: tool(["Get", "Getting", "Got", "thread worktree status"], "worktree-status"),
+  sparky_worktree_status: tool(
+    ["Get", "Getting", "Got", "thread worktree status"],
+    "worktree-status",
+  ),
   preview_status: tool(["Get", "Getting", "Got", "preview browser status"], "browser", "browser"),
   preview_open: tool(
     ["Open", "Opening", "Opened", "a page in the preview browser"],
@@ -387,7 +390,10 @@ const SPARKY_MCP_TOOL_DEFINITIONS = {
     ["Cancel", "Canceling", "Requested cancellation of", "a queued run"],
     "queue-cancel",
   ),
-  sparky_queue_reorder: tool(["Reorder", "Reordering", "Reordered", "a queued run"], "queue-reorder"),
+  sparky_queue_reorder: tool(
+    ["Reorder", "Reordering", "Reordered", "a queued run"],
+    "queue-reorder",
+  ),
   sparky_queue_promote_to_steer: tool(
     ["Steer with", "Steering with", "Requested steering with", "a queued message"],
     "queue-steer",
@@ -396,7 +402,10 @@ const SPARKY_MCP_TOOL_DEFINITIONS = {
     ["List", "Listing", "Listed", "pending questions"],
     "question-list",
   ),
-  sparky_pending_request_read: tool(["Read", "Reading", "Read", "pending questions"], "question-read"),
+  sparky_pending_request_read: tool(
+    ["Read", "Reading", "Read", "pending questions"],
+    "question-read",
+  ),
   sparky_pending_request_respond: tool(
     ["Answer", "Answering", "Answered", "pending questions"],
     "question-respond",
@@ -405,18 +414,37 @@ const SPARKY_MCP_TOOL_DEFINITIONS = {
     ["Read", "Reading", "Read", "thread configuration"],
     "thread-configuration",
   ),
-  sparky_thread_configure: tool(["Use", "Using", "Used", "thread model settings"], "thread-configure"),
+  sparky_thread_configure: tool(
+    ["Use", "Using", "Used", "thread model settings"],
+    "thread-configure",
+  ),
   sparky_thread_transfer: tool(["Use", "Using", "Used", "thread transfers"], "thread-fork"),
-  sparky_thread_fork: tool(["Fork", "Forking", "Requested a fork of", "this thread"], "thread-fork"),
+  sparky_thread_fork: tool(
+    ["Fork", "Forking", "Requested a fork of", "this thread"],
+    "thread-fork",
+  ),
   sparky_thread_merge_back: tool(
     ["Merge", "Merging", "Requested a merge of", "thread context"],
     "thread-merge",
   ),
-  sparky_thread_search: tool(["Search", "Searching", "Searched", "thread content"], "thread-search"),
-  sparky_thread_transfers: tool(["Read", "Reading", "Read", "thread transfers"], "thread-transfers"),
-  sparky_thread_organize: tool(["Organize", "Organizing", "Organized", "a thread"], "thread-organize"),
+  sparky_thread_search: tool(
+    ["Search", "Searching", "Searched", "thread content"],
+    "thread-search",
+  ),
+  sparky_thread_transfers: tool(
+    ["Read", "Reading", "Read", "thread transfers"],
+    "thread-transfers",
+  ),
+  sparky_thread_organize: tool(
+    ["Organize", "Organizing", "Organized", "a thread"],
+    "thread-organize",
+  ),
   sparky_thread_group: tool(["Organize", "Organizing", "Organized", "a thread"], "thread-organize"),
-  sparky_thread_update: tool(["Update", "Updating", "Updated", "Sparky thread metadata"], "thread-update"),
+  sparky_thread_update: tool(
+    ["Update", "Updating", "Updated", "Sparky thread metadata"],
+    "thread-update",
+  ),
+  sparky_commander_notes: tool(["Keep", "Keeping", "Kept", "a Commander note"], "thread-update"),
   sparky_worktree_list: tool(["List", "Listing", "Listed", "workspace branches"], "worktree-list"),
   sparky_preview_list: tool(["List", "Listing", "Listed", "preview tabs"], "browser", "browser"),
   sparky_preview_close: tool(["Close", "Closing", "Closed", "a preview tab"], "browser", "browser"),
@@ -457,14 +485,20 @@ const SPARKY_MCP_TOOL_DEFINITIONS = {
     ["Set up", "Setting up", "Set up", "an MCP server"],
     "mcp-server-update",
   ),
-  sparky_thread_launch: tool(["Launch", "Launching", "Launched", "a project thread"], "thread-create"),
+  sparky_thread_launch: tool(
+    ["Launch", "Launching", "Launched", "a project thread"],
+    "thread-create",
+  ),
   sparky_thread_import: tool(
     ["Import", "Importing", "Imported", "a thread from another environment"],
     "thread-create",
   ),
   sparky_project_list: tool(["List", "Listing", "Listed", "projects"], "project-list"),
   sparky_project_read: tool(["Read", "Reading", "Read", "a project"], "project-read"),
-  sparky_project_create: tool(["Register", "Registering", "Registered", "a project"], "project-create"),
+  sparky_project_create: tool(
+    ["Register", "Registering", "Registered", "a project"],
+    "project-create",
+  ),
   sparky_project_update: tool(["Update", "Updating", "Updated", "a project"], "project-update"),
   sparky_project_delete: tool(["Delete", "Deleting", "Deleted", "a project"], "project-delete"),
   sparky_project_clone: tool(["Clone", "Cloning", "Cloned", "a repository"], "project-clone"),
@@ -476,7 +510,10 @@ const SPARKY_MCP_TOOL_DEFINITIONS = {
     ["Discard", "Discarding", "Discarded", "a pending attachment"],
     "attachment-discard",
   ),
-  sparky_thread_send_attachments: tool(["Send", "Sending", "Sent", "attachments"], "attachment-send"),
+  sparky_thread_send_attachments: tool(
+    ["Send", "Sending", "Sent", "attachments"],
+    "attachment-send",
+  ),
   html_preview: tool(["Preview", "Previewing", "Previewed", "an HTML page"], "html-preview"),
   html_render: tool(["Render", "Rendering", "Rendered", "an HTML page"], "html-render"),
   send_to_user: tool(["Send", "Sending", "Sent", "a message"], "send-to-user"),
@@ -487,7 +524,8 @@ const SPARKY_MCP_TOOL_DEFINITIONS = {
 /** Every Sparky MCP tool with row and summary copy; the server type-checks its toolkits against it. */
 export type SparkyMcpToolId = keyof typeof SPARKY_MCP_TOOL_DEFINITIONS;
 
-const SPARKY_MCP_TOOLS: Readonly<Record<string, SparkyMcpToolDefinition>> = SPARKY_MCP_TOOL_DEFINITIONS;
+const SPARKY_MCP_TOOLS: Readonly<Record<string, SparkyMcpToolDefinition>> =
+  SPARKY_MCP_TOOL_DEFINITIONS;
 
 export const SPARKY_MCP_TOOL_NAMES: ReadonlySet<string> = new Set(Object.keys(SPARKY_MCP_TOOLS));
 
@@ -564,9 +602,11 @@ const ACTION_TOOLS: Readonly<Record<string, (action: string) => string | undefin
   sparky_queue: (action) => `sparky_queue_${action}`,
   sparky_pending_request: (action) => `sparky_pending_request_${action}`,
   sparky_thread_transfer: (action) =>
-    ({ fork: "sparky_thread_fork", merge_back: "sparky_thread_merge_back", status: "sparky_thread_transfers" })[
-      action
-    ],
+    ({
+      fork: "sparky_thread_fork",
+      merge_back: "sparky_thread_merge_back",
+      status: "sparky_thread_transfers",
+    })[action],
 };
 
 /** Pass the call's input so an action tool resolves to the labels and summary of its action. */

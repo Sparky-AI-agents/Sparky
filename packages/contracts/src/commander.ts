@@ -31,6 +31,10 @@ export const COMMANDER_NAME_MAX_LENGTH = 60;
 export const COMMANDER_ROLE_MAX_LENGTH = 160;
 /** Codex truncates a context entry over 4,000 bytes. At 3 bytes a character, name, role and instructions at their caps still fit one with the persona wrapper. */
 export const COMMANDER_INSTRUCTIONS_MAX_LENGTH = 1_000;
+export const COMMANDER_NOTE_MAX_LENGTH = 200;
+export const COMMANDER_NOTES_MAX_COUNT = 20;
+/** Notes sent with each turn. Codex truncates a context entry over 4,000 bytes, and 1,000 characters is at most 3,000 bytes. */
+export const COMMANDER_NOTES_CONTEXT_MAX_LENGTH = 1_000;
 
 /** A slug: lowercase letters, digits and `-`. It is what `delegate_task` and launches name. */
 export const CommanderId = TrimmedNonEmptyString.check(
@@ -56,3 +60,14 @@ export const Commander = Schema.Struct({
   readOnly: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
 });
 export type Commander = typeof Commander.Type;
+
+/** A fact a Commander keeps for its own thread. The user can read and delete it. */
+export const CommanderNote = Schema.Struct({
+  id: TrimmedNonEmptyString.check(Schema.isMaxLength(64)),
+  text: TrimmedNonEmptyString.check(Schema.isMaxLength(COMMANDER_NOTE_MAX_LENGTH)),
+});
+export type CommanderNote = typeof CommanderNote.Type;
+
+export const CommanderNotes = Schema.Array(CommanderNote).check(
+  Schema.isMaxLength(COMMANDER_NOTES_MAX_COUNT),
+);

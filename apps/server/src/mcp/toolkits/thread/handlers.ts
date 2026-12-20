@@ -10,9 +10,12 @@ import {
   OrchestratorMcpFailure,
   type OrchestrationV2Command,
   isRuntimeModeAbove,
+  COMMANDER_NOTES_MAX_COUNT,
+  type CommanderNote,
 } from "@sparky/contracts";
 import { INDEFINITE_SNOOZE_UNTIL } from "@sparky/contracts/settings";
 import * as Effect from "effect/Effect";
+import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { modelSelectionCommandType } from "@sparky/shared/model";
@@ -647,6 +650,57 @@ export const layer = McpToolAccess.toLayer(ThreadToolkit, {
         )
         .pipe(Effect.mapError(dispatchFailure));
       return { sequence: result.sequence };
+    }),
+  ),
+  sparky_commander_notes: McpToolAccess.actsAsCaller((input) =>
+    Effect.gen(function* () {
+      const {
+        threads,
+        projection: { thread },
+      } = yield* readThread();
+      if (thread.commander === undefined) {
+        return yield* new OrchestratorMcpFailure({
+          code: "invalid_request",
+          message: "Only a Commander thread keeps notes. This thread wears no Commander.",
+        });
+      }
+      const current: ReadonlyArray<CommanderNote> = thread.commanderNotes ?? [];
+      let notes: ReadonlyArray<CommanderNote>;
+      if (input.action === "add") {
+        const text = yield* required(input.text, "text");
+        if (current.length >= COMMANDER_NOTES_MAX_COUNT) {
+          return yield* new OrchestratorMcpFailure({
+            code: "invalid_request",
+            message: `Keep at most ${COMMANDER_NOTES_MAX_COUNT} notes. Delete one before adding another.`,
+          });
+        }
+        const random = yield* SecureRandom.SecureRandom;
+        const id = (yield* random.uuidV4()).slice(0, 8);
+        notes = [...current, { id, text }];
+      } else {
+        const id = yield* required(input.id, "id");
+        if (!current.some((note) => note.id === id)) {
+          return yield* new OrchestratorMcpFailure({
+            code: "invalid_request",
+            message: `No note with id "${id}" on this thread.`,
+          });
+        }
+        if (input.action === "delete") {
+          notes = current.filter((note) => note.id !== id);
+        } else {
+          const text = yield* required(input.text, "text");
+          notes = current.map((note) => (note.id === id ? { id, text } : note));
+        }
+      }
+      yield* threads
+        .dispatch({
+          commandId: yield* newCommandId(),
+          threadId: thread.id,
+          type: "thread.commander-notes.set",
+          notes,
+        })
+        .pipe(Effect.mapError(dispatchFailure));
+      return { notes };
     }),
   ),
 });
