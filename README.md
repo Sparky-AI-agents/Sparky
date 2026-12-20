@@ -2,21 +2,7 @@
 
 # Sparky
 
-A desktop workspace for coding agents. This private edition pairs the T3 Code desktop shell with Sparky’s original Rust agent. The **Sparky** provider lets the model plan a change while the local agent runs tools in the open project.
-
-![Sparky’s Linux web client after a local provider answered a test prompt](./.github/readme/hero.webp)
-
-The screenshots show the real Linux preview, not a mockup or an Electron-window capture. In this run the packaged server and native agent completed a chat using a **local model fixture**, not a paid model or a signed-in account.
-
-## Choose a model
-
-- **Connected Codex** delegates model turns to the existing Codex provider instance. Sign in there. Its own runner keeps the login; do not put a Codex token into the Sparky provider.
-- **API providers:** add the selected provider’s key to the Sparky instance’s server-side environment or secret references. Supported routes include OpenAI, Cerebras, Groq, xAI/Grok, Anthropic, Gemini, Fireworks and Ollama Cloud. Local Ollama uses its local service. Groq and xAI are separate providers.
-- The agent accepts text prompts. A missing key fails that route rather than falling back to a different account. Tool approvals, denials and cancellation use the desktop conversation.
-
-![Connected and API-key routes in Sparky’s model picker](./.github/readme/sparky-model-picker.webp)
-
-For a supported non-default host account, the route format is `connected/<provider-instance-id>/<model-slug>`. The server resolves only the instance and model selected for the active project. A disabled account, stale model, or unsupported runner fails the request; there is no token import.
+A desktop workspace for coding agents. This private edition pairs the T3 Code desktop shell with Sparky’s original Rust agent.
 
 ## Build on Linux
 
