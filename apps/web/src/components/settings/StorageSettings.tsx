@@ -12,7 +12,12 @@ import {
   squashAtomCommandFailure,
 } from "@sparky/client-runtime/state/runtime";
 import { formatBytes } from "../../lib/formatBytes";
+import { saveFileExport } from "../../lib/saveFileExport";
+import { ensureLocalApi } from "../../localApi";
+import { reportExportFailure } from "../../hooks/useExportThreadMarkdown";
 import { environmentAtomList, environmentIdsKey } from "../../state/environmentAtomList";
+import { orchestrationEnvironment } from "../../state/orchestration";
+import { usePrimaryEnvironmentId } from "../../state/environments";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { formatRelativeTimeLabel } from "../../timestampFormat";
@@ -894,6 +899,61 @@ export function WorktreeCleanupSection() {
   );
 }
 
+/** Every thread as Markdown in one zip, from the primary environment. */
+function ThreadExportSection() {
+  const gt = useGT();
+  const messages = useMessages();
+  const environmentId = usePrimaryEnvironmentId();
+  const [pending, setPending] = useState(false);
+  const countThreads = useAtomCommand(orchestrationEnvironment.threadExportCount);
+  const exportZip = useAtomCommand(orchestrationEnvironment.threadsZipExport);
+  if (environmentId === null) return null;
+  const exportAll = async () => {
+    if (pending) return;
+    setPending(true);
+    try {
+      const count = await countThreads({ environmentId, input: undefined });
+      if (count._tag !== "Success") return;
+      const threadCount = count.value.threadCount;
+      const confirmed = await ensureLocalApi().dialogs.confirm(
+        gt`${plural(
+          { count: threadCount },
+          {
+            one: part`Export ${{ count: threadCount }} thread to a zip file?`,
+            other: part`Export ${{ count: threadCount }} threads to a zip file?`,
+          },
+        )}`,
+      );
+      if (!confirmed) return;
+      const zip = await exportZip({ environmentId, input: undefined });
+      if (zip._tag !== "Success") return;
+      await saveFileExport({
+        fileName: zip.value.fileName,
+        mimeType: "application/zip",
+        contents: zip.value.zipBase64,
+        encoding: "base64",
+      });
+    } catch (error) {
+      reportExportFailure(messages, error);
+    } finally {
+      setPending(false);
+    }
+  };
+  return (
+    <SettingsSection id="storage-export" title={gt`Export threads`}>
+      <SettingsRow
+        title={gt`Export all threads`}
+        description={gt`Save every thread as a Markdown file, in one zip.`}
+        control={
+          <Button variant="outline" size="sm" disabled={pending} onClick={() => void exportAll()}>
+            {pending ? gt`Exporting…` : gt`Export`}
+          </Button>
+        }
+      />
+    </SettingsSection>
+  );
+}
+
 /** Retention for logs and captures, and the manual cleanup run, which covers worktrees too. */
 export function StorageCleanupSections() {
   const gt = useGT();
@@ -985,6 +1045,7 @@ export function StorageCleanupSections() {
           />
         </AnimatedHeight>
       </SettingsSection>
+      <ThreadExportSection />
       <CleanupSection />
       {databaseStorageNotice}
     </>

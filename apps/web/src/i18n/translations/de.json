@@ -13623,6 +13623,7 @@
   "b342eb56e62beedd": "Einstellungen folgen",
   "8f769eaef1b7d7e8": "Nie",
   "53f81ff92ff07943": "Thread-ID",
+  "4a373ecac533c305": "Als Markdown exportieren",
   "875235e18aff9e7e": "Thread archivieren",
   "22cdd22bba830acc": "Löschen",
   "6ac6617c5cc58099": "Titelerzeugung fehlgeschlagen.",
@@ -27823,6 +27824,33 @@
   "3a8efe91af5691da": "Einschließlich ignorierter Dateien, außer node_modules.",
   "57b6da999c6ba69d": "Löscht nicht versionierte und ignorierte Dateien, einschließlich .env.",
   "1076a32182269155": "Behält Bearbeitungen und nicht versionierte Dateien. Löscht ignorierte Dateien, einschließlich .env.",
+  "e38792a58e047701": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Exportieren von ",
+          [
+            "count"
+          ],
+          " Thread als ZIP-Datei?"
+        ],
+        "other": [
+          "Exportieren von ",
+          [
+            "count"
+          ],
+          " Threads als ZIP-Datei?"
+        ]
+      }
+    ]
+  ],
+  "46ea6ec47d23f2a2": "Threads exportieren",
+  "e945189a705ddb0e": "Alle Threads exportieren",
+  "89f7ce6d6a1fe082": "Speichert jeden Thread als Markdown-Datei, zusammen in einer ZIP-Datei.",
+  "e08a045c583268a4": "Exportiere…",
+  "3f9d11c226deb3e7": "Exportieren",
   "574584b1cd0a6a88": "Worktrees mit lokalen Änderungen behalten",
   "4c9d23857ae8ff93": "Artefakte und Logs",
   "e065d797ff57c64b": "Alte Browser-Artefakte löschen",
@@ -31531,6 +31559,7 @@
   "97f8c83ea826b655": "Umgebung konnte nicht losgelöst werden",
   "fd9d8d170c75cbb5": "Die Umgebung konnte nicht angeheftet werden.",
   "4836930a469c8a9c": "Die Umgebung konnte nicht losgelöst werden.",
+  "37e38ae2fc8b30e1": "Export konnte nicht gespeichert werden",
   "57b997ea239b01eb": "Die Umgebung hat keine Zugangsdaten für diese Anfrage erhalten.",
   "4e35f20768655e8d": "Die Umgebungssitzung ist abgelaufen.",
   "3db2fe8775c0c11c": "Die Umgebungssitzung wurde widerrufen.",

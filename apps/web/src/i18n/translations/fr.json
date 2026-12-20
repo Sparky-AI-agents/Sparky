@@ -13521,6 +13521,7 @@
   "b342eb56e62beedd": "Suivre les paramètres",
   "8f769eaef1b7d7e8": "Jamais",
   "53f81ff92ff07943": "ID du fil",
+  "4a373ecac533c305": "Exporter en Markdown",
   "875235e18aff9e7e": "Archiver le fil",
   "22cdd22bba830acc": "Supprimer",
   "6ac6617c5cc58099": "Échec de la génération du titre.",
@@ -27664,6 +27665,33 @@
   "3a8efe91af5691da": "Inclut les fichiers ignorés, sauf node_modules.",
   "57b6da999c6ba69d": "Supprime les fichiers non suivis et ignorés, y compris .env.",
   "1076a32182269155": "Conserve les modifications et les fichiers non suivis. Supprime les fichiers ignorés, y compris .env.",
+  "e38792a58e047701": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Exporter ",
+          [
+            "count"
+          ],
+          " fil dans un fichier ZIP ?"
+        ],
+        "other": [
+          "Exporter ",
+          [
+            "count"
+          ],
+          " fils dans un fichier ZIP ?"
+        ]
+      }
+    ]
+  ],
+  "46ea6ec47d23f2a2": "Exporter les fils",
+  "e945189a705ddb0e": "Exporter tous les fils",
+  "89f7ce6d6a1fe082": "Enregistre chaque fil dans un fichier Markdown, regroupés dans un ZIP.",
+  "e08a045c583268a4": "Export en cours…",
+  "3f9d11c226deb3e7": "Exporter",
   "574584b1cd0a6a88": "Conserver les worktrees avec des modifications locales",
   "4c9d23857ae8ff93": "Artefacts et journaux",
   "e065d797ff57c64b": "Supprimer les anciens artefacts du navigateur",
@@ -31377,6 +31405,7 @@
   "97f8c83ea826b655": "Impossible de désépingler l’environnement",
   "fd9d8d170c75cbb5": "Échec de l’épinglage de l’environnement.",
   "4836930a469c8a9c": "Échec du désépinglage de l’environnement.",
+  "37e38ae2fc8b30e1": "Impossible d'enregistrer l'export",
   "57b997ea239b01eb": "L’environnement n’a reçu aucun identifiant pour cette requête.",
   "4e35f20768655e8d": "La session de l’environnement a expiré.",
   "3db2fe8775c0c11c": "La session de l’environnement a été révoquée.",

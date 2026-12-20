@@ -270,6 +270,10 @@ export class ThreadTranscriptTooLargeError extends Schema.TaggedError<ThreadTran
   }
 }
 
+export type ThreadTranscriptError =
+  | Orchestrator.OrchestratorV2Error
+  | ThreadTranscriptTooLargeError;
+
 export class ThreadManagementRunNotFoundError extends Schema.TaggedError<ThreadManagementRunNotFoundError>()(
   "ThreadManagementRunNotFoundError",
   {

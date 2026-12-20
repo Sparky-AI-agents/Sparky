@@ -33,7 +33,26 @@ import type { EnvironmentRegistry } from "../connection/registry.ts";
 import * as EnvironmentSupervisor from "../connection/supervisor.ts";
 import { EnvironmentRpcUnavailableError, request } from "../rpc/client.ts";
 import type { EnvironmentShellState } from "./shell.ts";
+import {
+  fetchEnvironmentThreadExportCount,
+  fetchEnvironmentThreadMarkdownExport,
+  fetchEnvironmentThreadsZipExport,
+} from "./threadExportHttp.ts";
 import { fetchEnvironmentThreadTranscript } from "./threadTranscriptHttp.ts";
+
+const preparedEnvironmentConnection = Effect.fn("orchestration.preparedEnvironmentConnection")(
+  function* () {
+    const supervisor = yield* EnvironmentSupervisor.EnvironmentSupervisor;
+    const prepared = yield* SubscriptionRef.get(supervisor.prepared);
+    if (Option.isNone(prepared)) {
+      return yield* new EnvironmentRpcUnavailableError({
+        environmentId: supervisor.target.environmentId,
+        ...translatableMessage(msg("The source environment is not connected.")),
+      });
+    }
+    return prepared.value;
+  },
+);
 
 export function createOrchestrationEnvironmentAtoms<R, E>(
   runtime: Atom.AtomRuntime<EnvironmentRegistry | HttpClient.HttpClient | R, E>,
@@ -125,17 +144,36 @@ export function createOrchestrationEnvironmentAtoms<R, E>(
       execute: Effect.fn("orchestration.execute")(function* (input: {
         readonly threadId: ThreadId;
       }) {
-        const supervisor = yield* EnvironmentSupervisor.EnvironmentSupervisor;
-        const prepared = yield* SubscriptionRef.get(supervisor.prepared);
-        if (Option.isNone(prepared)) {
-          return yield* new EnvironmentRpcUnavailableError({
-            environmentId: supervisor.target.environmentId,
-            ...translatableMessage(msg("The source environment is not connected.")),
-          });
-        }
         return yield* fetchEnvironmentThreadTranscript({
-          prepared: prepared.value,
+          prepared: yield* preparedEnvironmentConnection(),
           threadId: input.threadId,
+        });
+      }),
+    }),
+    threadMarkdownExport: createEnvironmentCommand(runtime, {
+      label: "environment-data:orchestration:thread-markdown-export",
+      execute: Effect.fn("orchestration.threadMarkdownExport")(function* (input: {
+        readonly threadId: ThreadId;
+      }) {
+        return yield* fetchEnvironmentThreadMarkdownExport({
+          prepared: yield* preparedEnvironmentConnection(),
+          threadId: input.threadId,
+        });
+      }),
+    }),
+    threadExportCount: createEnvironmentCommand(runtime, {
+      label: "environment-data:orchestration:thread-export-count",
+      execute: Effect.fn("orchestration.threadExportCount")(function* () {
+        return yield* fetchEnvironmentThreadExportCount({
+          prepared: yield* preparedEnvironmentConnection(),
+        });
+      }),
+    }),
+    threadsZipExport: createEnvironmentCommand(runtime, {
+      label: "environment-data:orchestration:threads-zip-export",
+      execute: Effect.fn("orchestration.threadsZipExport")(function* () {
+        return yield* fetchEnvironmentThreadsZipExport({
+          prepared: yield* preparedEnvironmentConnection(),
         });
       }),
     }),

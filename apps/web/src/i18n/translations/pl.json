@@ -18010,6 +18010,7 @@
   "b342eb56e62beedd": "Zgodnie z ustawieniami",
   "8f769eaef1b7d7e8": "Nigdy",
   "53f81ff92ff07943": "Identyfikator wątku",
+  "4a373ecac533c305": "Eksportuj jako Markdown",
   "875235e18aff9e7e": "Zarchiwizuj wątek",
   "22cdd22bba830acc": "Usuń",
   "6ac6617c5cc58099": "Generowanie tytułu nie powiodło się.",
@@ -33838,6 +33839,47 @@
   "3a8efe91af5691da": "Uwzględnia pliki ignorowane, poza node_modules.",
   "57b6da999c6ba69d": "Usuwa pliki nieśledzone i ignorowane, w tym .env.",
   "1076a32182269155": "Zachowuje edycje i pliki nieśledzone. Usuwa pliki ignorowane, w tym .env.",
+  "e38792a58e047701": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Wyeksportować ",
+          [
+            "count"
+          ],
+          " wątek do pliku ZIP?"
+        ],
+        "few": [
+          "Wyeksportować ",
+          [
+            "count"
+          ],
+          " wątki do pliku ZIP?"
+        ],
+        "many": [
+          "Wyeksportować ",
+          [
+            "count"
+          ],
+          " wątków do pliku ZIP?"
+        ],
+        "other": [
+          "Wyeksportować ",
+          [
+            "count"
+          ],
+          " wątków do pliku ZIP?"
+        ]
+      }
+    ]
+  ],
+  "46ea6ec47d23f2a2": "Eksportuj wątki",
+  "e945189a705ddb0e": "Eksportuj wszystkie wątki",
+  "89f7ce6d6a1fe082": "Zapisuje każdy wątek jako plik Markdown, wszystkie w jednym archiwum ZIP.",
+  "e08a045c583268a4": "Eksportowanie…",
+  "3f9d11c226deb3e7": "Eksportuj",
   "574584b1cd0a6a88": "Zachowuj worktree z lokalnymi zmianami",
   "4c9d23857ae8ff93": "Artefakty i logi",
   "e065d797ff57c64b": "Usuwaj stare artefakty przeglądarki",
@@ -38089,6 +38131,7 @@
   "97f8c83ea826b655": "Nie udało się odpiąć środowiska",
   "fd9d8d170c75cbb5": "Przypinanie środowiska nie powiodło się.",
   "4836930a469c8a9c": "Odpinanie środowiska nie powiodło się.",
+  "37e38ae2fc8b30e1": "Nie udało się zapisać eksportu",
   "57b997ea239b01eb": "Środowisko nie otrzymało poświadczeń dla tego żądania.",
   "4e35f20768655e8d": "Sesja środowiska wygasła.",
   "3db2fe8775c0c11c": "Sesja środowiska została odwołana.",

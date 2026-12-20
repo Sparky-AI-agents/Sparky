@@ -13652,6 +13652,7 @@
   "b342eb56e62beedd": "Seguir as configurações",
   "8f769eaef1b7d7e8": "Nunca",
   "53f81ff92ff07943": "ID da thread",
+  "4a373ecac533c305": "Exportar como Markdown",
   "875235e18aff9e7e": "Arquivar thread",
   "22cdd22bba830acc": "Excluir",
   "6ac6617c5cc58099": "Falha ao gerar o título.",
@@ -27819,6 +27820,33 @@
   "3a8efe91af5691da": "Inclui arquivos ignorados, exceto node_modules.",
   "57b6da999c6ba69d": "Exclui arquivos não rastreados e ignorados, incluindo .env.",
   "1076a32182269155": "Mantém edições e arquivos não rastreados. Exclui arquivos ignorados, incluindo .env.",
+  "e38792a58e047701": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Exportar ",
+          [
+            "count"
+          ],
+          " thread para um arquivo ZIP?"
+        ],
+        "other": [
+          "Exportar ",
+          [
+            "count"
+          ],
+          " threads para um arquivo ZIP?"
+        ]
+      }
+    ]
+  ],
+  "46ea6ec47d23f2a2": "Exportar threads",
+  "e945189a705ddb0e": "Exportar todas as threads",
+  "89f7ce6d6a1fe082": "Salva cada thread como um arquivo Markdown, em um único ZIP.",
+  "e08a045c583268a4": "Exportando…",
+  "3f9d11c226deb3e7": "Exportar",
   "574584b1cd0a6a88": "Manter worktrees com alterações locais",
   "4c9d23857ae8ff93": "Artefatos e logs",
   "e065d797ff57c64b": "Excluir artefatos antigos do navegador",
@@ -31537,6 +31565,7 @@
   "97f8c83ea826b655": "Não foi possível desafixar o ambiente",
   "fd9d8d170c75cbb5": "Falha ao fixar o ambiente.",
   "4836930a469c8a9c": "Falha ao desafixar o ambiente.",
+  "37e38ae2fc8b30e1": "Não foi possível salvar a exportação",
   "57b997ea239b01eb": "O ambiente não recebeu credenciais para esta solicitação.",
   "4e35f20768655e8d": "A sessão do ambiente expirou.",
   "3db2fe8775c0c11c": "A sessão do ambiente foi revogada.",
