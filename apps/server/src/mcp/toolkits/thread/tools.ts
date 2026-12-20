@@ -109,7 +109,8 @@ const CommanderNotesTool = Tool.make("sparky_commander_notes", {
 })
   .annotate(Tool.Title, "Keep a Commander note")
   .annotate(Tool.Strict, true)
-  .annotate(Tool.Destructive, true);
+  .annotate(Tool.Destructive, true)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
 const queueEntry = Schema.Struct({
   queuedRunId: RunId,
