@@ -2,6 +2,7 @@ import type { ProviderMentionSkill } from "@sparky/client-runtime/providerSkills
 import { copySnapshot as copySnapshotToClipboard } from "./copySnapshot";
 import { InlineAudioPreview } from "../files/InlineAudioPreview";
 import { filePreviewKind } from "@sparky/shared/filePreview";
+import { isCommanderPeerSend } from "@sparky/shared/commanders";
 import { voiceMessageDuration } from "@sparky/shared/speech";
 import type { MarkdownExtensions } from "~/markdown/wordsHast";
 import { part, plural, T, useGT, useMessages, Var } from "gt-react";
@@ -19,8 +20,7 @@ import {
 } from "@sparky/client-runtime/user-message";
 import { Link } from "@tanstack/react-router";
 import { useQuietThreadShellSelector } from "../../state/entities";
-import { useEnvironment, useEnvironmentMachines } from "../../state/environments";
-import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
+import { useEnvironment } from "../../state/environments";
 import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
 import { replaceComposerContextReferences } from "@sparky/shared/composerContextReferences";
@@ -38,20 +38,17 @@ import {
 } from "../../types";
 import ChatMarkdown from "../ChatMarkdown";
 import {
-  ArrowRightIcon,
   CalendarClockIcon,
   ChevronDownIcon,
   DownloadIcon,
   EyeIcon,
   type LucideIcon,
   MessagesSquareIcon,
-  MonitorUpIcon,
   Redo2Icon,
   PencilIcon,
   LinkIcon,
 } from "lucide-react";
 import { Button, InlineButton } from "../ui/button";
-import { TimelineSystemDivider } from "./TimelineSystemDivider";
 import { FreshSessionRow } from "./V2LifecycleRow";
 import { useAssetUrlRefresh, useAssetUrls, useAssetUrlState } from "../../assets/assetUrls";
 import { AttachmentImage } from "../media/AttachmentImage";
@@ -166,6 +163,8 @@ const FOLDED_BODY_CLIP_CLASS_NAME = "overflow-hidden rounded-b-2xl";
 
 const selectShellTitle = (shell: { readonly title: string } | null) =>
   shell === null ? null : shell.title.trim();
+
+const selectShell = <Shell,>(shell: Shell | null) => shell;
 
 const BUBBLE_CHIP_CLASS_NAME =
   "[&_[data-slot=context-chip]]:[--context-chip-message-ink:var(--context-chip-message)]";
@@ -416,7 +415,6 @@ export function UserMessageRow({ row }: { row: Extract<TimelineRow, { kind: "mes
   );
 }
 
-
 /** Automation prompts are long, repeated runbooks; a folded bubble keeps them out of the way. */
 function AutomationMessageRow({
   row,
@@ -638,6 +636,18 @@ function UserTimelineRow({
   const revealFoldRef = findRevealRef(() => setExpanded(true));
   const senderShellTitle = useQuietThreadShellSelector(folded ? senderRef : null, selectShellTitle);
   const senderTitle = senderShellTitle || row.message.linkedSender?.title.trim();
+  // A Commander's message to another Commander stays out of this transcript; its run still gets it.
+  const peerSenderShell = useQuietThreadShellSelector(
+    row.message.senderThreadId === undefined
+      ? null
+      : scopeThreadRef(ctx.activeThreadEnvironmentId, row.message.senderThreadId),
+    selectShell,
+  );
+  const recipientShell = useQuietThreadShellSelector(ctx.threadRef, selectShell);
+  const hiddenPeerMessage =
+    peerSenderShell !== null &&
+    recipientShell !== null &&
+    isCommanderPeerSend(peerSenderShell, recipientShell);
   const senderLabel =
     senderTitle || gt({ context: "sender of a message from another agent" })`Agent`;
   // Only an environment this client is connected to can open the sender's thread there.
@@ -694,10 +704,7 @@ function UserTimelineRow({
     unknownAttachments.length === 0 &&
     regularImages.length + userVideos.length > 0;
   // Media sent with words sits above the bubble as its own shape, like a chat app.
-  const mediaAboveText =
-    !folded &&
-    !mediaOnly &&
-    regularImages.length + userVideos.length > 0;
+  const mediaAboveText = !folded && !mediaOnly && regularImages.length + userVideos.length > 0;
   const standaloneMedia = mediaOnly || mediaAboveText;
   // A lone image keeps its own shape; a 4:3 crop hides most of a wide screenshot.
   const loneImage = standaloneMedia && userVideos.length === 0 && regularImages.length === 1;
@@ -741,11 +748,7 @@ function UserTimelineRow({
         : reference.label,
     ).trim() === "";
   // Files sent with words sit above the bubble as cards, as media does; the words keep their names.
-  const filesAboveText =
-    !folded &&
-    !fileCardsOnly &&
-    !audioOnly &&
-    otherUserFiles.length > 0;
+  const filesAboveText = !folded && !fileCardsOnly && !audioOnly && otherUserFiles.length > 0;
   const fileCopyMarkdown = (file: ChatFileAttachment) =>
     attachmentReferences.find((reference) => reference.attachmentId === file.id)?.source;
   const plainText = replaceComposerContextReferences(
@@ -1075,6 +1078,7 @@ function UserTimelineRow({
         {messageActions}
       </div>
     ) : null;
+  if (hiddenPeerMessage) return null;
   return (
     <div
       className="group @container flex flex-col items-end gap-1"

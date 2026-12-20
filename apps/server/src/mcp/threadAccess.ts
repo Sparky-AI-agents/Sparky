@@ -8,6 +8,7 @@ import {
   isProviderNativeSubagentThread,
   isRuntimeModeAbove,
   OrchestratorMcpFailure,
+  type OrchestratorMcpThreadSendInput,
   orchestratorMcpReadOnlySubagentSend,
   type ProjectId,
   type ProviderInstanceId,
@@ -22,10 +23,10 @@ import {
   threadLinkCandidates,
   threadLinkRefs,
 } from "@sparky/shared/threadLinks";
+import { isCommanderPeerSend } from "@sparky/shared/commanders";
 import { hasPendingBackgroundSubagent } from "@sparky/shared/orchestrationV2PendingBackgroundWork";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
-import * as Option from "effect/Option";
 
 import type { OrchestratorV2Error } from "../orchestration-v2/Orchestrator.ts";
 import * as ThreadManagement from "../orchestration-v2/ThreadManagementService.ts";
@@ -244,6 +245,23 @@ export const assertSendableThread = (
             parentThreadId: target.lineage.parentThreadId,
             callerIsParent: callerId === target.lineage.parentThreadId,
           }),
+        }),
+      )
+    : Effect.void;
+
+/** A Commander's message to another Commander may start or queue a run; steer and restart stay with its own parent or child. */
+export const assertPeerSendMode = (
+  sender: Parameters<typeof isCommanderPeerSend>[0] | undefined,
+  target: Parameters<typeof isCommanderPeerSend>[1],
+  mode: OrchestratorMcpThreadSendInput["mode"],
+) =>
+  sender !== undefined &&
+  (mode === "steer" || mode === "restart") &&
+  isCommanderPeerSend(sender, target)
+    ? Effect.fail(
+        new OrchestratorMcpFailure({
+          code: "thread_not_sendable",
+          message: `Commanders message each other with mode "auto" or "queue" only, and "${mode}" is refused for thread "${target.id}". "queue" waits for its turn to end; "auto" steers a running turn or starts an idle one.`,
         }),
       )
     : Effect.void;
