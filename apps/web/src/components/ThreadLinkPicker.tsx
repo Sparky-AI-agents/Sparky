@@ -2,6 +2,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { scopedProjectKey, scopeProjectRef } from "@sparky/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@sparky/client-runtime/state/shell";
 import { filterSearchableThreads } from "@sparky/client-runtime/state/thread-search";
+import { threadRowTitle } from "@sparky/client-runtime/state/thread-settled";
 import {
   threadPullRequestKeysEqual,
   visibleThreadPullRequests,
@@ -174,8 +175,8 @@ export function ThreadLinkPicker({
                 <PickerRowContent
                   icon={<MessageSquareIcon aria-hidden className="size-4 shrink-0" />}
                   title={
-                    <span className="truncate" dir={textDirection(thread.title)}>
-                      {thread.title || gt`Untitled thread`}
+                    <span className="truncate" dir={textDirection(threadRowTitle(thread))}>
+                      {threadRowTitle(thread) || gt`Untitled thread`}
                     </span>
                   }
                   description={
