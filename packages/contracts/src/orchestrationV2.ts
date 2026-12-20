@@ -53,7 +53,7 @@ import { ChatAttachment } from "./chatAttachment.ts";
 import { StoredThreadTags, ThreadTag } from "./threadTags.ts";
 import { ThreadTitleRegenerationOutcome } from "./threadTitle.ts";
 import { ThreadToolOverrides } from "./agentTools.ts";
-import { Commander, CommanderId } from "./commander.ts";
+import { Commander, CommanderId, CommanderNotes } from "./commander.ts";
 import {
   OrchestrationSearchThreadsInput,
   OrchestrationSearchThreadsResult,
@@ -653,6 +653,7 @@ export const OrchestrationV2AppThread = Schema.Struct({
   toolOverrides: Schema.optional(ThreadToolOverrides),
   /** The Commander this thread wears, copied at creation. Absent: a plain thread. */
   commander: Schema.optional(Commander),
+  commanderNotes: Schema.optional(CommanderNotes),
   lastVisitedAt: Schema.NullOr(Schema.DateTimeUtc).pipe(
     Schema.withDecodingDefault(Effect.succeed(null)),
   ),
@@ -2500,6 +2501,7 @@ export const OrchestrationV2DomainEvent = Schema.Union([
       "thread.active-reordered",
       "thread.tags-updated",
       "thread.tool-overrides-updated",
+      "thread.commander-notes-updated",
       "thread.visited",
       "thread.marked-unread",
       "thread.metadata-updated",
@@ -2780,6 +2782,7 @@ export const OrchestrationV2ThreadShell = Schema.Struct({
   toolOverrides: Schema.optional(ThreadToolOverrides),
   /** The Commander this thread wears, copied at creation. Absent: a plain thread. */
   commander: Schema.optional(Commander),
+  commanderNotes: Schema.optional(CommanderNotes),
   lastVisitedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
   opens: Schema.optional(LenientThreadOpens),
   titleRegeneration: Schema.optional(
@@ -2869,6 +2872,7 @@ export const OrchestrationV2ThreadShellPatch = Schema.Struct({
   group: OrchestrationV2ThreadShell.fields.group,
   toolOverrides: OrchestrationV2ThreadShell.fields.toolOverrides,
   commander: OrchestrationV2ThreadShell.fields.commander,
+  commanderNotes: OrchestrationV2ThreadShell.fields.commanderNotes,
   lastVisitedAt: OrchestrationV2ThreadShell.fields.lastVisitedAt,
   opens: OrchestrationV2ThreadShell.fields.opens,
   titleRegeneration: OrchestrationV2ThreadShell.fields.titleRegeneration,
@@ -3380,6 +3384,7 @@ export const OrchestrationV2DomainEventJson = Schema.Union([
       "thread.active-reordered",
       "thread.tags-updated",
       "thread.tool-overrides-updated",
+      "thread.commander-notes-updated",
       "thread.visited",
       "thread.marked-unread",
       "thread.pull-request-synced",
@@ -3670,6 +3675,13 @@ export const OrchestrationV2Command = Schema.Union([
     commandId: CommandId,
     threadId: ThreadId,
     toolOverrides: ThreadToolOverrides,
+  }),
+  Schema.Struct({
+    /** Replaces a Commander thread's notes whole. Only a thread that wears a Commander keeps notes. */
+    type: Schema.Literal("thread.commander-notes.set"),
+    commandId: CommandId,
+    threadId: ThreadId,
+    notes: CommanderNotes,
   }),
   Schema.Struct({
     type: Schema.Literal("thread.pin.reorder"),

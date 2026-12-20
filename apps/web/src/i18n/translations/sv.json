@@ -33194,5 +33194,11 @@
   "937d77947d23394d": "This environment session is no longer valid (invalid_credential). Refresh the page or quit and reopen Sparky.",
   "efa1ef790d5991b2": "This is Sparky. Your agent’s response is ready to read aloud.",
   "ffae2a22227826ca": "Run multi-step workflows from files in the workflows folder of this server's Sparky home. Open them from the command palette. While off, nothing in that folder runs; runs wait until it is on again.",
-  "2e6850e4f48c60bd": "Home Screen widgets aren't supported on this platform. The next version of the Sparky phone app can add this widget."
+  "2e6850e4f48c60bd": "Home Screen widgets aren't supported on this platform. The next version of the Sparky phone app can add this widget.",
+  "b5ae324991b3cf42": "Kunde inte ta bort anteckningen",
+  "338b0222d3ee6596": "Commander-anteckningar",
+  "69ae5379974983ea": "Commander läser dessa anteckningar vid varje tur i tråden. Ta bort en för att den ska glömma den.",
+  "e89879bab2d2dcf7": "Inga anteckningar ännu. Be Commander komma ihåg något.",
+  "ca5f9da157b9e762": "Ta bort anteckning",
+  "03bc13d8a97731d8": "Commander-anteckningar…"
 }

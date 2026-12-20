@@ -3,15 +3,15 @@ import * as DateTime from "effect/DateTime";
 export const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 
-/** Drops `raw` adapter inputs and renders dates as ISO strings so values compare and print stably. */
-const normalize = (value: unknown): unknown => {
+/** Renders dates as ISO strings so values compare and print stably. `raw` adapter inputs are dropped unless kept for matching. */
+const normalize = (value: unknown, keepRaw = false): unknown => {
   if (value instanceof RegExp) return value;
   if (DateTime.isDateTime(value)) return DateTime.formatIso(value);
-  if (Array.isArray(value)) return value.map(normalize);
+  if (Array.isArray(value)) return value.map((item) => normalize(item, keepRaw));
   if (isRecord(value)) {
     const out: Record<string, unknown> = {};
     for (const [key, field] of Object.entries(value)) {
-      if (key !== "raw") out[key] = normalize(field);
+      if (keepRaw || key !== "raw") out[key] = normalize(field, keepRaw);
     }
     return out;
   }
@@ -26,8 +26,8 @@ const show = (value: unknown): string =>
 /** Object fields match partially, arrays element-wise, regexes test strings, the rest by value. */
 export const partial = (expected: unknown, actual: unknown): boolean => {
   if (expected instanceof RegExp) return typeof actual === "string" && expected.test(actual);
-  const e = normalize(expected);
-  const a = normalize(actual);
+  const e = normalize(expected, true);
+  const a = normalize(actual, true);
   if (Array.isArray(e)) {
     return Array.isArray(a) && a.length === e.length && e.every((item, i) => partial(item, a[i]));
   }

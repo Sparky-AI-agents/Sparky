@@ -1,4 +1,29 @@
-import type { Commander, CommanderId, ThreadId } from "@sparky/contracts";
+import {
+  COMMANDER_NOTES_CONTEXT_MAX_LENGTH,
+  type Commander,
+  type CommanderId,
+  type CommanderNote,
+  type ThreadId,
+} from "@sparky/contracts";
+
+const NOTES_CONTEXT_HEADER =
+  "Notes you kept for this thread, each with its id in brackets. The user can edit or delete them. Follow them unless the user changes them.";
+
+/**
+ * The notes a Commander reads each turn: the newest that fit the character budget, oldest first.
+ * Undefined when there is nothing to send.
+ */
+export function commanderNotesContext(notes: ReadonlyArray<CommanderNote>): string | undefined {
+  let budget = COMMANDER_NOTES_CONTEXT_MAX_LENGTH - NOTES_CONTEXT_HEADER.length - 1;
+  const lines: Array<string> = [];
+  for (const note of [...notes].reverse()) {
+    const line = `- [${note.id}] ${note.text.replaceAll(/\s+/g, " ")}`;
+    if (line.length + 1 > budget) break;
+    budget -= line.length + 1;
+    lines.unshift(line);
+  }
+  return lines.length === 0 ? undefined : [NOTES_CONTEXT_HEADER, ...lines].join("\n");
+}
 
 /** The lead plans and delegates. It is read-only whatever a list says, so it never edits what its helpers build. */
 export const LEAD_COMMANDER_ID: CommanderId = "commander";

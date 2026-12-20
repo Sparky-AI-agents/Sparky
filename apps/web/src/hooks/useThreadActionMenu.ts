@@ -4,6 +4,7 @@ import {
   ungrouped,
   useSetThreadGroups,
 } from "../components/ThreadGroupDialog";
+import { openCommanderNotesDialog } from "../components/CommanderNotesDialog";
 import { thrownErrorMessage } from "@sparky/client-runtime/errors";
 import { scopeProjectRef } from "@sparky/client-runtime/environment";
 import { requestCustomSnooze } from "../components/customSnoozeDialogStore";
@@ -174,6 +175,7 @@ export function useThreadActionMenu(input: {
         hasCompletedRun: canMarkLatestRunUnread(thread.latestRun, thread.source),
         supports,
         snoozePresets,
+        isCommander: commander,
         canMoveWorkspace:
           thread.lineage.relationshipToParent !== "subagent" &&
           readCanMoveThreadWorkspace(threadRef.environmentId),
@@ -234,6 +236,9 @@ export function useThreadActionMenu(input: {
       switch (action) {
         case "group":
           openThreadGroupDialog({ kind: "add", threads: [thread] });
+          return;
+        case "commander-notes":
+          openCommanderNotesDialog(threadRef);
           return;
         case "ungroup":
           void setThreadGroups(ungrouped([thread]));

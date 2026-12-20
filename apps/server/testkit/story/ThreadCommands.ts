@@ -1,6 +1,7 @@
 import {
   type ChatAttachment,
   type CommandId,
+  type CommanderNote,
   type Commander,
   IsoDateTime,
   type MessageId,
@@ -182,6 +183,19 @@ export const Thread = {
         ...(options.commander === undefined ? {} : { commander: options.commander }),
         createdBy: "user",
         creationSource: "web",
+      }),
+  }),
+
+  commanderNotes: (threadId: ThreadId, notes: ReadonlyArray<CommanderNote>): CommandBuilder => ({
+    _tag: "CommandBuilder",
+    label: `commander notes (${notes.length})`,
+    threadId,
+    build: (ctx, tid) =>
+      Effect.succeed({
+        type: "thread.commander-notes.set",
+        commandId: ctx.nextCommandId("notes"),
+        threadId: tid,
+        notes,
       }),
   }),
 

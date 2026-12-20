@@ -26,6 +26,7 @@ export type ThreadActionMenuId =
   | "mark-unread"
   | "organize"
   | "move-workspace"
+  | "commander-notes"
   | "copy"
   | "copy-path"
   | "copy-branch"
@@ -132,6 +133,7 @@ export interface ThreadActionMenuState {
   };
   readonly snoozePresets: ReadonlyArray<SnoozePreset>;
   readonly canMoveWorkspace?: boolean;
+  readonly isCommander?: boolean;
   /** A No project thread with its own folder, on a server that can promote it. */
   readonly canTurnIntoProject?: boolean;
   /** Only for the open thread's menu: elsewhere these shortcuts would act on another thread. */
@@ -619,6 +621,15 @@ export function buildThreadActionMenuItems(
             label: resolve(msg("Turn into project")),
             icon: "folder-plus",
             disabled: state.isRunning,
+          },
+        ]
+      : []),
+    ...(state.isCommander
+      ? [
+          {
+            id: "commander-notes" as const,
+            label: resolve(msg("Commander notes…")),
+            icon: "message-square",
           },
         ]
       : []),

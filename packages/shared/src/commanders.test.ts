@@ -2,6 +2,7 @@ import {
   COMMANDER_PICTURES,
   type Commander,
   Commander as CommanderSchema,
+  COMMANDER_NOTES_CONTEXT_MAX_LENGTH,
   DEFAULT_SERVER_SETTINGS,
   ProjectId,
   ThreadId,
@@ -11,6 +12,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   BUILTIN_COMMANDERS,
+  commanderNotesContext,
   findCommander,
   isCommanderPeerSend,
   LEAD_COMMANDER_ID,
@@ -108,5 +110,23 @@ describe("isCommanderPeerSend", () => {
     expect(isCommanderPeerSend(delegate, lead)).toBe(false);
     expect(isCommanderPeerSend(lead, plain)).toBe(false);
     expect(isCommanderPeerSend(plain, lead)).toBe(false);
+  });
+});
+
+describe("commanderNotesContext", () => {
+  it("is absent without notes and keeps the newest notes that fit the budget, in order", () => {
+    expect(commanderNotesContext([])).toBeUndefined();
+
+    const long = "x".repeat(180);
+    const notes = Array.from({ length: 8 }, (_, index) => ({
+      id: `n${index}`,
+      text: `${index} ${long}`,
+    }));
+    const context = commanderNotesContext(notes);
+    expect(context).toBeDefined();
+    expect(context!.length).toBeLessThanOrEqual(COMMANDER_NOTES_CONTEXT_MAX_LENGTH);
+    expect(context).not.toContain("[n0]");
+    expect(context).toContain("[n7]");
+    expect(context!.indexOf("[n5]")).toBeLessThan(context!.indexOf("[n7]"));
   });
 });
