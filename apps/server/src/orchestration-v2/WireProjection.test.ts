@@ -242,7 +242,10 @@ describe("orchestration V2 wire projection", () => {
       },
     };
     expect(projectTurnItemForDetail(appItem)).toMatchObject({
-      output: { sparkyMcpApp, result: { content: [text, { type: "image", mimeType: "image/png" }] } },
+      output: {
+        sparkyMcpApp,
+        result: { content: [text, { type: "image", mimeType: "image/png" }] },
+      },
     });
     const largeOutput = projectTurnItemForDetail(appItem);
     expect(
