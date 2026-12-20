@@ -33236,5 +33236,13 @@
   "69ae5379974983ea": "Der Commander liest diese bei jedem Zug dieses Threads. Lösche eine Notiz, damit er sie vergisst.",
   "e89879bab2d2dcf7": "Noch keine Notizen. Bitte den Commander, sich etwas zu merken.",
   "ca5f9da157b9e762": "Notiz löschen",
-  "03bc13d8a97731d8": "Commander-Notizen…"
+  "03bc13d8a97731d8": "Commander-Notizen…",
+  "adf00fe3f467504d": "Geheimnisname",
+  "225df628e81805e5": "NAME, z. B. STAGING_DB_PASSWORD",
+  "5df3ff22d75d2d30": "Geheimer Wert",
+  "4ea79bb0cc1562ba": "Schlüssel oder Passwort einfügen",
+  "fc5d65d34f6852e1": "Wert ausblenden",
+  "03e4565c6f02a04e": "Wert anzeigen",
+  "9b9a651da994c998": "Schlüssel sichern",
+  "baa831cf3992c0ba": "Füge einen Schlüssel oder ein Passwort ein; der Agent erhält einen Dateipfad, nicht den Wert."
 }

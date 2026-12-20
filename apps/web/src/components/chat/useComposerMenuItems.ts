@@ -8,7 +8,6 @@ import {
   matchComposerProjectItems,
   matchComposerThreadItems,
 } from "@sparky/client-runtime/composerThreadItems";
-import { useAtomValue } from "@effect/atom-react";
 import { useState } from "react";
 import type {
   EnvironmentId,
@@ -90,6 +89,7 @@ export function useComposerMenuItems({
   showSkillsInSlashMenu,
   workspaceSkillsScanning,
   questionAttachmentTarget,
+  secretEntryAvailable,
   modelMentions,
 }: {
   readonly composerTrigger: ComposerTrigger | null;
@@ -111,6 +111,8 @@ export function useComposerMenuItems({
   readonly showSkillsInSlashMenu: boolean;
   readonly workspaceSkillsScanning: boolean;
   readonly questionAttachmentTarget: DraftId | null;
+  /** Whether the server can keep a pasted or typed secret out of chat. */
+  readonly secretEntryAvailable: boolean;
   readonly modelMentions: {
     readonly instanceEntries: ReadonlyArray<ProviderInstanceEntry>;
     readonly modelOptionsByInstance: ReadonlyMap<ProviderInstanceId, ReadonlyArray<ModelEsque>>;
@@ -222,7 +224,21 @@ export function useComposerMenuItems({
   const items = ((): ComposerCommandItem[] => {
     if (!composerTrigger) return [];
     if (composerTrigger.kind === "path") {
+      const secretQuery = composerTrigger.query.trim().toLowerCase();
+      const secretEntryMatches =
+        secretQuery === "" ||
+        ["secret", "password", "key"].some((word) => word.includes(secretQuery));
       return [
+        ...(secretEntryAvailable && secretEntryMatches
+          ? [
+              {
+                id: "secret:entry",
+                type: "secret" as const,
+                label: gt`Secret`,
+                description: gt`Paste any key or password; the agent gets a file path, not the value.`,
+              },
+            ]
+          : []),
         ...matchComposerThreadItems(
           {
             shells: environmentThreadShells,

@@ -33200,5 +33200,13 @@
   "69ae5379974983ea": "Commander läser dessa anteckningar vid varje tur i tråden. Ta bort en för att den ska glömma den.",
   "e89879bab2d2dcf7": "Inga anteckningar ännu. Be Commander komma ihåg något.",
   "ca5f9da157b9e762": "Ta bort anteckning",
-  "03bc13d8a97731d8": "Commander-anteckningar…"
+  "03bc13d8a97731d8": "Commander-anteckningar…",
+  "adf00fe3f467504d": "Hemlighetsnamn",
+  "225df628e81805e5": "NAMN, t.ex. STAGING_DB_PASSWORD",
+  "5df3ff22d75d2d30": "Hemlighetsvärde",
+  "4ea79bb0cc1562ba": "Klistra in nyckeln eller lösenordet",
+  "fc5d65d34f6852e1": "Dölj värde",
+  "03e4565c6f02a04e": "Visa värde",
+  "9b9a651da994c998": "Säkra nyckel",
+  "baa831cf3992c0ba": "Klistra in valfri nyckel eller lösenord; agenten får en sökväg till en fil, inte värdet."
 }

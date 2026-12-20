@@ -10,6 +10,9 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   detectPastedSecret,
   detectPastedSecrets,
+  pastedSecretReference,
+  pastedSecretReferenceFiles,
+  removedPastedSecretFiles,
   secretRequestAnswerInput,
   secretRequestDisplay,
   secretRequestFailureMessage,
@@ -307,5 +310,24 @@ describe("detectPastedSecret", () => {
     ]) {
       expect(detectPastedSecret(text), text).toBeNull();
     }
+  });
+});
+
+describe("saved pasted secrets", () => {
+  const fileA = "/home/me/.sparky/secrets/files/0123456789abcdef0123456789abcdef";
+  const fileB = "/home/me/.sparky/secrets/files/fedcba9876543210fedcba9876543210";
+
+  it("gives the agent the file path under the chip's name, which is all the message carries", () => {
+    const text = `check ${pastedSecretReference("STAGING_DB_PASSWORD", fileA)} please`;
+    expect(pastedSecretReferenceFiles(text).map(({ name, file }) => ({ name, file }))).toEqual([
+      { name: "STAGING_DB_PASSWORD", file: fileA },
+    ]);
+  });
+
+  it("reports a file only when its chip leaves the draft", () => {
+    const before = `${pastedSecretReference("A_KEY", fileA)} ${pastedSecretReference("B_KEY", fileB)}`;
+    const after = `${pastedSecretReference("B_KEY", fileB)} `;
+    expect(removedPastedSecretFiles(before, after).map((ref) => ref.file)).toEqual([fileA]);
+    expect(removedPastedSecretFiles(before, before)).toEqual([]);
   });
 });

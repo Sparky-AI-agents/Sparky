@@ -33273,5 +33273,13 @@
   "69ae5379974983ea": "El Commander lee estas notas en cada turno de este hilo. Elimina una para que la olvide.",
   "e89879bab2d2dcf7": "Aún no hay notas. Pide al Commander que recuerde algo.",
   "ca5f9da157b9e762": "Eliminar nota",
-  "03bc13d8a97731d8": "Notas del Commander…"
+  "03bc13d8a97731d8": "Notas del Commander…",
+  "adf00fe3f467504d": "Nombre del secreto",
+  "225df628e81805e5": "NOMBRE, p. ej. STAGING_DB_PASSWORD",
+  "5df3ff22d75d2d30": "Valor secreto",
+  "4ea79bb0cc1562ba": "Pega la clave o contraseña",
+  "fc5d65d34f6852e1": "Ocultar valor",
+  "03e4565c6f02a04e": "Mostrar valor",
+  "9b9a651da994c998": "Proteger clave",
+  "baa831cf3992c0ba": "Pega cualquier clave o contraseña; el agente recibe una ruta de archivo, no el valor."
 }

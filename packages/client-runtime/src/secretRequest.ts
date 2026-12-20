@@ -516,3 +516,9 @@ export function pastedSecretReferenceFiles(text: string) {
     end: match.index + match[0].length,
   }));
 }
+
+/** The saved secrets a draft lost between two texts; their files go once the chip is gone. */
+export function removedPastedSecretFiles(before: string, after: string) {
+  const kept = new Set(pastedSecretReferenceFiles(after).map((ref) => ref.file));
+  return pastedSecretReferenceFiles(before).filter((ref) => !kept.has(ref.file));
+}

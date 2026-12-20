@@ -54,7 +54,6 @@ import {
   subscribe,
   type EnvironmentRpcInput,
 } from "../rpc/client.ts";
-import { select } from "gt-i18n";
 import { bumpMcpGatewayRevision, mcpGatewayRevision } from "./mcpGatewayRevision.ts";
 
 import * as EnvironmentServers from "./environmentServers.ts";
@@ -1380,6 +1379,10 @@ export function createServerEnvironmentAtoms<R, E>(
     storePastedSecret: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:secrets:store-pasted",
       tag: WS_METHODS.secretsStorePasted,
+    }),
+    discardPastedSecret: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:secrets:discard-pasted",
+      tag: WS_METHODS.secretsDiscardPasted,
     }),
     answerFeedbackRequest: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:agent-feedback:answer-request",
