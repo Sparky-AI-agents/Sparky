@@ -21,6 +21,7 @@ import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
 import * as Stream from "effect/Stream";
 
+import { BUILTIN_COMMANDERS } from "@sparky/shared/commanders";
 import * as McpToolkitSupport from "../../../../testkit/McpToolkitSupport.ts";
 import { OrchestratorRuntimeModeAboveCeilingError } from "../../../orchestration-v2/Orchestrator.ts";
 import * as ProjectStore from "../../../orchestration-v2/ProjectStore.ts";
@@ -459,6 +460,63 @@ it.effect("a launch steps an inherited mode down to the provider's, and refuses 
   ),
 );
 
+it.effect.each(["claudeAgent", "codex"] as const)(
+  "a Commander's helper on %s starts a top-level thread that wears it",
+  (providerInstance) =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        const launched: Array<ThreadLaunch.ThreadLaunchInput> = [];
+        const commanderThreadId = ThreadId.make("thread:commander");
+        const instanceId = ProviderInstanceId.make(providerInstance);
+        const commander = BUILTIN_COMMANDERS.find((candidate) => candidate.id === "commander");
+        if (commander === undefined) throw new Error("The Commander is a built-in");
+        const { projectId, call } = yield* clientLaunchHarness({
+          runtimeModeCeiling: "full-access",
+          launched,
+          callerThread: {
+            ...liveThreadShell(commanderThreadId, {
+              runtimeMode: "full-access",
+              interactionMode: "default",
+              activeRunId: RunId.make("run:commander"),
+            }),
+            projectId: ProjectId.make("project:client-target"),
+            providerInstanceId: instanceId,
+            modelSelection: { instanceId, model: "helper-model" },
+            commander,
+          },
+        });
+        const result = yield* call("sparky_thread_launch", {
+          projectId,
+          title: "Fix the parser",
+          message: "Fix the parser and report back.",
+          commander: "programmer",
+          notifyOnCompletion: true,
+        });
+
+        expect(result.at(-1)?.result).not.toMatchObject({ code: "invalid_request" });
+        expect(launched).toHaveLength(1);
+        expect(launched[0]?.commander?.id).toBe("programmer");
+        expect(launched[0]?.delegatedFrom).toBeUndefined();
+        expect(launched[0]?.initialMessage?.senderThreadId).toBe(commanderThreadId);
+      }),
+    ),
+);
+
+it.effect("a plain thread's launch names no Commander unless it asks for one", () =>
+  Effect.scoped(
+    Effect.gen(function* () {
+      const launched: Array<ThreadLaunch.ThreadLaunchInput> = [];
+      const { projectId, modelSelection, call } = yield* clientLaunchHarness({
+        runtimeModeCeiling: "full-access",
+        launched,
+      });
+      yield* call("sparky_thread_launch", { projectId, title: "Plain", modelSelection });
+
+      expect(launched[0]?.commander).toBeUndefined();
+    }),
+  ),
+);
+
 it.effect("a worker launched by a thread starts with that thread's tool overrides", () =>
   Effect.scoped(
     Effect.gen(function* () {
@@ -688,7 +746,7 @@ it.effect("a launch binds only an existing checkout that is one of the project's
     yield* fileSystem.makeDirectory(outside);
 
     const launched: Array<ThreadLaunch.ThreadLaunchInput> = [];
-    const { projectId, modelSelection, built, call } = yield* clientLaunchHarness({
+    const { projectId, built, call } = yield* clientLaunchHarness({
       runtimeModeCeiling: "auto",
       launched,
       workspaceRoot: repo,
@@ -730,7 +788,6 @@ it.effect("a launch binds only an existing checkout that is one of the project's
       { type: "existing_worktree", worktreePath: repo },
       { type: "existing_worktree", worktreePath: worktree },
     ]);
-
 
     yield* fileSystem.remove(worktree, { recursive: true });
     yield* fileSystem.makeDirectory(worktree);
@@ -881,7 +938,9 @@ it.effect("a defaulted worktree launch stays shared only when Git says HEAD has 
           `[include]\n\tpath = ${repo}/not a git repository\n`,
         );
       }
-      const result = (yield* call("sparky_thread_launch", { title: "Fix", projectId })).at(-1)?.result;
+      const result = (yield* call("sparky_thread_launch", { title: "Fix", projectId })).at(
+        -1,
+      )?.result;
 
       if (expected === "refused") {
         expect(result, checkout).toMatchObject({ code: "orchestration_error" });

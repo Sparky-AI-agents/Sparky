@@ -3085,6 +3085,57 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
     }),
   );
 
+  it.effect("a Commander refuses delegate_task and is pointed at sparky_thread_launch", () =>
+    Effect.gen(function* () {
+      const dispatched = yield* Ref.make<ReadonlyArray<OrchestrationV2ServerCommand>>([]);
+      const commander = BUILTIN_COMMANDERS.find((candidate) => candidate.id === "qa-tester");
+      if (commander === undefined) throw new Error("qa-tester is a built-in Commander");
+      const plainParent = parentProjection([]);
+      const commanderParent = {
+        ...plainParent,
+        thread: { ...plainParent.thread, commander },
+      };
+
+      yield* Effect.gen(function* () {
+        const service = yield* OrchestratorMcpService.OrchestratorMcpService;
+        const refused = yield* service
+          .delegateTask(scope, {
+            task: "Test the change.",
+            commander: "programmer",
+            clientRequestId: "delegate-from-commander-1",
+          })
+          .pipe(Effect.flip);
+        assert.equal(refused.code, "invalid_request");
+        assert.include(refused.message, "sparky_thread_launch");
+        assert.equal((yield* Ref.get(dispatched)).length, 0);
+      }).pipe(
+        Effect.provide(
+          layerOrchestratorMcp({
+            providers: [
+              providerSnapshot({
+                instanceId: codexInstanceId,
+                driver: ProviderDriverKind.make("codex"),
+                model: "gpt-5.4",
+              }),
+            ],
+            adapterInstanceIds: [codexInstanceId],
+            wrapThreads: (real) =>
+              ThreadManagementService.ThreadManagementService.of({
+                ...real,
+                hasReceipt: () => Effect.succeed(false),
+                getThreadRecords: (threadId) =>
+                  Effect.succeed(threadId === parentThreadId ? commanderParent : childProjection),
+                dispatch: (command) =>
+                  Ref.update(dispatched, (commands) => [...commands, command]).pipe(
+                    Effect.as({ sequence: 1, storedEvents: [] }),
+                  ),
+              }),
+          }),
+        ),
+      );
+    }),
+  );
+
   it.effect.each(["async", "wait"] as const)(
     "prepares a delegated child whose %s caller goes away after its run commits",
     (mode) =>

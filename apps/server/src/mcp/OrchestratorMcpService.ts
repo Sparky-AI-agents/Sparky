@@ -3242,6 +3242,13 @@ const make = Effect.gen(function* () {
     delegateTask: Effect.fn("OrchestratorMcpService.delegateTask")(function* (callerScope, input) {
       const title = firstLineTitle(input.title);
       const { scope, parent } = yield* loadThreadCaller(callerScope, "delegate_task");
+      // A Commander starts its helpers as threads on every provider, never as subagents.
+      if (parent.thread.commander !== undefined) {
+        return yield* failure(
+          "invalid_request",
+          "A Commander starts its helpers as threads. Use sparky_thread_launch with its commander argument and notifyOnCompletion, not delegate_task.",
+        );
+      }
       if (
         input.target?.projectId !== undefined &&
         input.target.projectId !== parent.thread.projectId
