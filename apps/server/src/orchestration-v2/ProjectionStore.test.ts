@@ -11434,6 +11434,105 @@ it.layer(layerTest)("ProjectionStoreV2", (it) => {
     }),
   );
 
+  it.effect("previews a message in a commander's shell row and nowhere else", () =>
+    Effect.gen(function* () {
+      const store = yield* ProjectionStore.ProjectionStoreV2;
+      const now = yield* DateTime.now;
+      const later = DateTime.add(now, { seconds: 1 });
+      const lead = {
+        id: "lead",
+        name: "Lead",
+        role: "Plans the work",
+        picture: "planner",
+        instructions: "Plan and delegate.",
+        readOnly: true,
+      } as const;
+      const createThread = Effect.fn("test.createCommanderPreviewThread")(function* (
+        suffix: string,
+        commander?: typeof lead,
+      ) {
+        const threadId = ThreadId.make(`thread:commander-preview:${suffix}`);
+        yield* store.apply({
+          id: EventId.make(`event:commander-preview:${suffix}:created`),
+          type: "thread.created",
+          threadId,
+          occurredAt: now,
+          payload: {
+            createdBy: "user",
+            creationSource: "web",
+            id: threadId,
+            projectId: ProjectId.make(`project:commander-preview:${suffix}`),
+            title: "Stored title",
+            providerInstanceId,
+            modelSelection,
+            runtimeMode: "full-access",
+            interactionMode: "default",
+            branch: null,
+            worktreePath: null,
+            activeProviderThreadId: null,
+            lineage: { parentThreadId: null, relationshipToParent: null, rootThreadId: threadId },
+            forkedFrom: null,
+            ...(commander === undefined ? {} : { commander }),
+            createdAt: now,
+            updatedAt: now,
+            archivedAt: null,
+            settledOverride: null,
+            settledAt: null,
+            lastVisitedAt: null,
+            deletedAt: null,
+          },
+        });
+        return threadId;
+      });
+      const say = Effect.fn("test.commanderPreviewMessage")(function* (
+        threadId: ThreadId,
+        id: string,
+        at: DateTime.Utc,
+        text: string,
+      ) {
+        const assistant = id.endsWith("reply");
+        yield* store.apply({
+          id: EventId.make(`event:commander-preview:${id}`),
+          type: "message.updated",
+          threadId,
+          occurredAt: at,
+          payload: {
+            ...(assistant
+              ? { createdBy: "agent", creationSource: "server" }
+              : { createdBy: "user", creationSource: "web" }),
+            id: MessageId.make(id),
+            threadId,
+            runId: null,
+            nodeId: null,
+            role: assistant ? "assistant" : "user",
+            text,
+            attachments: [],
+            streaming: false,
+            createdAt: at,
+            updatedAt: at,
+          },
+        } as OrchestrationV2DomainEvent);
+      });
+
+      const commanderId = yield* createThread("lead", lead);
+      const plainId = yield* createThread("plain");
+      for (const threadId of [commanderId, plainId]) {
+        yield* say(threadId, `${threadId}:user`, now, "Please review the release");
+        yield* say(threadId, `${threadId}:reply`, later, "r".repeat(500));
+      }
+
+      const snapshot = yield* store.getShellSnapshot();
+      const rowFor = (threadId: ThreadId) => snapshot.threads.find((row) => row.id === threadId);
+      assert.equal(rowFor(commanderId)?.latestVisibleMessage?.text, "r".repeat(200));
+      assert.equal(rowFor(commanderId)?.latestVisibleMessage?.role, "assistant");
+      assert.equal(rowFor(plainId)?.latestVisibleMessage, null);
+      assert.equal(
+        (yield* store.getThreadShell(commanderId))?.latestVisibleMessage?.text,
+        "r".repeat(200),
+      );
+    }),
+  );
+
   it.effect("keeps fork visible items stable after a source run is rolled back", () =>
     Effect.gen(function* () {
       const projectionStore = yield* ProjectionStore.ProjectionStoreV2;

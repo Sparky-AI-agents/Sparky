@@ -19,6 +19,7 @@ import {
   canSnooze,
   hasQueuedTurnStart,
   QUEUED_TURN_START_GRACE_MS,
+  threadRowTitle,
 } from "@sparky/client-runtime/state/thread-settled";
 import {
   resolveSettledThreadTimestamp,
@@ -1370,8 +1371,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
 
   // A Commander row names its Commander where a project would show.
   const rowProjectName = thread.commander?.name ?? props.projectDisplayName;
+  const rowTitle = threadRowTitle(thread);
   const accessibility = resolveSidebarRowAccessibility({
-    title: thread.title,
+    title: rowTitle,
     statusLabel: pendingSync ? gt`Pending` : (topStatus?.label ?? null),
     projectDisplayName: rowProjectName,
     isActive: props.isActive,
@@ -1437,11 +1439,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                       : "text-secondary-label/70",
               ),
       )}
-      dir={textDirection(thread.title)}
+      dir={textDirection(rowTitle)}
     >
-      {thread.title}
+      {rowTitle}
       {isRegeneratingTitle ? (
-        <ActivityShimmerOverlay className="truncate">{thread.title}</ActivityShimmerOverlay>
+        <ActivityShimmerOverlay className="truncate">{rowTitle}</ActivityShimmerOverlay>
       ) : null}
     </span>
   );
