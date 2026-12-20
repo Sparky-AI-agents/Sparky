@@ -11,12 +11,7 @@ import {
   type ConnectionCatalogEntry,
   type ConnectionRoute,
 } from "./catalog.ts";
-import {
-  BearerConnectionTarget,
-  type ConnectionTarget,
-  type PreparedConnection,
-  PrimaryConnectionTarget,
-} from "./model.ts";
+import { BearerConnectionTarget, type ConnectionTarget, PrimaryConnectionTarget } from "./model.ts";
 import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
 
@@ -126,24 +121,6 @@ export function routeKeepsItsHost(route: ConnectionRoute): boolean {
   if (routeHttpBaseUrl(route)?.startsWith("https:") === true) return true;
   return connectionRouteKind(route) === "loopback";
 }
-
-/**
- * Whether uploads reach the server with no forward between. Only then may a
- * file pass the usual size cap, and the server checks the same from its side.
- */
-export function isDirectUploadConnection(
-  connection: Pick<PreparedConnection, "target" | "httpBaseUrl"> | null,
-): boolean {
-  const tag = connection?.target._tag;
-  if (tag !== "PrimaryConnectionTarget" && tag !== "BearerConnectionTarget") return false;
-  try {
-    const kind = directAddressKind(new URL(connection!.httpBaseUrl).hostname);
-    return kind === "loopback" || kind === "vpn";
-  } catch {
-    return false;
-  }
-}
-
 /** A loopback or LAN host answers within a few seconds or is not there. */
 export function isNearbyAddress(httpBaseUrl: string): boolean {
   try {
@@ -217,11 +194,6 @@ export function connectionRouteLabelText(route: ConnectionRoute, resolve: M = mS
       return routeHostname(route) ?? resolve(msg("Remote link"));
   }
 }
-
-export function connectionRouteAddress(route: ConnectionRoute): string | null {
-  return routeHttpBaseUrl(route);
-}
-
 /** Learned routes alone must not make an environment manually retryable. */
 export const hasSavedBearerRoute = (entry: ConnectionCatalogEntry) =>
   connectionRoutes(entry).some((r) => !isLearned(r) && r.target._tag === "BearerConnectionTarget");
@@ -272,10 +244,7 @@ export function mergeLearnedRoutes(input: {
   let next: ReadonlyArray<ConnectionRoute> = kept;
   for (const url of reported.values()) {
     if (known.has(url.origin)) continue;
-    if (
-      url.protocol === "http:" &&
-      !tokenAllowsPlainHttp(saved, sharedCredential)
-    ) {
+    if (url.protocol === "http:" && !tokenAllowsPlainHttp(saved, sharedCredential)) {
       continue;
     }
     const httpBaseUrl = `${url.origin}/`;
@@ -374,7 +343,7 @@ export function credentialConnectionId(connectionId: string): string {
     : connectionId;
 }
 
-export function isLearned(route: ConnectionRoute): boolean {
+function isLearned(route: ConnectionRoute): boolean {
   const profile = Option.getOrNull(route.profile);
   return profile?._tag === "BearerConnectionProfile" && profile.learned === true;
 }
@@ -394,34 +363,4 @@ export function routesAfterRemoving(
     if (!isLearned(route)) return true;
     return credentialConnectionId(connectionRouteId(route.target)) !== removedId;
   });
-}
-
-/**
- * A route is offered for removal only when removing it leaves a route behind.
- * A learned route would be learned again, and the last route a learned route
- * borrows from would take the whole environment with it.
- */
-export function canRemoveRoute(
-  routes: ReadonlyArray<ConnectionRoute>,
-  route: ConnectionRoute,
-): boolean {
-  return (
-    !isLearned(route) && routesAfterRemoving(routes, connectionRouteId(route.target)).length > 0
-  );
-}
-
-/**
- * A dragged route order shows until the saved routes catch up with it. It is
- * stale, and returns null, once the saved order matches it or the saved routes
- * are no longer the same set: kept any longer, it would hide a route added
- * later whenever the count happened to match again.
- */
-export function pendingRouteOrder(
-  pending: ReadonlyArray<string> | null,
-  savedIds: ReadonlyArray<string>,
-): ReadonlyArray<string> | null {
-  if (pending === null || pending.length !== savedIds.length) return null;
-  const saved = new Set(savedIds);
-  if (!pending.every((id) => saved.has(id))) return null;
-  return pending.some((id, index) => id !== savedIds[index]) ? pending : null;
 }

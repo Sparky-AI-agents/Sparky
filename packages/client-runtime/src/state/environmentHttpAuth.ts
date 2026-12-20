@@ -1,5 +1,3 @@
-import { msg } from "gt-i18n";
-import { translatableMessage } from "../errors/translatable.ts";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import {
@@ -17,7 +15,6 @@ import {
   executeEnvironmentHttpRequest,
   makeEnvironmentHttpApiGroupClient,
   makeEnvironmentHttpApiUrlBuilder,
-  RemoteEnvironmentAuthFetchError,
   RemoteEnvironmentAuthTimeoutError,
   type RemoteEnvironmentRequestError,
 } from "../rpc/http.ts";
@@ -59,27 +56,6 @@ const buildEnvironmentAuthHeaders = (
   authorization: PreparedHttpAuthorization | null,
 ): EnvironmentHttpAuthHeaders =>
   authorization === null ? {} : { authorization: `Bearer ${authorization.token}` };
-
-/** Sends the request with this client's own credentials on the supervised environment. */
-export const executeConnectedEnvironmentHttpRequest = Effect.fn(
-  "clientRuntime.state.executeConnectedEnvironmentHttpRequest",
-)(function* <Group extends Parameters<typeof makeEnvironmentHttpApiGroupClient>[1], A, E, R>(
-  input: Omit<Parameters<typeof executeEnvironmentRequest<Group, A, E, R>>[0], "prepared">,
-) {
-  const supervisor = yield* EnvironmentSupervisor.EnvironmentSupervisor;
-  const prepared = yield* SubscriptionRef.get(supervisor.prepared);
-  if (Option.isNone(prepared)) {
-    return yield* new RemoteEnvironmentAuthFetchError({
-      ...translatableMessage(msg("The environment is not connected.")),
-      cause: supervisor.target._tag,
-    });
-  }
-  return yield* executeAuthenticatedEnvironmentHttpRequest({
-    ...input,
-    prepared: prepared.value,
-  });
-});
-
 const ENVIRONMENT_REQUEST_SPAN = "clientRuntime.state.executeAuthenticatedEnvironmentHttpRequest";
 
 export const executeAuthenticatedEnvironmentHttpRequest = <
@@ -176,7 +152,11 @@ const executeEnvironmentRequest = Effect.fnUntraced(function* <
     const result = yield* executeEnvironmentHttpRequest(
       requestUrl,
       input.timeoutMs,
-      withEnvironmentRequestInit(authorization, input.requestInit, input.request({ client, headers })),
+      withEnvironmentRequestInit(
+        authorization,
+        input.requestInit,
+        input.request({ client, headers }),
+      ),
     ).pipe(Effect.result);
     if (Result.isFailure(result)) {
       if (isHttpOriginTransportFailure(result.failure)) {

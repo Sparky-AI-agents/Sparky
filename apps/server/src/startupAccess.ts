@@ -1,25 +1,4 @@
 import { formatHostForUrl, isWildcardHost } from "@sparky/shared/hostClassification";
-import * as NetAddress from "effect/net/NetAddress";
-
-export const isLoopbackHost = (host: string | undefined): boolean => {
-  if (!host || host.length === 0) {
-    return true;
-  }
-
-  return (
-    host === "localhost" ||
-    host === "127.0.0.1" ||
-    host === "::1" ||
-    host === "[::1]" ||
-    host.startsWith("127.")
-  );
-};
-
-export const loopbackUrlHostForAddress = (address: NetAddress.InetAddress): string =>
-  NetAddress.isUnspecified(address.address)
-    ? "127.0.0.1"
-    : NetAddress.formatUrlHostString(NetAddress.formatIp(address.address));
-
 const normalizeHost = (host: string): string =>
   host.startsWith("[") && host.endsWith("]") ? host.slice(1, -1) : host;
 

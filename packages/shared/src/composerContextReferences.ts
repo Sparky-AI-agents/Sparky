@@ -620,37 +620,3 @@ export function remapComposerContextAttachments(
     ),
   };
 }
-
-/** Imports with fresh identities so a pasted record cannot overwrite an existing snapshot. */
-export function reidentifyComposerContext(
-  text: string,
-  records: readonly ComposerContextRecord[],
-  createId: () => string,
-) {
-  const ids = new Map(
-    records.map((record) => [record.contextId, ComposerContextId.make(createId())]),
-  );
-  return {
-    text: replaceComposerContextReferences(text, (ref) =>
-      formatComposerContextReference({
-        ...ref,
-        contextId: ids.get(ref.contextId) ?? ref.contextId,
-      }),
-    ),
-    context: {
-      version: 1 as const,
-      records: records.map((record) => ({
-        ...record,
-        contextId: ids.get(record.contextId)!,
-        ...(record.kind === "preview-annotation" &&
-        "screenshotContextId" in record &&
-        record.screenshotContextId
-          ? {
-              screenshotContextId:
-                ids.get(record.screenshotContextId) ?? record.screenshotContextId,
-            }
-          : {}),
-      })),
-    },
-  };
-}

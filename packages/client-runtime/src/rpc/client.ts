@@ -273,7 +273,7 @@ export function runStreamGuarded<TTag extends EnvironmentStreamCommandRpcTag>(
   );
 }
 
-export function runStreamInSession<TTag extends EnvironmentStreamCommandRpcTag>(
+function runStreamInSession<TTag extends EnvironmentStreamCommandRpcTag>(
   session: RpcSession,
   tag: TTag,
   input: EnvironmentRpcInput<TTag>,

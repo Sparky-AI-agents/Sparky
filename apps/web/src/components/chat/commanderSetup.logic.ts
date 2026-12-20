@@ -132,7 +132,7 @@ export function readyCommanderSetup(state: CommanderSetupState): CommanderSetupS
 }
 
 /** The first problem with a typed name, or null when it can become a Commander. */
-export function commanderNameError(
+function commanderNameError(
   name: string,
   takenIds: ReadonlySet<string>,
 ): CommanderSetupError | null {

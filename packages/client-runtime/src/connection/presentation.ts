@@ -1,14 +1,11 @@
 import type { ServerConfig } from "@sparky/contracts";
-import { isLocalLoopbackHost } from "@sparky/shared/hostClassification";
 import * as Option from "effect/Option";
 import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
 
 import { type MarkedText, resolveMarkedText } from "../errors/translatable.ts";
 import type { ConnectionCatalogEntry } from "./catalog.ts";
-import type { ConnectionTarget, SupervisorConnectionState } from "./model.ts";
-import { connectionRouteId, connectionRoutes, routeHttpBaseUrl } from "./routes.ts";
-
+import type { SupervisorConnectionState } from "./model.ts";
 export type EnvironmentConnectionPhase =
   | "available"
   | "offline"
@@ -126,53 +123,6 @@ export function connectionStatusTitle(
   }
   return connectionStatusText({ ...connection, error: null }, resolve);
 }
-
-export function environmentMcpUrl(input: {
-  readonly entry: ConnectionCatalogEntry;
-  readonly connectedTarget?: ConnectionTarget | null | undefined;
-}): string | null {
-  const connectedRouteId = input.connectedTarget ? connectionRouteId(input.connectedTarget) : null;
-  const routes = connectionRoutes(input.entry);
-  const connectedRoute = routes.find(
-    (route) => connectionRouteId(route.target) === connectedRouteId,
-  );
-  for (const route of connectedRoute ? [connectedRoute, ...routes] : routes) {
-    const httpBaseUrl = routeHttpBaseUrl(route);
-    const mcpUrl = httpBaseUrl === null ? null : mcpUrlFromBase(httpBaseUrl);
-    if (mcpUrl !== null) return mcpUrl;
-  }
-  return null;
-}
-
-/**
- * The MCP address for the environment this app runs. Agents only sign in over https or
- * loopback, so a plain-http LAN address is not offered.
- */
-export function localEnvironmentMcpUrl(input: {
-  readonly entry: ConnectionCatalogEntry;
-}): string | null {
-  const mcpUrl = environmentMcpUrl({ entry: input.entry });
-  return mcpUrl !== null && isAgentSignInMcpUrl(mcpUrl) ? mcpUrl : null;
-}
-
-function isAgentSignInMcpUrl(mcpUrl: string): boolean {
-  const url = new URL(mcpUrl);
-  return url.protocol === "https:" || isLocalLoopbackHost(url.hostname);
-}
-
-function mcpUrlFromBase(httpBaseUrl: string): string | null {
-  let url: URL;
-  try {
-    url = new URL(httpBaseUrl);
-  } catch {
-    return null;
-  }
-  url.pathname = "/mcp";
-  url.search = "";
-  url.hash = "";
-  return url.toString();
-}
-
 export function connectionCatalogDisplayUrl(entry: ConnectionCatalogEntry): string | null {
   switch (entry.target._tag) {
     case "PrimaryConnectionTarget":
