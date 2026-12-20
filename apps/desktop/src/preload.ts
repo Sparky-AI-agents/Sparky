@@ -295,6 +295,10 @@ contextBridge.exposeInMainWorld("desktopBridge", {
     uninstall: () => ipcRenderer.invoke(IpcChannels.CLI_COMMAND_UNINSTALL_CHANNEL),
     addToPath: () => ipcRenderer.invoke(IpcChannels.CLI_COMMAND_ADD_TO_PATH_CHANNEL),
   },
+  launchAtLogin: {
+    getState: () => ipcRenderer.invoke(IpcChannels.LAUNCH_AT_LOGIN_GET_STATE_CHANNEL),
+    set: (input) => ipcRenderer.invoke(IpcChannels.LAUNCH_AT_LOGIN_SET_CHANNEL, input),
+  },
   onUpdateState: (listener) => {
     const wrappedListener = (_event: Electron.IpcRendererEvent, state: unknown) => {
       if (typeof state !== "object" || state === null) return;

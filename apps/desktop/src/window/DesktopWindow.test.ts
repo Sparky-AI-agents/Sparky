@@ -38,6 +38,7 @@ import * as DesktopPrimaryPaste from "../app/DesktopPrimaryPaste.ts";
 import * as DesktopState from "../app/DesktopState.ts";
 import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
 import * as DesktopClientSettings from "../settings/DesktopClientSettings.ts";
+import * as DesktopLaunchAtLogin from "../app/DesktopLaunchAtLogin.ts";
 import * as ElectronApp from "../electron/ElectronApp.ts";
 import * as DesktopRendererHistory from "../telemetry/DesktopRendererHistory.ts";
 import * as ElectronMenu from "../electron/ElectronMenu.ts";
@@ -178,6 +179,13 @@ const layerDesktopClientSettings = Layer.mock(DesktopClientSettings.DesktopClien
   get: Effect.succeedNone,
 });
 
+const layerDesktopLaunchAtLoginFor = (startedMinimized: boolean) =>
+  Layer.succeed(DesktopLaunchAtLogin.DesktopLaunchAtLogin, {
+    state: Effect.succeed({ supported: false, openAtLogin: false, startsMinimized: false }),
+    set: () => Effect.succeed({ supported: false, openAtLogin: false, startsMinimized: false }),
+    startedMinimized: Effect.succeed(startedMinimized),
+  } satisfies DesktopLaunchAtLogin.DesktopLaunchAtLogin["Service"]);
+
 const layerElectronApp = Layer.mock(ElectronApp.ElectronApp)({
   quit: Effect.void,
   preferredSystemLanguages: Effect.succeed(["en-US"]),
@@ -248,6 +256,7 @@ function layerTest(input: {
   readonly focusedWindow?: Electron.BrowserWindow;
   readonly fallbackWindow?: Electron.BrowserWindow;
   readonly platform?: NodeJS.Platform;
+  readonly startedMinimized?: boolean;
   readonly appearanceWindows?: ReadonlyArray<{
     readonly window: Electron.BrowserWindow;
     readonly titleBarOverlay: boolean;
@@ -336,6 +345,7 @@ function layerTest(input: {
           : layerDesktopEnvironmentFor(input.platform),
         layerDesktopAppSettings,
         layerDesktopClientSettings,
+        layerDesktopLaunchAtLoginFor(input.startedMinimized ?? false),
         layerDesktopServerExposure,
         DesktopState.layer,
         layerElectronApp,
@@ -472,6 +482,33 @@ describe("DesktopWindow", () => {
           assert.equal(yield* Ref.get(createCount), 3);
         }).pipe(Effect.provide(layer));
       }),
+  );
+
+  it.effect("keeps the first window hidden when the login item starts Sparky minimized", () =>
+    Effect.gen(function* () {
+      const fake = makeFakeBrowserWindow();
+      const createCount = yield* Ref.make(0);
+      const mainWindow = yield* Ref.make<Option.Option<Electron.BrowserWindow>>(Option.none());
+      const reveal = vi.fn();
+      yield* Effect.gen(function* () {
+        const windows = yield* DesktopWindow.DesktopWindow;
+        yield* windows.ensureMain;
+        fake.windowListeners.get("ready-to-show")?.();
+        assert.equal(reveal.mock.calls.length, 0);
+        yield* windows.revealOrCreateMain;
+        assert.equal(reveal.mock.calls.length, 1);
+      }).pipe(
+        Effect.provide(
+          layerTest({
+            window: fake.window,
+            createCount,
+            mainWindow,
+            startedMinimized: true,
+            onReveal: () => reveal(),
+          }),
+        ),
+      );
+    }),
   );
 
   it.effect.each(["renderer", "backend"] as const)(

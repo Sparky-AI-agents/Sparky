@@ -13,6 +13,7 @@ import type * as Electron from "electron";
 import * as HostProcess from "@sparky/shared/HostProcess";
 
 import * as DesktopEnvironment from "./DesktopEnvironment.ts";
+import { START_HIDDEN_ARG } from "./launchAtLogin.ts";
 import { stopChildProcessesBeforeExit, stopZygotesBeforeExit } from "./DesktopExitChildren.ts";
 import { makeComponentLogger } from "./DesktopObservability.ts";
 import * as DesktopShutdown from "./DesktopShutdown.ts";
@@ -238,13 +239,18 @@ export const make = DesktopLifecycle.of({
         return;
       }
       // Startup already acted on the app link that launched it; passing it on replays it.
+      // A login launch that started minimized is not a reason to start the relaunched app hidden.
       const appLinkPrefix = `${ElectronProtocol.getDesktopScheme(environment.isDevelopment)}:`;
       const args = yield* HostProcess.Arguments;
       yield* electronApp.relaunch({
         execPath: channelSwitch?.execPath ?? (yield* HostProcess.ExecutablePath),
         args: channelSwitch
           ? []
-          : args.slice(1).filter((arg) => !arg.toLowerCase().startsWith(appLinkPrefix)),
+          : args
+              .slice(1)
+              .filter(
+                (arg) => !arg.toLowerCase().startsWith(appLinkPrefix) && arg !== START_HIDDEN_ARG,
+              ),
       });
       yield* electronApp.exit(0);
     }).pipe(
