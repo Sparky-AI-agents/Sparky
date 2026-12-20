@@ -4,6 +4,7 @@ import {
   isOrchestrationV2WorkActive,
   findProviderHandoffAtRewindBoundary,
   applyOrchestrationV2ThreadVisit,
+  OrchestrationV2LatestVisibleMessageSummary,
   ProviderRequestKind,
 } from "@sparky/contracts";
 import { applyThreadPullRequestLinkUpdate } from "../sourceControl/threadPullRequests.ts";
@@ -43,7 +44,6 @@ import type {
   OrchestrationV2PendingRuntimeRequestSummary,
   PlanId,
   OrchestrationV2ConversationMessage,
-  OrchestrationV2LatestVisibleMessageSummary,
   OrchestrationV2ContextTransfer,
   OrchestrationV2DomainEvent,
   OrchestrationV2StoredEvent,
