@@ -157,6 +157,7 @@ import { useComposerTriggerState } from "./useComposerTriggerState";
 import { useComposerMenuItems } from "./useComposerMenuItems";
 import { useComposerMultilinePrompt } from "./useComposerMultilinePrompt";
 import {
+  holdRemovedSecretFiles,
   type QueuedAttachmentContextBinding,
   reconcileAttachmentContextReferences,
   useRetainedContextPayloads,
@@ -340,7 +341,7 @@ import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { Kbd } from "../ui/kbd";
 import { fillPendingSecretRequest } from "./SecretRequestCard";
 import { appendPendingKeys, hasPendingKeys, isPendingKey, usePendingKeys } from "./pendingKeys";
-import { PastedSecretChips } from "./PastedSecretChips";
+import { isSecurableKey, PastedSecretChips } from "./PastedSecretChips";
 import { useAtomValue } from "@effect/atom-react";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
@@ -1115,6 +1116,11 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     reportFailure: false,
     reportDefect: false,
   });
+  const discardKey = useAtomCommand(serverEnvironment.discardPastedSecret, {
+    label: "discard pasted secret",
+    reportFailure: false,
+    reportDefect: false,
+  });
   const [savingKeys, setSavingKeys] = useState(false);
   const savingRef = useRef(false);
   const attachmentBlockReason =
@@ -1517,6 +1523,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     emptyState: composerMenuEmptyState,
   } = useComposerMenuItems({
     composerTrigger,
+    secretEntryAvailable: canStorePastedSecrets,
     environmentId,
     linkedEnvironments,
     gitCwd,
@@ -2048,6 +2055,18 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     }
     onTypingGuardDraftChange();
     if (textChanged) pendingPromptHistoryRef.current = null;
+    // Only the editor's own edits reach here, so a chip that leaves the draft was removed by the user.
+    // Cancelling a queued message's edit keeps its chips, so their files stay.
+    if (textChanged && canStorePastedSecrets && !isEditingQueuedMessage) {
+      holdRemovedSecretFiles({
+        before: promptRef.current,
+        after: nextPrompt,
+        retained: retainedContextPayloads,
+        sentPrompts: () => readPromptHistory().entries.map((entry) => entry.prompt),
+        readDraftPrompt: () => getComposerDraft(composerDraftTarget)?.prompt ?? "",
+        discard: (file) => void discardKey({ environmentId, input: { file } }),
+      });
+    }
     promptRef.current = nextPrompt;
     setPrompt(nextPrompt);
     if (promptHistoryPositionRef.current?.position.recalled !== nextPrompt) {
@@ -2593,6 +2612,11 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         setComposerHighlightedItemId(null);
     },
   );
+  const requiresSelections =
+    activePendingProgress?.activeQuestion?.multiSelect === true &&
+    activePendingProgress.activeQuestion.required === true &&
+    activePendingProgress.activeQuestion.minSelections !== undefined;
+
   const onSelectComposerItem = (item: ComposerCommandItem) => {
     if (speechInput.freezesEditor || composerSelectLockRef.current) return;
     composerSelectLockRef.current = true;
@@ -2601,6 +2625,19 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     });
     const { snapshot, trigger } = resolveActiveComposerTrigger();
     if (!trigger) return;
+    if (item.type === "secret") {
+      const applied = applyPromptReplacement(trigger.rangeStart, trigger.rangeEnd, "", {
+        expectedText: snapshot.value.slice(trigger.rangeStart, trigger.rangeEnd),
+      });
+      if (applied) {
+        setPendingKeys(
+          (current) => appendPendingKeys(current, [{ name: "", value: "", text: "", typed: true }]),
+          requiresSelections ? composerDraftTargetKey : attachmentTargetKey,
+        );
+        setComposerHighlightedItemId(null);
+      }
+      return;
+    }
     if (item.type === "path") {
       if (!isPathSuggestionCurrent(item.searchTarget, trigger, environmentId, gitCwd)) return;
       const replacement = `${serializeComposerFileLink(item.path)} `;
@@ -3655,11 +3692,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     return typeof converted === "string" && converted.length > 0 ? converted : null;
   };
 
-  const requiresSelections =
-    activePendingProgress?.activeQuestion?.multiSelect === true &&
-    activePendingProgress.activeQuestion.required === true &&
-    activePendingProgress.activeQuestion.minSelections !== undefined;
-
   const canUseLocalFileFallback = (target: FolderDropTarget = resolveFolderTarget()) =>
     canFallbackLocalFileToPath({
       runtimeMode: compatibleRuntimeMode,
@@ -4000,6 +4032,9 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const renameKey = useStableCallback((id: number, name: string) => {
     setPendingKeys((current) => current.map((key) => (key.id === id ? { ...key, name } : key)));
   });
+  const setKeyValue = useStableCallback((id: number, value: string) => {
+    setPendingKeys((current) => current.map((key) => (key.id === id ? { ...key, value } : key)));
+  });
   const replaceKey = useStableCallback((id: number) => {
     const item = keys.find((key) => key.id === id);
     if (!item) return;
@@ -4055,7 +4090,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     }
   };
   const secureKeys = () => {
-    if (!canStorePastedSecrets || duplicateNames || savingRef.current) return;
+    if (!canStorePastedSecrets || duplicateNames || !keys.every(isSecurableKey)) return;
+    if (savingRef.current) return;
     savingRef.current = true;
     setSavingKeys(true);
     pendingDraftWork.begin(attachmentTargetKey);
@@ -5307,7 +5343,9 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                   onRemove={removeKey}
                   onPlain={pastePlainKey}
                   onRename={renameKey}
+                  onValue={setKeyValue}
                   onReplace={replaceKey}
+                  onSecure={secureKeysStable}
                 />
               </div>
             ) : null}
@@ -5336,7 +5374,12 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                   <Button
                     type="button"
                     size="xs"
-                    disabled={duplicateNames || !canStorePastedSecrets || savingKeys}
+                    disabled={
+                      duplicateNames ||
+                      !canStorePastedSecrets ||
+                      savingKeys ||
+                      !keys.every(isSecurableKey)
+                    }
                     onClick={secureKeysStable}
                   >
                     {keys.length === 1

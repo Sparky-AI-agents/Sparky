@@ -725,6 +725,38 @@ it.effect("a secret the card promised to keep from the agent is never written to
   ),
 );
 
+it.effect("discarding a pasted secret deletes its file and nothing else", () =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const directory = yield* fs.makeTempDirectoryScoped({ prefix: "secret-discard-test-" });
+    const bystander = path.join(directory, "bystander.txt");
+    yield* fs.writeFileString(bystander, "keep");
+    yield* withService(
+      ({ service }) =>
+        Effect.gen(function* () {
+          const file = yield* service.savePasted({
+            threadId,
+            requestNamespace: "session-a",
+            requestKey: "key-1",
+            value: "4829",
+          });
+          yield* service.discardPasted({ file });
+          assert.isFalse(yield* fs.exists(file));
+          // Discarding again, as a retried removal would, is not an error.
+          yield* service.discardPasted({ file });
+          // A path savePasted did not return is left alone, even inside the files directory.
+          yield* service.discardPasted({ file: bystander });
+          yield* service.discardPasted({
+            file: path.join(path.dirname(file), "..", "bystander.txt"),
+          });
+          assert.equal(yield* fs.readFileString(bystander), "keep");
+        }),
+      { directory },
+    );
+  }).pipe(Effect.provide(NodeServices.layer)),
+);
+
 it.effect("a pasted secret goes straight to an owner-only file, with no card", () =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;

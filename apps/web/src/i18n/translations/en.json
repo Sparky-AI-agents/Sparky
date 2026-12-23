@@ -33309,5 +33309,13 @@
   "e89879bab2d2dcf7": "No notes yet. Ask the Commander to remember something.",
   "ca5f9da157b9e762": "Delete note",
   "03bc13d8a97731d8": "Commander notes…",
+  "adf00fe3f467504d": "Secret name",
+  "225df628e81805e5": "NAME, e.g. STAGING_DB_PASSWORD",
+  "5df3ff22d75d2d30": "Secret value",
+  "4ea79bb0cc1562ba": "Paste the key or password",
+  "fc5d65d34f6852e1": "Hide value",
+  "03e4565c6f02a04e": "Show value",
+  "9b9a651da994c998": "Secure key",
+  "baa831cf3992c0ba": "Paste any key or password; the agent gets a file path, not the value.",
   "129ec60ded602890": "Scopes"
 }
