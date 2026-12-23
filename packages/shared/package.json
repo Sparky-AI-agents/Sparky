@@ -210,6 +210,10 @@
       "types": "./src/commanders.ts",
       "import": "./src/commanders.ts"
     },
+    "./commanderChat": {
+      "types": "./src/commanderChat.ts",
+      "import": "./src/commanderChat.ts"
+    },
     "./agentTools": {
       "types": "./src/agentTools.ts",
       "import": "./src/agentTools.ts"

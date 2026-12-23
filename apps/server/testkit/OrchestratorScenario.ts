@@ -155,6 +155,8 @@ function commandThreadIds(command: OrchestrationV2Command): ReadonlyArray<Thread
     case "thread.tag.set":
     case "thread.group.set":
     case "thread.tool-overrides.set":
+    case "thread.commander-notes.set":
+    case "thread.commander-chat.clear":
     case "thread.visit":
     case "thread.mark-unread":
     case "thread.metadata.update":
