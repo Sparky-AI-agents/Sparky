@@ -40,9 +40,10 @@ export function deriveSidebarScopes(input: {
     }
   }
 
-  const countThreads = (refs: readonly ScopedProjectRef[]) =>
+  const countThreads = (refs: readonly ScopedProjectRef[] | null) =>
     filterVisibleThreadListThreads(input.threads, {
-      scopedProjectKeys: new Set(refs.map((ref) => `${ref.environmentId}:${ref.projectId}`)),
+      scopedProjectKeys:
+        refs === null ? null : new Set(refs.map((ref) => `${ref.environmentId}:${ref.projectId}`)),
       delegatedUnderParent: input.delegatedUnderParent,
     }).length;
 
@@ -64,7 +65,8 @@ export function deriveSidebarScopes(input: {
   });
   return {
     scopes,
-    allCount: countThreads(input.groups.flatMap((group) => group.memberProjectRefs)),
+    // `groups` leaves out archived projects, but the unscoped list still shows their threads.
+    allCount: countThreads(null),
   };
 }
 

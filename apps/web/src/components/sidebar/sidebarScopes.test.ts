@@ -1,5 +1,6 @@
 import { EnvironmentId, ProjectId, ProviderInstanceId, ThreadId } from "@sparky/contracts";
 import { filterVisibleThreadListThreads } from "@sparky/client-runtime/state/thread-list";
+import { pickableProjectGroups } from "@sparky/client-runtime/state/project-grouping";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
@@ -16,7 +17,12 @@ const settings = {
   sidebarProjectGroupingOverrides: {},
 };
 
-function makeProject(environmentId: EnvironmentId, id: string, title: string): Project {
+function makeProject(
+  environmentId: EnvironmentId,
+  id: string,
+  title: string,
+  archivedAt: string | null = null,
+): Project {
   return {
     id: ProjectId.make(id),
     environmentId,
@@ -26,6 +32,7 @@ function makeProject(environmentId: EnvironmentId, id: string, title: string): P
     defaultModelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5-codex" },
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-01T00:00:00.000Z",
+    archivedAt,
     scripts: [],
   };
 }
@@ -40,16 +47,19 @@ function makeThread(environmentId: EnvironmentId, projectId: string, id: string,
   };
 }
 
-const groups = buildSidebarProjectSnapshots({
+const projectGroups = buildSidebarProjectSnapshots({
   projects: [
     makeProject(personalId, "p-notes", "notes"),
     makeProject(personalId, "p-app", "scratch-app"),
     makeProject(teamId, "p-site", "site"),
+    makeProject(personalId, "p-old", "old-app", "2026-01-03T00:00:00.000Z"),
   ],
   settings,
   primaryEnvironmentId: personalId,
   resolveEnvironmentLabel: (environmentId) => (environmentId === teamId ? "Team server" : null),
 });
+// As Sidebar passes them: the scope buttons leave out archived projects.
+const groups = pickableProjectGroups(projectGroups);
 const threads = [
   makeThread(personalId, "p-notes", "t1"),
   makeThread(personalId, "p-notes", "t2"),
@@ -58,6 +68,7 @@ const threads = [
   makeThread(teamId, "p-site", "t5"),
   makeThread(teamId, "p-site", "t6"),
   makeThread(teamId, "p-site", "t7"),
+  makeThread(personalId, "p-old", "t8"),
 ];
 
 const { scopes, allCount } = deriveSidebarScopes({
@@ -71,7 +82,11 @@ const { scopes, allCount } = deriveSidebarScopes({
 
 /** The threads the sidebar lists under a stored project scope, as the list filters them. */
 function listedThreadCount(keys: readonly string[]) {
-  const { projectGroups } = resolveSidebarProjectScope({ groups, keys, settings });
+  const { projectGroups } = resolveSidebarProjectScope({
+    groups: projectGroups,
+    keys,
+    settings,
+  });
   const scopedProjectKeys =
     projectGroups.length === 0
       ? null
@@ -89,7 +104,6 @@ describe("sidebar scopes", () => {
       ["Personal", true, 3],
       ["Team server", false, 3],
     ]);
-    expect(allCount).toBe(6);
   });
 
   it("choosing a scope shows only its projects, with the same count the scope shows", () => {
@@ -97,7 +111,7 @@ describe("sidebar scopes", () => {
     const team = scopes[1]!;
 
     const personalProjects = resolveSidebarProjectScope({
-      groups,
+      groups: projectGroups,
       keys: personal.projectKeys,
       settings,
     }).projectGroups.map((group) => group.displayName);
@@ -105,7 +119,7 @@ describe("sidebar scopes", () => {
     expect(listedThreadCount(personal.projectKeys)).toBe(personal.count);
 
     const teamProjects = resolveSidebarProjectScope({
-      groups,
+      groups: projectGroups,
       keys: team.projectKeys,
       settings,
     }).projectGroups.map((group) => group.displayName);
@@ -113,7 +127,8 @@ describe("sidebar scopes", () => {
     expect(listedThreadCount(team.projectKeys)).toBe(team.count);
   });
 
-  it("all projects lists every project and thread", () => {
+  it("all projects counts every listed thread, including an archived project's", () => {
+    expect(allCount).toBe(7);
     expect(listedThreadCount([])).toBe(allCount);
     expect(selectedSidebarScope([], scopes)).toBe("all");
   });
