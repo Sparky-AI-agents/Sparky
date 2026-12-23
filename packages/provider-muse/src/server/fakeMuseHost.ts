@@ -1,5 +1,6 @@
 import type { ProcessExit } from "@muse-code/sdk";
 import {
+  type Commander,
   type ModelSelection,
   type OrchestrationV2ProviderThread,
   ProviderDriverKind,
@@ -240,6 +241,7 @@ export const openMuseHarness = Effect.fn("MuseTest.openHarness")(function* (
     readonly threadId?: ThreadId;
     readonly modelSelection: ModelSelection;
     readonly runtimePolicy?: Partial<ProviderAdapter.ProviderAdapterRuntimePolicy>;
+    readonly commander?: Commander;
     readonly initialNativeThreadId?: string | undefined;
     readonly replacement?: FakeMuse;
     readonly existingProviderThread?: OrchestrationV2ProviderThread;
@@ -274,6 +276,7 @@ export const openMuseHarness = Effect.fn("MuseTest.openHarness")(function* (
     providerSessionId: ProviderSessionId.make(`session-${instanceId}`),
     modelSelection: options.modelSelection,
     runtimePolicy,
+    ...(options.commander === undefined ? {} : { commander: options.commander }),
     ...(options.initialNativeThreadId
       ? { initialNativeThreadId: options.initialNativeThreadId }
       : {}),

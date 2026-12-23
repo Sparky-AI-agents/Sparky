@@ -17,6 +17,7 @@ import {
   isOrchestrationV2WorkActive,
   defaultInstanceIdForDriver,
   type ChatAttachment,
+  type Commander,
   type ModelSelection,
   type OrchestrationV2ConversationMessage,
   type OrchestrationV2ExecutionNode,
@@ -64,6 +65,10 @@ import {
 } from "./skills.ts";
 import { cursorWorkspaceMcpServers } from "./workspaceMcpServers.ts";
 import { sparkyOrchestrationPrompt } from "@sparky/provider-core/server/orchestrationInstructions";
+import {
+  commanderCompactionPrompt,
+  withCommanderPromptContext,
+} from "@sparky/provider-core/server/commanderContext";
 import { buildRuntimeInstructions } from "@sparky/provider-core/server/runtimeInstructions";
 import * as IdAllocator from "@sparky/provider-core/server/IdAllocator";
 import { makeProviderFailure } from "@sparky/provider-core/server/failure";
@@ -246,6 +251,15 @@ function cursorLoadsProjectConfig(
   );
 }
 
+// "task" too: a subagent keeps its own full toolset.
+const CURSOR_READ_ONLY_DISALLOWED_TOOLS = [
+  "shell",
+  "edit",
+  "delete",
+  "applyAgentDiff",
+  "task",
+] satisfies AgentOptions["disallowedTools"];
+
 export function makeCursorAgentOptions(input: {
   readonly apiKey?: string;
   readonly modelSelection: ModelSelection;
@@ -253,6 +267,7 @@ export function makeCursorAgentOptions(input: {
   readonly sdkModels?: ReadonlyArray<SDKModel>;
   readonly runtimePolicy: ProviderAdapter.ProviderAdapterRuntimePolicy;
   readonly threadId: ThreadId;
+  readonly commander?: Commander | undefined;
   readonly platform: NodeJS.Platform;
 }): AgentOptions {
   const policy = cursorRuntimeAgentPolicy(input.runtimePolicy, input.platform);
@@ -261,6 +276,9 @@ export function makeCursorAgentOptions(input: {
     name: `Sparky ${input.threadId}`,
     mode: input.runtimePolicy.interactionMode === "plan" ? "plan" : "agent",
     ...(input.apiKey === undefined ? {} : { apiKey: input.apiKey }),
+    ...(input.commander?.readOnly === true
+      ? { disallowedTools: [...CURSOR_READ_ONLY_DISALLOWED_TOOLS] }
+      : {}),
     local: {
       ...(input.runtimePolicy.cwd === null ? {} : { cwd: input.runtimePolicy.cwd }),
       ...(input.runtimePolicy.workspace === undefined
@@ -2496,6 +2514,18 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
                     ? { ...current, runtimeInstructions: undefined }
                     : current,
                 );
+                const reminder = commanderCompactionPrompt(context.input.appThread);
+                if (
+                  reminder !== undefined &&
+                  context.run.steer !== undefined &&
+                  !context.finalized &&
+                  !context.interrupted &&
+                  context.input.message.text.trim() !== "/compress"
+                ) {
+                  yield* context.run
+                    .steer(reminder)
+                    .pipe(Effect.ignore({ log: true }), Effect.forkIn(sessionScope));
+                }
               }
               return;
             case "shell-tool-call-delta":
@@ -2808,6 +2838,7 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
             runtimePolicy: openInput.runtimePolicy,
             platform,
             threadId: openInput.threadId,
+            commander: input.commander,
           });
           if (
             platform === "win32" &&
@@ -2967,11 +2998,15 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
           });
           // Resend only on a new/compacted/rewound conversation or when the instructions change.
           const sendRuntimeInstructions = delivered.runtime !== runtimeInstructions;
-          const text = sendRuntimeInstructions
-            ? userText.length === 0
-              ? runtimeInstructions
-              : `${userText}\n\n${runtimeInstructions}`
-            : userText;
+          const text = withCommanderPromptContext(
+            sendRuntimeInstructions
+              ? userText.length === 0
+                ? runtimeInstructions
+                : `${userText}\n\n${runtimeInstructions}`
+              : userText,
+            turnInput.appThread,
+            turnInput.appContext,
+          );
           return {
             message: images.length === 0 ? text : ({ text, images } satisfies SDKUserMessage),
             prompt: userText,
@@ -3523,7 +3558,13 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
               const outcome =
                 context.run.steer === undefined
                   ? "revert_to_followup"
-                  : yield* context.run.steer(text);
+                  : yield* context.run.steer(
+                      withCommanderPromptContext(
+                        text,
+                        context.input.appThread,
+                        turnInput.appContext,
+                      ),
+                    );
               if (outcome === "complete_delivered") {
                 return;
               }

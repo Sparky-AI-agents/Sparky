@@ -19,6 +19,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 
+import { commanderTurnContext } from "@sparky/provider-core/server/commanderContext";
 import * as ProviderAdapter from "@sparky/provider-core/server/ProviderAdapter";
 import * as McpAppModelContext from "../mcpApps/McpAppModelContext.ts";
 import * as EventSink from "./EventSink.ts";
@@ -430,10 +431,10 @@ export const layer: Layer.Layer<
               cause: "The persisted steering message or target run is missing.",
             });
           }
-          const appContext = yield* McpAppModelContext.forProvider(
-            mcpAppModelContext,
-            input.threadId,
-          );
+          const appContext = [
+            ...(yield* McpAppModelContext.forProvider(mcpAppModelContext, input.threadId)),
+            ...commanderTurnContext(yield* projections.getThread(input.threadId)),
+          ];
           yield* loaded.session.value
             .steerTurn({
               threadId: input.threadId,

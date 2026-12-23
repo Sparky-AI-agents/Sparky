@@ -17,6 +17,7 @@ import {
   type AgentFeedbackMode,
   defaultInstanceIdForDriver,
   type ModelSelection,
+  type Commander,
   type OrchestrationV2AppThread,
   type OrchestrationV2ConversationMessage,
   type OrchestrationV2ExecutionNode,
@@ -70,6 +71,7 @@ import {
 } from "@sparky/provider-core/server/nativeProtocolLogging";
 import { mergeProviderInstanceEnvironment } from "@sparky/provider-core/server/instanceEnvironment";
 import { sparkyOrchestrationSystemPrompt } from "@sparky/provider-core/server/orchestrationInstructions";
+import { commanderPromptContext } from "@sparky/provider-core/server/commanderContext";
 import { buildRuntimeInstructions } from "@sparky/provider-core/server/runtimeInstructions";
 import * as OpenCodeRuntime from "./OpenCodeRuntime.ts";
 import { readableProviderErrorMessage } from "./providerErrorMessage.ts";
@@ -727,6 +729,7 @@ const OPENCODE_RESTRICTED_PERMISSIONS = [
 export function openCodePermissionRules(
   runtimePolicy: ProviderAdapter.ProviderAdapterRuntimePolicy,
   disabledSkills: ReadonlyArray<string> = [],
+  commander?: Commander,
 ): PermissionRuleset {
   // Skills the user switched off; the last matching rule wins, so
   // these follow every allow below.
@@ -735,7 +738,15 @@ export function openCodePermissionRules(
     pattern: name,
     action: "deny" as const,
   }));
-  return [...openCodeRuntimePermissionRules(runtimePolicy), ...skillRules];
+  const readOnlyRules =
+    commander?.readOnly === true
+      ? ["edit", "bash"].map((permission) => ({
+          permission,
+          pattern: "*",
+          action: "deny" as const,
+        }))
+      : [];
+  return [...openCodeRuntimePermissionRules(runtimePolicy), ...skillRules, ...readOnlyRules];
 }
 
 function openCodeRuntimePermissionRules(
@@ -1172,12 +1183,13 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
   const parentPermissionRules = Effect.fnUntraced(function* (
     state: OpenCodeThreadState,
     policy: ProviderAdapter.ProviderAdapterRuntimePolicy,
+    commander: Commander | undefined,
   ) {
     let root = state;
     while (root.parentSubagent !== null) root = root.parentSubagent.parentState;
     const appThreadId = root.providerThread.appThreadId;
     const tools = appThreadId === null ? undefined : (yield* mcpSessions.read(appThreadId))?.tools;
-    return openCodePermissionRules(policy, tools?.disabledSkills);
+    return openCodePermissionRules(policy, tools?.disabledSkills, commander);
   });
 
   return ProviderAdapter.ProviderAdapter.of({
@@ -1193,6 +1205,7 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
     openSession: Effect.fn("OpenCodeAdapter.openSession")(
       function* (input: ProviderAdapter.ProviderAdapterOpenSessionInput) {
         const scope = yield* Effect.scope;
+        const { commander } = input;
         const cwd = input.runtimePolicy.cwd ?? host.paths.cwd;
         const backgroundCompactionEnabled = input.backgroundCompaction ?? Effect.succeed(false);
         const connection = yield* runtime.connectToOpenCodeServer({
@@ -1785,7 +1798,7 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
               () => client.session.get({ sessionID: childSessionId }),
             );
             const nativeChildSession = unwrapData("session.get", childSessionResponse);
-            const parentRules = yield* parentPermissionRules(state, turn.runtimePolicy);
+            const parentRules = yield* parentPermissionRules(state, turn.runtimePolicy, commander);
             const knownChild = threads.get(childSessionId);
             const resumedChild = knownChild?.parentSubagent == null ? undefined : knownChild;
             const resumingUnknownChild =
@@ -3631,7 +3644,7 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
           state: OpenCodeThreadState,
           policy: ProviderAdapter.ProviderAdapterRuntimePolicy,
         ) {
-          const parentRules = yield* parentPermissionRules(state, policy);
+          const parentRules = yield* parentPermissionRules(state, policy, commander);
           const pending = [state];
           for (let target = pending.pop(); target !== undefined; target = pending.pop()) {
             const previous = target.permission;
@@ -3656,6 +3669,15 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
           }
         });
 
+        // Synthetic parts reach the model but are never read back as the user's words.
+        const commanderParts = (
+          appThread: OrchestrationV2AppThread,
+          appContext: ProviderAdapter.ProviderAdapterTurnInput["appContext"],
+        ) => {
+          const text = commanderPromptContext(appThread, appContext);
+          return text === undefined ? [] : [{ type: "text" as const, text, synthetic: true }];
+        };
+
         const resolvePromptParts = Effect.fnUntraced(function* (
           turnInput: ProviderAdapter.ProviderAdapterTurnInput,
         ) {
@@ -3676,7 +3698,11 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
           if (text.length === 0 && files.length === 0) {
             throw protocolError("OpenCode turns require text or at least one valid attachment");
           }
-          return [...(text.length === 0 ? [] : [{ type: "text" as const, text }]), ...files];
+          return [
+            ...(text.length === 0 ? [] : [{ type: "text" as const, text }]),
+            ...files,
+            ...commanderParts(turnInput.appThread, turnInput.appContext),
+          ];
         });
 
         const readSnapshot = Effect.fnUntraced(function* (
@@ -4509,7 +4535,11 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
               }
               const disabledSkills =
                 (yield* mcpSessions.read(threadInput.threadId))?.tools?.disabledSkills ?? [];
-              const permission = openCodePermissionRules(threadInput.runtimePolicy, disabledSkills);
+              const permission = openCodePermissionRules(
+                threadInput.runtimePolicy,
+                disabledSkills,
+                commander,
+              );
               // OpenCode generates a title only when session.create leaves it unset.
               const response = yield* sdkCall("session.create", { permission }, () =>
                 client.session.create({ permission }),
@@ -4968,6 +4998,7 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
               const parts = [
                 ...(text.length === 0 ? [] : [{ type: "text" as const, text }]),
                 ...files,
+                ...commanderParts(turn.appThread, steerInput.appContext),
               ];
               const admissionMessageId = yield* makeOpenCodeMessageId(messageIdClock);
               while (turn.admissionAbortController !== null) {
@@ -5254,7 +5285,11 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
                 yield* sdkCall("session.update", { sessionID: fork.id }, () =>
                   client.session.update({
                     sessionID: fork.id,
-                    permission: openCodePermissionRules(input.runtimePolicy, disabledSkills),
+                    permission: openCodePermissionRules(
+                      input.runtimePolicy,
+                      disabledSkills,
+                      commander,
+                    ),
                   }),
                 );
                 retainedThread = {
