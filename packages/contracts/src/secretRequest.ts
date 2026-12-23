@@ -42,6 +42,12 @@ export type SecretStorePastedInput = typeof SecretStorePastedInput.Type;
 export const SecretStorePastedResult = Schema.Struct({ file: Schema.String });
 export type SecretStorePastedResult = typeof SecretStorePastedResult.Type;
 
+/** The file `secrets.storePasted` returned for a chip that left the draft. */
+export const SecretDiscardPastedInput = Schema.Struct({
+  file: TrimmedNonEmptyString.check(Schema.isMaxLength(1024)),
+});
+export type SecretDiscardPastedInput = typeof SecretDiscardPastedInput.Type;
+
 /** What the agent reads when its card ends without a secret. */
 export const SECRET_REQUEST_UNSAVED_NOTE = {
   declined:
