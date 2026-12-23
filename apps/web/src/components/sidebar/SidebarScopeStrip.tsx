@@ -19,7 +19,7 @@ export interface SidebarScopeStripProps {
 }
 
 /**
- * Floating scope buttons at the bottom of the sidebar. Choosing a scope sets the project scope the
+ * Scope buttons between the list and the footer, covering neither. Choosing a scope sets the project scope the
  * list already filters by, so the list and the thread counts follow it. Choosing the selected
  * scope, or All projects, returns to the full list.
  */
@@ -38,7 +38,7 @@ export const SidebarScopeStrip = memo(function SidebarScopeStrip({
     <div
       role="group"
       aria-label={gt`Scopes`}
-      className="absolute bottom-2 left-2 z-10 flex w-44 max-w-[calc(100%-1rem)] flex-col gap-0.5 rounded-xl border border-sidebar-border bg-sidebar/95 p-1 shadow-sm backdrop-blur group-data-[collapsible=icon]:hidden"
+      className="mx-2 mt-1 flex shrink-0 flex-col gap-0.5 rounded-xl border border-sidebar-border p-1 group-data-[collapsible=icon]:hidden"
     >
       {scopes.map((scope) => (
         <ScopeButton
