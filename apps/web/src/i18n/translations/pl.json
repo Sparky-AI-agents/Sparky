@@ -39908,5 +39908,14 @@
   "69ae5379974983ea": "Commander czyta te notatki w każdej turze tego wątku. Usuń notatkę, aby o niej zapomniał.",
   "e89879bab2d2dcf7": "Brak notatek. Poproś Commandera, żeby coś zapamiętał.",
   "ca5f9da157b9e762": "Usuń notatkę",
-  "03bc13d8a97731d8": "Notatki Commandera…"
+  "03bc13d8a97731d8": "Notatki Commandera…",
+  "adf00fe3f467504d": "Nazwa sekretu",
+  "225df628e81805e5": "NAZWA, np. STAGING_DB_PASSWORD",
+  "5df3ff22d75d2d30": "Wartość sekretu",
+  "4ea79bb0cc1562ba": "Wklej klucz lub hasło",
+  "fc5d65d34f6852e1": "Ukryj wartość",
+  "03e4565c6f02a04e": "Pokaż wartość",
+  "9b9a651da994c998": "Zabezpiecz klucz",
+  "baa831cf3992c0ba": "Wklej dowolny klucz lub hasło; agent dostaje ścieżkę do pliku, a nie wartość.",
+  "129ec60ded602890": "Zakresy"
 }

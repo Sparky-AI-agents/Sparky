@@ -7,6 +7,7 @@ const MAX_CACHED_COMPOSER_DRAFTS = 20;
 interface CachedDraftPayloads {
   readonly value: unknown;
   readonly clear: () => void;
+  readonly contentCleared: () => void;
 }
 
 export interface CachedComposerDraftEntry {
@@ -47,6 +48,7 @@ export function getOrCreateComposerDraftPayloads<T>(
   draftKey: string,
   create: () => T,
   clear: (payloads: T) => void,
+  contentCleared: (payloads: T) => void = () => {},
 ): T {
   const existing = draftHistoryByKey.get(draftKey);
   if (existing?.retained) {
@@ -59,7 +61,11 @@ export function getOrCreateComposerDraftPayloads<T>(
     mode: null,
     retained: null,
   };
-  entry.retained = { value: payloads, clear: () => clear(payloads) };
+  entry.retained = {
+    value: payloads,
+    clear: () => clear(payloads),
+    contentCleared: () => contentCleared(payloads),
+  };
   touchEntry(draftKey, entry);
   evictOverflowEntries();
   return payloads;
@@ -78,13 +84,15 @@ export function clearComposerDraftHistory(draftKey: string): void {
 
 /**
  * Drops the saved history of a draft whose content was cleared. Its chip payloads stay, since a
- * mounted editor keeps its live history and can still undo the clear.
+ * mounted editor keeps its live history and can still undo the clear. Files of removed secrets go
+ * now, since keeping a secret on disk costs more than a chip that a later undo cannot use.
  */
 export function forgetComposerDraftEditorState(draftKey: string): void {
   const entry = draftHistoryByKey.get(draftKey);
   if (!entry) return;
   entry.editorState = null;
   entry.mode = null;
+  entry.retained?.contentCleared();
 }
 
 export function clearComposerDraftHistoryWhere(matches: (draftKey: string) => boolean): void {

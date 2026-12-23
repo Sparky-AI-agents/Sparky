@@ -5,6 +5,7 @@ import type {
   PreviewAnnotationPayload,
   ThreadContextRecord,
 } from "@sparky/contracts";
+import { removedPastedSecretFiles } from "@sparky/client-runtime/secret-request";
 import { useEffect, useState } from "react";
 
 import type { ComposerFileAttachment, ComposerImageAttachment } from "../../composerDraftStore";
@@ -39,6 +40,8 @@ export interface RetainedContextPayloads extends RetainedAttachmentContextPayloa
   reviewComments: Map<string, ReviewCommentContext>;
   threads: Map<string, ThreadContextRecord>;
   environments: Map<string, EnvironmentContextRecord>;
+  /** Files of removed secret chips, each with the call that deletes it. */
+  removedSecretFiles: Map<string, () => void>;
 }
 
 function createRetainedContextPayloads(): RetainedContextPayloads {
@@ -47,14 +50,55 @@ function createRetainedContextPayloads(): RetainedContextPayloads {
     reviewComments: new Map(),
     threads: new Map(),
     environments: new Map(),
+    removedSecretFiles: new Map(),
     files: new Map(),
     previewAnnotations: new Map(),
     restoredQueuedImageIds: new Set(),
   };
 }
 
+function discardRemovedSecretFiles({ removedSecretFiles }: RetainedContextPayloads): void {
+  const discards = [...removedSecretFiles.values()];
+  removedSecretFiles.clear();
+  for (const discard of discards) discard();
+}
+
+/** Holds the files of secret chips an edit removed until undo can no longer need them. */
+export function holdRemovedSecretFiles(input: {
+  readonly before: string;
+  readonly after: string;
+  readonly retained: Pick<RetainedContextPayloads, "removedSecretFiles">;
+  /** Texts already sent. The agent can still read a file they name, and recall brings its chip back. */
+  readonly sentPrompts: () => ReadonlyArray<string>;
+  readonly readDraftPrompt: () => string;
+  readonly discard: (file: string) => void;
+}): void {
+  const removed = removedPastedSecretFiles(input.before, input.after);
+  if (removed.length === 0) return;
+  const sentPrompts = input.sentPrompts();
+  for (const { file } of removed) {
+    if (sentPrompts.some((prompt) => prompt.includes(file))) continue;
+    input.retained.removedSecretFiles.set(file, () => {
+      // Read before the draft is cleared: an undone removal put the chip back, so its file stays.
+      if (input.readDraftPrompt().includes(file)) return;
+      // Eviction can end a draft's history while React renders.
+      queueMicrotask(() => input.discard(file));
+    });
+  }
+}
+
 function clearRetainedContextPayloads(payloads: RetainedContextPayloads): void {
+  discardRemovedSecretFiles(payloads);
   for (const collection of Object.values(payloads)) collection.clear();
+}
+
+export function getRetainedContextPayloads(draftTargetKey: string): RetainedContextPayloads {
+  return getOrCreateComposerDraftPayloads(
+    draftTargetKey,
+    createRetainedContextPayloads,
+    clearRetainedContextPayloads,
+    discardRemovedSecretFiles,
+  );
 }
 
 // Deleted chips keep their payloads until their draft's undo history ends.
@@ -75,11 +119,7 @@ export function useRetainedContextPayloads(draftTargetKey: string): RetainedCont
   if (draftTargetKey.length === 0) {
     return ephemeralPayloads;
   }
-  return getOrCreateComposerDraftPayloads(
-    draftTargetKey,
-    createRetainedContextPayloads,
-    clearRetainedContextPayloads,
-  );
+  return getRetainedContextPayloads(draftTargetKey);
 }
 
 export function reconcileAttachmentContextReferences(input: {

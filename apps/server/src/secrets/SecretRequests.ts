@@ -99,6 +99,10 @@ export class SecretRequests extends Context.Service<
       readonly requestKey: string;
       readonly value: string;
     }) => Effect.Effect<string, SecretRequestError>;
+    /** Deletes a file `savePasted` returned, once its chip has left the draft. Other paths are ignored. */
+    readonly discardPasted: (input: {
+      readonly file: string;
+    }) => Effect.Effect<void, SecretRequestError>;
   }
 >()("sparky/secrets/SecretRequests") {}
 
@@ -409,6 +413,18 @@ const make = Effect.gen(function* () {
     }).pipe(consumeLock.withPermits(1));
   });
 
+  // Only the exact path savePasted returns is removed, so a caller cannot name any other file.
+  const discardPasted: SecretRequests["Service"]["discardPasted"] = Effect.fn(
+    "SecretRequests.discardPasted",
+  )(function* (input) {
+    if (filesDir === undefined) return;
+    const file = path.join(filesDir, path.basename(input.file));
+    if (file !== input.file || !FILE_NAME_PATTERN.test(path.basename(file))) return;
+    yield* fileSystem
+      .remove(file, { force: true })
+      .pipe(Effect.mapError((cause) => new SecretRequestError({ reason: "store_failed", cause })));
+  });
+
   const sweepExpired = Effect.gen(function* () {
     if (store.directory === undefined) return;
     const now = yield* Clock.currentTimeMillis;
@@ -455,7 +471,7 @@ const make = Effect.gen(function* () {
     Effect.forkScoped,
   );
 
-  return SecretRequests.of({ answer, savedRef, consume, saveToFile, savePasted });
+  return SecretRequests.of({ answer, savedRef, consume, saveToFile, savePasted, discardPasted });
 });
 
 export const layer = Layer.effect(SecretRequests, make);

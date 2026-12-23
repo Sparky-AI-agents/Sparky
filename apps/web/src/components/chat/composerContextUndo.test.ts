@@ -1,12 +1,23 @@
+import { pastedSecretReference } from "@sparky/client-runtime/secret-request";
 import { type PreviewAnnotationPayload } from "@sparky/contracts";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, onTestFinished } from "vite-plus/test";
 
-import type { ComposerImageAttachment } from "../../composerDraftStore";
+import {
+  type ComposerImageAttachment,
+  DraftId,
+  useComposerDraftStore,
+} from "../../composerDraftStore";
 import { buildMessageContext, previewAnnotationContextId } from "../../lib/composerContextRecords";
 import {
+  getRetainedContextPayloads,
+  holdRemovedSecretFiles,
   reconcileAttachmentContextReferences,
   type RetainedAttachmentContextPayloads,
 } from "./composerContextUndo";
+import {
+  clearAllComposerDraftHistory,
+  clearComposerDraftHistory,
+} from "./composerDraftHistoryCache";
 
 const binary = new File(["binary"], "context.png", { type: "image/png" });
 const image = {
@@ -87,5 +98,63 @@ describe("reconcileAttachmentContextReferences", () => {
         attachmentId: "uploaded-screenshot",
       }),
     ]);
+  });
+});
+
+describe("holdRemovedSecretFiles", () => {
+  const file = "/home/me/.sparky/secrets/files/0123456789abcdef0123456789abcdef";
+  const withChip = `deploy with ${pastedSecretReference("API_KEY", file)} now`;
+  const withoutChip = "deploy with now";
+
+  function draftWithRemovedChip(sentPrompts: ReadonlyArray<string> = []) {
+    const draftId = DraftId.make("draft-removed-secret");
+    const store = useComposerDraftStore.getState();
+    const discarded: string[] = [];
+    onTestFinished(() => {
+      store.clearComposerContent(draftId);
+      clearAllComposerDraftHistory();
+    });
+    store.setPrompt(draftId, withoutChip);
+    holdRemovedSecretFiles({
+      before: withChip,
+      after: withoutChip,
+      retained: getRetainedContextPayloads(draftId),
+      sentPrompts: () => sentPrompts,
+      readDraftPrompt: () => store.getComposerDraft(draftId)?.prompt ?? "",
+      discard: (discardedFile) => discarded.push(discardedFile),
+    });
+    return { draftId, store, discarded };
+  }
+
+  it("keeps a removed chip's file for undo, then deletes it when the draft is sent or cleared", async () => {
+    const { draftId, store, discarded } = draftWithRemovedChip();
+    await Promise.resolve();
+    expect(discarded).toEqual([]);
+
+    store.clearComposerContent(draftId);
+    await Promise.resolve();
+    expect(discarded).toEqual([file]);
+  });
+
+  it("keeps the file when undo put the chip back before the draft was sent", async () => {
+    const { draftId, store, discarded } = draftWithRemovedChip();
+    store.setPrompt(draftId, withChip);
+    store.clearComposerContent(draftId);
+    await Promise.resolve();
+    expect(discarded).toEqual([]);
+  });
+
+  it("deletes the file when the draft's undo history ends", async () => {
+    const { draftId, discarded } = draftWithRemovedChip();
+    clearComposerDraftHistory(draftId);
+    await Promise.resolve();
+    expect(discarded).toEqual([file]);
+  });
+
+  it("never deletes a file that a sent message names", async () => {
+    const { draftId, store, discarded } = draftWithRemovedChip([withChip]);
+    store.clearComposerContent(draftId);
+    await Promise.resolve();
+    expect(discarded).toEqual([]);
   });
 });
