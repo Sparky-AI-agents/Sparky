@@ -81,7 +81,6 @@ import {
   detectPastedSecrets,
   pastedSecretReference,
   pastedSecretReferenceFiles,
-  removedPastedSecretFiles,
 } from "@sparky/client-runtime/secret-request";
 import { scopedThreadKey, scopeThreadRef } from "@sparky/client-runtime/environment";
 import { isTriggerAtPromptStart, serializeComposerFileLink } from "@sparky/shared/composerTrigger";
@@ -158,6 +157,7 @@ import { useComposerTriggerState } from "./useComposerTriggerState";
 import { useComposerMenuItems } from "./useComposerMenuItems";
 import { useComposerMultilinePrompt } from "./useComposerMultilinePrompt";
 import {
+  holdRemovedSecretFiles,
   type QueuedAttachmentContextBinding,
   reconcileAttachmentContextReferences,
   useRetainedContextPayloads,
@@ -2056,10 +2056,16 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     onTypingGuardDraftChange();
     if (textChanged) pendingPromptHistoryRef.current = null;
     // Only the editor's own edits reach here, so a chip that leaves the draft was removed by the user.
-    if (textChanged && canStorePastedSecrets) {
-      for (const { file } of removedPastedSecretFiles(promptRef.current, nextPrompt)) {
-        void discardKey({ environmentId, input: { file } });
-      }
+    // Cancelling a queued message's edit keeps its chips, so their files stay.
+    if (textChanged && canStorePastedSecrets && !isEditingQueuedMessage) {
+      holdRemovedSecretFiles({
+        before: promptRef.current,
+        after: nextPrompt,
+        retained: retainedContextPayloads,
+        sentPrompts: () => readPromptHistory().entries.map((entry) => entry.prompt),
+        readDraftPrompt: () => getComposerDraft(composerDraftTarget)?.prompt ?? "",
+        discard: (file) => void discardKey({ environmentId, input: { file } }),
+      });
     }
     promptRef.current = nextPrompt;
     setPrompt(nextPrompt);
