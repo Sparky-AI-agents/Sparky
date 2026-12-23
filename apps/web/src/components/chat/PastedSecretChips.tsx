@@ -24,7 +24,7 @@ export type PastedKey = {
   readonly typed?: true;
 };
 
-export const SECRET_NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
+const SECRET_NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
 
 /** A typed row needs a valid name and a value before it can be secured. */
 export const isSecurableKey = (key: PastedKey) =>
