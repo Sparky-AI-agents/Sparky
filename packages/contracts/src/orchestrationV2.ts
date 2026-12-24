@@ -26,6 +26,7 @@ import {
   MessageId,
   EnvironmentId,
   NodeId,
+  ForwardCompatibleOptional,
   ForwardCompatibleUnion,
   ForwardCompatibleUnionArray,
   hasUnknownUnionTag,
@@ -53,7 +54,15 @@ import { ChatAttachment } from "./chatAttachment.ts";
 import { StoredThreadTags, ThreadTag } from "./threadTags.ts";
 import { ThreadTitleRegenerationOutcome } from "./threadTitle.ts";
 import { ThreadToolOverrides } from "./agentTools.ts";
-import { Commander, CommanderId, CommanderNotes } from "./commander.ts";
+import {
+  Commander,
+  CommanderAvatar,
+  CommanderChat,
+  CommanderDecision,
+  CommanderDecisionAnswer,
+  CommanderId,
+  CommanderNotes,
+} from "./commander.ts";
 import {
   OrchestrationSearchThreadsInput,
   OrchestrationSearchThreadsResult,
@@ -654,6 +663,10 @@ export const OrchestrationV2AppThread = Schema.Struct({
   /** The Commander this thread wears, copied at creation. Absent: a plain thread. */
   commander: Schema.optional(Commander),
   commanderNotes: Schema.optional(CommanderNotes),
+  /** Set on `COMMANDER_THREAD_ID` only. */
+  commanderChat: Schema.optional(CommanderChat),
+  /** The Commander started this thread as a worker, from this environment or a linked one. */
+  startedByCommander: Schema.optional(Schema.Literal(true)),
   lastVisitedAt: Schema.NullOr(Schema.DateTimeUtc).pipe(
     Schema.withDecodingDefault(Effect.succeed(null)),
   ),
@@ -765,6 +778,7 @@ export function withMessageSenderNote(
     readonly scheduledTaskId?: ScheduledTaskId | undefined;
     readonly senderThreadId?: ThreadId | undefined;
     readonly linkedSender?: OrchestrationV2LinkedSender | undefined;
+    readonly decisionAnswer?: CommanderDecisionAnswer | undefined;
   },
   text: string,
 ): string {
@@ -778,7 +792,9 @@ export function withMessageSenderNote(
           ? `[Sparky: scheduled task ${JSON.stringify(message.scheduledTaskId)} sent this prompt, not the user typing in this chat.]`
           : agent && message.creationSource === "mcp"
             ? "[Sparky: this message came through Sparky's tools, not from the user typing in this chat.]"
-            : undefined;
+            : message.decisionAnswer !== undefined
+              ? `[Sparky: the user pressed ${JSON.stringify(message.decisionAnswer.button)} on your message ${JSON.stringify(message.decisionAnswer.messageId)}.]`
+              : undefined;
   if (note === undefined || LEADING_COMMAND.test(text)) return text;
   return text === "" ? note : `${note}\n\n${text}`;
 }
@@ -1725,6 +1741,10 @@ export const OrchestrationV2ConversationMessage = Schema.Struct({
   context: Schema.optional(OrchestrationMessageContext),
   attachments: Schema.Array(ChatAttachment),
   mediaSizes: Schema.optional(OrchestrationV2MessageMediaSizes),
+  /** An assistant message the Commander's user sees. Its other assistant text stays on the server. */
+  sentToUser: Schema.optional(Schema.Literal(true)),
+  decision: ForwardCompatibleOptional(CommanderDecision),
+  decisionAnswer: Schema.optional(CommanderDecisionAnswer),
   streaming: Schema.Boolean,
   createdAt: Schema.DateTimeUtc,
   updatedAt: Schema.DateTimeUtc,
@@ -2215,6 +2235,8 @@ function turnItemSchema<T extends Schema.DateTimeUtc | Schema.DateTimeUtcFromStr
       textOmitted: DedupedBodyMarker,
       attachments: Schema.optional(Schema.Array(ChatAttachment)),
       mediaSizes: OrchestrationV2ConversationMessage.fields.mediaSizes,
+      sentToUser: OrchestrationV2ConversationMessage.fields.sentToUser,
+      decision: OrchestrationV2ConversationMessage.fields.decision,
       streaming: Schema.Boolean,
     }),
     Schema.Struct({
@@ -2783,6 +2805,10 @@ export const OrchestrationV2ThreadShell = Schema.Struct({
   /** The Commander this thread wears, copied at creation. Absent: a plain thread. */
   commander: Schema.optional(Commander),
   commanderNotes: Schema.optional(CommanderNotes),
+  /** Set on `COMMANDER_THREAD_ID` only. */
+  commanderChat: Schema.optional(CommanderChat),
+  /** The Commander started this thread as a worker, from this environment or a linked one. */
+  startedByCommander: Schema.optional(Schema.Literal(true)),
   lastVisitedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
   opens: Schema.optional(LenientThreadOpens),
   titleRegeneration: Schema.optional(
@@ -2873,6 +2899,8 @@ export const OrchestrationV2ThreadShellPatch = Schema.Struct({
   toolOverrides: OrchestrationV2ThreadShell.fields.toolOverrides,
   commander: OrchestrationV2ThreadShell.fields.commander,
   commanderNotes: OrchestrationV2ThreadShell.fields.commanderNotes,
+  commanderChat: OrchestrationV2ThreadShell.fields.commanderChat,
+  startedByCommander: OrchestrationV2ThreadShell.fields.startedByCommander,
   lastVisitedAt: OrchestrationV2ThreadShell.fields.lastVisitedAt,
   opens: OrchestrationV2ThreadShell.fields.opens,
   titleRegeneration: OrchestrationV2ThreadShell.fields.titleRegeneration,
@@ -3548,6 +3576,8 @@ export const OrchestrationV2Command = Schema.Union([
     toolOverrides: Schema.optional(ThreadToolOverrides),
     /** A copy of the Commander the new thread wears. */
     commander: Schema.optional(Commander),
+    /** Only the server sets this. */
+    startedByCommander: Schema.optional(Schema.Literal(true)),
     /** The group the new thread starts in. Ignored while Thread groups is off. */
     group: Schema.optional(ThreadGroup),
     /** Only the server sets this; a client's thread.create never carries one. */
@@ -3684,6 +3714,12 @@ export const OrchestrationV2Command = Schema.Union([
     notes: CommanderNotes,
   }),
   Schema.Struct({
+    /** Clears the Commander's chat and stops its turn. Rejected for any other thread. */
+    type: Schema.Literal("thread.commander-chat.clear"),
+    commandId: CommandId,
+    threadId: ThreadId,
+  }),
+  Schema.Struct({
     type: Schema.Literal("thread.pin.reorder"),
     commandId: CommandId,
     threadId: ThreadId,
@@ -3716,6 +3752,8 @@ export const OrchestrationV2Command = Schema.Union([
     threadId: ThreadId,
     title: Schema.optional(TrimmedNonEmptyString),
     regenerateTitle: Schema.optional(Schema.Boolean),
+    /** Rejected for a thread that is not the Commander's. */
+    commanderAvatar: Schema.optional(CommanderAvatar),
     branch: Schema.optional(Schema.NullOr(GitRefName)),
     worktreePath: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
     expectedWorktreePath: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
@@ -3850,6 +3888,11 @@ export const OrchestrationV2Command = Schema.Union([
     senderThreadId: Schema.optional(ThreadId),
     linkedSender: Schema.optional(OrchestrationV2LinkedSender),
     idleCompaction: Schema.optional(OrchestrationV2IdleCompaction),
+    /**
+     * The user pressed a button; `text` is its label. Accepting the message and marking the
+     * decision answered are one commit, and a press on a decision that is not open is rejected.
+     */
+    decisionAnswer: Schema.optional(CommanderDecisionAnswer),
     /** Start a new provider session without the thread's earlier context. Never steers. */
     freshContext: Schema.optional(Schema.Boolean),
     /** Asks the run for a result as data matching this JSON Schema. Never steers. */

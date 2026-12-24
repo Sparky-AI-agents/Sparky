@@ -720,6 +720,7 @@ export function applyServerSettingsPatch(
       : {}),
     ...(patch.disabledSkills !== undefined ? { disabledSkills: patch.disabledSkills } : {}),
     ...(patch.commanders !== undefined ? { commanders: patch.commanders } : {}),
+    ...(patch.commanderHome !== undefined ? { commanderHome: patch.commanderHome } : {}),
     ...(patch.sourceControlWriterModelSelection !== undefined
       ? { sourceControlWriterModelSelection: patch.sourceControlWriterModelSelection }
       : {}),

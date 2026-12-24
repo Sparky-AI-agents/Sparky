@@ -121,6 +121,8 @@ export const THREAD_SHELL_WIRE_POLICY = {
   toolOverrides: "keep",
   commander: "keep",
   commanderNotes: "keep",
+  commanderChat: "keep",
+  startedByCommander: "keep",
   lastVisitedAt: "null",
   opens: "null",
   titleRegeneration: "null",

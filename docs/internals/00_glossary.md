@@ -14,7 +14,7 @@ Shared vocabulary across Sparky. Architecture and lifecycle constraints belong i
 | Worktree       | A separate Git checkout a thread can use instead of the project's main checkout.                |
 | Thread         | The durable conversation and work history for a project. Survives provider process exits.       |
 | Turn           | One user-to-agent cycle (a run). Provider work can end before checkpoint and diff work settles. |
-| Commander      | A named persona a thread starts as. The thread keeps its own copy. Read-only is not a mode.     |
+| Commander      | The one agent that runs work across every project. See [Commander](./18_commander.md).          |
 | Sparky home    | The base data directory. Runtime state normally lives under its `userdata` directory.           |
 
 ## Orchestration
