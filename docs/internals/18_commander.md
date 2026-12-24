@@ -32,12 +32,15 @@ A press is a normal `message.dispatch` from the user: `text` is the label and `d
 
 ## Approval
 
-`pull_request_merge`, `sparky_project_delete` and `delete_scheduled_task` wait for the user when the Commander or a thread it started calls them (`CommanderApprovals.ts`). Other threads are not gated, and neither are calls from outside Sparky.
+These calls wait for the user when the Commander or a thread it drives makes them (`CommanderApprovals.ts`): `pull_request_merge`, `sparky_project_delete`, `delete_scheduled_task`, `thread_merge_back` (the `merge_back` action), `queue_cancel` (cancelling a queued message) and `store_delete`. Calls from outside Sparky, and threads no Commander drives, are not gated.
 
-- A `commander_send` may name `approves`: one button and the exact actions it covers (the PR URL with its head, a project id, or a schedule id). Pressing that button approves them. Other buttons approve nothing.
-- The user's own typed message approves a call that passes its id as `approvalMessageId`. The server checks it is a message the user typed in the Commander's chat, not cleared, and not followed by a no or withdrawal for that target.
-- An approval is spent once its call succeeds, so a failed call can be retried without asking again. A merge also needs `expectedHeadSha` to match the head the approval named.
-- A worker the Commander started is refused, unless a real user message in its own chat started its current run.
+- A `commander_send` may name `approves`: one button and the actions it covers. The decision keeps that record, so the user sees what the button covers. Pressing the button approves the actions. Other buttons approve nothing, and a later press on another answer, or a withdrawal, for the same target ends earlier button approvals.
+- The user's own typed message approves a call that passes its id as `approvalMessageId`. The Commander sees that id on each message the user types in its chat. Only real user messages get one. A typed approval has no head check, since "merge it when CI passes" can cover later commits. A merge still needs `expectedHeadSha`, so the PR cannot move during the call.
+- A button approval covers the head it names. A merge with a different `expectedHeadSha` is refused.
+- An approval is spent once its call succeeds, so a failed call can be retried without asking again.
+- A thread is driven by the Commander when the Commander started it, when it is a subagent or fork of one, or when an agent the Commander started set its current turn running with no user message in it. A worker's own call is refused until the user approves it, unless a real user message started its current turn.
+- The Commander cannot schedule tasks, change them, run them now, start workflows or answer workflow questions. The user does that. Scheduled tasks the user created run as the user's standing instruction, and they are not gated.
+- Threads the Commander starts (`sparky_thread_launch`, `create_threads`) are marked as the Commander's. A thread the user took out of the group is not added again unless the user asks.
 
 Limit: a shell can still run `gh pr merge` or `rm`. Only the Commander's instructions cover that, and the server cannot see it.
 
