@@ -7,7 +7,7 @@ description: Test Sparky's web and desktop UI through its built-in Browser panel
 
 Use Sparky's built-in Browser panel for verification. Follow the recovery steps
 below before declaring it unavailable. Do not install or switch to another
-automation system. 
+automation system.
 
 ## Start the app
 

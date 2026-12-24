@@ -43,6 +43,10 @@ import * as ProviderHost from "@sparky/provider-core/server/ProviderHost";
 import * as McpProviderSession from "@sparky/provider-core/server/mcpSession";
 import * as McpProviderSessions from "@sparky/provider-core/server/McpProviderSessions";
 import { SPARKY_CODE_BROWSER_TOOL_INSTRUCTIONS } from "@sparky/provider-core/server/orchestrationInstructions";
+import {
+  commanderCompactionPrompt,
+  commanderPromptContext,
+} from "@sparky/provider-core/server/commanderContext";
 import { buildRuntimeInstructions } from "@sparky/provider-core/server/runtimeInstructions";
 import { museModelCapabilities, resolveMuseReasoningEffort } from "./modelCatalog.ts";
 import {
@@ -1434,6 +1438,21 @@ export const makeMuseAdapter = Effect.fn("makeMuseAdapter")(function* (
             turn.items.set(item.itemId, item);
             turn.dirty.delete(item.itemId);
             yield* publishItem(turn, item);
+            const reminder = commanderCompactionPrompt(turn.input.appThread);
+            if (
+              reminder !== undefined &&
+              !turn.compact &&
+              !turn.interruptRequested &&
+              item.kind === "compaction" &&
+              item.status === "completed" &&
+              previous?.status !== "completed" &&
+              (!item.outcome || item.outcome === "compacted")
+            ) {
+              yield* request("turn/steer", {
+                expectedTurnId: turn.nativeId,
+                input: [{ type: "text", text: reminder }],
+              }).pipe(Effect.ignore({ log: true }), Effect.forkIn(scope));
+            }
             if (turn.compact && item.kind === "compaction" && item.status !== "inProgress") {
               yield* finish(
                 turn,
@@ -1747,6 +1766,7 @@ export const makeMuseAdapter = Effect.fn("makeMuseAdapter")(function* (
               cwd,
               environment,
               runtimeMode: input.runtimePolicy.runtimeMode,
+              disableEdits: input.commander?.readOnly === true,
               onProcessExit: (exit) => {
                 Deferred.doneUnsafe(processExited, Effect.succeed(exit));
               },
@@ -2010,6 +2030,13 @@ export const makeMuseAdapter = Effect.fn("makeMuseAdapter")(function* (
         if (!parts.length) return yield* protocolError("Muse needs text or an image");
         return parts;
       });
+      const commanderParts = (
+        turnInput: ProviderAdapter.ProviderAdapterTurnInput,
+        appContext: ProviderAdapter.ProviderAdapterTurnInput["appContext"],
+      ) => {
+        const text = commanderPromptContext(turnInput.appThread, appContext);
+        return text === undefined ? [] : [{ type: "text" as const, text }];
+      };
       const validateThread = (candidate: OrchestrationV2ProviderThread) =>
         thread !== undefined &&
         candidate.driver === MUSE_PROVIDER &&
@@ -2161,6 +2188,7 @@ export const makeMuseAdapter = Effect.fn("makeMuseAdapter")(function* (
                         : ""),
                   },
                   ...parts,
+                  ...commanderParts(turnInput, turnInput.appContext),
                 ],
                 displayText: turnInput.message.text || "Image attachment",
                 // Resumed sessions retain old roots; pin edits to the current checkouts.
@@ -2303,7 +2331,7 @@ export const makeMuseAdapter = Effect.fn("makeMuseAdapter")(function* (
             const parts = yield* prompt(args.message);
             const result = yield* request("turn/steer", {
               expectedTurnId: turn.nativeId,
-              input: parts,
+              input: [...parts, ...commanderParts(turn.input, args.appContext)],
             }).pipe(Effect.flatMap((value) => decode(MuseTurnStartResult, value)));
             if (result.turnId !== turn.nativeId)
               return yield* protocolError("Muse steering targeted a different turn");

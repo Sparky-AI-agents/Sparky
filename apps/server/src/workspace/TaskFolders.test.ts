@@ -9,11 +9,7 @@ import * as NodeFSP from "node:fs/promises";
 import type * as NodeNet from "node:net";
 import * as HostProcess from "@sparky/shared/HostProcess";
 import { assert, it } from "@effect/vitest";
-import {
-  type ManagedPolicyDocument,
-  type ProjectTrackedFolder,
-  ThreadId,
-} from "@sparky/contracts";
+import { type ManagedPolicyDocument, type ProjectTrackedFolder, ThreadId } from "@sparky/contracts";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
@@ -42,7 +38,9 @@ const layerFor = (state: TaskFoldersTestState, policy?: ManagedPolicyDocument) =
   layerTaskFoldersWithGit(state, policy).pipe(
     Layer.provideMerge(
       GitVcsDriver.layer.pipe(
-        Layer.provideMerge(ServerConfig.layerTest(process.cwd(), { prefix: "sparky-task-folders-" })),
+        Layer.provideMerge(
+          ServerConfig.layerTest(process.cwd(), { prefix: "sparky-task-folders-" }),
+        ),
         Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
       ),
     ),

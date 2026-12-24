@@ -19,10 +19,10 @@ const LOCAL_EXEC: RemoteOpenState = { mode: "local-exec" };
 const RESOLVED_LOCAL: RemoteOpenResolution = { state: LOCAL_EXEC, isResolved: true };
 const UNRESOLVED_LOCAL: RemoteOpenResolution = { state: LOCAL_EXEC, isResolved: false };
 
-export function useRemoteOpenResolution(environmentId: EnvironmentId | null): RemoteOpenResolution {
+export function resolveRemoteOpen(environmentId: EnvironmentId | null): RemoteOpenResolution {
   return environmentId === null ? UNRESOLVED_LOCAL : RESOLVED_LOCAL;
 }
 
-export function useRemoteOpenState(environmentId: EnvironmentId | null): RemoteOpenState {
-  return useRemoteOpenResolution(environmentId).state;
+export function resolveRemoteOpenState(environmentId: EnvironmentId | null): RemoteOpenState {
+  return resolveRemoteOpen(environmentId).state;
 }

@@ -9,9 +9,6 @@ import * as Schema from "effect/Schema";
 import { AsyncResult, Atom } from "effect/reactivity";
 
 import { previewBridge } from "~/components/preview/previewBridge";
-import { environmentCatalog } from "~/connection/catalog";
-
-import { tunnelsEnvironmentLoopback } from "./browserTargetResolver";
 
 const PREVIEW_CONFIG_STALE_TIME_MS = 5 * 60_000;
 const PREVIEW_CONFIG_IDLE_TTL_MS = 10 * 60_000;
@@ -79,9 +76,7 @@ const parseConfigKey = (key: string): { environmentId: EnvironmentId; profileId?
 const previewWebviewConfigAtom = Atom.family((key: string) => {
   const { environmentId, profileId } = parseConfigKey(key);
   // The catalog knows the target before the environment connects, and a change re-routes the partition.
-  return Atom.make((get) =>
-    loadPreviewWebviewConfig(environmentId, profileId),
-  ).pipe(
+  return Atom.make(() => loadPreviewWebviewConfig(environmentId, profileId)).pipe(
     Atom.swr({
       staleTime: PREVIEW_CONFIG_STALE_TIME_MS,
       revalidateOnMount: true,

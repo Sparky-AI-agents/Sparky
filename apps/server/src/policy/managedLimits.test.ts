@@ -4,7 +4,6 @@ import * as Effect from "effect/Effect";
 
 import * as EnvironmentAuthPolicy from "../auth/EnvironmentAuthPolicy.ts";
 import * as ManagedLimits from "./managedLimits.ts";
-import * as ManagedPolicy from "./ManagedPolicy.ts";
 
 const policy = (limits?: ManagedPolicyDocument["limits"]) => ({
   document: {

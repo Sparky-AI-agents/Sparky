@@ -7,7 +7,6 @@ export {
   isWorkspaceAudioPreviewPath,
   isWorkspaceImagePreviewPath,
   mediaKindFromPath,
-  mediaMimeTypeFromExtension,
 } from "./mediaPreview.ts";
 import { GENERIC_MIME_TYPES } from "./image.ts";
 import { createLegacyTextEncodingDetector, type LegacyTextEncoding } from "./legacyTextEncoding.ts";

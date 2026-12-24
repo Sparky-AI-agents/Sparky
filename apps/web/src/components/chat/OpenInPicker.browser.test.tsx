@@ -58,7 +58,7 @@ vi.mock(import("../../editorPreferences"), async (importOriginal) => {
 });
 vi.mock(import("../../remoteOpen"), async (importOriginal) => ({
   ...(await importOriginal()),
-  useRemoteOpenState: () => state.remote,
+  resolveRemoteOpenState: () => state.remote,
   useRemoteCapableEditors: () => state.clientEditors,
   useRemoteOpenHint: () => [false, state.markHintSeen] as const,
   openRemoteEditorUrl: state.openUrl,

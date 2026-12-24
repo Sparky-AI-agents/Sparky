@@ -6,13 +6,13 @@ Run Sparky as a background user service on Linux, macOS, or Windows so your host
 
 Install the `sparky` CLI first ([Command line](./install.md#command-line)), then run these commands on the host machine:
 
-| Task                                    | Command                                                   |
-| --------------------------------------- | --------------------------------------------------------- |
-| Install and start (or repair)           | `sparky service install`                                      |
-| Check status and log path               | `sparky service status`                                       |
-| Update to a newer release               | `sparky update`                                               |
-| Restart                                 | `sparky service restart`                                      |
-| Stop and remove from startup            | `sparky service uninstall`                                    |
+| Task                                    | Command                                                           |
+| --------------------------------------- | ----------------------------------------------------------------- |
+| Install and start (or repair)           | `sparky service install`                                          |
+| Check status and log path               | `sparky service status`                                           |
+| Update to a newer release               | `sparky update`                                                   |
+| Restart                                 | `sparky service restart`                                          |
+| Stop and remove from startup            | `sparky service uninstall`                                        |
 | Remove service, launcher, and downloads | `sparky uninstall` (keeps `~/.sparky/userdata` and `service.env`) |
 
 - `sparky update` asks before restarting (pass `--yes` in scripts). Pin a version with `sparky update 0.0.42`, switch tracks with `--channel nightly`, or downgrade with `--allow-downgrade`.
@@ -38,7 +38,6 @@ SPARKY_HOST=127.0.0.1
 - **Linux**: Requires systemd user services with lingering enabled so Sparky starts at boot and survives logout.
 - **macOS**: Starts at login, stops at logout. Keep the Mac logged in and awake for unattended access. If agents can't read Desktop/Documents/Downloads, grant Full Disk Access to the `sparky` path in `~/Library/LaunchAgents/com.sparky.app.service.plist`. That path stays the same across updates, so the grant carries over; a service installed by an older version moves to it on its next update and needs the grant once more.
 - **Windows**: Runs windowless via Task Scheduler (`sparky-<domain>-<user>`) while signed in and auto-restarts on exit. Lock the screen instead of signing out for unattended access.
-
 
 ## Keep the server responsive under memory pressure (Linux)
 
@@ -73,14 +72,13 @@ offered and a swipe hides the pill for an hour.
 
 Run `sparky service status` on the host to see the log path and health checks:
 
-| Status                                 | Fix                                                                                                                                             |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status                                 | Fix                                                                                                            |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `linger-disabled`                      | Run `sudo loginctl enable-linger "$(id -un)"`, then retry setup as your normal user. Never run Sparky as root. |
-| `linger-unavailable`                   | Check `loginctl show-user "$(id -un)" --property=Linger` and verify `systemd-logind`.                                                           |
-| `user-manager-unavailable`             | Run `systemctl --user status` in a login session to verify systemd user support.                                                                |
-| `service-disabled` / `service-stopped` | Check the log and `systemctl --user status sparky.service`, then run `sparky service install`.                                                      |
-| `restart-pending`                      | Run `sparky service restart` to switch to the newly installed version.                                                                              |
-
+| `linger-unavailable`                   | Check `loginctl show-user "$(id -un)" --property=Linger` and verify `systemd-logind`.                          |
+| `user-manager-unavailable`             | Run `systemctl --user status` in a login session to verify systemd user support.                               |
+| `service-disabled` / `service-stopped` | Check the log and `systemctl --user status sparky.service`, then run `sparky service install`.                 |
+| `restart-pending`                      | Run `sparky service restart` to switch to the newly installed version.                                         |
 
 ## Reclaim database space
 

@@ -1,3 +1,4 @@
+import { museServeArgs } from "./sdk.ts";
 import { assert, describe, it } from "@effect/vitest";
 import { MspError } from "@muse-code/sdk";
 import {
@@ -134,7 +135,7 @@ describe("MuseAdapter", () => {
         const call = yield* fake.takeCall(nativeId ? "session/resume" : "session/start");
         assert.deepStrictEqual(call.params.config, {
           mcpServers: {
-            "sparky": {
+            sparky: {
               transport: "streamableHttp",
               mode: "optional",
               url: "http://127.0.0.1:43210/mcp",
@@ -833,6 +834,56 @@ describe("MuseAdapter", () => {
       yield* Fiber.join(interrupt);
       assert.strictEqual((yield* turn.awaitTerminal()).status, "interrupted");
     }).pipe(Effect.scoped, Effect.provide(MUSE_TEST_LAYER)),
+  );
+
+  it.effect(
+    "blocks a read-only Commander's edits and reminds it on turns, steers and after compaction",
+    () =>
+      Effect.gen(function* () {
+        const fake = yield* makeMuse();
+        let serveArgs: ReadonlyArray<string> = [];
+        const { thread } = yield* openMuse(fake, {
+          commander: AdapterHarness.readOnlyCommander,
+          adapterOverrides: {
+            createHost: async (options) => {
+              serveArgs = museServeArgs(options);
+              return fake.host;
+            },
+          },
+        });
+        const texts = (input: unknown) =>
+          (input as ReadonlyArray<{ readonly text?: string }>).map((part) => part.text ?? "");
+        const { turn, nativeId } = yield* startTurn(thread, fake);
+        assert.include(serveArgs, "--disable-shell");
+        assert.include(serveArgs, "--disable-write");
+        assert.include(serveArgs, "--trust-workspace");
+        const started = texts(
+          fake.calls.find((call) => call.method === "turn/start")?.params.input,
+        );
+        assert.include(started[0], "Delegate, never edit.");
+        assert.include(started.at(-1), "<sparky_commander_reminder>");
+
+        yield* turn.steer("Focus on the parser");
+        const steered = texts((yield* fake.takeCall("turn/steer")).params.input);
+        assert.strictEqual(steered[0], "Focus on the parser");
+        assert.include(steered[1], "<sparky_commander_reminder>");
+
+        yield* fake.emit("item/completed", {
+          item: {
+            itemId: "compaction-1",
+            turnId: nativeId,
+            kind: "compaction",
+            status: "completed",
+            outcome: "compacted",
+            revision: 1,
+          },
+        });
+        const restored = texts((yield* fake.takeCall("turn/steer")).params.input);
+        assert.include(restored[0], "Delegate, never edit.");
+        assert.include(restored[0], "<sparky_commander_reminder>");
+        yield* fake.emit("turn/completed", { turnId: nativeId, terminal: "completed" });
+        assert.strictEqual((yield* turn.awaitTerminal()).status, "completed");
+      }).pipe(Effect.scoped, Effect.provide(MUSE_TEST_LAYER)),
   );
 
   it.effect("resumes the requested native session and reads the same session snapshot", () =>

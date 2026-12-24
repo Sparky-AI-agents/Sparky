@@ -15,7 +15,12 @@ const SPARKY_OFF =
 describe("OtelEnvironment", () => {
   it.effect.each([
     { name: "spec true", env: { OTEL_SDK_DISABLED: "true" }, disabled: true, warnings: [SPEC_OFF] },
-    { name: "sparky 1", env: { SPARKY_OTEL_SDK_DISABLED: "1" }, disabled: true, warnings: [SPARKY_OFF] },
+    {
+      name: "sparky 1",
+      env: { SPARKY_OTEL_SDK_DISABLED: "1" },
+      disabled: true,
+      warnings: [SPARKY_OFF],
+    },
     {
       name: "sparky false overrides spec true",
       env: { SPARKY_OTEL_SDK_DISABLED: "false", OTEL_SDK_DISABLED: "true" },

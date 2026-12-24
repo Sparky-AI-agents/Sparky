@@ -220,7 +220,7 @@ describe("DocumentText", () => {
         [
           "tables",
           String.raw`{\rtf1\ansi Stock\par\trowd\cellx2000\cellx4000\pard\intbl Item\cell Qty\cell\row\trowd\cellx2000\cellx4000\pard\intbl Granny\tab Smith\par\pard\intbl apples\cell 3\cell\row\pard Total\tab 3\par}`,
-          "Stock\nItem\tQty\t\nGranny Smith apples\sparky\t\nTotal\sparky",
+          "Stock\nItem\tQty\t\nGranny Smith apples\t3\t\nTotal\t3",
         ],
         [
           "leading-empty-cell",
@@ -543,7 +543,7 @@ describe("DocumentText", () => {
             "## Sheet: Inventory West 9\nLantern\t33",
             "## Sheet: Flags",
             "true\tfalse",
-            "46023.5 [Excel numFmtId=164; format=yyyy-mm-dd hh:mm; date system 1900]\sparky",
+            "46023.5 [Excel numFmtId=164; format=yyyy-mm-dd hh:mm; date system 1900]\t3",
           ],
         },
         {

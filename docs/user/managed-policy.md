@@ -35,11 +35,11 @@ A managed policy lets an administrator set defaults, lock settings, and restrict
 
 Use **one** source per machine (having both a native policy and a policy file prevents Sparky from starting):
 
-| OS          | Native policy                                                                     | Policy file (admin-writable only)                 |
-| ----------- | --------------------------------------------------------------------------------- | ------------------------------------------------- |
-| **macOS**   | Device configuration profile for `com.sparky.app`                             | `/Library/Application Support/Sparky/policy.json` |
+| OS          | Native policy                                                                         | Policy file (admin-writable only)                 |
+| ----------- | ------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| **macOS**   | Device configuration profile for `com.sparky.app`                                     | `/Library/Application Support/Sparky/policy.json` |
 | **Windows** | GPO template or `Policy` (`REG_SZ`) under `HKLM\SOFTWARE\Policies\SparkyTools\Sparky` | `C:\Program Files\Sparky\policy.json`             |
-| **Linux**   | —                                                                                 | `/etc/sparky/policy.json`                         |
+| **Linux**   | —                                                                                     | `/etc/sparky/policy.json`                         |
 
 - **macOS profile**: Generate `macos/sparky.mobileconfig` with `sparky policy templates <dir> --policy policy.json` (or `plutil -convert xml1 -o com.sparky.app.plist policy.json`). Deploy as a single device profile (profiles cannot represent `null`; use a policy file if needed).
 - **Windows GPO**: Generate `windows/sparky.admx` and `windows/en-US/sparky.adml` with `sparky policy templates <dir>`, import into `PolicyDefinitions`/Intune under **Computer Configuration → Administrative Templates → Sparky**, set **Organization**, run `gpupdate /target:computer /force`, and restart Sparky.

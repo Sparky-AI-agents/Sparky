@@ -43,7 +43,7 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
       const resolvedCwd = NodeFS.realpathSync.native(cwd);
 
       expect(identity).not.toBeNull();
-      expect(identity?.canonicalKey).toBe("github.com/Sparky-AI-agents/sparky");
+      expect(identity?.canonicalKey).toBe("github.com/sparkytools/sparky");
       expect(normalizeResolvedPath(resolvedIdentityRoot)).toBe(normalizeResolvedPath(resolvedCwd));
       expect(identity?.displayName).toBe("SparkyTools/sparky");
       expect(identity?.provider).toBe("github");
@@ -153,7 +153,7 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
       expect(identity?.canonicalKey).toBe(
         fetchUrl.includes("/old-owner/")
           ? "github.com/old-owner/old-repo"
-          : "github.com/Sparky-AI-agents/sparky",
+          : "github.com/sparkytools/sparky",
       );
     }).pipe(Effect.provide(RepositoryIdentityResolver.layer)),
   );
@@ -179,7 +179,7 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
       const resolvedRepoRoot = NodeFS.realpathSync.native(repoRoot);
 
       expect(identity).not.toBeNull();
-      expect(identity?.canonicalKey).toBe("github.com/Sparky-AI-agents/sparky");
+      expect(identity?.canonicalKey).toBe("github.com/sparkytools/sparky");
       expect(normalizeResolvedPath(resolvedIdentityRoot)).toBe(
         normalizeResolvedPath(resolvedRepoRoot),
       );
@@ -296,10 +296,10 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
       ]);
       yield* TestClock.adjust("2 minutes");
       expect((yield* sweep).map((identity) => identity?.canonicalKey)).toEqual([
-        "github.com/sparky/local",
-        "github.com/sparky/worktree",
-        "github.com/sparky/included",
-        "github.com/sparky/included",
+        "github.com/sparkytools/local",
+        "github.com/sparkytools/worktree",
+        "github.com/sparkytools/included",
+        "github.com/sparkytools/included",
       ]);
     }).pipe(Effect.provide(ProcessRunner.layer)),
   );
@@ -335,7 +335,7 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
         env: { ...process.env, ...env },
       });
       yield* TestClock.adjust("2 minutes");
-      expect((yield* resolver.resolve(cwd))?.canonicalKey).toBe("github.com/Sparky-AI-agents/sparky");
+      expect((yield* resolver.resolve(cwd))?.canonicalKey).toBe("github.com/sparkytools/sparky");
     }).pipe(Effect.provide(ProcessRunner.layer)),
   );
 
@@ -357,7 +357,7 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
         const resolver = yield* RepositoryIdentityResolver.RepositoryIdentityResolver;
         const initialIdentity = yield* resolver.resolve(cwd);
         expect(initialIdentity?.canonicalKey).toBe(
-          change === "add" ? "github.com/julius/sparky" : "github.com/sparky/previous",
+          change === "add" ? "github.com/julius/sparky" : "github.com/sparkytools/previous",
         );
 
         yield* git(cwd, [
@@ -371,7 +371,7 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
 
         expect(identity).not.toBeNull();
         expect(identity?.locator.remoteName).toBe("upstream");
-        expect(identity?.canonicalKey).toBe("github.com/Sparky-AI-agents/sparky");
+        expect(identity?.canonicalKey).toBe("github.com/sparkytools/sparky");
         expect(identity?.displayName).toBe("SparkyTools/sparky");
         expect(yield* resolver.resolve(cwd)).toEqual(identity);
       }).pipe(Effect.provide(RepositoryIdentityResolver.layer)),
@@ -391,7 +391,7 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
       const resolver = yield* RepositoryIdentityResolver.RepositoryIdentityResolver;
       const identity = yield* resolver.resolve(cwd);
 
-      expect(identity?.canonicalKey).toBe("github.com/Sparky-AI-agents/sparky");
+      expect(identity?.canonicalKey).toBe("github.com/sparkytools/sparky");
       expect(identity?.displayName).toBe("SparkyTools/sparky");
       expect(identity?.origin).toEqual({
         canonicalKey: "github.com/julius/sparky-fork",
@@ -429,13 +429,18 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
       });
 
       yield* git(cwd, ["init"]);
-      yield* git(cwd, ["remote", "add", "origin", "git@gitlab.com:SparkyTools/platform/sparky.git"]);
+      yield* git(cwd, [
+        "remote",
+        "add",
+        "origin",
+        "git@gitlab.com:SparkyTools/platform/sparky.git",
+      ]);
 
       const resolver = yield* RepositoryIdentityResolver.RepositoryIdentityResolver;
       const identity = yield* resolver.resolve(cwd);
 
       expect(identity).not.toBeNull();
-      expect(identity?.canonicalKey).toBe("gitlab.com/sparky/platform/sparky");
+      expect(identity?.canonicalKey).toBe("gitlab.com/sparkytools/platform/sparky");
       expect(identity?.displayName).toBe("SparkyTools/platform/sparky");
       expect(identity?.owner).toBe("SparkyTools");
       expect(identity?.name).toBe("sparky");
@@ -476,7 +481,7 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
         );
 
         const resolved = yield* resolver.resolve(cwd);
-        expect(resolved?.canonicalKey).toBe("github.com/Sparky-AI-agents/sparky");
+        expect(resolved?.canonicalKey).toBe("github.com/sparkytools/sparky");
 
         stalled = true;
         const exit = yield* Effect.exit(resolver.resolve(cwd, { refresh: true }));

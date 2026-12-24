@@ -699,7 +699,9 @@ it.layer(layerOrchestrator, { excludeTestServices: true })("AssetAccess", (it) =
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const root = yield* fs.realPath(yield* fs.makeTempDirectoryScoped({ prefix: "sparky-link-" }));
+        const root = yield* fs.realPath(
+          yield* fs.makeTempDirectoryScoped({ prefix: "sparky-link-" }),
+        );
         yield* fs.writeFileString(path.join(root, "page.xhtml"), "<html/>");
         yield* fs.writeFileString(path.join(root, "real.pdf"), "%PDF-1.4");
         const link = path.join(root, "report.pdf");

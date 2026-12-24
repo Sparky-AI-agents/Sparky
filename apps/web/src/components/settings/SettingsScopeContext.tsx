@@ -1,4 +1,8 @@
-import { type EnvironmentId, SPARKY_PROJECT_FILE_NAME, type SparkyProjectFile } from "@sparky/contracts";
+import {
+  type EnvironmentId,
+  SPARKY_PROJECT_FILE_NAME,
+  type SparkyProjectFile,
+} from "@sparky/contracts";
 import { parseSparkyProjectFile } from "@sparky/shared/sparkyProjectFile";
 import { useAtomValue } from "@effect/atom-react";
 import { AsyncResult, Atom } from "effect/reactivity";

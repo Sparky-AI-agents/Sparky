@@ -23,6 +23,10 @@
       "types": "./src/server/promptSuggestion.ts",
       "import": "./src/server/promptSuggestion.ts"
     },
+    "./server/commanderContext": {
+      "types": "./src/server/commanderContext.ts",
+      "import": "./src/server/commanderContext.ts"
+    },
     "./server/compatibility": {
       "types": "./src/server/compatibility.ts",
       "import": "./src/server/compatibility.ts"

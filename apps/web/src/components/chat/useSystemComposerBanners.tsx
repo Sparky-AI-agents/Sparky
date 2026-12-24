@@ -39,11 +39,8 @@ interface SystemComposerBannersInput {
 
 /** The composer banners about the machine itself: offline or reconnecting. */
 export function useSystemComposerBanners(input: SystemComposerBannersInput) {
-  const {
-    activeEnvironment,
-    activeEnvironmentUnavailable,
-    activeEnvironmentUnavailableState,
-  } = input;
+  const { activeEnvironment, activeEnvironmentUnavailable, activeEnvironmentUnavailableState } =
+    input;
   const gt = useGT();
   const messages = useMessages();
   const navigate = useNavigate();

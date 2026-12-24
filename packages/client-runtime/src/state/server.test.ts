@@ -1,5 +1,4 @@
 import {
-  EnvironmentId,
   ProviderInstanceId,
   UsageDay,
   type ServerConfig,

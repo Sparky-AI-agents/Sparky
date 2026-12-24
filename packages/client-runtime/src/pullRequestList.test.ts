@@ -1,9 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import {
-  ProjectId,
-  SourceControlProviderKind,
-  type PullRequestListEntry,
-} from "@sparky/contracts";
+import { ProjectId, SourceControlProviderKind, type PullRequestListEntry } from "@sparky/contracts";
 
 import {
   DEFAULT_PR_LIST_CONTROLS,

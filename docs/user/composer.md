@@ -138,7 +138,6 @@ they reuse a copy already in the Hugging Face cache, and on web or desktop you c
 of a copy elsewhere and choose **Use existing**. Local models use the GPU through Metal on Apple silicon Macs and Vulkan on Windows
 and Linux, and run on macOS, Windows, and Linux with glibc 2.28 or newer.
 
-
 ## Voice input
 
 Dictate into the composer with the microphone button or `mod+shift+d` (web and desktop). Audio stays on-device or goes only to an environment/provider you explicitly choose in **Settings → Voice**. See [Voice input](./voice-input.md) for setup and microphone priority.

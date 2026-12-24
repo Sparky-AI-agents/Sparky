@@ -28,7 +28,11 @@ describe("ExecutionEnvironmentDescriptor", () => {
         }).capabilities.serverInstallation,
       ).toEqual(installation);
     }
-    const spaced = { kind: "sparky-launcher", launcher: "/opt/bin/sparky ", baseDir: " /data/sparky " };
+    const spaced = {
+      kind: "sparky-launcher",
+      launcher: "/opt/bin/sparky ",
+      baseDir: " /data/sparky ",
+    };
     expect(
       decodeDescriptor({
         ...descriptor,

@@ -46,6 +46,7 @@ import * as McpSessionRegistry from "../mcp/McpSessionRegistry.ts";
 import * as McpAppModelContext from "../mcpApps/McpAppModelContext.ts";
 import { COMMANDER_TURN_REMINDER, isCommanderThread } from "@sparky/shared/commanderChat";
 import { commanderNotesContext } from "@sparky/shared/commanders";
+import { commanderTurnContext } from "@sparky/provider-core/server/commanderContext";
 import * as PreviewAgentActivity from "../preview/PreviewAgentActivity.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as CheckpointService from "./CheckpointService.ts";
@@ -2625,13 +2626,18 @@ export const layer: Layer.Layer<
                 mcpAppModelContext,
                 input.run.threadId,
               );
+              // The singleton Commander gets its rule and its notes here. Persona threads
+              // get theirs from commanderTurnContext.
               const notes = commanderNotesContext(input.appThread.commanderNotes ?? []);
               const appContext = [
                 ...mcpAppContext,
+                ...commanderTurnContext(input.appThread),
                 ...(isCommanderThread(input.appThread)
                   ? [{ key: "sparky_commander_turn", text: COMMANDER_TURN_REMINDER }]
                   : []),
-                ...(notes === undefined ? [] : [{ key: "sparky_commander_notes", text: notes }]),
+                ...(isCommanderThread(input.appThread) && notes !== undefined
+                  ? [{ key: "sparky_commander_notes", text: notes }]
+                  : []),
               ];
               // Ingestion can settle the run during the context read. A failed
               // ownership read fails the start below.

@@ -1258,7 +1258,9 @@ it.effect.each([
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const driver = yield* GitVcsDriver.makeVcsDriverShape();
-      const parent = yield* fs.makeTempDirectoryScoped({ prefix: "sparky-checkpoint-crlf-ignore-" });
+      const parent = yield* fs.makeTempDirectoryScoped({
+        prefix: "sparky-checkpoint-crlf-ignore-",
+      });
       const { git, checkpointRef } = yield* makeCheckpointFixture(driver, parent);
       yield* fs.writeFileString(path.join(parent, ".gitignore"), "a.txt\r\n\r\nb.txt\r\n");
       const cwd = path.join(parent, subdirectory);
@@ -1807,7 +1809,9 @@ it.effect("restores empty checkpoints without changing paths outside the workspa
     const path = yield* Path.Path;
     const driver = yield* GitVcsDriver.makeVcsDriverShape();
     for (const nested of [false, true]) {
-      const root = yield* fileSystem.makeTempDirectoryScoped({ prefix: "sparky-empty-checkpoint-" });
+      const root = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "sparky-empty-checkpoint-",
+      });
       yield* runGit(root, ["init"]);
       yield* runGit(root, ["config", "user.email", "test@test.com"]);
       yield* runGit(root, ["config", "user.name", "Test"]);
@@ -2009,7 +2013,9 @@ it.effect("restores files renamed afterwards to a lowercase spelling", () =>
     const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const driver = yield* GitVcsDriver.makeVcsDriverShape();
-    const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "sparky-case-rename-restore-" });
+    const cwd = yield* fileSystem.makeTempDirectoryScoped({
+      prefix: "sparky-case-rename-restore-",
+    });
     yield* runGit(cwd, ["init"]);
     yield* runGit(cwd, ["config", "user.email", "test@test.com"]);
     yield* runGit(cwd, ["config", "user.name", "Test"]);
@@ -2055,7 +2061,9 @@ it.effect("restores edits to skip-worktree files whose checkpoint content matche
     const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const driver = yield* GitVcsDriver.makeVcsDriverShape();
-    const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "sparky-skip-worktree-restore-" });
+    const cwd = yield* fileSystem.makeTempDirectoryScoped({
+      prefix: "sparky-skip-worktree-restore-",
+    });
     const { git, checkpointRef } = yield* makeCheckpointFixture(driver, cwd);
     const skippedPath = path.join(cwd, "skipped.txt");
     yield* fileSystem.writeFileString(skippedPath, "original\n");
@@ -2266,7 +2274,9 @@ it.effect("copies a checkpoint only while a capture would record the same files"
     const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const driver = yield* GitVcsDriver.makeVcsDriverShape();
-    const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "sparky-checkpoint-unchanged-" });
+    const cwd = yield* fileSystem.makeTempDirectoryScoped({
+      prefix: "sparky-checkpoint-unchanged-",
+    });
     const { git, checkpointRef } = yield* makeCheckpointFixture(driver, cwd);
     const file = (name: string) => path.join(cwd, name);
     const write = (name: string, content: string) =>

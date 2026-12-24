@@ -8,8 +8,16 @@ test(
   WEB,
   async ({ sparky, app, browser, screen }) => {
     const project = await sparky.project("demo");
-    const first = await sparky.thread({ project, title: "First panel thread", messages: ["Start"] });
-    const second = await sparky.thread({ project, title: "Second panel thread", messages: ["Start"] });
+    const first = await sparky.thread({
+      project,
+      title: "First panel thread",
+      messages: ["Start"],
+    });
+    const second = await sparky.thread({
+      project,
+      title: "Second panel thread",
+      messages: ["Start"],
+    });
     await browser.setViewport({ width: 1440, height: 900 });
     await sparky.open(first);
     const openTabs = async () => {

@@ -165,8 +165,6 @@ export interface McpInvocationScope {
   readonly requestNamespace: string;
   readonly thread: McpThreadCaller | undefined;
   readonly client: McpClientCaller | undefined;
-  /** False while a managed policy turns links off here. */
-  readonly linkedEnvironments?: boolean;
   /** The Agent feedback mode here; `/mcp` reads it per request. Unset is off. */
   readonly agentFeedback?: AgentFeedbackMode;
   /** The broadest runtime mode an administrator lets a thread run in here. Unset is full access. */
@@ -275,13 +273,6 @@ export const linkedCallersOnly = (): boolean => {
   return scope?.client?.linked === true;
 };
 
-/** `McpSchema.EnabledWhen` for tools that only serve links, hidden while a policy turns them off. */
-export const hiddenWhileLinksOff = (): boolean => {
-  const fiber = Fiber.getCurrent();
-  const scope = fiber && Context.getOrUndefined(fiber.context, McpInvocationContext);
-  return scope?.linkedEnvironments !== false;
-};
-
 /** `McpSchema.EnabledWhen` for thread group tools. Discovery only: the handler refuses the call too. */
 export const hiddenWhileThreadGroupsOff = (): boolean => {
   const fiber = Fiber.getCurrent();
@@ -314,20 +305,22 @@ export type McpCapabilityError<C extends McpCapability> = C extends "preview"
   ? PreviewAutomationUnavailableError
   : McpCapabilityUnavailableError;
 
+const missingCapabilityFields = (invocation: McpInvocationScope) => ({
+  environmentId: invocation.environmentId,
+  ...(invocation.thread === undefined
+    ? {}
+    : {
+        threadId: invocation.thread.threadId,
+        providerSessionId: invocation.thread.providerSessionId,
+        providerInstanceId: invocation.thread.providerInstanceId,
+      }),
+});
+
 const missingCapability = (
   invocation: McpInvocationScope,
   capability: McpCapability,
 ): PreviewAutomationUnavailableError | McpCapabilityUnavailableError => {
-  const fields = {
-    environmentId: invocation.environmentId,
-    ...(invocation.thread === undefined
-      ? {}
-      : {
-          threadId: invocation.thread.threadId,
-          providerSessionId: invocation.thread.providerSessionId,
-          providerInstanceId: invocation.thread.providerInstanceId,
-        }),
-  };
+  const fields = missingCapabilityFields(invocation);
   return capability === "preview"
     ? new PreviewAutomationUnavailableError({ capability, ...fields })
     : new McpCapabilityUnavailableError({ capability, ...fields });
@@ -346,12 +339,20 @@ export const requireMcpCapability = <const C extends McpCapability>(
 
 export const requireThreadMcpCapability = <const C extends "preview">(
   capability: C,
-): Effect.Effect<McpThreadInvocationScope, McpCapabilityError<C>, McpInvocationContext> =>
+): Effect.Effect<
+  McpThreadInvocationScope,
+  PreviewAutomationUnavailableError,
+  McpInvocationContext
+> =>
   McpInvocationContext.pipe(
     Effect.filterOrFail(
       (invocation): invocation is McpThreadInvocationScope =>
         invocation.capabilities.has(capability) && invocation.thread !== undefined,
-      (invocation) => missingCapability(invocation, capability) as McpCapabilityError<C>,
+      (invocation) =>
+        new PreviewAutomationUnavailableError({
+          capability,
+          ...missingCapabilityFields(invocation),
+        }),
     ),
     Effect.withSpan("mcp.requireCapability"),
   );

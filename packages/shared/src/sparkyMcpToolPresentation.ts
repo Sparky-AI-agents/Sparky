@@ -562,15 +562,19 @@ function parseSparkyMcpToolName(value: string): string | null {
       : null;
   }
 
-  const namespaceMatch =
-    /^(?<server>sparky[-_]code[-_]direct|sparky|sparky|sparky)(?:[.:/]|\s*·\s*)(?<tool>.+)$/i.exec(
-      label,
-    );
+  // Bare first: many tools are named `sparky_<action>`, which also reads as a server prefix.
+  if (Object.hasOwn(SPARKY_MCP_TOOLS, label)) return label;
+
+  const namespaceMatch = /^sparky(?:[-_]code)?(?:[-_]direct)?(?:[.:/]|\s*·\s*)(?<tool>.+)$/i.exec(
+    label,
+  );
   if (namespaceMatch?.groups) {
     return namespaceMatch.groups.tool ?? null;
   }
 
-  const prefixed = /^(?:mcp[-_]{1,2})?sparky[-_ ]?code(?:__|[-_.:/ ])(?<tool>.+)$/i.exec(label);
+  const prefixed = /^(?:mcp[-_]{1,2})?sparky(?:[-_ ]?code)?(?:__|[-_.:/ ])(?<tool>.+)$/i.exec(
+    label,
+  );
   const candidate = prefixed?.groups?.tool ?? label;
   if (Object.hasOwn(SPARKY_MCP_TOOLS, candidate)) return candidate;
   // OpenCode 2 thread prefixes can contain underscores; choose the longest known tool-name suffix.

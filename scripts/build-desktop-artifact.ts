@@ -4,8 +4,6 @@
 import * as NodeFSP from "node:fs/promises";
 import * as NodeCrypto from "node:crypto";
 import * as NodeModule from "node:module";
-// plist is CommonJS; Node cannot load its named exports from an ES module.
-import Plist from "plist";
 
 import {
   createPackageWithOptions,
@@ -63,7 +61,6 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 const LINUX_ICON_SIZES = [16, 22, 24, 32, 48, 64, 128, 256, 512] as const;
 const DESKTOP_APP_ID = "com.sparky.app";
-const APPLE_TEAM_ID_PATTERN = /^[A-Z0-9]{10}$/u;
 
 const BuildPlatform = Schema.Literals(["mac", "linux", "win"]);
 const BuildArch = Schema.Literals(["arm64", "x64", "universal"]);
@@ -103,8 +100,7 @@ const StageWorkspaceConfig = Schema.Struct({
 type StageWorkspaceConfig = typeof StageWorkspaceConfig.Type;
 
 // TypeScript is a typings-only peer; pnpm auto-installation would ship a compiler.
-const STAGE_PACKAGE_EXTENSIONS = {
-} as const;
+const STAGE_PACKAGE_EXTENSIONS = {} as const;
 
 const RepoRoot = Effect.service(Path.Path).pipe(
   Effect.flatMap((path) => path.fromFileUrl(new URL("..", import.meta.url))),
@@ -2095,26 +2091,52 @@ export const stageLinuxCaptureHelper = Effect.fn("stageLinuxCaptureHelper")(func
 });
 
 const stageSparkyAgent = Effect.fn("stageSparkyAgent")(function* (input: {
-  repoRoot:string; stageResourcesDir:string; platform:typeof BuildPlatform.Type; arch:typeof BuildArch.Type; verbose:boolean;
+  repoRoot: string;
+  stageResourcesDir: string;
+  platform: typeof BuildPlatform.Type;
+  arch: typeof BuildArch.Type;
+  verbose: boolean;
 }) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = path.join(input.repoRoot, "native/sparky-agent");
   const out = path.join(input.stageResourcesDir, "sparky-agent");
   const executable = input.platform === "win" ? "sparky.exe" : "sparky";
-  const dest = path.join(out,input.platform === "win" ? "sparky-agent.exe" : "sparky-agent");
-  yield* fs.makeDirectory(out,{recursive:true});
-  const binaries:string[]=[];
-  for (const target of resolveResourceMonitorRustTargets(input.platform,input.arch)) {
-    const args=["build","--locked","--release","--manifest-path",path.join(root,"Cargo.toml"),"--target-dir",path.join(root,"target"),"--target",target,"-p","sparky_cli"];
-    const invocation=yield* resolveSpawnCommand("cargo",args);
-    yield* runCommand(ChildProcess.make(invocation.command,invocation.args,{cwd:root,shell:invocation.shell}),{label:"Build native Sparky agent for "+target,verbose:input.verbose});
-    binaries.push(path.join(root,"target",target,"release",executable));
+  const dest = path.join(out, input.platform === "win" ? "sparky-agent.exe" : "sparky-agent");
+  yield* fs.makeDirectory(out, { recursive: true });
+  const binaries: string[] = [];
+  for (const target of resolveResourceMonitorRustTargets(input.platform, input.arch)) {
+    const args = [
+      "build",
+      "--locked",
+      "--release",
+      "--manifest-path",
+      path.join(root, "Cargo.toml"),
+      "--target-dir",
+      path.join(root, "target"),
+      "--target",
+      target,
+      "-p",
+      "sparky_cli",
+    ];
+    const invocation = yield* resolveSpawnCommand("cargo", args);
+    yield* runCommand(
+      ChildProcess.make(invocation.command, invocation.args, {
+        cwd: root,
+        shell: invocation.shell,
+      }),
+      { label: "Build native Sparky agent for " + target, verbose: input.verbose },
+    );
+    binaries.push(path.join(root, "target", target, "release", executable));
   }
-  if (binaries.length===1) yield* fs.copyFile(binaries[0]!,dest);
-  else yield* runCommand(ChildProcess.make("lipo",["-create",...binaries,"-output",dest]),{label:"Bundle universal Sparky agent",verbose:input.verbose});
-  if(input.platform!=="win")yield* fs.chmod(dest,0o755);
-  yield* fs.copyFile(path.join(root,"desktop/provider.mjs"),path.join(out,"provider.mjs"));
+  if (binaries.length === 1) yield* fs.copyFile(binaries[0]!, dest);
+  else
+    yield* runCommand(ChildProcess.make("lipo", ["-create", ...binaries, "-output", dest]), {
+      label: "Bundle universal Sparky agent",
+      verbose: input.verbose,
+    });
+  if (input.platform !== "win") yield* fs.chmod(dest, 0o755);
+  yield* fs.copyFile(path.join(root, "desktop/provider.mjs"), path.join(out, "provider.mjs"));
 });
 
 export const stageResourceMonitor = Effect.fn("stageResourceMonitor")(function* (input: {
@@ -3745,7 +3767,13 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
   if (options.platform !== "win") {
     yield* fs.copy(distDirs.serverDist, path.join(stageAppDir, "apps/server/dist"));
   }
-  yield* stageSparkyAgent({repoRoot,stageResourcesDir,platform:options.platform,arch:options.arch,verbose:options.verbose});
+  yield* stageSparkyAgent({
+    repoRoot,
+    stageResourcesDir,
+    platform: options.platform,
+    arch: options.arch,
+    verbose: options.verbose,
+  });
   yield* stageResourceMonitor({
     repoRoot,
     stageResourcesDir,

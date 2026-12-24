@@ -97,7 +97,11 @@ test(
     try {
       await runPromise(settings.apply);
       const project = await sparky.project("demo");
-      const thread = await sparky.thread({ project, title: "Archived elsewhere", messages: ["first"] });
+      const thread = await sparky.thread({
+        project,
+        title: "Archived elsewhere",
+        messages: ["first"],
+      });
       await sparky.open("/settings/archived");
       await expect(screen.getByText("No archived threads")).toBeVisible();
 

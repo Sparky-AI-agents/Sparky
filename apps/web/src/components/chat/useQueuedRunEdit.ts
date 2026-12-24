@@ -3,10 +3,7 @@ import { trimMessageText } from "@sparky/shared/model";
 import { thrownErrorMessage } from "@sparky/client-runtime/errors";
 
 import { useAtomValue } from "@effect/atom-react";
-import {
-  makeQueuedRunEditStore,
-  makeQueuedRunsAtom,
-} from "@sparky/client-runtime/queued-run-edit";
+import { makeQueuedRunEditStore, makeQueuedRunsAtom } from "@sparky/client-runtime/queued-run-edit";
 import type { ComposerDispatchMode } from "@sparky/client-runtime/state/composer-dispatch";
 import type { ThreadStructure } from "@sparky/client-runtime/state/shell";
 import { deriveThreadQueueWorkflowState } from "@sparky/client-runtime/state/thread-workflows";

@@ -267,7 +267,6 @@ describe("resolveActiveReferenceCopyTarget", () => {
     });
   });
 
-
   it("preserves thread and linked PR fallback when the right panel is closed", () => {
     expect(
       resolveActiveReferenceCopyTarget({

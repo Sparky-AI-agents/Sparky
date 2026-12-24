@@ -1,6 +1,5 @@
 export { Client, doStep as do, Host, Network } from "./Actors.ts";
 export { Commands } from "./Commands.ts";
-export { Connection } from "./Connection.ts";
 export { PullRequests } from "./PullRequests.ts";
 export { Rpc } from "./Rpc.ts";
 export { Server } from "./Server.ts";

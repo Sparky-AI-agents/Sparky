@@ -195,7 +195,8 @@ describe("DesktopShellEnvironment", () => {
           "/tmp/.mount_Sparky-Codold123/usr/bin:/launcher/bin:/opt/sparky.AppDir/usr/bin";
         const cachedPath = "/cached/bin:/tmp/.mount_Sparky-Codcache1/usr/bin";
         const discoveredPath = "/fresh/bin:/tmp/.mount_Sparky-Codprobe1/usr/bin";
-        const retainedPath = "/tmp/tools:/tmp/.mount_Other123/usr/bin:/opt/sparky.AppDir-backup/bin";
+        const retainedPath =
+          "/tmp/tools:/tmp/.mount_Other123/usr/bin:/opt/sparky.AppDir-backup/bin";
         const cleanInherited = scrub
           ? `/launcher/bin${runtime.APPDIR ? "" : ":/opt/sparky.AppDir/usr/bin"}`
           : inheritedPath;

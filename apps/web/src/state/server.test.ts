@@ -4,13 +4,8 @@ import {
   type EnvironmentConnectionPhase,
 } from "@sparky/client-runtime/connection";
 import { EnvironmentId, type KeybindingRule, type ServerConfig } from "@sparky/contracts";
-import {
-  DEFAULT_KEYBINDINGS,
-  DEFAULT_RESOLVED_KEYBINDINGS,
-  compileResolvedKeybindingsConfig,
-  extractKeybindingOverrides,
-} from "@sparky/shared/keybindings";
-import { AsyncResult, Atom, AtomRegistry } from "effect/reactivity";
+import { compileResolvedKeybindingsConfig } from "@sparky/shared/keybindings";
+import { Atom, AtomRegistry } from "effect/reactivity";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import {
@@ -18,15 +13,12 @@ import {
   WEB_SERVER_CONFIG_SUBSCRIPTION_OPTIONS,
 } from "../connection/runtime";
 import { resolveShortcutCommand } from "../keybindings";
-import { primaryEnvironmentIdAtom } from "./primaryEnvironment";
 import {
   createProviderLastCheckedAtAtom,
   createShortcutKeybindingsAtom,
   latestProviderCheckedAt,
   providerManualRefreshStampAtom,
-  serverEnvironment,
 } from "./server";
-import { environmentSession } from "./session";
 
 const PRIMARY = EnvironmentId.make("primary");
 const A = EnvironmentId.make("a");

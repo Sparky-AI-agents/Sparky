@@ -539,9 +539,7 @@ export const make = Effect.fn("EnvironmentSupervisor.make")(function* (
         pendingRetry = undefined;
       }
       if (!(yield* isLiveLease(lease))) return;
-      const fingerprint = reported
-        .map((endpoint) => endpoint.httpBaseUrl)
-        .join("\n");
+      const fingerprint = reported.map((endpoint) => endpoint.httpBaseUrl).join("\n");
       if (fingerprint === handled) {
         if (pendingHttpOriginCheck && !options.requestHttpOriginCheck) {
           yield* retryHttpOriginCheck(lease);
@@ -895,43 +893,15 @@ export const make = Effect.fn("EnvironmentSupervisor.make")(function* (
     );
   });
 
-  // Low-cardinality dimensions for time-to-connected dashboards; the error
-  // detail stays in the span status, never in an attribute.
-  const annotateAttemptOutcome = Effect.fnUntraced(function* (
-    exit: Exit.Exit<ConnectionDriver.EnvironmentConnectionLease, ConnectionAttemptError>,
-  ) {
-    if (Exit.isSuccess(exit)) {
-      const leaseTarget = exit.value.prepared.target;
-      const route = (yield* currentRoutes).find(
-        (candidate) => connectionRouteId(candidate.target) === connectionRouteId(leaseTarget),
-      );
-      return yield* Effect.annotateCurrentSpan({
-        "connection.outcome": "connected",
-        "connection.route": connectionRouteKind(
-          route ?? { target: leaseTarget, profile: Option.none() },
-        ),
-      });
-    }
-    if (Cause.hasInterruptsOnly(exit.cause)) {
-      return yield* Effect.annotateCurrentSpan("connection.outcome", "interrupted");
-    }
-    const failure = exit.cause.reasons.find(Cause.isFailReason)?.error;
-    yield* Effect.annotateCurrentSpan({
-      "connection.outcome": "failed",
-      "connection.failure.tag": failure?._tag ?? "defect",
-      "connection.failure.reason": failure?.reason ?? "defect",
-    });
-  });
-
   const traceEstablishment = (
     effect: Effect.Effect<
       ConnectionDriver.EnvironmentConnectionLease,
       ConnectionAttemptError,
       Scope.Scope
     >,
-    attempt: number,
-    nextGeneration: number,
-    pendingRetry: Option.Option<PendingRetryTrace>,
+    _attempt: number,
+    _nextGeneration: number,
+    _pendingRetry: Option.Option<PendingRetryTrace>,
   ): Effect.Effect<EstablishedLease, TracedAttemptFailure, Scope.Scope> => {
     return effect.pipe(
       Effect.map((lease) => ({
@@ -1074,7 +1044,7 @@ export const make = Effect.fn("EnvironmentSupervisor.make")(function* (
 
   const connectedLeaseEnd = Effect.fnUntraced(function* (
     next: ConnectedLeaseSignal,
-    lease: ConnectionDriver.EnvironmentConnectionLease,
+    _lease: ConnectionDriver.EnvironmentConnectionLease,
   ) {
     if (next._tag === "DisconnectRequested") {
       return "end" as const;

@@ -53,7 +53,8 @@ type ToolItemBase = Omit<
 function openCodeToolProjectionKind(
   toolName: string,
 ): "command_execution" | "file_change" | "file_search" | "web_search" | "dynamic_tool" {
-  if (toolName.startsWith("mcp__") || resolveSparkyMcpToolId(toolName) !== null) return "dynamic_tool";
+  if (toolName.startsWith("mcp__") || resolveSparkyMcpToolId(toolName) !== null)
+    return "dynamic_tool";
   // OpenCode 2 registers the user's MCP servers as `sparkyu-<digest>-<server>`, so their tool names
   // say nothing about what the tool does.
   if (toolName.startsWith("sparkyu-")) return "dynamic_tool";

@@ -523,7 +523,10 @@ describe("scoreThreadSearch with heavy use and loose input", () => {
       pullRequests: [
         {
           number: 22889,
-          references: ["Sparky-AI-agents/sparky#22889", "https://github.com/Sparky-AI-agents/sparky/pull/22889"],
+          references: [
+            "Sparky-AI-agents/sparky#22889",
+            "https://github.com/Sparky-AI-agents/sparky/pull/22889",
+          ],
         },
       ],
     });
@@ -567,7 +570,10 @@ describe("scoreThreadSearch with heavy use and loose input", () => {
       thread("Crash report", { issues: [issue("#22889", `${issueUrl}#top`)] }),
     ];
     const others = [
-      thread("Longer number", { ...busy, pullRequests: [pullRequest("Sparky-AI-agents/sparky", 228890)] }),
+      thread("Longer number", {
+        ...busy,
+        pullRequests: [pullRequest("Sparky-AI-agents/sparky", 228890)],
+      }),
       thread("Repo named issues", { pullRequests: [pullRequest("acme/issues", 7)] }),
       thread("Linear work", {
         issues: [issue("ENG-41", "https://linear.app/acme/issue/ENG-41/x")],

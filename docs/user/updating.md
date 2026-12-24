@@ -29,12 +29,12 @@ In the desktop app, change **Settings → About → Update track** to switch con
 
 ## Update a connected server manually
 
-| Situation                           | Action                                                                                                |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Background service / desktop server | Click **Update server** in **Settings → Environments** (desktop hosts relaunch automatically).        |
-| Installed `sparky` CLI                  | Run `sparky update <version>` on the host (then `sparky service restart` if you declined the restart prompt). |
-| `npx` server                        | Stop the server and relaunch with `npx sparky@<version>` and your usual flags.                            |
-| Package manager (Nix, AUR)          | Update via your package manager.                                                                      |
+| Situation                           | Action                                                                                                        |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Background service / desktop server | Click **Update server** in **Settings → Environments** (desktop hosts relaunch automatically).                |
+| Installed `sparky` CLI              | Run `sparky update <version>` on the host (then `sparky service restart` if you declined the restart prompt). |
+| `npx` server                        | Stop the server and relaunch with `npx sparky@<version>` and your usual flags.                                |
+| Package manager (Nix, AUR)          | Update via your package manager.                                                                              |
 
 Each server checks npm/Homebrew/pnpm using its own local registry and proxy settings.
 

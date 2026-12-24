@@ -74,7 +74,10 @@ const handlers = {
   sparky_background_wait: McpToolAccess.readsAsCaller((input) =>
     Effect.gen(function* () {
       const { scope, threads } = yield* readCaller();
-      const caller = yield* McpInvocationContext.requireThreadScope(scope, "sparky_background_wait");
+      const caller = yield* McpInvocationContext.requireThreadScope(
+        scope,
+        "sparky_background_wait",
+      );
       return yield* threads
         .awaitBackgroundTasks({
           threadId: caller.thread.threadId,
@@ -183,7 +186,9 @@ const handlers = {
       const scope = yield* McpInvocationContext.McpInvocationContext;
       const service = yield* OrchestratorMcpService.OrchestratorMcpService;
       const listed = yield* service.listThreads(scope, input);
-      return (yield* groupsHidden) ? { ...listed, threads: listed.threads.map(withoutGroup) } : listed;
+      return (yield* groupsHidden)
+        ? { ...listed, threads: listed.threads.map(withoutGroup) }
+        : listed;
     }),
   ),
   sparky_thread_read: McpToolAccess.readsHistory((input) =>

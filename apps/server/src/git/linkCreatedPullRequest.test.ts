@@ -131,7 +131,7 @@ describe("linkCreatedPullRequest", () => {
         result: prResult({
           status: "created",
           number: 42,
-          url: "https://github.com/Sparky-AI-agents/sparky/pull/42",
+          url: "https://github.com/sparky-ai-agents/sparky/pull/42",
         }),
         cwd: "/work/project",
         commandId: Effect.succeed(CommandId.make("server:pr-created-link:1")),
@@ -145,12 +145,15 @@ describe("linkCreatedPullRequest", () => {
       });
 
       const linked = (yield* orchestrator.getThreadShell(THREAD_ID))?.pullRequests ?? [];
-      expect(linked.map((pr) => pr.repository)).toEqual(["Sparky-AI-agents/sparky", "platform/tracked"]);
+      expect(linked.map((pr) => pr.repository)).toEqual([
+        "sparky-ai-agents/sparky",
+        "platform/tracked",
+      ]);
       expect(linked[0]).toMatchObject({
         host: "github.com",
-        repository: "Sparky-AI-agents/sparky",
+        repository: "sparky-ai-agents/sparky",
         number: 42,
-        url: "https://github.com/Sparky-AI-agents/sparky/pull/42",
+        url: "https://github.com/sparky-ai-agents/sparky/pull/42",
         source: "created",
       });
       expect(linked[1]).toMatchObject({

@@ -28,7 +28,10 @@ describe("Sparky browser instructions", () => {
     assert.notInclude(sparkyOrchestrationSystemPrompt(true, false), heading);
     assert.isUndefined(sparkyOrchestrationSystemPrompt(false, true));
 
-    assert.include(prompt({ granted: true, orchestrationDelivered: false, delivered: false }), block);
+    assert.include(
+      prompt({ granted: true, orchestrationDelivered: false, delivered: false }),
+      block,
+    );
     assert.notInclude(
       prompt({ granted: false, orchestrationDelivered: false, delivered: false }),
       heading,

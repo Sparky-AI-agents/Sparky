@@ -1,6 +1,7 @@
 import * as NodeURL from "node:url";
 import { assert, it } from "@effect/vitest";
 import {
+  type Commander,
   ChatAttachmentId,
   ChatFileAttachment,
   ChatImageAttachment,
@@ -464,11 +465,12 @@ type ResumedOpts = ReplayOpts & {
   readonly pendingBackgroundTasks?: OrchestrationV2ProviderThread["pendingBackgroundTasks"];
   readonly goal?: OrchestrationV2ProviderThread["goal"];
   readonly supervised?: boolean;
+  readonly commander?: Commander;
 };
 
 const openHarness = Effect.fn("openHarness")(function* (
   entries: ReadonlyArray<ProviderReplayEntry>,
-  opts?: ReplayOpts,
+  opts?: ReplayOpts & { readonly commander?: Commander },
 ) {
   const adapter = yield* openCode2ReplayAdapter(entries, opts);
   return yield* AdapterHarness.open(adapter, {
@@ -476,6 +478,7 @@ const openHarness = Effect.fn("openHarness")(function* (
     providerSessionId,
     modelSelection: bigPickle,
     runtimePolicy: policy(),
+    ...(opts?.commander === undefined ? {} : { commander: opts.commander }),
   });
 });
 
@@ -1906,6 +1909,54 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
       }),
   );
 
+  it.effect("refuses a read-only Commander's shell and reminds it on turns and steers", () =>
+    Effect.gen(function* () {
+      const reminder =
+        "<sparky_commander_reminder>You are still working as Lead. Your Commander instructions apply to this turn. This thread is read-only.</sparky_commander_reminder>";
+      const steer = `also this\n\n${reminder}`;
+      const { harness, thread } = yield* openResumed(
+        [
+          ...req("session.update", {
+            sessionID: SESSION,
+            permissions: [
+              rule("*", "*", "allow"),
+              rule("edit", "*", "deny"),
+              rule("shell", "*", "ask"),
+              ...mcpRules,
+            ],
+          }),
+          ...promptSeq(`hi\n\n${reminder}`, "<any>"),
+          execStart(),
+          ev("permission.asked", shellAsk),
+          ...req("permission.reply", {
+            sessionID: SESSION,
+            requestID: shellAsk.id,
+            decision: "reject",
+            message: "This thread is read-only, so shell commands are blocked.",
+          }),
+          textEnded(ASSISTANT, "Delegating instead"),
+          ...steerSeq(STEER_ID, steer, {
+            sessionID: SESSION,
+            id: "<any>",
+            text: steer,
+            delivery: "steer",
+          }),
+          delivered(STEER_ID),
+          execOk(),
+        ],
+        { commander: AdapterHarness.readOnlyCommander },
+      );
+      const turn = yield* thread.startTurn("hi");
+      yield* harness.awaitEventOf(
+        "turn_item.updated",
+        (e) => e.turnItem.type === "assistant_message" && e.turnItem.text === "Delegating instead",
+      );
+      yield* turn.steer("also this");
+      assert.equal((yield* turn.awaitTerminal()).status, "completed");
+      assert.isEmpty(harness.eventsOf("runtime_request.updated"));
+    }),
+  );
+
   it.effect("keeps a steer accepted when moving a Code Mode script fails", () =>
     Effect.gen(function* () {
       const script = toolOk("call-script", "execute", { code: "work()" }, [
@@ -2548,48 +2599,50 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
       }),
   );
 
-  it.effect.each(["html_preview", "mcp__acme__edit_document", "sparkyu-1a2b3c4d-github_search_issues"])(
-    "keeps MCP %s as a dynamic tool through its lifecycle",
-    (toolName) =>
-      Effect.gen(function* () {
-        const name = toolName === "html_preview" ? `sparky-web_${toolName}` : toolName;
-        const input = { html: "<p>Preview</p>" };
-        const { harness, thread } = yield* openResumed([
-          ...promptSeq(),
-          ...toolOk(
-            "call-wait",
-            name,
-            input,
-            [
-              { type: "text", text: "Reviewed" },
-              { type: "file", uri: "data:image/png;base64,iVBORw0KGgo=", mime: "image/png" },
-            ],
-            {},
-            true,
-          ),
-          execOk(),
-        ]);
-        yield* thread.turn("hi");
-        const items = harness
-          .eventsOf("turn_item.updated")
-          .flatMap((e) =>
-            e.turnItem.nativeItemRef?.nativeId?.endsWith("call-wait") ? [e.turnItem] : [],
-          );
-        assert.deepEqual(
-          items.map((i) => [i.type, i.status]),
+  it.effect.each([
+    "html_preview",
+    "mcp__acme__edit_document",
+    "sparkyu-1a2b3c4d-github_search_issues",
+  ])("keeps MCP %s as a dynamic tool through its lifecycle", (toolName) =>
+    Effect.gen(function* () {
+      const name = toolName === "html_preview" ? `sparky-web_${toolName}` : toolName;
+      const input = { html: "<p>Preview</p>" };
+      const { harness, thread } = yield* openResumed([
+        ...promptSeq(),
+        ...toolOk(
+          "call-wait",
+          name,
+          input,
           [
-            ["dynamic_tool", "running"],
-            ["dynamic_tool", "running"],
-            ["dynamic_tool", "completed"],
+            { type: "text", text: "Reviewed" },
+            { type: "file", uri: "data:image/png;base64,iVBORw0KGgo=", mime: "image/png" },
           ],
+          {},
+          true,
+        ),
+        execOk(),
+      ]);
+      yield* thread.turn("hi");
+      const items = harness
+        .eventsOf("turn_item.updated")
+        .flatMap((e) =>
+          e.turnItem.nativeItemRef?.nativeId?.endsWith("call-wait") ? [e.turnItem] : [],
         );
-        const last = items.at(-1);
-        assert.equal(last?.type === "dynamic_tool" ? last.toolName : null, name);
-        assert.deepEqual(last?.type === "dynamic_tool" ? last.input : null, input);
-        assert.deepEqual(toolOutputImages(last?.type === "dynamic_tool" ? last.output : null), [
-          { mimeType: "image/png", data: "iVBORw0KGgo=" },
-        ]);
-      }),
+      assert.deepEqual(
+        items.map((i) => [i.type, i.status]),
+        [
+          ["dynamic_tool", "running"],
+          ["dynamic_tool", "running"],
+          ["dynamic_tool", "completed"],
+        ],
+      );
+      const last = items.at(-1);
+      assert.equal(last?.type === "dynamic_tool" ? last.toolName : null, name);
+      assert.deepEqual(last?.type === "dynamic_tool" ? last.input : null, input);
+      assert.deepEqual(toolOutputImages(last?.type === "dynamic_tool" ? last.output : null), [
+        { mimeType: "image/png", data: "iVBORw0KGgo=" },
+      ]);
+    }),
   );
 
   it.effect.each(["completed", "error", "cancelled"] as const)(

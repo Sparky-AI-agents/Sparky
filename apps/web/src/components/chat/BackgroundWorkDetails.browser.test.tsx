@@ -40,7 +40,7 @@ import { render } from "../../../test/render";
 import { backgroundWorkNowItems } from "./ThreadActivityBanners";
 import { ThreadNow } from "./ThreadNow";
 
-it("offers to open a subagent running in a linked environment", async () => {
+it("lists a subagent running in another environment without a link to open it", async () => {
   const remoteItemId = TurnItemId.make("subagent-item-1");
   await using screen = await render(
     <ThreadNow
@@ -100,8 +100,11 @@ it("offers to open a subagent running in a linked environment", async () => {
   await screen.getByRole("button", { name: "Details", exact: true }).click();
   const details = page.getByRole("region", { name: "Background work" });
   await expect.element(details.getByRole("heading", { name: "Subagents" })).toBeVisible();
-  const agent = details.getByRole("button", { name: "Open subagent: Implement Anzen" });
-  await expect.element(agent.getByText("Running")).toBeVisible();
+  await expect.element(details.getByText("Implement Anzen")).toBeVisible();
+  await expect.element(details.getByText("Running")).toBeVisible();
+  await expect
+    .element(details.getByRole("button", { name: /^Open subagent/ }))
+    .not.toBeInTheDocument();
   await screen.getByRole("button", { name: "Hide", exact: true }).click();
   await expect.element(details).not.toBeInTheDocument();
 });

@@ -411,7 +411,7 @@ describe("MessagesTimeline work rows", () => {
     { targetEnvironment: ENVIRONMENT_ID, href: `/${ENVIRONMENT_ID}/older-thread`, refresh: true },
     {
       targetEnvironment: "linked-machine",
-      href: `/linked/${ENVIRONMENT_ID}/linked-machine/older-thread`,
+      href: "/linked-machine/older-thread",
       refresh: false,
     },
   ])(

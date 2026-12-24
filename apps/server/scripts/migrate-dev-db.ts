@@ -790,7 +790,9 @@ export const migrateDevDbCommand = Command.make(
     ),
     baseDir: Flag.String("base-dir").pipe(
       Flag.optional,
-      Flag.withDescription("Isolated .sparky directory. Defaults to the current worktree's .sparky."),
+      Flag.withDescription(
+        "Isolated .sparky directory. Defaults to the current worktree's .sparky.",
+      ),
     ),
     source: Flag.String("source").pipe(
       Flag.optional,

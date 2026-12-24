@@ -1,7 +1,10 @@
 import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
 
-import { resolveSparkyMcpToolDefinition, type SparkyMcpToolPresentation } from "./sparkyMcpToolPresentation.ts";
+import {
+  resolveSparkyMcpToolDefinition,
+  type SparkyMcpToolPresentation,
+} from "./sparkyMcpToolPresentation.ts";
 
 // Same English as each tool's displayName; a name missing here shows as authored.
 const DISPLAY_NAMES: ReadonlyMap<string, string> = new Map([

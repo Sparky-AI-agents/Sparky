@@ -82,7 +82,9 @@ function ensureSymbolsFont(doc: Document): Promise<void> {
 
 function hexColor(color: TerminalColor): string {
   const channel = (value: number) =>
-    Math.max(0, Math.min(255, Math.round(value))).toString(16).padStart(2, "0");
+    Math.max(0, Math.min(255, Math.round(value)))
+      .toString(16)
+      .padStart(2, "0");
   return `#${channel(color.r)}${channel(color.g)}${channel(color.b)}`;
 }
 
@@ -166,7 +168,9 @@ export class XtermTerminalSurface {
     this.term.textarea?.classList.add("sparky-terminal-input");
     const onContextMenu = (event: MouseEvent) => this.options.onContextMenu?.(event);
     mount.addEventListener("contextmenu", onContextMenu);
-    this.disposables.push({ dispose: () => mount.removeEventListener("contextmenu", onContextMenu) });
+    this.disposables.push({
+      dispose: () => mount.removeEventListener("contextmenu", onContextMenu),
+    });
     if (options.visible !== false) this.fit();
   }
 
@@ -192,7 +196,11 @@ export class XtermTerminalSurface {
     const links = [];
     for (const candidate of candidates) {
       const isUrl = candidate.text.startsWith("http");
-      if (!isUrl && this.options.validateLink && !(await this.options.validateLink(candidate.text))) {
+      if (
+        !isUrl &&
+        this.options.validateLink &&
+        !(await this.options.validateLink(candidate.text))
+      ) {
         continue;
       }
       const { text: linkText } = candidate;

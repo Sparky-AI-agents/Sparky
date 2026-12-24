@@ -4,6 +4,7 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
 import type { ToolPart } from "@opencode-ai/sdk/v2";
 import {
+  type Commander,
   CheckpointId,
   EnvironmentId,
   MessageId,
@@ -357,6 +358,7 @@ const openHarness = Effect.fn("openHarness")(function* (
     exitCode?: Effect.Effect<number>;
     bgCompaction?: boolean | Effect.Effect<boolean>;
     skipEnsure?: boolean;
+    commander?: Commander;
     host?: Partial<ProviderHost.ProviderHost["Service"]>;
     session?: Record<string, unknown>;
     sdk?: Record<string, Record<string, unknown>>;
@@ -433,6 +435,7 @@ const openHarness = Effect.fn("openHarness")(function* (
     providerSessionId: ProviderSessionId.make(`session-opencode-${suffix}`),
     modelSelection,
     runtimePolicy: policy,
+    ...(opts.commander === undefined ? {} : { commander: opts.commander }),
     backgroundCompaction: Effect.isEffect(opts.bgCompaction)
       ? opts.bgCompaction
       : Effect.succeed(opts.bgCompaction ?? false),
@@ -2549,6 +2552,33 @@ it.layer(testLayer)("OpenCodeAdapter", (it) => {
         { agent: steer?.agent, variant: steer?.variant, system: steer?.system },
         { agent: start?.agent, variant: start?.variant, system: start?.system },
       );
+    }),
+  );
+
+  it.effect("blocks a read-only Commander's edits and reminds it on turns and steers", () =>
+    Effect.gen(function* () {
+      const prompts: Array<{ parts: ReadonlyArray<Record<string, unknown>> }> = [];
+      const created: Array<Rules> = [];
+      const h = yield* openHarness({
+        suffix: "commander",
+        commander: AdapterHarness.readOnlyCommander,
+        session: {
+          create: async (i: { permission: Rules }) => (
+            created.push(i.permission),
+            ok(sess("root"))
+          ),
+          promptAsync: async (i: (typeof prompts)[number]) => (prompts.push(i), ok(true)),
+        },
+      });
+      yield* (yield* h.thread.startTurn("hello")).steer("also cover README");
+      checkPerms(created[0]!, { edit: "deny", bash: "deny", read: "allow", webfetch: "allow" });
+      for (const [index, text] of ["hello", "also cover README"].entries()) {
+        const parts = prompts[index]!.parts;
+        assert.deepEqual(parts[0], { type: "text", text });
+        // Synthetic, or OpenCode's history would show it as the user's words.
+        assert.equal(parts[1]?.["synthetic"], true);
+        assert.include(String(parts[1]?.["text"]), "<sparky_commander_reminder>");
+      }
     }),
   );
 

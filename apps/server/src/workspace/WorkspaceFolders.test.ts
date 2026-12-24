@@ -58,7 +58,9 @@ const layerFor = (project?: {
     Layer.provideMerge(TaskFolderStore.layer.pipe(Layer.provide(sqlite))),
     Layer.provideMerge(
       GitVcsDriver.layer.pipe(
-        Layer.provide(ServerConfig.layerTest(process.cwd(), { prefix: "sparky-workspace-folders-" })),
+        Layer.provide(
+          ServerConfig.layerTest(process.cwd(), { prefix: "sparky-workspace-folders-" }),
+        ),
         Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
       ),
     ),

@@ -6,10 +6,7 @@ import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
 import * as EffectAcpSchema from "effect-acp/compat";
 import * as EffectAcpSchemaV1 from "effect-acp/schema-v1";
-import {
-  deriveToolActivityPresentation,
-  mergeToolActivityData,
-} from "@sparky/shared/toolActivity";
+import { deriveToolActivityPresentation, mergeToolActivityData } from "@sparky/shared/toolActivity";
 import { SPARKY_MCP_TOOL_NAMES } from "@sparky/shared/sparkyMcpToolPresentation";
 import {
   acpChangedPathsOfToolCall,
@@ -1074,14 +1071,16 @@ function acpMcpFallbackInput(value: string | undefined): Record<string, unknown>
   return undefined;
 }
 
+const SPARKY_MCP_SERVER = /^sparky(?:[-_ ]?code)?$/i;
+
 // Known Sparky inventory gates matches, so server-name separators can stay loose. Kiro titles "@sparky/<tool>".
 const SPARKY_MCP_TITLE_CALL =
-  /^(?:@|mcp[-_]{1,2})?sparky[-_ ]?code[-_.:/ ]{1,3}(?<tool>[A-Za-z0-9][A-Za-z0-9_.-]*)(?::.*)?$/i;
+  /^(?:@|mcp[-_]{1,2})?sparky(?:[-_ ]?code)?[-_.:/ ]{1,3}(?<tool>[A-Za-z0-9][A-Za-z0-9_.-]*)(?::.*)?$/i;
 
 const SPARKY_MCP_COMMAND_CALL = /^\s*(?<program>mcp__[A-Za-z0-9_.-]+)(?<args>(?:\s[\s\S]*)?)$/;
 
 const SPARKY_MCP_TITLE_SUFFIX_CALL =
-  /^(?<tool>[A-Za-z0-9][A-Za-z0-9_.-]*?)(?: \(sparky[-_ ]?code MCP Server\)(?::|$)|[-_.]sparky[-_ ]?code$)/i;
+  /^(?<tool>[A-Za-z0-9][A-Za-z0-9_.-]*?)(?: \(sparky(?:[-_ ]?code)? MCP Server\)(?::|$)|[-_.]sparky(?:[-_ ]?code)?$)/i;
 
 /**
  * glm and Kimi use bare names. Kimi appends streamed JSON arguments. Require a
@@ -1099,7 +1098,7 @@ function unwrapSparkyToolCallProxy(
   identity: AcpMcpToolCallIdentity,
   rawInput: Record<string, unknown> | undefined,
 ): AcpMcpToolCallIdentity {
-  if (!/^sparky[-_ ]?code$/i.test(identity.server) || identity.tool !== SPARKY_MCP_TOOL_CALL_PROXY) {
+  if (!SPARKY_MCP_SERVER.test(identity.server) || identity.tool !== SPARKY_MCP_TOOL_CALL_PROXY) {
     return identity;
   }
   // Native MCP wrappers pass `{ name, arguments }` directly; `is_mcp_tool_call` nests them under `arguments`.
@@ -1172,13 +1171,16 @@ export function extractMcpToolCallIdentity(
     : undefined;
   const metaServerId = typeof meta?.serverId === "string" ? meta.serverId.trim() : "";
   const metaToolName = typeof meta?.toolName === "string" ? meta.toolName.trim() : "";
-  if (/^sparky[-_ ]?code$/i.test(metaServerId) && metaToolName.length > 0) {
+  if (SPARKY_MCP_SERVER.test(metaServerId) && metaToolName.length > 0) {
     if (
       metaToolName === SPARKY_MCP_TOOL_CALL_PROXY ||
       metaToolName.endsWith(`_${SPARKY_MCP_TOOL_CALL_PROXY}`) ||
       metaToolName.endsWith(`.${SPARKY_MCP_TOOL_CALL_PROXY}`)
     ) {
-      return unwrapSparkyToolCallProxy({ server: "sparky", tool: SPARKY_MCP_TOOL_CALL_PROXY }, rawInput);
+      return unwrapSparkyToolCallProxy(
+        { server: "sparky", tool: SPARKY_MCP_TOOL_CALL_PROXY },
+        rawInput,
+      );
     }
     for (const knownTool of SPARKY_MCP_TOOL_NAMES) {
       const boundary = metaToolName.length - knownTool.length - 1;
@@ -1195,8 +1197,8 @@ export function extractMcpToolCallIdentity(
   const gooseExtension =
     typeof gooseToolCall?.extensionName === "string" ? gooseToolCall.extensionName.trim() : "";
   const assertsForeignOrigin =
-    (metaServerId.length > 0 && !/^sparky[-_ ]?code$/i.test(metaServerId)) ||
-    (gooseExtension.length > 0 && !/^sparky[-_ ]?code$/i.test(gooseExtension));
+    (metaServerId.length > 0 && !SPARKY_MCP_SERVER.test(metaServerId)) ||
+    (gooseExtension.length > 0 && !SPARKY_MCP_SERVER.test(gooseExtension));
   // goose metadata also tags built-ins; retain their command/file projections instead of classifying as MCP.
   if (assertsForeignOrigin) {
     if (metaServerId.length === 0 || metaToolName.length === 0) return undefined;
@@ -1239,22 +1241,28 @@ export function extractMcpToolCallIdentity(
     if (
       qualified?.[1] &&
       qualified[2] &&
-      /^editor_sparky_?code_[0-9a-f]{8}$/.test(qualified[1]) &&
+      /^editor_sparky(?:_?code)?_[0-9a-f]{8}$/.test(qualified[1]) &&
       SPARKY_MCP_TOOL_NAMES.has(qualified[2])
     ) {
       return { server: "sparky", tool: qualified[2] };
     }
-    if (qualified?.[1] && qualified[2] && !/^sparky[-_ ]?code$/i.test(qualified[1]))
+    if (qualified?.[1] && qualified[2] && !SPARKY_MCP_SERVER.test(qualified[1]))
       return { server: qualified[1], tool: qualified[2] };
     const name = ANTIGRAVITY_TOOL_TITLE.exec(trimmed)?.groups?.name ?? trimmed;
-    const qualifiedMatch = SPARKY_MCP_TITLE_CALL.exec(name) ?? SPARKY_MCP_TITLE_SUFFIX_CALL.exec(name);
+    const qualifiedMatch =
+      SPARKY_MCP_TITLE_CALL.exec(name) ?? SPARKY_MCP_TITLE_SUFFIX_CALL.exec(name);
     if (qualifiedMatch?.groups?.tool === SPARKY_MCP_TOOL_CALL_PROXY) {
-      return unwrapSparkyToolCallProxy({ server: "sparky", tool: SPARKY_MCP_TOOL_CALL_PROXY }, rawInput);
+      return unwrapSparkyToolCallProxy(
+        { server: "sparky", tool: SPARKY_MCP_TOOL_CALL_PROXY },
+        rawInput,
+      );
     }
-    const match = qualifiedMatch ?? SPARKY_MCP_BARE_TITLE_CALL.exec(name);
-    const candidateTool = match?.groups?.tool;
-    if (candidateTool !== undefined && SPARKY_MCP_TOOL_NAMES.has(candidateTool)) {
-      return { server: "sparky", tool: candidateTool };
+    // Bare first: many tools are named `sparky_<action>`, which also reads as a server prefix.
+    for (const match of [SPARKY_MCP_BARE_TITLE_CALL.exec(name), qualifiedMatch]) {
+      const candidateTool = match?.groups?.tool;
+      if (candidateTool !== undefined && SPARKY_MCP_TOOL_NAMES.has(candidateTool)) {
+        return { server: "sparky", tool: candidateTool };
+      }
     }
   }
   const commands = [
@@ -1286,7 +1294,10 @@ function acpMcpFallbackCall(command: string): AcpMcpToolCallIdentity | undefined
     heredocEnd = SHELL_HEREDOC_START.exec(line)?.[1];
     for (const match of line.matchAll(ACP_MCP_FALLBACK_CALL)) {
       const tool = match[1];
-      if (tool === undefined || !(SPARKY_MCP_TOOL_NAMES.has(tool) || tool === SPARKY_MCP_TOOL_CALL_PROXY)) {
+      if (
+        tool === undefined ||
+        !(SPARKY_MCP_TOOL_NAMES.has(tool) || tool === SPARKY_MCP_TOOL_CALL_PROXY)
+      ) {
         continue;
       }
       // Arguments may span lines (multi-line JSON), end at the line (a following command), or come

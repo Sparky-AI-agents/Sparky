@@ -33,16 +33,10 @@ const TEST_ONLY_DEPS = {
   // Evals import the server's source to test its real model-facing text.
   "@sparky/evals": ["sparky"],
   "@sparky/provider-pi": ["@sparky/client-runtime"],
-  "@sparky/scripts": [
-    "@sparky/desktop",
-    "@sparky/web",
-    "sparky",
-    "@sparky/provider-cursor",
-  ],
+  "@sparky/scripts": ["@sparky/desktop", "@sparky/web", "sparky", "@sparky/provider-cursor"],
 };
 // The server bundles the web build without importing it.
 const BUILD_ONLY_DEPS = { sparky: ["@sparky/web"] };
-
 
 // Startup, migration, settlement, and sidebar paths that decide whether an upgraded user's
 // threads show after launch. Build runs scripts/smoke-desktop-app.ts for them, so they do not

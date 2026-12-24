@@ -12,7 +12,11 @@ test(
     await browser.locator("[data-chat-provider-model-picker-label]").first().tap();
     await screen.getByRole("option", /Multi turn/).waitFor();
     await browser.keyboard.press("Escape");
-    const thread = await sparky.thread({ project, title: "Release checklist", messages: ["Start"] });
+    const thread = await sparky.thread({
+      project,
+      title: "Release checklist",
+      messages: ["Start"],
+    });
     await sparky.open("/pull-requests");
     const row = `[data-sidebar-row$=":${thread.threadId}"]`;
     await browser.locator(row).waitFor();

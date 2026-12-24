@@ -240,7 +240,10 @@ describe("threadSearchPullRequests", () => {
       {
         number: 42,
         title: "Fix login crash",
-        references: ["Sparky-AI-agents/sparky#42", "https://github.com/Sparky-AI-agents/sparky/pull/42"],
+        references: [
+          "Sparky-AI-agents/sparky#42",
+          "https://github.com/Sparky-AI-agents/sparky/pull/42",
+        ],
       },
     ]);
   });

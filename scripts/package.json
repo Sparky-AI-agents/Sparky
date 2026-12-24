@@ -16,12 +16,10 @@
     "@sparky/shared": "workspace:*",
     "e2e": "0.24.0",
     "effect": "catalog:",
-    "playwright-core": "1.64.1",
-    "plist": "catalog:"
+    "playwright-core": "1.64.1"
   },
   "devDependencies": {
     "@effect/vitest": "catalog:",
-    "@types/plist": "catalog:",
     "esbuild": "0.28.2",
     "jszip": "3.10.1",
     "typescript-legacy": "npm:typescript@~6.0.3",

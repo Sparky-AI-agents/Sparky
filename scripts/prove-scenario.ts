@@ -349,9 +349,7 @@ const command = Command.make(
       Flag.optional,
     ),
     target: Flag.String("target").pipe(
-      Flag.withDescription(
-        "Target to run on. Default: web.",
-      ),
+      Flag.withDescription("Target to run on. Default: web."),
       Flag.optional,
     ),
   },

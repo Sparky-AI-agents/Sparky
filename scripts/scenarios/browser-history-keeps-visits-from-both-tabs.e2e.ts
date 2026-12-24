@@ -23,7 +23,11 @@ test(
       const origin = `http://${host}`;
       const project = await sparky.project("demo");
       const first = await sparky.thread({ project, title: "First browser", messages: ["first"] });
-      const second = await sparky.thread({ project, title: "Second browser", messages: ["second"] });
+      const second = await sparky.thread({
+        project,
+        title: "Second browser",
+        messages: ["second"],
+      });
       const history = await sparky.thread({ project, title: "History check", messages: ["third"] });
       await sparky.open(first);
 

@@ -1,8 +1,4 @@
-import type {
-  EnvironmentId,
-  IssueTrackerConnectionList,
-  ScopedThreadRef,
-} from "@sparky/contracts";
+import type { EnvironmentId, IssueTrackerConnectionList, ScopedThreadRef } from "@sparky/contracts";
 import { resolveIssueLinkTarget } from "@sparky/client-runtime/issue-links";
 import { useNavigate } from "@tanstack/react-router";
 import type { MouseEvent } from "react";

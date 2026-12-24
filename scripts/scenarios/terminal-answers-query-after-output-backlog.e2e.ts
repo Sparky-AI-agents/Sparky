@@ -45,7 +45,11 @@ test(
   WEB,
   async ({ sparky, app, browser, screen }) => {
     const cwd = await sparky.project("demo", { "probe.mjs": PROBE });
-    const thread = await sparky.thread({ project: cwd, title: "Terminal output", messages: ["hello"] });
+    const thread = await sparky.thread({
+      project: cwd,
+      title: "Terminal output",
+      messages: ["hello"],
+    });
     const terminal = { threadId: ThreadId.make(thread.threadId), terminalId: DEFAULT_TERMINAL_ID };
     const connect = rpcClient(SPARKY_HOME, app.baseUrl ?? "");
     await runPromise(

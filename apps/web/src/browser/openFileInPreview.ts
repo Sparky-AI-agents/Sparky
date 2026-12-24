@@ -7,10 +7,7 @@ import type {
   ScopedThreadRef,
 } from "@sparky/contracts";
 import { mediaFileReference } from "@sparky/client-runtime/media-reference";
-import {
-  type AtomCommandResult,
-  mapAtomCommandResult,
-} from "@sparky/client-runtime/state/runtime";
+import { type AtomCommandResult, mapAtomCommandResult } from "@sparky/client-runtime/state/runtime";
 import * as Cause from "effect/Cause";
 import * as Schema from "effect/Schema";
 import { AsyncResult } from "effect/reactivity";

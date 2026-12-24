@@ -328,13 +328,7 @@ const DEFAULT_THREAD_PANEL_VISIBILITY: ThreadPanelVisibility = {
 const singletonSurface = (
   kind: Exclude<
     RightPanelKind,
-    | "file"
-    | "preview"
-    | "terminal"
-    | "pull-request"
-    | "issue"
-    | "thread"
-    | "workflow-run"
+    "file" | "preview" | "terminal" | "pull-request" | "issue" | "thread" | "workflow-run"
   >,
 ): RightPanelSurface => {
   switch (kind) {
