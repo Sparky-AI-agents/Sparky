@@ -100,12 +100,10 @@ The last thread to merge deletes this section.
 | UI       | `apps/web`, `packages/client-runtime`, translations, `docs/user/commanders.md`.                                                    |
 | Shared   | `packages/contracts`, `packages/shared`. Frozen: a change goes through the Commander thread, so both sides hear of it.             |
 
-Merge this first, then adapters, server, UI, and last the removal of the old contracts. The server goes before the UI because the UI is empty without the thread. The server thread changes what `buildCommanderInstructions` says only after the adapters merge, because they are editing that file.
+Server and adapters are done on this branch. What is left is UI, then the removal of the old contracts. The server went before the UI because the UI is empty without the thread.
 
-Delete, each owner in its own files:
+Still to delete, each owner in its own files:
 
-- **Server:** `resolveCommander` and `ThreadLaunchCommanderNotFoundError` in `ThreadLaunchService`; the `commander` arguments, result fields and `delegate_task` refusal in `mcp/`; the peer-send rule in `threadAccess.ts`; `commander` in `Orchestrator`, `ProjectionStore` and `ws.ts`. Old threads must still open, so stop reading `commander`, but leave it in stored rows, which the upgrade query needs.
-- **Adapters, after they merge:** `readOnly` tool denial in `ClaudeAdapter`, and the `Commander` parameter of `buildCommanderInstructions`.
 - **UI:** `commanderSettings.ts`, `commanderSetup.logic.ts`, `CommanderSetupTranscript`, `useCommanderSetupChat`, `CommanderEditorDialog`, the persona list in `CommandersSettingsPanel`, "New thread as" in `CommandPalette`, `/commander` in the composer, and `commanderId` in `operations/commands.ts`. `isCommanderThread` in `threadSettled.ts` becomes the one in `commanderChat.ts`.
 - **Shared, last:** in `commander.ts`, `Commander`, `CommanderId` and the role and instruction limits; `commander` on the thread, shell, patch, `thread.create` and `delegated_task.request`; `commanderId` on launch; `commanders` in settings and project overrides; and all of `commanders.ts` except `commanderNotesContext`.
 
