@@ -31280,6 +31280,30 @@
   "812a2837be6f89a7": "Esta conversa ainda não tem subagentes.",
   "af78759c2937cec5": "Ainda não há subagentes nesta conversa.",
   "9a471246c0b75e69": "Subagentes",
+  "4680d0fab29dd347": "Coordenador",
+  "5be6b9e3ef1395f7": "Uma thread que conduz o trabalho deste projeto por meio de outras threads. Ela e seus workers compartilham as instruções e a memória abaixo.",
+  "8fdc782fc6b10b77": "Sem coordenador",
+  "c3ce96bc11726265": "Abrir coordenador",
+  "eaf89fb71ae42c3b": "Desvincular",
+  "843c08b10c431cb5": "Escolher thread",
+  "ab21e04dc9b2f760": "Iniciar uma nova sessão após",
+  "c49d22ddbf403795": "Tokens na sessão do coordenador. O próximo turno inicia então uma nova sessão com uma passagem de contexto. Deixe vazio para nunca fazer isso.",
+  "486587fcf01840a8": "Iniciar uma nova sessão quando o cache de prompt expirar",
+  "eb50fdc829e95ca7": "Instruções e memória",
+  "32802ef1486b8381": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " mudou enquanto você editava. A outra versão está em ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    "."
+  ],
+  "f04b64f6766732f0": "Vincular thread existente",
+  "eef463f86a3a7620": "Desvincular worker",
   "5403391f0a1aab25": "Trabalhando",
   "d18ed3a071ee6c69": "Aguardando você",
   "c647e5158624cd16": "Com falha",

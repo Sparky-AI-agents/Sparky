@@ -592,16 +592,36 @@ export function useDescendantSubagentShells(
   );
 }
 
+const coordinatedProjectAtomFamily = Atom.family((key: string) =>
+  Atom.make(
+    (get) =>
+      get(environmentProjects.projectsAtom).find(
+        ({ environmentId, coordinator }) =>
+          coordinator != null &&
+          threadKey({ environmentId, threadId: coordinator.threadId }) === key,
+      ) ?? null,
+  ),
+);
+
+/** The project this thread coordinates, if it is a coordinator. */
+export function useCoordinatedProject(ref: ScopedThreadRef | null): EnvironmentProject | null {
+  return useAtomValue(
+    ref === null ? EMPTY_PROJECT_ATOM : coordinatedProjectAtomFamily(threadKey(ref)),
+  );
+}
+
 const NO_SUBAGENTS_ATOM = Atom.make(false);
 
 const threadHasSubagentsAtomFamily = Atom.family((key: string) => {
   const ref = parseThreadKey(key);
-  return Atom.make((get) =>
-    hasAnyThreadSubagents({
-      currentThreadId: ref.threadId,
-      projection: get(environmentThreadDetails.quietThreadAtom(ref))?.projection ?? null,
-      shells: get(environmentThreadShells.descendantSubagentsAtom(ref)),
-    }),
+  return Atom.make(
+    (get) =>
+      get(coordinatedProjectAtomFamily(key)) !== null ||
+      hasAnyThreadSubagents({
+        currentThreadId: ref.threadId,
+        projection: get(environmentThreadDetails.quietThreadAtom(ref))?.projection ?? null,
+        shells: get(environmentThreadShells.descendantSubagentsAtom(ref)),
+      }),
   ).pipe(Atom.withLabel(`web-thread-has-subagents:${key}`));
 });
 

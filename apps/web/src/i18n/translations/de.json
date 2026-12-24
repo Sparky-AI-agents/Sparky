@@ -31281,6 +31281,30 @@
   "812a2837be6f89a7": "Dieser Thread hat noch keine Subagenten.",
   "af78759c2937cec5": "In diesem Thread gibt es noch keine Subagenten.",
   "9a471246c0b75e69": "Subagenten",
+  "4680d0fab29dd347": "Koordinator",
+  "5be6b9e3ef1395f7": "Ein Thread, der die Arbeit dieses Projekts über andere Threads erledigt. Er und seine Worker teilen sich die Anweisungen und das Gedächtnis unten.",
+  "8fdc782fc6b10b77": "Kein Koordinator",
+  "c3ce96bc11726265": "Koordinator öffnen",
+  "eaf89fb71ae42c3b": "Verknüpfung aufheben",
+  "843c08b10c431cb5": "Thread auswählen",
+  "ab21e04dc9b2f760": "Neue Sitzung starten nach",
+  "c49d22ddbf403795": "Tokens in der Sitzung des Koordinators. Der nächste Turn startet dann eine neue Sitzung mit einer Übergabe. Leer lassen, um dies nie zu tun.",
+  "486587fcf01840a8": "Neue Sitzung starten, wenn der Prompt-Cache abläuft",
+  "eb50fdc829e95ca7": "Anweisungen und Gedächtnis",
+  "32802ef1486b8381": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " wurde geändert, während du es bearbeitet hast. Die andere Version liegt in ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    "."
+  ],
+  "f04b64f6766732f0": "Vorhandenen Thread verknüpfen",
+  "eef463f86a3a7620": "Worker-Verknüpfung aufheben",
   "5403391f0a1aab25": "In Arbeit",
   "d18ed3a071ee6c69": "Wartet auf dich",
   "c647e5158624cd16": "Fehlgeschlagen",
