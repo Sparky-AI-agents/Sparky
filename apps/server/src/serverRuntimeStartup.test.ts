@@ -58,6 +58,7 @@ import * as PreviewAgentActivity from "./preview/PreviewAgentActivity.ts";
 import * as ExternalLauncher from "./process/externalLauncher.ts";
 import * as ProjectEnrichmentService from "./project/ProjectEnrichmentService.ts";
 import * as ProjectFaviconResolver from "./project/ProjectFaviconResolver.ts";
+import * as ManagedProjectFolders from "./project/ManagedProjectFolders.ts";
 import * as ProjectService from "./project/ProjectService.ts";
 import * as ProjectSetupScriptRunner from "./project/ProjectSetupScriptRunner.ts";
 import * as RepositoryIdentityResolver from "./project/RepositoryIdentityResolver.ts";
@@ -361,6 +362,15 @@ const layerStartupDependencies = (options: {
     ServerLifecycleEvents.layer,
     layerGit,
     layerWorkflow,
+    Layer.succeed(ManagedProjectFolders.ManagedProjectFolders, {
+      scratchRoot: Effect.succeedNone,
+      settledScratchRoot: Effect.succeedNone,
+      ensureScratchProject: Effect.succeed({ projectId: ProjectId.make("project:scratch") }),
+      isScratchProject: () => Effect.succeed(false),
+      folderForThread: () => Effect.succeedNone,
+      namedProjectsRoot: "/projects",
+      createNamedProject: () => Effect.die("unused createNamedProject"),
+    }),
     Keybindings.layer.pipe(Layer.provide(layerCoreBase)),
     BackgroundPolicy.layer.pipe(
       Layer.provide(Layer.effect(HostPowerMonitor.HostPowerMonitor, HostPowerMonitor.make())),

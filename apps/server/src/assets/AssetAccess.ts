@@ -280,7 +280,9 @@ const readToolOutputImage = Effect.fn("AssetAccess.readToolOutputImage")(functio
   const orchestrator = yield* Orchestrator.OrchestratorV2;
   const item = yield* orchestrator.getTurnItem(input);
   const image =
-    item?.type === "dynamic_tool" && isItemForClient(item) ? toolOutputImages(item.output)[input.index] : undefined;
+    item?.type === "dynamic_tool" && isItemForClient(item)
+      ? toolOutputImages(item.output)[input.index]
+      : undefined;
   return image?.data === undefined || image.data.length > MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH
     ? null
     : { mimeType: image.mimeType, bytes: Buffer.from(image.data, "base64") };

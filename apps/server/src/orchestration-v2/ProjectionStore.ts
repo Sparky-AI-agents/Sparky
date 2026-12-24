@@ -9416,34 +9416,36 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
     );
 
     const getThreadSnapshot: ProjectionStoreV2Shape["getThreadSnapshot"] = (threadId) =>
-      threadId === COMMANDER_THREAD_ID ? readCommanderChat() : sql
-        .withTransaction(
-          Effect.gen(function* () {
-            const projection = yield* getThreadProjection(threadId);
-            // Deletion keeps the rows for surviving forks; a client reads the thread as gone.
-            if (projection.thread.deletedAt !== null)
-              return yield* new ProjectionStoreThreadNotFoundError({ threadId });
-            const rows = yield* sql<{ readonly snapshot_sequence: number | null }>`
+      threadId === COMMANDER_THREAD_ID
+        ? readCommanderChat()
+        : sql
+            .withTransaction(
+              Effect.gen(function* () {
+                const projection = yield* getThreadProjection(threadId);
+                // Deletion keeps the rows for surviving forks; a client reads the thread as gone.
+                if (projection.thread.deletedAt !== null)
+                  return yield* new ProjectionStoreThreadNotFoundError({ threadId });
+                const rows = yield* sql<{ readonly snapshot_sequence: number | null }>`
             SELECT MAX(sequence) AS snapshot_sequence
             FROM orchestration_events
             WHERE application_event_version = 2
               AND aggregate_kind = 'thread'
               AND stream_id = ${threadId}
           `;
-            return {
-              schemaVersion: ORCHESTRATION_V2_PROJECTION_SCHEMA_VERSION,
-              snapshotSequence: rows[0]?.snapshot_sequence ?? 0,
-              projection,
-            };
-          }),
-        )
-        .pipe(
-          Effect.mapError((cause) =>
-            isProjectionStoreThreadNotFoundError(cause) || isProjectionStoreReadError(cause)
-              ? cause
-              : new ProjectionStoreReadError({ threadId, cause }),
-          ),
-        );
+                return {
+                  schemaVersion: ORCHESTRATION_V2_PROJECTION_SCHEMA_VERSION,
+                  snapshotSequence: rows[0]?.snapshot_sequence ?? 0,
+                  projection,
+                };
+              }),
+            )
+            .pipe(
+              Effect.mapError((cause) =>
+                isProjectionStoreThreadNotFoundError(cause) || isProjectionStoreReadError(cause)
+                  ? cause
+                  : new ProjectionStoreReadError({ threadId, cause }),
+              ),
+            );
 
     const timelineIndexCacheKey = (threadId: ThreadId, includeAttempts: boolean) =>
       `${includeAttempts ? "work" : "plain"}:${threadId}`;
@@ -11219,27 +11221,29 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       conversationOnly,
       mode,
     ) =>
-      threadId === COMMANDER_THREAD_ID ? readCommanderChatPage(cursor, throughEntryId) : (mode === "detached" || mode === "detached-turns") && throughEntryId !== undefined
-        ? Effect.gen(function* () {
-            const around = yield* readDetachedHistoryPage(
-              threadId,
-              cursor,
-              throughEntryId,
-              conversationOnly,
-              conversationOnly !== true && mode === "detached-turns" ? "turn" : "work",
-            );
-            return (
-              around ??
-              (yield* readThreadHistoryPage(
+      threadId === COMMANDER_THREAD_ID
+        ? readCommanderChatPage(cursor, throughEntryId)
+        : (mode === "detached" || mode === "detached-turns") && throughEntryId !== undefined
+          ? Effect.gen(function* () {
+              const around = yield* readDetachedHistoryPage(
                 threadId,
                 cursor,
                 throughEntryId,
                 conversationOnly,
-                mode,
-              ))
-            );
-          })
-        : readThreadHistoryPage(threadId, cursor, throughEntryId, conversationOnly, mode);
+                conversationOnly !== true && mode === "detached-turns" ? "turn" : "work",
+              );
+              return (
+                around ??
+                (yield* readThreadHistoryPage(
+                  threadId,
+                  cursor,
+                  throughEntryId,
+                  conversationOnly,
+                  mode,
+                ))
+              );
+            })
+          : readThreadHistoryPage(threadId, cursor, throughEntryId, conversationOnly, mode);
 
     /** Page from the requested end. Positions count all visible items, even in the messages view. */
     const readLocalTimelinePage = Effect.fn("ProjectionStore.readLocalTimelinePage")(function* (
@@ -11361,135 +11365,141 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
     });
 
     const getTimelinePage: ProjectionStoreV2Shape["getTimelinePage"] = (threadId, options) =>
-      threadId === COMMANDER_THREAD_ID ? readCommanderChat().pipe(Effect.map(({projection}) => chatTimelinePage(projection.visibleTurnItems, options))) : sql
-        .withTransaction(
-          Effect.gen(function* () {
-            // With crossed bounds or a zero-size backward page the two flags use different cursors.
-            const { afterPosition = -1, beforePosition } = options;
-            const local =
-              options.attachmentId === undefined &&
-              Number.isSafeInteger(options.limit) &&
-              options.limit >= 0 &&
-              Number.isSafeInteger(afterPosition) &&
-              afterPosition >= -1 &&
-              (beforePosition === undefined ||
-                (options.limit > 0 &&
-                  beforePosition > afterPosition &&
-                  (beforePosition === Number.POSITIVE_INFINITY ||
-                    Number.isSafeInteger(beforePosition))))
-                ? yield* openLocalTimeline(threadId)
-                : null;
-            const whole = Effect.gen(function* () {
-              const index = yield* readSnapshotTimelineIndex(threadId, false);
-              const attachmentOwners =
-                options.attachmentId === undefined
-                  ? undefined
-                  : new Set(
-                      (yield* sql<{ thread_id: string; turn_item_id: string }>`
+      threadId === COMMANDER_THREAD_ID
+        ? readCommanderChat().pipe(
+            Effect.map(({ projection }) => chatTimelinePage(projection.visibleTurnItems, options)),
+          )
+        : sql
+            .withTransaction(
+              Effect.gen(function* () {
+                // With crossed bounds or a zero-size backward page the two flags use different cursors.
+                const { afterPosition = -1, beforePosition } = options;
+                const local =
+                  options.attachmentId === undefined &&
+                  Number.isSafeInteger(options.limit) &&
+                  options.limit >= 0 &&
+                  Number.isSafeInteger(afterPosition) &&
+                  afterPosition >= -1 &&
+                  (beforePosition === undefined ||
+                    (options.limit > 0 &&
+                      beforePosition > afterPosition &&
+                      (beforePosition === Number.POSITIVE_INFINITY ||
+                        Number.isSafeInteger(beforePosition))))
+                    ? yield* openLocalTimeline(threadId)
+                    : null;
+                const whole = Effect.gen(function* () {
+                  const index = yield* readSnapshotTimelineIndex(threadId, false);
+                  const attachmentOwners =
+                    options.attachmentId === undefined
+                      ? undefined
+                      : new Set(
+                          (yield* sql<{ thread_id: string; turn_item_id: string }>`
           SELECT item.thread_id, item.turn_item_id
           FROM orchestration_v2_projection_turn_items AS item,
             json_each(item.payload_json, '$.attachments') AS attachment
           WHERE item.thread_id IN ${sql.in([...new Set(index.visible.map((row) => row.sourceThreadId))])}
             AND item.type = 'user_message'
             AND json_extract(attachment.value, '$.id') = ${options.attachmentId}`).map(
-                        (row) => `${row.thread_id}:${row.turn_item_id}`,
-                      ),
-                    );
-              const inView = index.visible
-                .map((row, position) => ({ ...row, position }))
-                .filter((row) =>
-                  options.itemId === undefined
-                    ? options.view === "activity" ||
-                      ["user_message", "assistant_message", "proposed_plan"].includes(row.item.type)
-                    : row.sourceItemId === options.itemId,
-                )
-                .filter(
-                  (row) =>
-                    attachmentOwners?.has(`${row.sourceThreadId}:${row.sourceItemId}`) ?? true,
-                );
-              const before = options.beforePosition ?? Number.POSITIVE_INFINITY;
-              const matching =
-                options.itemId === undefined
-                  ? inView.filter(
-                      (row) =>
-                        row.position > (options.afterPosition ?? -1) && row.position < before,
+                            (row) => `${row.thread_id}:${row.turn_item_id}`,
+                          ),
+                        );
+                  const inView = index.visible
+                    .map((row, position) => ({ ...row, position }))
+                    .filter((row) =>
+                      options.itemId === undefined
+                        ? options.view === "activity" ||
+                          ["user_message", "assistant_message", "proposed_plan"].includes(
+                            row.item.type,
+                          )
+                        : row.sourceItemId === options.itemId,
                     )
-                  : inView;
-              const page =
-                options.beforePosition === undefined
-                  ? matching.slice(0, options.limit)
-                  : matching.slice(Math.max(0, matching.length - options.limit));
-              const pageStart = page[0]?.position ?? (options.afterPosition ?? -1) + 1;
-              return {
-                page,
-                totalItems: index.visible.length,
-                hasMore:
-                  options.beforePosition === undefined
-                    ? matching.length > page.length
-                    : (inView.at(-1)?.position ?? -1) >= before,
-                hasEarlier: (inView[0]?.position ?? Number.POSITIVE_INFINITY) < pageStart,
-              };
-            });
-            const { page, totalItems, hasMore, hasEarlier } =
-              local === null ? yield* whole : yield* readLocalTimelinePage(local, options);
-            const sources = yield* encodeTimelineSources(
-              page
-                .filter((row) => row.synthetic === undefined)
-                .map((row) => ({ threadId: row.sourceThreadId, id: row.sourceItemId })),
-            );
-            const payloads = yield* sql<{
-              thread_id: string;
-              turn_item_id: string;
-              payload_json: string;
-            }>`
+                    .filter(
+                      (row) =>
+                        attachmentOwners?.has(`${row.sourceThreadId}:${row.sourceItemId}`) ?? true,
+                    );
+                  const before = options.beforePosition ?? Number.POSITIVE_INFINITY;
+                  const matching =
+                    options.itemId === undefined
+                      ? inView.filter(
+                          (row) =>
+                            row.position > (options.afterPosition ?? -1) && row.position < before,
+                        )
+                      : inView;
+                  const page =
+                    options.beforePosition === undefined
+                      ? matching.slice(0, options.limit)
+                      : matching.slice(Math.max(0, matching.length - options.limit));
+                  const pageStart = page[0]?.position ?? (options.afterPosition ?? -1) + 1;
+                  return {
+                    page,
+                    totalItems: index.visible.length,
+                    hasMore:
+                      options.beforePosition === undefined
+                        ? matching.length > page.length
+                        : (inView.at(-1)?.position ?? -1) >= before,
+                    hasEarlier: (inView[0]?.position ?? Number.POSITIVE_INFINITY) < pageStart,
+                  };
+                });
+                const { page, totalItems, hasMore, hasEarlier } =
+                  local === null ? yield* whole : yield* readLocalTimelinePage(local, options);
+                const sources = yield* encodeTimelineSources(
+                  page
+                    .filter((row) => row.synthetic === undefined)
+                    .map((row) => ({ threadId: row.sourceThreadId, id: row.sourceItemId })),
+                );
+                const payloads = yield* sql<{
+                  thread_id: string;
+                  turn_item_id: string;
+                  payload_json: string;
+                }>`
           SELECT item.thread_id, item.turn_item_id, item.payload_json
           FROM orchestration_v2_projection_turn_items item JOIN json_each(${sources}) wanted
           ON item.thread_id = json_extract(wanted.value, '$.threadId')
             AND item.turn_item_id = json_extract(wanted.value, '$.id')`;
-            const byIdentity = new Map(
-              payloads.map((row) => [`${row.thread_id}:${row.turn_item_id}`, row.payload_json]),
-            );
-            const items = yield* Effect.forEach(page, (row) =>
-              Effect.gen(function* () {
-                if (row.synthetic !== undefined)
-                  return {
-                    position: row.position,
-                    sourceThreadId: row.sourceThreadId,
-                    sourceItemId: row.sourceItemId,
-                    visibility: row.visibility,
-                    item: row.synthetic,
-                  };
-                const payload = byIdentity.get(`${row.sourceThreadId}:${row.sourceItemId}`);
-                if (payload === undefined)
-                  return yield* new ProjectionStoreReadError({
-                    threadId,
-                    cause: "Timeline item disappeared during snapshot",
-                  });
-                const item = yield* decodeTurnItemPayload(payload).pipe(
-                  Effect.mapError(
-                    (cause) =>
-                      new ProjectionStoreReadError({ threadId: row.sourceThreadId, cause }),
-                  ),
+                const byIdentity = new Map(
+                  payloads.map((row) => [`${row.thread_id}:${row.turn_item_id}`, row.payload_json]),
                 );
-                return {
-                  position: row.position,
-                  sourceThreadId: row.sourceThreadId,
-                  sourceItemId: row.sourceItemId,
-                  visibility: row.visibility,
-                  item,
-                };
+                const items = yield* Effect.forEach(page, (row) =>
+                  Effect.gen(function* () {
+                    if (row.synthetic !== undefined)
+                      return {
+                        position: row.position,
+                        sourceThreadId: row.sourceThreadId,
+                        sourceItemId: row.sourceItemId,
+                        visibility: row.visibility,
+                        item: row.synthetic,
+                      };
+                    const payload = byIdentity.get(`${row.sourceThreadId}:${row.sourceItemId}`);
+                    if (payload === undefined)
+                      return yield* new ProjectionStoreReadError({
+                        threadId,
+                        cause: "Timeline item disappeared during snapshot",
+                      });
+                    const item = yield* decodeTurnItemPayload(payload).pipe(
+                      Effect.mapError(
+                        (cause) =>
+                          new ProjectionStoreReadError({ threadId: row.sourceThreadId, cause }),
+                      ),
+                    );
+                    return {
+                      position: row.position,
+                      sourceThreadId: row.sourceThreadId,
+                      sourceItemId: row.sourceItemId,
+                      visibility: row.visibility,
+                      item,
+                    };
+                  }),
+                );
+                return { items, totalItems, hasMore, hasEarlier };
               }),
+            )
+            .pipe(
+              Effect.mapError((cause) =>
+                isProjectionStoreThreadNotFoundError(cause) || isProjectionStoreReadError(cause)
+                  ? cause
+                  : new ProjectionStoreReadError({ threadId, cause }),
+              ),
             );
-            return { items, totalItems, hasMore, hasEarlier };
-          }),
-        )
-        .pipe(
-          Effect.mapError((cause) =>
-            isProjectionStoreThreadNotFoundError(cause) || isProjectionStoreReadError(cause)
-              ? cause
-              : new ProjectionStoreReadError({ threadId, cause }),
-          ),
-        );
 
     // A window from inside one long turn starts after its prompt. Rows before the window are
     // read from older pages; the prompt joins the window on its own, so the open shows it.
@@ -11600,44 +11610,46 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       threadId,
       options,
     ) =>
-      threadId === COMMANDER_THREAD_ID ? readCommanderChat() : sql
-        .withTransaction(
-          Effect.gen(function* () {
-            const historyAnchor =
-              options.anchorItemId === undefined
-                ? undefined
-                : {
-                    itemId: options.anchorItemId,
-                    threadId:
-                      options.anchorThreadId ??
-                      (yield* sql<{ readonly thread_id: string }>`
+      threadId === COMMANDER_THREAD_ID
+        ? readCommanderChat()
+        : sql
+            .withTransaction(
+              Effect.gen(function* () {
+                const historyAnchor =
+                  options.anchorItemId === undefined
+                    ? undefined
+                    : {
+                        itemId: options.anchorItemId,
+                        threadId:
+                          options.anchorThreadId ??
+                          (yield* sql<{ readonly thread_id: string }>`
                         SELECT thread_id
                         FROM orchestration_v2_projection_turn_items
                         WHERE turn_item_id = ${options.anchorItemId}
                         LIMIT 1
                       `).map((row) => ThreadId.make(row.thread_id))[0] ??
-                      threadId,
-                  };
-            const projection = yield* readProjection(threadId, new Set(), {
-              rowLimit: options.rowLimit,
-              userTurnLimit: options.userTurnLimit,
-              deferWork: options.deferWork,
-              pruneOffWindowMessages: options.pruneOffWindowMessages,
-              ...(historyAnchor?.threadId === threadId
-                ? { anchorItemId: historyAnchor.itemId }
-                : {}),
-              ...(historyAnchor === undefined ? {} : { historyAnchor }),
-            });
-            if (projection.thread.deletedAt !== null)
-              return yield* new ProjectionStoreThreadNotFoundError({ threadId });
-            const detachedPrompt = yield* readDetachedPrompt(threadId, projection, options);
-            // Pending requests outlive their turn's window; clients read their prompt from the card.
-            const retainedIds = new Set(projection.turnItems.map((item) => item.id));
-            const pendingCards = (yield* decodeRows(
-              decodeTurnItemPayload,
-              threadId,
-            )(
-              yield* sql<PayloadRow>`
+                          threadId,
+                      };
+                const projection = yield* readProjection(threadId, new Set(), {
+                  rowLimit: options.rowLimit,
+                  userTurnLimit: options.userTurnLimit,
+                  deferWork: options.deferWork,
+                  pruneOffWindowMessages: options.pruneOffWindowMessages,
+                  ...(historyAnchor?.threadId === threadId
+                    ? { anchorItemId: historyAnchor.itemId }
+                    : {}),
+                  ...(historyAnchor === undefined ? {} : { historyAnchor }),
+                });
+                if (projection.thread.deletedAt !== null)
+                  return yield* new ProjectionStoreThreadNotFoundError({ threadId });
+                const detachedPrompt = yield* readDetachedPrompt(threadId, projection, options);
+                // Pending requests outlive their turn's window; clients read their prompt from the card.
+                const retainedIds = new Set(projection.turnItems.map((item) => item.id));
+                const pendingCards = (yield* decodeRows(
+                  decodeTurnItemPayload,
+                  threadId,
+                )(
+                  yield* sql<PayloadRow>`
                 SELECT item.payload_json
                 FROM orchestration_v2_projection_runtime_requests AS request
                 CROSS JOIN orchestration_v2_projection_turn_items AS item
@@ -11647,39 +11659,39 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
                 WHERE request.thread_id = ${threadId} AND request.status = 'pending'
                   AND item.thread_id = ${threadId}
               `,
-            )).filter((item) => !retainedIds.has(item.id));
-            const windowProjection =
-              pendingCards.length === 0
-                ? projection
-                : {
-                    ...projection,
-                    turnItems: [...projection.turnItems, ...pendingCards].toSorted(
-                      (left, right) =>
-                        left.ordinal - right.ordinal || left.id.localeCompare(right.id),
-                    ),
-                  };
-            const rows = yield* sql<{ readonly snapshot_sequence: number | null }>`
+                )).filter((item) => !retainedIds.has(item.id));
+                const windowProjection =
+                  pendingCards.length === 0
+                    ? projection
+                    : {
+                        ...projection,
+                        turnItems: [...projection.turnItems, ...pendingCards].toSorted(
+                          (left, right) =>
+                            left.ordinal - right.ordinal || left.id.localeCompare(right.id),
+                        ),
+                      };
+                const rows = yield* sql<{ readonly snapshot_sequence: number | null }>`
               SELECT MAX(sequence) AS snapshot_sequence
               FROM orchestration_events
               WHERE application_event_version = 2
                 AND aggregate_kind = 'thread'
                 AND stream_id = ${threadId}
             `;
-            return {
-              schemaVersion: ORCHESTRATION_V2_PROJECTION_SCHEMA_VERSION,
-              snapshotSequence: rows[0]?.snapshot_sequence ?? 0,
-              projection: windowProjection,
-              ...(detachedPrompt === undefined ? {} : { detachedPrompt }),
-            };
-          }),
-        )
-        .pipe(
-          Effect.mapError((cause) =>
-            isProjectionStoreThreadNotFoundError(cause) || isProjectionStoreReadError(cause)
-              ? cause
-              : new ProjectionStoreReadError({ threadId, cause }),
-          ),
-        );
+                return {
+                  schemaVersion: ORCHESTRATION_V2_PROJECTION_SCHEMA_VERSION,
+                  snapshotSequence: rows[0]?.snapshot_sequence ?? 0,
+                  projection: windowProjection,
+                  ...(detachedPrompt === undefined ? {} : { detachedPrompt }),
+                };
+              }),
+            )
+            .pipe(
+              Effect.mapError((cause) =>
+                isProjectionStoreThreadNotFoundError(cause) || isProjectionStoreReadError(cause)
+                  ? cause
+                  : new ProjectionStoreReadError({ threadId, cause }),
+              ),
+            );
 
     // A message's text trimmed of JavaScript trim whitespace.
     const trimmedMessageText = (alias: string) =>

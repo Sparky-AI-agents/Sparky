@@ -1416,7 +1416,7 @@ const enrichProjectShells = Effect.fn("ws.orchestrationV2.enrichProjectShells")(
 const refuseHiddenWork = (threadId: ThreadId) =>
   showsWorkToClient(threadId)
     ? Effect.void
-    : Effect.fail(new Error("The Commander's own work is not shown."));
+    : Effect.fail(new ProjectionStoreThreadNotFoundError({ threadId }));
 
 export const subscribeOrchestrationV2Thread = Effect.fn("ws.orchestrationV2.subscribeThread")(
   function* (

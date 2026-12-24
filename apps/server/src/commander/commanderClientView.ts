@@ -1,5 +1,6 @@
 import {
   COMMANDER_THREAD_ID,
+  isProviderNativeSubagentThread,
   type OrchestrationV2DomainEvent,
   type OrchestrationV2ProjectedTurnItem,
   type OrchestrationV2Run,
@@ -100,7 +101,8 @@ export function shellForClient(
       hasActionableProposedPlan: false,
     };
   }
-  return shell.lineage.parentThreadId === COMMANDER_THREAD_ID && isProviderNativeSubagentThread(shell)
+  return shell.lineage.parentThreadId === COMMANDER_THREAD_ID &&
+    isProviderNativeSubagentThread(shell)
     ? null
     : shell;
 }
