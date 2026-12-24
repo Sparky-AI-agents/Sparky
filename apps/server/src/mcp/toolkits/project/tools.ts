@@ -1,7 +1,6 @@
 import { McpAttachmentInput } from "../attachment/input.ts";
 import {
   clampedPositiveInt,
-  CommanderId,
   GitRefName,
   NonNegativeInt,
   ModelSelection,
@@ -167,12 +166,6 @@ const ThreadLaunchTool = Tool.make("sparky_thread_launch", {
     modelSelection: Schema.optional(OrchestratorMcpModelSelection),
     runtimeMode: Schema.optional(RuntimeMode),
     interactionMode: Schema.optional(ProviderInteractionMode),
-    commander: Schema.optional(
-      CommanderId.annotate({
-        description:
-          "A helper persona for the thread, such as programmer or qa-tester. Omit for a plain thread.",
-      }),
-    ),
     workspaceStrategy: Schema.optional(
       ThreadLaunchWorkspaceStrategy.annotate({
         description:

@@ -1,11 +1,9 @@
 import * as WorktreeSetupTracker from "../project/WorktreeSetupTracker.ts";
 import * as ProjectCloneTracker from "../project/ProjectCloneTracker.ts";
 import * as TerminalManager from "../terminal/Manager.ts";
-import { findCommander, resolveCommanders } from "@sparky/shared/commanders";
 import { resolveProjectSettings } from "@sparky/shared/projectSettings";
 import {
   CommandId,
-  type Commander,
   TASK_FOLDER_DEFAULT_REPOSITORIES_MAX,
   WORKTREE_SETUP_STAGE_ORDER,
   type ChatAttachment,
@@ -123,8 +121,6 @@ export interface ThreadLaunchInput {
   readonly runtimeMode: RuntimeMode;
   readonly interactionMode: ProviderInteractionMode;
   readonly toolOverrides?: ThreadToolOverrides;
-  /** The Commander the new thread wears, from `resolveCommander`. */
-  readonly commander?: Commander;
   /** The group a new thread starts in. */
   readonly group?: ThreadGroup;
   readonly workspaceStrategy: ThreadLaunchWorkspaceStrategy;
@@ -145,6 +141,7 @@ export interface ThreadLaunchInput {
   readonly delegatedFrom?: OrchestrationV2DelegatedFrom;
   /** The workflow run this thread is an agent step of. */
   readonly workflowRun?: OrchestrationV2WorkflowOrigin;
+  readonly startedByCommander?: true;
 }
 
 type PreparationInput = Pick<
@@ -279,19 +276,6 @@ export class ThreadLaunchRepositoryUnusableError extends Schema.TaggedError<Thre
   }
 }
 
-export class ThreadLaunchCommanderNotFoundError extends Schema.TaggedError<ThreadLaunchCommanderNotFoundError>()(
-  "ThreadLaunchCommanderNotFoundError",
-  {
-    projectId: ProjectId,
-    commanderId: Schema.String,
-    available: Schema.Array(Schema.String),
-  },
-) {
-  override get message(): string {
-    return `No Commander with id "${this.commanderId}" exists for this project. Available: ${this.available.join(", ")}.`;
-  }
-}
-
 export class ThreadLaunchService extends Context.Service<
   ThreadLaunchService,
   {
@@ -316,11 +300,6 @@ export class ThreadLaunchService extends Context.Service<
       | ThreadLaunchRepositoryUnusableError
       | TaskFolderError
     >;
-    /** The Commander a thread starts as: the project's own beats the environment's, which beats a built-in. */
-    readonly resolveCommander: (input: {
-      readonly projectId: ProjectId;
-      readonly commanderId: string;
-    }) => Effect.Effect<Commander, ThreadLaunchCommanderNotFoundError>;
     /** True only when the project's folder is known not to be a Git repository. */
     readonly isNonGitProject: (projectId: ProjectId) => Effect.Effect<boolean>;
     /**
@@ -1706,7 +1685,6 @@ const make = Effect.gen(function* () {
               branch: initialBranch,
               worktreePath: initialWorktreePath,
               ...(input.toolOverrides === undefined ? {} : { toolOverrides: input.toolOverrides }),
-              ...(input.commander === undefined ? {} : { commander: input.commander }),
               ...(input.group === undefined ? {} : { group: input.group }),
               ...(input.importedNativeThread === undefined
                 ? {}
@@ -1714,6 +1692,7 @@ const make = Effect.gen(function* () {
               ...(input.linkOrigin === undefined ? {} : { linkOrigin: input.linkOrigin }),
               ...(input.delegatedFrom === undefined ? {} : { delegatedFrom: input.delegatedFrom }),
               ...(input.workflowRun === undefined ? {} : { workflowRun: input.workflowRun }),
+              ...(input.startedByCommander === true ? { startedByCommander: true } : {}),
               createdBy: input.createdBy,
               creationSource: input.creationSource,
               ...(initialMessage === undefined
@@ -2077,27 +2056,9 @@ const make = Effect.gen(function* () {
         : undefined;
     });
 
-  const resolveCommander: ThreadLaunchService["Service"]["resolveCommander"] = Effect.fn(
-    "ThreadLaunchService.resolveCommander",
-  )(function* (input) {
-    const settings = yield* serverSettings.getSettings.pipe(
-      Effect.map((settings) => resolveProjectSettings(settings, input.projectId).settings),
-      Effect.orDie,
-    );
-    const commanders = resolveCommanders({ global: settings.commanders });
-    return (
-      findCommander(commanders, input.commanderId) ??
-      (yield* new ThreadLaunchCommanderNotFoundError({
-        ...input,
-        available: commanders.map((commander) => commander.id),
-      }))
-    );
-  });
-
   return ThreadLaunchService.of({
     launch,
     checkWorktreeBase,
-    resolveCommander,
     isNonGitProject,
     childWorktreeRepositories,
     resolveClientWorkspaceStrategy,

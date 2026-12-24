@@ -1,5 +1,6 @@
 import type { ProjectThreadAwarenessV2Input } from "@sparky/shared/agentAwareness";
 import {
+  COMMANDER_THREAD_ID,
   isIntermediateCheckpointBaseline,
   isOrchestrationV2WorkActive,
   findProviderHandoffAtRewindBoundary,
@@ -7,6 +8,7 @@ import {
   OrchestrationV2LatestVisibleMessageSummary,
   ProviderRequestKind,
 } from "@sparky/contracts";
+import { isCommanderChatMessage, isCommanderThread } from "@sparky/shared/commanderChat";
 import { applyThreadPullRequestLinkUpdate } from "../sourceControl/threadPullRequests.ts";
 import { projectTurnItemForWire } from "./WireProjection.ts";
 import * as Digest from "effect/crypto/Digest";
@@ -831,6 +833,11 @@ export interface ProjectionStoreV2Shape {
   readonly findWelcomeThreadId: (
     projectId: ProjectId,
   ) => Effect.Effect<ThreadId | null, ProjectionStoreV2Error>;
+  /** Active threads that wear a Commander persona from before there was one Commander. */
+  readonly listPersonaThreadIds: () => Effect.Effect<
+    ReadonlyArray<ThreadId>,
+    ProjectionStoreV2Error
+  >;
   /** Every active thread, in shell order. */
   readonly listActiveShellIndex: () => Effect.Effect<
     ReadonlyArray<ActiveShellIndexEntry>,
@@ -2218,7 +2225,7 @@ const runlessWorkActivityStatus = (
 ): NonNullable<OrchestrationV2ThreadShell["activityRunStatus"]> | null =>
   status === "pending" ? "starting" : status === "running" || status === "waiting" ? status : null;
 
-// A Commander's sidebar row is titled with its last message, so its shell carries a short preview.
+// The Commander's sidebar row shows its last message, so its shell carries a short preview.
 const COMMANDER_PREVIEW_LENGTH = 200;
 
 function latestVisibleMessageForShell(
@@ -2434,11 +2441,14 @@ export function threadShellFromProjection(
     pendingRuntimeRequest,
     // Thread detail owns message bodies. Keeping them out of shell rows makes
     // initial hydration and streaming updates independent of transcript size.
-    // Commander rows are the exception: their title is the last message, cut to a preview.
-    latestVisibleMessage:
-      projection.thread.commander != null
-        ? latestPreviewMessageForShell(projection.messages)
-        : null,
+    // The Commander's row is the exception: it shows the last message, cut to a preview.
+    latestVisibleMessage: isCommanderThread(projection.thread)
+      ? latestPreviewMessageForShell(
+          projection.messages.filter((message) =>
+            isCommanderChatMessage(message, projection.thread.commanderChat?.clearedAt),
+          ),
+        )
+      : null,
     latestUserMessageAt: latestUserMessage?.updatedAt ?? null,
     latestUserAuthoredMessageAt,
     hasActionableProposedPlan: projection.plans.some(
@@ -2475,9 +2485,10 @@ export function threadShellFromProjection(
     ...(projection.thread.toolOverrides === undefined
       ? {}
       : { toolOverrides: projection.thread.toolOverrides }),
-    ...(projection.thread.commander === undefined
+    ...(projection.thread.commanderChat === undefined
       ? {}
-      : { commander: projection.thread.commander }),
+      : { commanderChat: projection.thread.commanderChat }),
+    ...(projection.thread.startedByCommander === true ? { startedByCommander: true as const } : {}),
     ...(projection.thread.commanderNotes === undefined
       ? {}
       : { commanderNotes: projection.thread.commanderNotes }),
@@ -2762,9 +2773,12 @@ function shellFromState(input: {
     ...(input.state.thread.toolOverrides === undefined
       ? {}
       : { toolOverrides: input.state.thread.toolOverrides }),
-    ...(input.state.thread.commander === undefined
+    ...(input.state.thread.commanderChat === undefined
       ? {}
-      : { commander: input.state.thread.commander }),
+      : { commanderChat: input.state.thread.commanderChat }),
+    ...(input.state.thread.startedByCommander === true
+      ? { startedByCommander: true as const }
+      : {}),
     ...(input.state.thread.commanderNotes === undefined
       ? {}
       : { commanderNotes: input.state.thread.commanderNotes }),
@@ -11721,8 +11735,8 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       WHERE link.thread_id = t.thread_id
         AND link.type = 'link_request' AND link.status = 'waiting'
     ) THEN ${latestUserAuthoredMessageAt} END`;
-    // Mirrors latestUserMessage. Only commander rows carry it, and SQL cuts the text so a long
-    // message body never leaves the database; see COMMANDER_PREVIEW_LENGTH.
+    // Mirrors isCommanderChatMessage. Only the Commander's row carries it, and SQL cuts the text so
+    // a long message body never leaves the database; see COMMANDER_PREVIEW_LENGTH.
     const latestVisibleMessagePreview = sql`(
       SELECT json_object(
         'id', message.message_id,
@@ -11732,7 +11746,14 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       )
       FROM orchestration_v2_projection_messages message
       WHERE message.thread_id = t.thread_id
-        AND message.role IN ('user', 'assistant')
+        AND CASE message.role
+          WHEN 'user' THEN json_extract(message.payload_json, '$.createdBy') = 'user'
+            AND json_extract(message.payload_json, '$.scheduledTaskId') IS NULL
+          WHEN 'assistant' THEN json_extract(message.payload_json, '$.sentToUser') = 1
+          ELSE 0
+        END
+        AND json_extract(message.payload_json, '$.createdAt')
+          > coalesce(json_extract(t.payload_json, '$.commanderChat.clearedAt'), '')
         AND ${trimmedMessageText("message")} <> ''
         AND NOT ${isIdleCompactionMessage("message")}
       ORDER BY message.updated_at DESC, message.message_id DESC
@@ -11876,7 +11897,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
               ${
                 awarenessOnly
                   ? sql`NULL`
-                  : sql`CASE WHEN json_extract(t.payload_json, '$.commander') IS NOT NULL
+                  : sql`CASE WHEN t.thread_id = ${COMMANDER_THREAD_ID}
                       THEN ${latestVisibleMessagePreview} END`
               } AS latest_visible_message_json,
               ${awarenessOnly ? sql`NULL` : latestUserMessageAt} AS latest_user_message_at,
@@ -12257,6 +12278,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
             )
             WHERE t.deleted_at IS NULL${threadId === undefined ? sql`` : sql` AND t.thread_id = ${threadId}`}
               AND t.archived_at IS NULL
+              AND t.thread_id <> ${COMMANDER_THREAD_ID}
               AND (
                 ${indexedField("$.settledOverride")} IS NULL
                 OR (
@@ -13180,6 +13202,16 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       return rows[0] === undefined ? null : ThreadId.make(rows[0].thread_id);
     }, Effect.mapError(shellSnapshotReadError));
 
+    const listPersonaThreadIds = Effect.fn("ProjectionStore.listPersonaThreadIds")(function* () {
+      const rows = yield* sql<{ readonly thread_id: string }>`
+        SELECT thread_id FROM orchestration_v2_projection_threads
+        WHERE archived_at IS NULL AND deleted_at IS NULL
+          AND json_extract(payload_json, '$.commander') IS NOT NULL
+        ORDER BY thread_id
+      `;
+      return rows.map((row) => ThreadId.make(row.thread_id));
+    }, Effect.mapError(shellSnapshotReadError));
+
     const listActiveShellIndex = Effect.fn("ProjectionStore.listActiveShellIndex")(function* () {
       const rows = yield* sql<{
         readonly thread_id: string;
@@ -13466,6 +13498,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       listActiveSubagentThreadIds: readOnReader(listActiveSubagentThreadIds),
       countThreads: readOnReader(countThreads),
       findWelcomeThreadId: readOnReader(findWelcomeThreadId),
+      listPersonaThreadIds: readOnReader(listPersonaThreadIds),
       listActiveShellIndex: readOnReader(listActiveShellIndex),
       listActiveThreads: readOnReader(listActiveThreads),
       readShellSnapshot: readOnReader(readShellSnapshot),

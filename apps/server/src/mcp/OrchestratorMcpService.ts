@@ -79,6 +79,7 @@ import { expandAssistantCitationsForProvider } from "@sparky/shared/assistantCit
 import { getProviderOptionCurrentValue, withLegacyUltracodeEffort } from "@sparky/shared/model";
 import { backgroundWorkHoldsCompletion } from "@sparky/shared/orchestrationV2PendingBackgroundWork";
 import { runRanAfter } from "@sparky/shared/orchestrationV2ThreadError";
+import { isCommanderThread } from "@sparky/shared/commanderChat";
 import { resolveProjectSettings } from "@sparky/shared/projectSettings";
 import { resolveModelFavoriteSlug } from "@sparky/shared/serverSettings";
 import { formatThreadLink } from "@sparky/shared/threadLinks";
@@ -124,6 +125,7 @@ import {
   delegatedTaskRuns,
   runOutcome,
 } from "../orchestration-v2/RestartBackgroundNote.ts";
+import { commanderWorkerMode } from "../commander/commanderWorkers.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 import { placeholderThreadTitle } from "../orchestration-v2/placeholderThreadTitle.ts";
 import { firstLineTitle } from "./firstLineTitle.ts";
@@ -155,7 +157,6 @@ import {
   taskPrompt,
 } from "./delegatedTaskModes.ts";
 import {
-  assertPeerSendMode,
   assertSendableThread,
   DEFAULT_WAIT_TIMEOUT_MS,
   MAX_WAIT_TIMEOUT_MS,
@@ -1143,15 +1144,6 @@ function listItemFromShell(
     relationshipToParent: shell.lineage.relationshipToParent,
     ...orchestratorMcpThreadReadOnly(shell),
     ...(shell.delegatedFrom == null ? {} : { delegatedFrom: shell.delegatedFrom }),
-    ...(shell.commander === undefined
-      ? {}
-      : {
-          commander: {
-            id: shell.commander.id,
-            name: shell.commander.name,
-            role: shell.commander.role,
-          },
-        }),
     itemCount: shell.visibleItemCount,
     createdAt: DateTime.formatIso(shell.createdAt),
     updatedAt: DateTime.formatIso(shell.updatedAt),
@@ -1641,6 +1633,21 @@ const make = Effect.gen(function* () {
       );
     return selection;
   });
+  /** The broadest mode a caller's new threads may run in: its own, or the user's default for the Commander. */
+  const startedModeCeiling = Effect.fn("OrchestratorMcpService.startedModeCeiling")(function* (
+    parent: Pick<OrchestrationV2AppThread, "id" | "runtimeMode">,
+    projectId: ProjectId,
+  ) {
+    if (!isCommanderThread(parent)) return parent.runtimeMode;
+    const settings = yield* serverSettings.getSettings.pipe(
+      Effect.mapError(() => failure("orchestration_error", "Unable to read server settings.")),
+    );
+    const project = yield* requireProject(projectId);
+    return commanderWorkerMode(
+      parent.runtimeMode,
+      resolveProjectSettings(settings, projectId, project).settings.defaultRuntimeMode,
+    );
+  });
   const secretRequests = yield* SecretRequests.SecretRequests;
 
   const requireCapability = (scope: McpInvocationScope) =>
@@ -2104,7 +2111,10 @@ const make = Effect.gen(function* () {
       : validatedOptions;
     if (input.skipAgentModeRefusal !== true) {
       yield* refuseAgentModePick({
-        callerRuntimeMode: input.parent.thread.runtimeMode,
+        callerRuntimeMode: yield* startedModeCeiling(
+          input.parent.thread,
+          input.parent.thread.projectId,
+        ),
         picked: requestedOptions,
         descriptors: descriptors ?? [],
         held:
@@ -2719,7 +2729,10 @@ const make = Effect.gen(function* () {
             : "new_thread",
         workspaceStrategy: yield* scheduledTaskWorkspaceStrategy(bindToCurrentThread, projectId),
         modelSelection,
-        runtimeMode: limits.runtimeMode,
+        runtimeMode:
+          parent === undefined || bindToCurrentThread
+            ? limits.runtimeMode
+            : yield* startedModeCeiling(parent.thread, projectId),
         interactionMode: limits.interactionMode,
         ...(input.sendMode === undefined ? {} : { sendMode: input.sendMode }),
         createdBy: "agent",
@@ -3242,13 +3255,6 @@ const make = Effect.gen(function* () {
     delegateTask: Effect.fn("OrchestratorMcpService.delegateTask")(function* (callerScope, input) {
       const title = firstLineTitle(input.title);
       const { scope, parent } = yield* loadThreadCaller(callerScope, "delegate_task");
-      // A Commander starts its helpers as threads on every provider, never as subagents.
-      if (parent.thread.commander !== undefined) {
-        return yield* failure(
-          "invalid_request",
-          "A Commander starts its helpers as threads. Use sparky_thread_launch with its commander argument and notifyOnCompletion, not delegate_task.",
-        );
-      }
       if (
         input.target?.projectId !== undefined &&
         input.target.projectId !== parent.thread.projectId
@@ -3288,7 +3294,7 @@ const make = Effect.gen(function* () {
         skipAgentModeRefusal: isRetryOfAcceptedDelegation,
       });
       const runtimeMode = yield* resolveRuntimeMode(
-        parent.thread.runtimeMode,
+        yield* startedModeCeiling(parent.thread, parent.thread.projectId),
         input.runtimeMode,
         target,
       );
@@ -3296,16 +3302,6 @@ const make = Effect.gen(function* () {
         parent.thread.interactionMode,
         input.interactionMode,
       );
-      // A retry of an accepted delegation replays its receipt, so a Commander deleted since needs no check.
-      const commander =
-        input.commander === undefined || isRetryOfAcceptedDelegation
-          ? undefined
-          : yield* threadLaunch
-              .resolveCommander({
-                projectId: parent.thread.projectId,
-                commanderId: input.commander,
-              })
-              .pipe(Effect.mapError((error) => failure("invalid_request", error.message)));
       let workspaceStrategy: OrchestrationV2ThreadLaunchWorkspaceStrategy | undefined;
       const childRepositories = Effect.fn("OrchestratorMcpService.childRepositories")(function* () {
         const repositories = yield* threadLaunch
@@ -3405,7 +3401,6 @@ const make = Effect.gen(function* () {
               modelSelection: target.modelSelection,
               runtimeMode,
               interactionMode,
-              ...(commander === undefined ? {} : { commander }),
               ...(workspaceStrategy === undefined ? {} : { workspaceStrategy }),
               // Async delegations wake the parent on every child terminal; wait
               // delegations deliver through the blocking tool call until `awaitTask`
@@ -3723,7 +3718,7 @@ const make = Effect.gen(function* () {
                 skipAgentModeRefusal: isRetryOfAcceptedCreation,
               });
               const runtimeMode = yield* resolveRuntimeMode(
-                parent.thread.runtimeMode,
+                yield* startedModeCeiling(parent.thread, parent.thread.projectId),
                 request.runtimeMode,
                 target,
               );
@@ -3772,6 +3767,7 @@ const make = Effect.gen(function* () {
                   ...(parent.thread.linkOrigin === undefined
                     ? {}
                     : { linkOrigin: parent.thread.linkOrigin }),
+                  ...(isCommanderThread(parent.thread) ? { startedByCommander: true } : {}),
                   ...(initialMessage === undefined ? {} : { initialMessage }),
                 })
                 .pipe(
@@ -4143,7 +4139,6 @@ const make = Effect.gen(function* () {
       yield* assertSendableThread(target.thread, parent?.thread.id);
 
       const mode = input.mode ?? "auto";
-      yield* assertPeerSendMode(parent?.thread, target.thread, mode);
       const key = yield* requestKey(input.clientRequestId);
       const messageId = stableOperationMessageId({
         scope,

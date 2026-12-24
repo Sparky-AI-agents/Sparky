@@ -2,6 +2,7 @@ import * as NodeSqlite from "node:sqlite";
 
 import { assert, it, vi } from "@effect/vitest";
 import {
+  COMMANDER_THREAD_ID,
   EnvironmentId,
   EventId,
   CommandId,
@@ -11434,26 +11435,16 @@ it.layer(layerTest)("ProjectionStoreV2", (it) => {
     }),
   );
 
-  it.effect("previews a message in a commander's shell row and nowhere else", () =>
+  it.effect("previews a message the Commander sent in its shell row and nowhere else", () =>
     Effect.gen(function* () {
       const store = yield* ProjectionStore.ProjectionStoreV2;
       const now = yield* DateTime.now;
       const later = DateTime.add(now, { seconds: 1 });
-      const lead = {
-        id: "lead",
-        name: "Lead",
-        role: "Plans the work",
-        picture: "planner",
-        instructions: "Plan and delegate.",
-        readOnly: true,
-      } as const;
       const createThread = Effect.fn("test.createCommanderPreviewThread")(function* (
-        suffix: string,
-        commander?: typeof lead,
+        threadId: ThreadId,
       ) {
-        const threadId = ThreadId.make(`thread:commander-preview:${suffix}`);
         yield* store.apply({
-          id: EventId.make(`event:commander-preview:${suffix}:created`),
+          id: EventId.make(`event:commander-preview:${threadId}:created`),
           type: "thread.created",
           threadId,
           occurredAt: now,
@@ -11461,7 +11452,7 @@ it.layer(layerTest)("ProjectionStoreV2", (it) => {
             createdBy: "user",
             creationSource: "web",
             id: threadId,
-            projectId: ProjectId.make(`project:commander-preview:${suffix}`),
+            projectId: ProjectId.make(`project:commander-preview:${threadId}`),
             title: "Stored title",
             providerInstanceId,
             modelSelection,
@@ -11472,7 +11463,6 @@ it.layer(layerTest)("ProjectionStoreV2", (it) => {
             activeProviderThreadId: null,
             lineage: { parentThreadId: null, relationshipToParent: null, rootThreadId: threadId },
             forkedFrom: null,
-            ...(commander === undefined ? {} : { commander }),
             createdAt: now,
             updatedAt: now,
             archivedAt: null,
@@ -11498,7 +11488,11 @@ it.layer(layerTest)("ProjectionStoreV2", (it) => {
           occurredAt: at,
           payload: {
             ...(assistant
-              ? { createdBy: "agent", creationSource: "server" }
+              ? {
+                  createdBy: "agent",
+                  creationSource: "server",
+                  ...(id.endsWith(":hidden:reply") ? {} : { sentToUser: true }),
+                }
               : { createdBy: "user", creationSource: "web" }),
             id: MessageId.make(id),
             threadId,
@@ -11514,11 +11508,12 @@ it.layer(layerTest)("ProjectionStoreV2", (it) => {
         } as OrchestrationV2DomainEvent);
       });
 
-      const commanderId = yield* createThread("lead", lead);
-      const plainId = yield* createThread("plain");
+      const commanderId = yield* createThread(COMMANDER_THREAD_ID);
+      const plainId = yield* createThread(ThreadId.make("thread:commander-preview:plain"));
       for (const threadId of [commanderId, plainId]) {
         yield* say(threadId, `${threadId}:user`, now, "Please review the release");
         yield* say(threadId, `${threadId}:reply`, later, "r".repeat(500));
+        yield* say(threadId, `${threadId}:hidden:reply`, DateTime.add(later, { seconds: 1 }), "hidden");
       }
 
       const snapshot = yield* store.getShellSnapshot();

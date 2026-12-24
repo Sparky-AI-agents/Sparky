@@ -2,7 +2,6 @@ import {
   type ChatAttachment,
   type CommandId,
   type CommanderNote,
-  type Commander,
   IsoDateTime,
   type MessageId,
   type ModelSelection,
@@ -162,7 +161,6 @@ export const Thread = {
       readonly interactionMode?: ProviderInteractionMode;
       readonly branch?: string;
       readonly worktreePath?: string;
-      readonly commander?: Commander;
     } = {},
   ): CommandBuilder => ({
     _tag: "CommandBuilder",
@@ -180,7 +178,6 @@ export const Thread = {
         interactionMode: options.interactionMode ?? "default",
         branch: options.branch ?? null,
         worktreePath: options.worktreePath ?? null,
-        ...(options.commander === undefined ? {} : { commander: options.commander }),
         createdBy: "user",
         creationSource: "web",
       }),
@@ -506,7 +503,6 @@ export const Thread = {
     options: {
       readonly as?: ThreadId;
       readonly completionWake?: "always" | "settled_only";
-      readonly commander?: Commander;
     } = {},
   ): CommandBuilder => {
     const alias = options.as;
@@ -532,7 +528,6 @@ export const Thread = {
           runtimeMode: "full-access" as const,
           interactionMode: "default" as const,
           completionWake: options.completionWake ?? "always",
-          ...(options.commander === undefined ? {} : { commander: options.commander }),
           createdBy: "agent" as const,
           creationSource: "mcp" as const,
         };

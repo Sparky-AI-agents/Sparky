@@ -1,4 +1,5 @@
 import { CommandId, MessageId, type OrchestrationV2Command } from "@sparky/contracts";
+import { isCommanderThread } from "@sparky/shared/commanderChat";
 import * as DateTime from "effect/DateTime";
 import type * as ProjectionStore from "./ProjectionStore.ts";
 
@@ -8,8 +9,9 @@ export function limitRecoveryCommand(
   thread: ProjectionStore.ProjectionLimitRecoveryCandidate,
   autoResume: boolean,
   nowMs: number,
-  snooze = false,
+  snoozeLimited = false,
 ): OrchestrationV2Command | null {
+  const snooze = snoozeLimited && !isCommanderThread(thread);
   if (
     thread.status !== "failed" ||
     thread.lastErrorClass !== "usage_limit" ||

@@ -45,8 +45,6 @@ export interface StartTurnCallView extends CallViewBase {
   readonly model: string;
   readonly cwd: string | null;
   readonly providerThreadId: ProviderThreadId;
-  /** The Commander the thread wears, as the adapter's turn input names it. */
-  readonly commanderId: string | undefined;
   readonly raw: ProviderAdapter.ProviderAdapterTurnInput;
 }
 

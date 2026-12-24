@@ -28,6 +28,7 @@ import {
 import {
   ORCHESTRATION_V2_WORKSPACE_PREPARATION_FAILURE_CODE,
   type ChatAttachment,
+  COMMANDER_THREAD_ID,
   CommandId,
   isCompactionCommandMessage,
   isDeliveredProviderTurn,
@@ -94,6 +95,7 @@ import {
   TrimmedNonEmptyString,
   managedRuntimeModeCeilingMessage,
 } from "@sparky/contracts";
+import { isCommanderThread } from "@sparky/shared/commanderChat";
 import * as KeyedLock from "@sparky/shared/KeyedLock";
 import { threadToolOverridesEqual } from "@sparky/shared/agentTools";
 import { modelSelectionsEqual } from "@sparky/shared/model";
@@ -739,6 +741,37 @@ export function threadHasUnfinishedWork(records: {
         run.status !== "rolled_back",
     ) || records.runtimeRequests.some((request) => request.status === "pending")
   );
+}
+
+/** What a command would do to the Commander that no caller may, or undefined. */
+function commanderRefusal(command: OrchestrationV2ServerCommand): string | undefined {
+  if (command.type === "thread.fork") {
+    return command.sourceThreadId === COMMANDER_THREAD_ID ? "forked" : undefined;
+  }
+  if (!("threadId" in command) || command.threadId !== COMMANDER_THREAD_ID) return undefined;
+  switch (command.type) {
+    case "thread.archive":
+      return "archived";
+    case "thread.delete":
+      return "deleted";
+    case "thread.settle":
+    case "thread.auto-settle":
+      return "settled";
+    case "thread.snooze":
+      return "snoozed";
+    case "thread.workspace.move":
+    case "thread.project.adopt-folder":
+    case "thread.handoff.update":
+      return "moved";
+    case "thread.metadata.update":
+      return command.limitRecovery?.snooze === true
+        ? "snoozed"
+        : command.worktreePath !== undefined
+          ? "moved"
+          : undefined;
+    default:
+      return undefined;
+  }
 }
 
 function commandThreadId(command: OrchestrationV2ServerCommand): ThreadId {
@@ -4691,7 +4724,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       branch: command.branch,
       worktreePath: command.worktreePath,
       ...(command.toolOverrides === undefined ? {} : { toolOverrides: command.toolOverrides }),
-      ...(command.commander === undefined ? {} : { commander: command.commander }),
+      ...(command.startedByCommander === true ? { startedByCommander: true as const } : {}),
       ...(group === undefined ? {} : { group }),
       activeProviderThreadId: null,
       pullRequests: [],
@@ -5524,11 +5557,11 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       }
     }
 
-    if (command.type === "thread.commander-notes.set" && thread.commander === undefined) {
+    if (command.type === "thread.commander-notes.set" && !isCommanderThread(thread)) {
       return yield* new OrchestratorDispatchError({
         commandId: command.commandId,
         commandType: command.type,
-        cause: "Only a thread that wears a Commander keeps notes.",
+        cause: "Only the Commander keeps notes.",
       });
     }
     const now = yield* DateTime.now;
@@ -11215,7 +11248,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         }),
         runtimeMode: command.runtimeMode,
         interactionMode: command.interactionMode,
-        ...(command.commander === undefined ? {} : { commander: command.commander }),
+        ...(command.parentThreadId === COMMANDER_THREAD_ID
+          ? { startedByCommander: true as const }
+          : {}),
         ...(command.workspaceStrategy === undefined ? {} : { branch: null, worktreePath: null }),
       };
       const task: OrchestrationV2Subagent = {
@@ -18072,6 +18107,19 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       }),
     );
 
+  const refuseForCommander = (command: DispatchCommand) => {
+    const change = commanderRefusal(command);
+    return change === undefined
+      ? Effect.void
+      : Effect.fail(
+          new OrchestratorDispatchError({
+            commandId: command.commandId,
+            commandType: command.type,
+            cause: `The Commander can't be ${change}.`,
+          }),
+        );
+  };
+
   type PendingRestartStop = Pick<Parameters<typeof markStoppedRun>[0], "thread" | "run">;
 
   const dispatchOnce = Effect.fn("orchestrationV2.dispatch.once")(function* (
@@ -18096,6 +18144,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       "orchestration_v2.command_type": command.type,
       "orchestration_v2.thread_id": commandThreadId(command),
     });
+    yield* refuseForCommander(command);
 
     const events = yield* Ref.make<Array<OrchestrationV2DomainEvent>>([]);
     const effects = yield* Ref.make<Array<PendingOrchestrationEffectV2>>([]);

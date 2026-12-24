@@ -658,10 +658,10 @@ export const layer = McpToolAccess.toLayer(ThreadToolkit, {
         threads,
         projection: { thread },
       } = yield* readThread();
-      if (thread.commander === undefined) {
+      if (!isCommanderThread(thread)) {
         return yield* new OrchestratorMcpFailure({
           code: "invalid_request",
-          message: "Only a Commander thread keeps notes. This thread wears no Commander.",
+          message: "Only the Commander keeps notes.",
         });
       }
       const current: ReadonlyArray<CommanderNote> = thread.commanderNotes ?? [];

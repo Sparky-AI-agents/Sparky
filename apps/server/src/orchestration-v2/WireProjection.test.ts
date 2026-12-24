@@ -1,4 +1,5 @@
 import {
+  COMMANDER_THREAD_ID,
   CheckpointId,
   CheckpointRef,
   CheckpointScopeId,
@@ -88,9 +89,8 @@ describe("orchestration V2 wire projection", () => {
     expect(item.summary).toBe("PRIVATE_HANDOFF_TRANSCRIPT");
   });
 
-  const shellBudgetProjection = (commander: object | undefined, text: string) => {
+  const shellBudgetProjection = (threadId: ThreadId, text: string) => {
     const now = DateTime.makeUnsafe("2026-08-13T00:00:00.000Z");
-    const threadId = ThreadId.make("thread-shell-budget");
     return {
       thread: {
         createdBy: "user",
@@ -117,7 +117,6 @@ describe("orchestration V2 wire projection", () => {
         settledOverride: null,
         settledAt: null,
         deletedAt: null,
-        ...(commander === undefined ? {} : { commander }),
       },
       runs: [],
       attempts: [],
@@ -126,7 +125,9 @@ describe("orchestration V2 wire projection", () => {
         {
           id: MessageId.make("message-shell-budget"),
           role: "assistant",
+          sentToUser: true,
           text,
+          createdAt: now,
           updatedAt: now,
         },
       ],
@@ -141,16 +142,16 @@ describe("orchestration V2 wire projection", () => {
 
   it("keeps transcript bodies out of shell rows", () => {
     const shell = threadShellFromProjection(
-      shellBudgetProjection(undefined, "x".repeat(1_000_000)),
+      shellBudgetProjection(ThreadId.make("thread-shell-budget"), "x".repeat(1_000_000)),
     );
 
     expect(shell.latestVisibleMessage).toBeNull();
     expect(JSON.stringify(shell).length).toBeLessThan(2_000);
   });
 
-  it("previews a commander's last message in its shell row, cut short", () => {
+  it("previews the Commander's last message in its shell row, cut short", () => {
     const shell = threadShellFromProjection(
-      shellBudgetProjection({ name: "Lead" }, "y".repeat(1_000)),
+      shellBudgetProjection(COMMANDER_THREAD_ID, "y".repeat(1_000)),
     );
 
     expect(shell.latestVisibleMessage?.text).toBe("y".repeat(200));

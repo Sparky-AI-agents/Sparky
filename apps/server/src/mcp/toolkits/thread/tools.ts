@@ -95,11 +95,10 @@ const ThreadGroupTool = Tool.make("sparky_thread_group", {
   .annotate(Tool.Destructive, true)
   .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenWhileThreadGroupsOff);
 
-// Its own thread's notes, sent to a Commander each turn. Only a Commander thread can keep them.
 const CommanderNotesTool = Tool.make("sparky_commander_notes", {
   ...commandTool,
   description:
-    "Keep notes for this Commander thread, and see them on every later turn. Use `add` only when the user asks you to remember something or gives a standing instruction, and never for something you only inferred. `edit` and `delete` take the id in brackets from your notes. A note is one short fact or instruction, at most 200 characters; keep at most 20. Returns the notes after the change.",
+    "Keep your notes, and see them on every later turn. Use `add` only when the user asks you to remember something or gives a standing instruction, and never for something you only inferred. `edit` and `delete` take the id in brackets from your notes. A note is one short fact or instruction, at most 200 characters; keep at most 20. Returns the notes after the change.",
   parameters: Schema.Struct({
     action: Schema.Literals(["add", "edit", "delete"]),
     id: Schema.optional(TrimmedNonEmptyString),

@@ -11,6 +11,7 @@ import {
   type ProjectSnapshot,
   type ThreadId,
 } from "@sparky/contracts";
+import { isCommanderThread } from "@sparky/shared/commanderChat";
 import * as HostProcess from "@sparky/shared/HostProcess";
 import * as KeyedLock from "@sparky/shared/KeyedLock";
 import * as Clock from "effect/Clock";
@@ -892,6 +893,12 @@ export const make = Effect.gen(function* () {
     const projectThreads = [...snapshot.threads, ...snapshot.archivedThreads].sort(
       (a, b) => DateTime.toEpochMillis(b.createdAt) - DateTime.toEpochMillis(a.createdAt),
     );
+    if (projectThreads.some(isCommanderThread)) {
+      return yield* new ProjectInvalidError({
+        projectId,
+        detail: "This project holds the Commander, so it can't be deleted.",
+      });
+    }
     if (projectThreads.length > 0 && input.force !== true) {
       return yield* new ProjectNotEmptyError({ projectId });
     }

@@ -48,6 +48,7 @@ import {
   resolveRuntimeMode,
 } from "../../delegatedTaskModes.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
+import { calledByCommander, commanderWorkerMode } from "../../../commander/commanderWorkers.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
 import * as OrchestrationMcp from "../../OrchestratorMcpService.ts";
 import { firstLineTitle } from "../../firstLineTitle.ts";
@@ -440,6 +441,21 @@ const launchesThread = McpToolAccess.startsThreads(
       } else {
         workspaceStrategy = input.workspaceStrategy;
       }
+      const projectSettings =
+        replaying || project === undefined
+          ? undefined
+          : yield* ServerSettings.ServerSettingsService.pipe(
+              Effect.flatMap((settings) => settings.getSettings),
+              Effect.mapError(unavailable),
+              Effect.map(
+                (settings) => resolveProjectSettings(settings, projectId, project).settings,
+              ),
+            );
+      const byCommander = calledByCommander(scope);
+      const ceiling =
+        byCommander && projectSettings !== undefined
+          ? commanderWorkerMode(context.limits.runtimeMode, projectSettings.defaultRuntimeMode)
+          : context.limits.runtimeMode;
       let validatedModelSelection = input.modelSelection;
       if (!replaying && input.modelSelection !== undefined) {
         const requestedSelection = input.modelSelection;
@@ -458,7 +474,7 @@ const launchesThread = McpToolAccess.startsThreads(
           );
           // Checked with the same provider snapshot that validates the options below.
           yield* refuseAgentModePick({
-            callerRuntimeMode: context.limits.runtimeMode,
+            callerRuntimeMode: ceiling,
             picked: requestedSelection.options,
             descriptors: providerOptionDescriptors(provider),
             held:
@@ -502,16 +518,6 @@ const launchesThread = McpToolAccess.startsThreads(
               ),
             );
       }
-      const projectSettings =
-        replaying || project === undefined
-          ? undefined
-          : yield* ServerSettings.ServerSettingsService.pipe(
-              Effect.flatMap((settings) => settings.getSettings),
-              Effect.mapError(unavailable),
-              Effect.map(
-                (settings) => resolveProjectSettings(settings, projectId, project).settings,
-              ),
-            );
       // An outside caller that names no workspace follows the new-threads-in-a-worktree
       // default, as the composer does.
       const requestedStrategy =
@@ -583,25 +589,17 @@ const launchesThread = McpToolAccess.startsThreads(
           : runtimeMode;
       if (!replaying) {
         const providers = yield* (yield* ProviderRegistry.ProviderRegistry).getProviders;
-        startedRuntimeMode = yield* resolveRuntimeMode(startedRuntimeMode, input.runtimeMode, {
-          modelSelection,
-          supportedRuntimeModes: providers.find(
-            (provider) => provider.instanceId === modelSelection.instanceId,
-          )?.supportedRuntimeModes,
-        });
+        startedRuntimeMode = yield* resolveRuntimeMode(
+          byCommander ? ceiling : startedRuntimeMode,
+          input.runtimeMode,
+          {
+            modelSelection,
+            supportedRuntimeModes: providers.find(
+              (provider) => provider.instanceId === modelSelection.instanceId,
+            )?.supportedRuntimeModes,
+          },
+        );
       }
-      // A retry replays the launch it accepted, which already holds its Commander.
-      const commanderId = input.commander;
-      const commander =
-        commanderId === undefined || replaying
-          ? undefined
-          : yield* ThreadLaunch.ThreadLaunchService.pipe(
-              Effect.flatMap((launches) => launches.resolveCommander({ projectId, commanderId })),
-              Effect.mapError(
-                (error) =>
-                  new OrchestratorMcpFailure({ code: "invalid_request", message: error.message }),
-              ),
-            );
       const result = yield* ThreadMessageIntake.launchThread({
         commandId,
         threadId,
@@ -612,7 +610,6 @@ const launchesThread = McpToolAccess.startsThreads(
         modelSelection,
         runtimeMode: startedRuntimeMode,
         interactionMode,
-        ...(commander === undefined ? {} : { commander }),
         // A worker gets its caller's tools as they are now; later changes stay with the caller.
         ...(caller?.toolOverrides === undefined ? {} : { toolOverrides: caller.toolOverrides }),
         workspaceStrategy: strategy ?? { type: "root" },
@@ -635,6 +632,7 @@ const launchesThread = McpToolAccess.startsThreads(
         createdBy: "agent",
         creationSource: "mcp",
         ...(linkOrigin === undefined ? {} : { linkOrigin }),
+        ...(byCommander ? { startedByCommander: true as const } : {}),
         // Kept only alongside linkOrigin: thread.create drops it otherwise.
         ...(input.delegatedFrom === undefined ? {} : { delegatedFrom: input.delegatedFrom }),
         // A link's word for it, like `delegatedFrom`: nothing else may name a run.

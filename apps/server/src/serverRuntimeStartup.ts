@@ -31,6 +31,7 @@ import * as Schema from "effect/Schema";
 import * as BackgroundPolicy from "./background/BackgroundPolicy.ts";
 import * as ServerConfig from "./config.ts";
 import { flushCompileCache } from "./compileCache.ts";
+import { ensureCommander } from "./commander/CommanderUpgrade.ts";
 import * as Keybindings from "./keybindings.ts";
 import * as ExternalLauncher from "./process/externalLauncher.ts";
 import * as EffectWorker from "./orchestration-v2/EffectWorker.ts";
@@ -599,6 +600,10 @@ const make = Effect.fn("serverRuntimeStartup.make")(function* (options?: Startup
       ).pipe(Effect.map((targets): AutoBootstrapWelcomeTargets => targets)),
     });
     yield* Effect.logInfo("V2 orchestration recovery completed", recovery);
+    // The next start tries again; Sparky works without a Commander until then.
+    yield* runStartupPhase("commander.ensure", ensureCommander()).pipe(
+      Effect.catchCause((cause) => Effect.logWarning("Could not set up the Commander", { cause })),
+    );
     // Runs after activation: the status check fetches every enabled project's
     // remote, and awaiting it here held command readiness for that long.
     const projectStore = yield* ProjectStore.ProjectStoreV2;
