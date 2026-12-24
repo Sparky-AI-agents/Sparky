@@ -2687,6 +2687,9 @@ const make = Effect.gen(function* () {
   return OrchestratorMcpService.of({
     scheduleTask: Effect.fn("OrchestratorMcpService.scheduleTask")(function* (scope, input) {
       const { parent, limits } = yield* loadCaller(scope, ["runs"]);
+      const projectId = yield* resolveProjectTarget(parent, input.projectId);
+      // Before the Commander check: a stale caller must get its own refusal, not a read failure.
+      yield* assertLiveCallerForOtherProject(scope, parent, projectId);
       const drives = yield* drivenByCommanderWith(threadManagement, scope);
       if (drives && (input.bindToCurrentThread === true || input.freshSession === true)) {
         return yield* failure(
@@ -2694,8 +2697,6 @@ const make = Effect.gen(function* () {
           "The Commander's scheduled tasks run in a new thread. Leave out bindToCurrentThread and freshSession.",
         );
       }
-      const projectId = yield* resolveProjectTarget(parent, input.projectId);
-      yield* assertLiveCallerForOtherProject(scope, parent, projectId);
       const project = yield* requireProject(projectId);
       const bindToCurrentThread = drives
         ? false
@@ -3690,7 +3691,6 @@ const make = Effect.gen(function* () {
     createThreads: Effect.fn("OrchestratorMcpService.createThreads")(
       function* (callerScope, input) {
         const { scope, parent } = yield* loadThreadCaller(callerScope, "create_threads");
-        const startsCommanderWork = yield* drivenByCommanderWith(threadManagement, scope);
         const parentRun = ThreadManagementService.latestActiveRun(parent);
         if (
           parentRun === undefined ||
@@ -3702,6 +3702,7 @@ const make = Effect.gen(function* () {
             "Thread creation requires an active run owned by this MCP provider session.",
           );
         }
+        const startsCommanderWork = yield* drivenByCommanderWith(threadManagement, scope);
         const parentNodeId = parentRun.rootNodeId;
         const providers = yield* loadProviders;
         const cwd = yield* parentWorkspaceCwd(parent);
