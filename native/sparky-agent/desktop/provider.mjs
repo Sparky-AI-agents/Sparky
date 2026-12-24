@@ -1,3 +1,4 @@
+// oxlint-disable sparky/namespace-node-imports, sparky/no-global-process-runtime -- This sidecar is plain Node with no Effect runtime.
 // The model runner owns its credentials. No credential is read during discovery.
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -21,7 +22,7 @@ const catalog = [
 const binary = fileURLToPath(
   new URL(process.platform === "win32" ? "./sparky-agent.exe" : "./sparky-agent", import.meta.url),
 );
-const available = catalog.map(([route, label, key, model]) => ({
+const available = catalog.map(([route, label, _key, model]) => ({
   modelId: route + "/" + model,
   name: label + " · " + model,
 }));
@@ -64,7 +65,8 @@ function terminate(s) {
   for (const [id, entry] of inference) if (entry.s === s) inference.delete(id);
   if (child?.pid) {
     try {
-      process.platform === "win32" ? child.kill() : process.kill(-child.pid, "SIGKILL");
+      if (process.platform === "win32") child.kill();
+      else process.kill(-child.pid, "SIGKILL");
     } catch {}
   }
 }

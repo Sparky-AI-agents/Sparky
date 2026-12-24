@@ -1,3 +1,4 @@
+// oxlint-disable sparky/namespace-node-imports, sparky/no-global-process-runtime -- This CI smoke test is plain Node with no Effect runtime.
 // Runs only on an ephemeral Windows CI runner, against the exact NSIS EXE to upload.
 import assert from "node:assert/strict";
 import { execFile, spawn } from "node:child_process";
