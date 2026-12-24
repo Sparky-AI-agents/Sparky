@@ -45,16 +45,16 @@ function artifactChangeOf(item: OrchestrationV2TurnItem): ArtifactChange | null 
   const input = item.input;
   if (item.status !== "completed" || !Predicate.isObject(input)) return null;
   if (input.action === "delete") {
-    const artifactId = artifactIdOf(input.url);
+    const artifactId =
+      typeof input.url === "string" ? ARTIFACT_URL.exec(input.url)?.[1] : undefined;
     return artifactId === undefined ? null : { kind: "removed", artifactId };
   }
   if (input.action !== undefined && input.action !== "publish") return null;
   if (typeof input.file_path !== "string" && !Array.isArray(input.files)) return null;
   const output =
     typeof item.output === "string" ? item.output : (JSON.stringify(item.output) ?? "");
-  const match = ARTIFACT_URL.exec(output);
-  const artifactId = match?.[1];
-  if (match === null || artifactId === undefined) return null;
+  const [url, artifactId] = ARTIFACT_URL.exec(output) ?? [];
+  if (url === undefined || artifactId === undefined) return null;
   const named = typeof input.title === "string" ? input.title.trim() : "";
   const fromFile =
     typeof input.file_path === "string"
@@ -64,15 +64,11 @@ function artifactChangeOf(item: OrchestrationV2TurnItem): ArtifactChange | null 
     kind: "published",
     artifact: {
       artifactId,
-      url: match[0],
+      url,
       title: named || fromFile || artifactId,
       updatedAt: DateTime.formatIso(item.completedAt ?? item.updatedAt),
     },
   };
-}
-
-function artifactIdOf(url: unknown): string | undefined {
-  return typeof url === "string" ? ARTIFACT_URL.exec(url)?.[1] : undefined;
 }
 
 const updateOf = (change: ArtifactChange): ArtifactUpdate =>
@@ -124,7 +120,6 @@ const make = Effect.gen(function* () {
     key: string,
     scanned: boolean,
   ) {
-    if (!scanned && (update.record?.length ?? 0) + (update.remove?.length ?? 0) === 0) return;
     let thread: OrchestrationV2AppThread | null = origin;
     while (thread !== null) {
       if (thread.deletedAt === null) {
