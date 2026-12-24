@@ -1,5 +1,5 @@
 import { expect, it } from "@effect/vitest";
-import { EnvironmentId, ProjectId, ProviderInstanceId } from "@sparky/contracts";
+import { COMMANDER_THREAD_ID, EnvironmentId, ProjectId, ProviderInstanceId } from "@sparky/contracts";
 import * as Effect from "effect/Effect";
 
 import * as McpToolkitSupport from "../../testkit/McpToolkitSupport.ts";
@@ -25,19 +25,31 @@ const client: McpInvocationScope = {
   issuedAt: 1,
 };
 
+const commanderClient: McpInvocationScope = {
+  ...client,
+  client: {
+    sessionId: "commander",
+    label: "Commander",
+    access: "full-access",
+    senderThread: { environmentId: EnvironmentId.make("schedule-test"), threadId: COMMANDER_THREAD_ID, title: "Commander" },
+  },
+};
+
+const taskInput = {
+  title: "Scheduled review",
+  prompt: "Review",
+  projectId: ProjectId.make("project"),
+  schedule: { type: "interval", everyMs: 60_000 },
+  enabled: true,
+  workspaceStrategy: { type: "root" },
+  modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "test" },
+  runtimeMode: "full-access",
+  interactionMode: "default",
+} as const;
+
 const fixture = Effect.gen(function* () {
   const schedules = yield* Schedules.ScheduledTaskService;
-  const { task } = yield* schedules.upsert({
-    title: "Scheduled review",
-    prompt: "Review",
-    projectId: ProjectId.make("project"),
-    schedule: { type: "interval", everyMs: 60_000 },
-    enabled: true,
-    workspaceStrategy: { type: "root" },
-    modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "test" },
-    runtimeMode: "full-access",
-    interactionMode: "default",
-  });
+  const { task } = yield* schedules.upsert(taskInput);
   return { schedules, id: task.id };
 });
 
@@ -58,5 +70,41 @@ it.effect("an MCP edit cannot recreate a concurrently deleted schedule", () =>
     );
     expect((yield* schedules.list()).tasks).toEqual([]);
     expect(result._tag).toBe("Failure");
+  }).pipe(Effect.provide(layerCore)),
+);
+
+it.effect("a Commander-driven caller cannot bind a new schedule to a thread", () =>
+  Effect.gen(function* () {
+    const schedules = yield* Schedules.ScheduledTaskService;
+    const error = yield* Mcp.OrchestratorMcpService.pipe(
+      Effect.flatMap((mcp) =>
+        mcp.scheduleTask(commanderClient, {
+          projectId: ProjectId.make("project"),
+          prompt: "Review",
+          schedule: { type: "interval", everyMs: 60_000 },
+          bindToCurrentThread: true,
+        }),
+      ),
+      Effect.provide(Mcp.layer),
+      Effect.flip,
+    );
+    expect(error.code).toBe("invalid_request");
+    expect((yield* schedules.list()).tasks).toEqual([]);
+  }).pipe(Effect.provide(layerCore)),
+);
+
+it.effect("a Commander-driven caller cannot edit a schedule that runs in a thread the user chose", () =>
+  Effect.gen(function* () {
+    const schedules = yield* Schedules.ScheduledTaskService;
+    const { task } = yield* schedules.upsert({ ...taskInput, threadMode: "fresh_session" });
+    const error = yield* Mcp.OrchestratorMcpService.pipe(
+      Effect.flatMap((mcp) =>
+        mcp.updateScheduledTask(commanderClient, { scheduledTaskId: task.id, enabled: false }),
+      ),
+      Effect.provide(Mcp.layer),
+      Effect.flip,
+    );
+    expect(error.code).toBe("invalid_request");
+    expect((yield* schedules.list()).tasks.find((item) => item.id === task.id)?.enabled).toBe(true);
   }).pipe(Effect.provide(layerCore)),
 );
