@@ -1,6 +1,7 @@
 import { assert, describe, it } from "@effect/vitest";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import {
+  type Commander,
   CheckpointId,
   ChatAttachmentId,
   EnvironmentId,
@@ -72,6 +73,7 @@ import {
   PI_SPARKY_COMPACTION_POINT_COMMAND,
   PI_SPARKY_COMPACTION_POINT_STATUS,
   PI_SPARKY_PREPARED_COMPACTION_COMMAND,
+  PI_SPARKY_COMMANDER_COMMAND,
   PI_SPARKY_SERVICE_TIER_COMMAND,
 } from "./mcpExtensionSource.ts";
 import { makePiRpcConnection } from "./rpc.ts";
@@ -169,6 +171,7 @@ interface OpenPiOptions {
   readonly model?: string;
   readonly modelSelection?: ModelSelection;
   readonly runtimePolicy?: Partial<ProviderAdapter.ProviderAdapterRuntimePolicy>;
+  readonly commander?: Commander;
   readonly withOffers?: boolean;
   readonly initialNativeThreadId?: string;
   readonly backgroundCompaction?: Effect.Effect<boolean>;
@@ -194,6 +197,7 @@ const openPiSession = Effect.fn("PiTest.openSession")(function* (options: OpenPi
     modelSelection: options.modelSelection ?? sel(options.model ?? "default"),
     runtimePolicy: { ...BASE_POLICY, ...options.runtimePolicy },
     backgroundCompaction: options.backgroundCompaction ?? Effect.succeed(false),
+    ...(options.commander === undefined ? {} : { commander: options.commander }),
     ...(options.promptSuggestions === undefined
       ? {}
       : { promptSuggestions: options.promptSuggestions }),
@@ -1151,6 +1155,38 @@ describe("PiAdapter", () => {
           .flatMap((r) => (String(r["message"]).startsWith(tierCmd) ? [r["message"]] : [])),
         [`${tierCmd} priority`, `${tierCmd} priority`, `${tierCmd} ultrafast`, tierCmd],
       );
+    }),
+  );
+
+  piTest(
+    "gives a Commander to Sparky's extension before each turn and reminds it on turns and steers",
+    Effect.gen(function* () {
+      const { fake, thread } = yield* openPi({ commander: AdapterHarness.readOnlyCommander });
+      for (const text of ["First", "Second"]) {
+        const turn = yield* thread.startTurn(text);
+        const command = String((yield* fake.takeRequest("prompt"))["message"]).split(" ");
+        assert.equal(command[0], `/${PI_SPARKY_COMMANDER_COMMAND}`);
+        const sent = Buffer.from(command[1]!, "base64").toString("utf8");
+        assert.include(sent, "Delegate, never edit.");
+        assert.include(sent, '"readOnly":true');
+        assert.match(
+          String((yield* fake.takeRequest("prompt"))["message"]),
+          new RegExp(`^${text}\\n\\n<sparky_commander_reminder>You are still working as Lead`),
+        );
+        yield* fake.emit(pi.agentStart);
+        fake.setStreaming(true);
+        yield* turn.steer("Also this");
+        assert.include(
+          String((yield* fake.takeRequest("prompt"))["message"]),
+          "Also this\n\n<sparky_commander_reminder>",
+        );
+        // Pi expands a slash command only from the whole text.
+        yield* turn.steer("/review");
+        assert.equal((yield* fake.takeRequest("prompt"))["message"], "/review");
+        fake.setStreaming(false);
+        yield* fake.emitTurnEnd();
+        yield* turn.awaitTerminal();
+      }
     }),
   );
 

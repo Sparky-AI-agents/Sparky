@@ -80,7 +80,7 @@ import {
   McpServerProjectOverrides,
   McpServers,
 } from "./agentTools.ts";
-import { Commander } from "./commander.ts";
+import { Commander, CommanderHome } from "./commander.ts";
 
 export const TimestampFormat = Schema.Literals(["locale", "12-hour", "24-hour"]);
 export type TimestampFormat = typeof TimestampFormat.Type;
@@ -1765,6 +1765,10 @@ export const ServerSettings = Schema.Struct({
   commanders: ForwardCompatibleArray(Commander).pipe(
     Schema.withDecodingDefault(Effect.succeed([])),
   ),
+  /** Null until a client that sees several environments, or the user, picks one: this one's is on. */
+  commanderHome: ForwardCompatibleNullable(CommanderHome).pipe(
+    Schema.withDecodingDefault(Effect.succeed(null)),
+  ),
 });
 export type ServerSettings = typeof ServerSettings.Type;
 
@@ -2480,6 +2484,7 @@ export const ServerSettingsPatch = Schema.Struct({
   disabledSkills: Schema.optionalKey(DisabledSkills),
   /** Replaces the environment's whole Commander list. */
   commanders: Schema.optionalKey(Schema.Array(Commander)),
+  commanderHome: Schema.optionalKey(Schema.NullOr(CommanderHome)),
 });
 export type ServerSettingsPatch = typeof ServerSettingsPatch.Type;
 

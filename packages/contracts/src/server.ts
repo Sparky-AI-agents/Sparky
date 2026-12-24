@@ -294,6 +294,8 @@ export const ServerProvider = Schema.Struct({
   supportedRuntimeModes: Schema.optional(ForwardCompatibleArray(RuntimeMode)),
   supportsConversationRollback: Schema.optional(Schema.Boolean),
   supportsTextGeneration: Schema.optional(Schema.Boolean),
+  /** Its agents can call Sparky's tools, which running the Commander needs. Absent reads false. */
+  supportsSparkyTools: Schema.optional(Schema.Boolean),
   /** Its text generation can read a checkout, which review guides need. */
   investigatesCheckout: Schema.optional(Schema.Boolean),
   setup: Schema.optional(

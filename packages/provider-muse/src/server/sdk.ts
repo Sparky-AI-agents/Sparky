@@ -56,6 +56,8 @@ export interface MuseSdkHostOptions {
   readonly environment?: NodeJS.ProcessEnv;
   readonly runtimeMode?: RuntimeMode;
   readonly readOnly?: boolean;
+  /** Keeps the session's MCP servers, unlike `readOnly`. */
+  readonly disableEdits?: boolean;
   /** Read-only generation needs session logging for turn/item notifications. */
   readonly sessionLogging?: boolean;
   readonly signal?: AbortSignal;
@@ -136,11 +138,11 @@ export function musePermissionProfile(runtimeMode: RuntimeMode) {
 }
 
 export function museServeArgs(
-  options: Pick<MuseSdkHostOptions, "readOnly" | "sessionLogging" | "runtimeMode">,
+  options: Pick<MuseSdkHostOptions, "readOnly" | "disableEdits" | "sessionLogging" | "runtimeMode">,
 ) {
   const args = ["serve"];
+  if (options.readOnly || options.disableEdits) args.push("--disable-shell", "--disable-write");
   if (options.readOnly) {
-    args.push("--disable-shell", "--disable-write");
     if (options.sessionLogging !== true) args.push("--no-session-log");
   } else {
     args.push("--trust-workspace");

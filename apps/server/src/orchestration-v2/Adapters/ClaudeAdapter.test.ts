@@ -615,6 +615,32 @@ describe("ClaudeAdapter query policy, launch args, MCP config & redaction", () =
       "You are working as Planner",
     );
     assert.isUndefined(ClaudeAdapter.makeClaudeQueryOptions(base).disallowedTools);
+    assert.isUndefined(ClaudeAdapter.makeClaudeQueryOptions(base).hooks?.SessionStart);
+  });
+
+  it("reminds a Commander right after a compaction, while its turn still runs", async () => {
+    const { hooks } = ClaudeAdapter.makeClaudeQueryOptions({
+      modelSelection: CLAUDE_TEST_MODEL_SELECTION,
+      nativeThreadId: "native-commander",
+      resume: false,
+      cwd: "/workspace",
+      permissionMode: "bypassPermissions",
+      commander: BUILTIN_COMMANDERS[0]!,
+    });
+    const [compacted] = hooks?.SessionStart ?? [];
+    assert.equal(compacted?.matcher, "compact");
+    const output = await compacted!.hooks[0]!(
+      {
+        hook_event_name: "SessionStart",
+        source: "compact",
+        session_id: "native-commander",
+        transcript_path: "",
+        cwd: "/workspace",
+      },
+      undefined,
+      { signal: new AbortController().signal },
+    );
+    assert.include(JSON.stringify(output), "You are still working as Commander");
   });
 
   it("passes workspace folders and every --add-dir and --plugin-dir launch directory to Claude", () => {
@@ -4994,6 +5020,15 @@ describe("ClaudeAdapter MCP apps, startup status & elicitations", () => {
           appContext: [{ key: "mcp_app_item-1", text: "Created Jira issue PROJ-44" }],
         });
         assert.notInclude(lastOffered(), "PROJ-44");
+        for (const text of ["Once", "Twice"]) {
+          yield* h.steerTurn(t2.turn, text, {
+            appContext: [
+              { key: "mcp_app_item-1", text: "Created Jira issue PROJ-44" },
+              { key: "sparky_reminder", text: "Still leading", everyTurn: true },
+            ],
+          });
+          assert.include(lastOffered(), "<sparky_reminder>Still leading</sparky_reminder>");
+        }
         yield* h.finishTurn();
 
         assert.notInclude((yield* sendWithNote("Created Jira issue PROJ-44")).text, "PROJ-44");

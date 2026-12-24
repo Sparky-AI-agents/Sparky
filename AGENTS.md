@@ -129,6 +129,7 @@ Read the matching doc before changing code in that area; code review enforces th
 | Translations & UI copy                     | [14_i18n.md](docs/internals/14_i18n.md)                                                                  |
 | Writing & reviewing tests                  | [15_testing.md](docs/internals/15_testing.md)                                                            |
 | Wire budgets, server metrics & perf        | [16_performance-regressions.md](docs/internals/16_performance-regressions.md)                            |
+| Commander                                  | [18_commander.md](docs/internals/18_commander.md)                                                        |
 | Repo & package scripts                     | [17_scripts.md](docs/internals/17_scripts.md)                                                            |
 
 ## Taste

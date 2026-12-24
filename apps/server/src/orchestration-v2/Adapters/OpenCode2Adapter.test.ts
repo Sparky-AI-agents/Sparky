@@ -1,6 +1,7 @@
 import * as NodeURL from "node:url";
 import { assert, it } from "@effect/vitest";
 import {
+  type Commander,
   ChatAttachmentId,
   ChatFileAttachment,
   ChatImageAttachment,
@@ -464,11 +465,12 @@ type ResumedOpts = ReplayOpts & {
   readonly pendingBackgroundTasks?: OrchestrationV2ProviderThread["pendingBackgroundTasks"];
   readonly goal?: OrchestrationV2ProviderThread["goal"];
   readonly supervised?: boolean;
+  readonly commander?: Commander;
 };
 
 const openHarness = Effect.fn("openHarness")(function* (
   entries: ReadonlyArray<ProviderReplayEntry>,
-  opts?: ReplayOpts,
+  opts?: ReplayOpts & { readonly commander?: Commander },
 ) {
   const adapter = yield* openCode2ReplayAdapter(entries, opts);
   return yield* AdapterHarness.open(adapter, {
@@ -476,6 +478,7 @@ const openHarness = Effect.fn("openHarness")(function* (
     providerSessionId,
     modelSelection: bigPickle,
     runtimePolicy: policy(),
+    ...(opts?.commander === undefined ? {} : { commander: opts.commander }),
   });
 });
 
@@ -1904,6 +1907,54 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
             : [[messageId, "pending"]],
         );
       }),
+  );
+
+  it.effect("refuses a read-only Commander's shell and reminds it on turns and steers", () =>
+    Effect.gen(function* () {
+      const reminder =
+        "<sparky_commander_reminder>You are still working as Lead. Your Commander instructions apply to this turn. This thread is read-only.</sparky_commander_reminder>";
+      const steer = `also this\n\n${reminder}`;
+      const { harness, thread } = yield* openResumed(
+        [
+          ...req("session.update", {
+            sessionID: SESSION,
+            permissions: [
+              rule("*", "*", "allow"),
+              rule("edit", "*", "deny"),
+              rule("shell", "*", "ask"),
+              ...mcpRules,
+            ],
+          }),
+          ...promptSeq(`hi\n\n${reminder}`, "<any>"),
+          execStart(),
+          ev("permission.asked", shellAsk),
+          ...req("permission.reply", {
+            sessionID: SESSION,
+            requestID: shellAsk.id,
+            decision: "reject",
+            message: "This thread is read-only, so shell commands are blocked.",
+          }),
+          textEnded(ASSISTANT, "Delegating instead"),
+          ...steerSeq(STEER_ID, steer, {
+            sessionID: SESSION,
+            id: "<any>",
+            text: steer,
+            delivery: "steer",
+          }),
+          delivered(STEER_ID),
+          execOk(),
+        ],
+        { commander: AdapterHarness.readOnlyCommander },
+      );
+      const turn = yield* thread.startTurn("hi");
+      yield* harness.awaitEventOf(
+        "turn_item.updated",
+        (e) => e.turnItem.type === "assistant_message" && e.turnItem.text === "Delegating instead",
+      );
+      yield* turn.steer("also this");
+      assert.equal((yield* turn.awaitTerminal()).status, "completed");
+      assert.isEmpty(harness.eventsOf("runtime_request.updated"));
+    }),
   );
 
   it.effect("keeps a steer accepted when moving a Code Mode script fails", () =>

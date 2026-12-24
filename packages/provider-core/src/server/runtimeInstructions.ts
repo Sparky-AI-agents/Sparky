@@ -16,9 +16,9 @@ If available, call link_issue for each issue you take on or file, even via CLI; 
 </pull_request_linking>`;
 
 /**
- * What a thread wears as a Commander. Every adapter that builds runtime instructions sends it
- * (Claude, Codex, the ACP adapter and the Cursor, Muse and OpenCode adapters); Pi does not.
- * Only Claude enforces read-only, by denying edit and shell tools; the rest rely on the line below.
+ * What a thread wears as a Commander. Every adapter sends it; Pi's goes through Sparky's extension.
+ * Claude, Codex, Cursor, Muse, OpenCode and Pi also enforce read-only. ACP has no way to take an
+ * agent's tools away, so agents behind the ACP adapter have only the line below.
  */
 export function buildCommanderInstructions(commander: Commander): string {
   return [

@@ -1,9 +1,24 @@
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
-import { TrimmedNonEmptyString } from "./baseSchemas.ts";
+import {
+  EnvironmentId,
+  ForwardCompatibleOptional,
+  IsoDateTime,
+  MessageId,
+  ThreadId,
+  TrimmedNonEmptyString,
+} from "./baseSchemas.ts";
+import { ChatAttachmentId } from "./chatAttachment.ts";
 
-/** The shipped pictures. A Commander picks one; there are no uploads. */
+/**
+ * The Commander's thread, one in every environment. The id is its identity: the server creates it
+ * once, and refuses to archive, delete, fork or move it. Its name is the thread's title and its
+ * model the thread's `modelSelection`.
+ */
+export const COMMANDER_THREAD_ID = ThreadId.make("commander");
+
+/** The shipped pictures. A picture never changes what a thread can do. */
 export const COMMANDER_PICTURES = [
   "commander",
   "planner",
@@ -25,6 +40,75 @@ export const COMMANDER_PICTURES = [
 
 export const CommanderPicture = Schema.Literals(COMMANDER_PICTURES);
 export type CommanderPicture = typeof CommanderPicture.Type;
+
+export const CommanderAvatar = Schema.Union([
+  Schema.Struct({ kind: Schema.Literal("builtin"), picture: CommanderPicture }),
+  /** An image from the environment's attachment store. */
+  Schema.Struct({ kind: Schema.Literal("upload"), attachmentId: ChatAttachmentId }),
+]);
+export type CommanderAvatar = typeof CommanderAvatar.Type;
+
+/** What only the Commander's thread stores. */
+export const CommanderChat = Schema.Struct({
+  /** Absent, or a picture this build does not ship: the default one. */
+  avatar: ForwardCompatibleOptional(CommanderAvatar),
+  /** Everything up to here was cleared: no client gets it, and the next turn starts fresh. */
+  clearedAt: Schema.optionalKey(IsoDateTime),
+});
+export type CommanderChat = typeof CommanderChat.Type;
+
+const COMMANDER_BUTTONS_MAX_COUNT = 4;
+const COMMANDER_BUTTON_LABEL_MAX_LENGTH = 40;
+
+const CommanderButtonLabel = TrimmedNonEmptyString.check(
+  Schema.isMaxLength(COMMANDER_BUTTON_LABEL_MAX_LENGTH),
+);
+
+/** Labels, in order. A press names its label, so no two may match. */
+export const CommanderButtons = Schema.Array(CommanderButtonLabel).check(
+  Schema.isMinLength(1),
+  Schema.isMaxLength(COMMANDER_BUTTONS_MAX_COUNT),
+  Schema.makeFilter(
+    (labels) => new Set(labels).size === labels.length || "Button labels must differ.",
+  ),
+);
+
+/** A question the Commander sent with buttons. Only an `open` one can be pressed, and it never reopens. */
+export const CommanderDecision = Schema.Struct({
+  buttons: CommanderButtons,
+  state: Schema.Union([
+    Schema.Struct({ status: Schema.Literal("open") }),
+    Schema.Struct({ status: Schema.Literal("answered"), button: CommanderButtonLabel }),
+    Schema.Struct({
+      status: Schema.Literal("outdated"),
+      /** `replied`: the user typed an answer. `withdrawn`: the Commander no longer needs one. */
+      reason: Schema.Literals(["replied", "withdrawn"]),
+    }),
+  ]),
+});
+export type CommanderDecision = typeof CommanderDecision.Type;
+
+/** The button a user's message pressed. The message's text is the label. */
+export const CommanderDecisionAnswer = Schema.Struct({
+  messageId: MessageId,
+  button: CommanderButtonLabel,
+});
+export type CommanderDecisionAnswer = typeof CommanderDecisionAnswer.Type;
+
+/**
+ * The environment whose Commander is the user's, stored on every environment they use. One that
+ * names another environment stands down: its Commander never wakes by itself.
+ */
+export const CommanderHome = Schema.Struct({
+  environmentId: EnvironmentId,
+  /** Names the environment to a client that is not connected to it. */
+  label: TrimmedNonEmptyString,
+  chosenAt: IsoDateTime,
+});
+export type CommanderHome = typeof CommanderHome.Type;
+
+// Everything below but the notes is the old personas. docs/internals/18_commander.md lists what
+// deletes it.
 
 const COMMANDER_ID_MAX_LENGTH = 64;
 export const COMMANDER_NAME_MAX_LENGTH = 60;

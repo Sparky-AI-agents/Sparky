@@ -3,6 +3,7 @@ import * as DateTime from "effect/DateTime";
 import * as Schema from "effect/Schema";
 
 import {
+  CommanderChat,
   EnvironmentId,
   MessageId,
   NodeId,
@@ -39,6 +40,7 @@ const decodeOrchestrationV2ProviderThreadJson = Schema.decodeUnknownSync(
 const encodeOrchestrationV2ProviderThreadJson = Schema.encodeSync(
   OrchestrationV2ProviderThreadJson,
 );
+const decodeCommanderChat = Schema.decodeSync(CommanderChat);
 const decodeOrchestrationV2ProviderThread = Schema.decodeUnknownSync(OrchestrationV2ProviderThread);
 const decodeOrchestrationV2ProviderCapabilities = Schema.decodeUnknownSync(
   OrchestrationV2ProviderCapabilities,
@@ -611,6 +613,40 @@ describe("repositoryRewindCheckpoint", () => {
   });
 });
 
+it("keeps a Commander message whose decision or picture a newer server shaped differently", () => {
+  const sent = (status: string) =>
+    decodeOrchestrationV2TurnItemJson({
+      id: "item",
+      type: "assistant_message",
+      threadId: "commander",
+      runId: "run",
+      nodeId: null,
+      providerThreadId: null,
+      providerTurnId: null,
+      nativeItemRef: null,
+      parentItemId: null,
+      ordinal: 1,
+      status: "completed",
+      title: null,
+      startedAt: null,
+      completedAt: null,
+      updatedAt: DateTime.formatIso(now),
+      messageId: "message",
+      text: "Merge it?",
+      streaming: false,
+      sentToUser: true,
+      decision: { buttons: ["Merge", "Not now"], state: { status } },
+    });
+  const open = sent("open");
+  expect(encodeOrchestrationV2TurnItemJson(open)).toMatchObject({
+    decision: { buttons: ["Merge", "Not now"], state: { status: "open" } },
+  });
+  const future = sent("snoozed");
+  expect(future).toMatchObject({ text: "Merge it?", sentToUser: true });
+  expect(future).not.toHaveProperty("decision");
+  expect(decodeCommanderChat({ avatar: { kind: "builtin", picture: "robot" } })).toEqual({});
+});
+
 describe("withMessageSenderNote", () => {
   const thread = {
     createdBy: "agent",
@@ -647,6 +683,15 @@ describe("withMessageSenderNote", () => {
       { createdBy: "agent", creationSource: "mcp" },
       "Hi",
       "[Sparky: this message came through Sparky's tools, not from the user typing in this chat.]\n\nHi",
+    ],
+    [
+      {
+        createdBy: "user",
+        creationSource: "web",
+        decisionAnswer: { messageId: MessageId.make("m"), button: "Merge" },
+      },
+      "Merge",
+      '[Sparky: the user pressed "Merge" on your message "m".]\n\nMerge',
     ],
     [{ createdBy: "user", creationSource: "web" }, "Hi", "Hi"],
   ] as const)("labels %j's message %j for the provider", (message, text, expected) => {

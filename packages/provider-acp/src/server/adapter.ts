@@ -150,6 +150,12 @@ import {
   sparkyAcpPromptWithInstructions,
   type SparkyAcpInstructionState,
 } from "@sparky/provider-core/server/orchestrationInstructions";
+import {
+  type AppContextEntry,
+  commanderCompactionContext,
+  commanderCompactionPrompt,
+  formatAppContextEntry,
+} from "@sparky/provider-core/server/commanderContext";
 import { buildRuntimeInstructions } from "@sparky/provider-core/server/runtimeInstructions";
 import * as IdAllocator from "@sparky/provider-core/server/IdAllocator";
 import type * as ProviderContinuationRequests from "@sparky/provider-core/server/ProviderContinuationRequests";
@@ -197,27 +203,35 @@ function isAgentBusyPromptError(error: EffectAcpErrors.AcpError): boolean {
   );
 }
 
-type AcpAppContextEntry = NonNullable<
-  ProviderAdapter.ProviderAdapterTurnInput["appContext"]
->[number];
-
-function formatAcpAppContextEntry(entry: AcpAppContextEntry): string {
-  const updatedAt = entry.updatedAt === undefined ? "" : ` updated_at="${entry.updatedAt}"`;
-  return `<external_${entry.key}${updatedAt}>${entry.text}</external_${entry.key}>`;
-}
-
 function unsentAcpAppContext(
   appContext: ProviderAdapter.ProviderAdapterTurnInput["appContext"],
   seen: ReadonlyMap<string, string> | undefined,
   isNativeSlashCommand: boolean,
-): ReadonlyArray<AcpAppContextEntry> {
+): ReadonlyArray<AppContextEntry> {
   if (isNativeSlashCommand || appContext === undefined || appContext.length === 0) return [];
-  return appContext.filter((entry) => seen?.get(entry.key) !== entry.text);
+  return appContext.filter((entry) => entry.everyTurn || seen?.get(entry.key) !== entry.text);
+}
+
+/** A steer carries no runtime instructions, so after a compaction it brings a Commander's back once. */
+function unsentAcpSteerContext(
+  turnInput: ProviderAdapter.ProviderAdapterTurnInput,
+  steerInput: ProviderAdapter.ProviderAdapterSteerInput,
+  seen: ReadonlyMap<string, string> | undefined,
+  compacted: boolean,
+): ReadonlyArray<AppContextEntry> {
+  const restored = compacted
+    ? commanderCompactionContext(turnInput.appThread).filter((entry) => !seen?.has(entry.key))
+    : [];
+  return unsentAcpAppContext(
+    [...restored, ...(steerInput.appContext ?? [])],
+    seen,
+    steerInput.message.text.trimStart().startsWith("/"),
+  );
 }
 
 function mergeAcpAppContext(
   base: ReadonlyMap<string, string> | undefined,
-  entries: ReadonlyArray<AcpAppContextEntry>,
+  entries: ReadonlyArray<AppContextEntry>,
 ): ReadonlyMap<string, string> {
   const merged = new Map(base);
   for (const entry of entries) {
@@ -3211,6 +3225,19 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
           if (currentTurn !== null && currentTurn.nativeThreadId === sessionId) {
             currentTurn.appContextOffered = undefined;
             currentTurn.appContextCommittedSequence.clear();
+            const reminder = commanderCompactionPrompt(currentTurn.input.appThread);
+            if (
+              flavor.steering !== undefined &&
+              reminder !== undefined &&
+              !currentTurn.finalized &&
+              !currentTurn.interrupted &&
+              !currentTurn.promptSettled &&
+              !isCompactCommand(currentTurn.input.message)
+            ) {
+              yield* flavor.steering
+                .send(runtime, sessionId, reminder, [])
+                .pipe(Effect.ignore({ log: true }), Effect.forkIn(sessionScope));
+            }
           }
         });
         const advertisedCommandNames = yield* SubscriptionRef.make(
@@ -12295,7 +12322,7 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
             prompt.unshift(
               ...appContextEntries.map((entry) => ({
                 type: "text" as const,
-                text: formatAcpAppContextEntry(entry),
+                text: formatAppContextEntry(entry),
               })),
             );
           }
@@ -12339,7 +12366,7 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
 
         const commitAcpAppContext = Effect.fnUntraced(function* (input: {
           readonly context: ActiveAcpTurn;
-          readonly entries: ReadonlyArray<AcpAppContextEntry>;
+          readonly entries: ReadonlyArray<AppContextEntry>;
           readonly compactionMarker: symbol | undefined;
           readonly sequence: number;
         }) {
@@ -12380,7 +12407,7 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
             readonly promptParts: Effect.Success<ReturnType<typeof resolvePromptParts>> | null;
             readonly appContext?:
               | {
-                  readonly entries: ReadonlyArray<AcpAppContextEntry>;
+                  readonly entries: ReadonlyArray<AppContextEntry>;
                   readonly offered: ReadonlyMap<string, string> | undefined;
                   readonly before: ReadonlyMap<string, string> | undefined;
                   readonly compactionMarker: symbol | undefined;
@@ -13223,7 +13250,6 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
           turnInput: ProviderAdapter.ProviderAdapterSteerInput,
           trackSteer = true,
         ) {
-          const isNativeSlashCommand = turnInput.message.text.trimStart().startsWith("/");
           const text = yield* providerMessageTextWithAttachmentPaths({
             text: turnInput.message.text,
             attachments: turnInput.message.attachments,
@@ -13278,10 +13304,11 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
                   const seenAppContext =
                     context.appContextOffered ??
                     (yield* Ref.get(deliveredAppContext)).get(context.nativeThreadId);
-                  const appContextEntries = unsentAcpAppContext(
-                    turnInput.appContext,
+                  const appContextEntries = unsentAcpSteerContext(
+                    context.input,
+                    turnInput,
                     seenAppContext,
-                    isNativeSlashCommand,
+                    compactionMarker !== undefined,
                   );
                   const appContextBefore = context.appContextOffered;
                   const appContextOffered =
@@ -13304,7 +13331,7 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
                   const steerPrompt: Array<EffectAcpSchema.ContentBlock> = [
                     ...appContextEntries.map((entry) => ({
                       type: "text" as const,
-                      text: formatAcpAppContextEntry(entry),
+                      text: formatAppContextEntry(entry),
                     })),
                     { type: "text", text },
                     ...attachmentBlocks,
@@ -13863,24 +13890,24 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
                 resolveExtractedTextPath: host.resolveExtractedTextPath,
               });
               const images = yield* imageAttachmentBlocks(turnInput.message.attachments);
-              const isNativeSlashCommand = turnInput.message.text.trimStart().startsWith("/");
               const compactionMarker = (yield* Ref.get(compactionMarkers)).get(
                 context.nativeThreadId,
               );
               const seenAppContext =
                 context.appContextOffered ??
                 (yield* Ref.get(deliveredAppContext)).get(context.nativeThreadId);
-              const appContextEntries = unsentAcpAppContext(
-                turnInput.appContext,
+              const appContextEntries = unsentAcpSteerContext(
+                context.input,
+                turnInput,
                 seenAppContext,
-                isNativeSlashCommand,
+                compactionMarker !== undefined,
               );
               const steerText =
                 appContextEntries.length === 0
                   ? text
                   : text.length > 0
-                    ? `${appContextEntries.map(formatAcpAppContextEntry).join("\n")}\n\n${text}`
-                    : appContextEntries.map(formatAcpAppContextEntry).join("\n");
+                    ? `${appContextEntries.map(formatAppContextEntry).join("\n")}\n\n${text}`
+                    : appContextEntries.map(formatAppContextEntry).join("\n");
               const appContextSequence =
                 appContextEntries.length === 0 ? 0 : ++context.appContextSequence;
               const steerId = yield* steering.send(

@@ -4,6 +4,7 @@ import * as NodePath from "node:path";
 
 import { assert, describe, it } from "@effect/vitest";
 import {
+  type Commander,
   CheckpointId,
   EnvironmentId,
   McpServerName,
@@ -336,6 +337,7 @@ interface OpenAcpOptions {
   readonly continuation?: boolean;
   readonly ensureThread?: boolean;
   readonly promptSuggestions?: Effect.Effect<boolean>;
+  readonly commander?: Commander;
   readonly runtime?:
     | FakeAcpRuntimeOptions
     | ((index: number, input: FakeAcpRuntimeAttachment) => FakeAcpRuntimeOptions);
@@ -402,6 +404,7 @@ const openAcpHarness = Effect.fn("openAcpHarness")(function* (options: OpenAcpOp
     runtimeMode: runtimePolicy.runtimeMode,
     interactionMode: runtimePolicy.interactionMode,
     ...(options.cwd === undefined ? {} : { cwd: options.cwd }),
+    ...(options.commander === undefined ? {} : { commander: options.commander }),
     ...(options.promptSuggestions === undefined
       ? {}
       : { promptSuggestions: options.promptSuggestions }),
@@ -5141,6 +5144,69 @@ describe("AcpAdapter", () => {
 
         yield* acp.thread.turn("Start native turn 4", { appContext: ctx("Note D") });
         assert.notInclude(prompts.at(-1) ?? "", "external_mcp_app_item-1");
+      }).pipe(Effect.provide(layerTest)),
+  );
+
+  it.effect(
+    "reminds a Commander on every turn and steer, and brings its instructions back after a mid-turn compaction",
+    () =>
+      Effect.gen(function* () {
+        const prompts: Array<string> = [];
+        const steered = yield* Queue.unbounded<string>();
+        const started = yield* Deferred.make<void>();
+        const gate = yield* Deferred.make<EffectAcpSchema.PromptResponse>();
+        const acp = yield* openAcpHarness({
+          commander: AdapterHarness.readOnlyCommander,
+          flavor: {
+            capabilities: {
+              ...AcpProviderCapabilities,
+              turns: { ...AcpProviderCapabilities.turns, supportsActiveSteering: true },
+            },
+            steering: {
+              send: (_r, _s, text) => Queue.offer(steered, text).pipe(Effect.as(undefined)),
+            },
+          },
+          runtime: {
+            onPrompt: Effect.fn("commander.onPrompt")(function* (payload) {
+              prompts.push(promptText(payload));
+              if (prompts.length !== 2) return END_TURN;
+              yield* Deferred.succeed(started, undefined);
+              return yield* Deferred.await(gate);
+            }),
+          },
+        });
+        const persona = "Delegate, never edit.";
+        const reminder = "<sparky_commander_reminder>You are still working as Lead";
+
+        yield* acp.thread.turn("First");
+        assert.include(prompts[0], persona);
+        assert.include(prompts[0], reminder);
+
+        const turn = yield* acp.thread.startTurn("Second");
+        yield* Deferred.await(started);
+        assert.notInclude(prompts[1], persona);
+        assert.include(prompts[1], reminder);
+        yield* turn.steer("Before compaction");
+        const before = yield* Queue.take(steered);
+        assert.notInclude(before, persona);
+        assert.include(before, reminder);
+
+        yield* acp.controller().emitSessionUpdate(u.compact("compact-commander", "completed"));
+        const restored = yield* Queue.take(steered);
+        assert.include(restored, persona);
+        assert.include(restored, reminder);
+        yield* turn.steer("After compaction");
+        assert.include(yield* Queue.take(steered), persona);
+        yield* turn.steer("Again");
+        const again = yield* Queue.take(steered);
+        assert.notInclude(again, persona);
+        assert.include(again, reminder);
+
+        yield* Deferred.succeed(gate, END_TURN);
+        yield* turn.awaitTerminal();
+        yield* acp.thread.turn("Third");
+        assert.include(prompts[2], persona);
+        assert.include(prompts[2], reminder);
       }).pipe(Effect.provide(layerTest)),
   );
 
