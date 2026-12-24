@@ -19,6 +19,8 @@ export function HtmlRenderDialog(props: {
   readonly src: string;
   readonly htmlRender: HtmlRenderReference;
   readonly threadRef?: ScopedThreadRef | undefined;
+  readonly onAnswer?: ((value: unknown, summary: string) => Promise<void>) | undefined;
+  readonly answered?: boolean | undefined;
   readonly onClose: () => void;
 }) {
   const gt = useGT();
@@ -71,6 +73,8 @@ export function HtmlRenderDialog(props: {
                   className="block size-full outline-none"
                   onContentHeight={setContentHeight}
                   onUnhandledEscape={props.onClose}
+                  onAnswer={props.onAnswer}
+                  answered={props.answered}
                 />
               </div>
             </div>

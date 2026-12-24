@@ -16,12 +16,15 @@ import {
   HTML_RENDER_CONTAIN_SCROLL_FRAGMENT,
   htmlRenderThemeFragment,
   htmlRenderThemeMessage,
+  htmlRenderErrorResult,
   htmlRenderHeightFollower,
   htmlRenderResult,
+  htmlRenderSubmitStateMessage,
   readHtmlRenderContentHeight,
   readHtmlRenderImageRequest,
   readHtmlRenderKeyDown,
   readHtmlRenderLinkRequest,
+  readHtmlRenderSubmitRequest,
 } from "@sparky/shared/htmlRender";
 import {
   isMacPlatform,
@@ -358,6 +361,10 @@ export function HtmlRenderDocument(props: {
   readonly containScroll?: boolean | undefined;
   /** Reports fullscreen changes so virtualized rows can stay mounted. */
   readonly onFullscreenChange?: ((fullscreen: boolean) => void) | undefined;
+  /** Set where the reader can answer the page. Unset, the page's send is refused. */
+  readonly onAnswer?: ((value: unknown, summary: string) => Promise<void>) | undefined;
+  /** The reader's answer is recorded, so the page turns its controls off. */
+  readonly answered?: boolean | undefined;
 }) {
   const theme = useHtmlRenderTheme();
   const internalFrameRef = useRef<HTMLIFrameElement>(null);
@@ -374,6 +381,16 @@ export function HtmlRenderDocument(props: {
   };
   // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- posts the current theme to the sandboxed iframe's window
   useEffect(postTheme, [theme]);
+  const answerable = props.onAnswer !== undefined;
+  const answered = props.answered === true;
+  const postSubmitState = () => {
+    frameRef.current?.contentWindow?.postMessage(
+      htmlRenderSubmitStateMessage({ available: answerable, sent: answered }),
+      "*",
+    );
+  };
+  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- tells the sandboxed iframe whether its page can send, and whether the answer is recorded
+  useEffect(postSubmitState, [answerable, answered]);
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
   const environmentKeybindings = useAtomValue(
     serverEnvironment.configValueAtom(props.threadRef?.environmentId ?? null),
@@ -469,6 +486,32 @@ export function HtmlRenderDocument(props: {
       props.onContentHeight?.(followHeight(height, event.timeStamp));
       return;
     }
+    const submit = readHtmlRenderSubmitRequest(event.data);
+    if (submit !== undefined) {
+      // Same reader-activity gate as links: a page can't send from load or a timer.
+      const reply = (error?: string) =>
+        frame.contentWindow?.postMessage(
+          error === undefined
+            ? htmlRenderResult(submit.id)
+            : htmlRenderErrorResult(submit.id, error),
+          "*",
+        );
+      const view = frame.ownerDocument.defaultView ?? window;
+      const clicked =
+        frame.ownerDocument.activeElement === frame &&
+        view.navigator.userActivation?.isActive !== false;
+      if ("error" in submit) reply(submit.error);
+      else if (props.onAnswer === undefined) reply("Sending is not available here.");
+      else if (props.answered) reply("This page's answer was already sent.");
+      else if (!clicked) reply("Send from a click in this page.");
+      else {
+        void props.onAnswer(submit.value, submit.summary).then(
+          () => reply(),
+          (cause: unknown) => reply(cause instanceof Error ? cause.message : "Not sent."),
+        );
+      }
+      return;
+    }
     if (frame.ownerDocument.activeElement !== frame) return;
     const key = readHtmlRenderKeyDown(event.data);
     // Escape does not grant transient user activation.
@@ -534,6 +577,7 @@ export function HtmlRenderDocument(props: {
           // Covers a theme change that landed while the page was loading.
           postTheme();
           postShortcuts();
+          postSubmitState();
         }}
         // Match the blank document's scheme to avoid dark-mode white flashes, then follow the app after load.
         className={cn("border-0 scheme-light", props.className)}

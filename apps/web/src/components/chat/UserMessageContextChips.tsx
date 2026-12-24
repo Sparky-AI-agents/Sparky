@@ -413,6 +413,18 @@ const userMessageContextPresentationRegistry = createContextPresentationRegistry
       ),
     },
     {
+      kind: "html-render-result",
+      canRender: (record) => record.kind === "html-render-result",
+      render: (record, context) =>
+        record.kind === "html-render-result" ? (
+          <ContextChip data-markdown-copy={context.copyMarkdown}>
+            <ContextChipLabel>{record.label}</ContextChipLabel>
+          </ContextChip>
+        ) : (
+          <UnavailableUserMessageContextChip {...context} />
+        ),
+    },
+    {
       kind: "thread",
       canRender: (record) => record.kind === "thread",
       render: (record, context) =>

@@ -7,7 +7,7 @@ import {
   type HtmlRenderReference,
 } from "@sparky/shared/htmlRender";
 import { T, useGT, Var } from "gt-react";
-import { Maximize2Icon } from "lucide-react";
+import { CheckIcon, Maximize2Icon } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { useAssetUrlRefresh } from "~/assets/assetUrls";
@@ -40,6 +40,10 @@ export function HtmlRenderFrame(props: {
   readonly htmlRender: HtmlRenderReference;
   readonly threadRef: ScopedThreadRef | undefined;
   readonly onFullscreenChange?: (fullscreen: boolean) => void;
+  /** The summary of the reader's recorded answer, once the page has one. */
+  readonly sentSummary?: string | undefined;
+  /** Unset where the page cannot answer its thread. */
+  readonly onAnswer?: ((value: unknown, summary: string) => Promise<void>) | undefined;
 }) {
   const gt = useGT();
   const { attachmentId, title } = props.htmlRender;
@@ -84,73 +88,89 @@ export function HtmlRenderFrame(props: {
     return () => onFullscreenChange?.(false);
   }, [expanded, onFullscreenChange]);
 
+  const answered = props.sentSummary !== undefined;
   return (
-    <div ref={observeBox} className="group/html-render relative" style={{ height }}>
-      {src !== null ? (
-        <>
-          <HtmlRenderDocument
-            src={src}
-            title={title}
-            threadRef={props.threadRef}
-            className="block size-full"
-            containScroll
-            onContentHeight={(height) => {
-              rememberContentHeight(attachmentId, height);
-              setContentHeight(height);
-            }}
-            onFullscreenChange={onFullscreenChange}
-          />
-          <div className="absolute end-2 top-2 flex gap-1 opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/html-render:opacity-100 pointer-coarse:opacity-100">
-            <SharedTooltipTrigger
-              render={
-                <Button
-                  aria-label={gt`Open full screen`}
-                  size="icon-xs"
-                  variant="glass"
-                  onClick={async () => {
-                    const url =
-                      loaded !== null && loaded.expiresAt - Date.now() > MIN_URL_LIFE_MS
-                        ? src
-                        : await refresh().catch(() => null);
-                    if (url !== null) {
-                      const fullscreenUrl = new URL(url, window.location.href);
-                      fullscreenUrl.searchParams.set(HTML_RENDER_FULLSCREEN_PARAM, "");
-                      setExpandedSrc(fullscreenUrl.href);
-                    } else
-                      toastManager.add({
-                        type: "error",
-                        title: gt`Page unavailable`,
-                        description: gt`Reconnect to the environment and try again.`,
-                      });
-                  }}
-                />
-              }
-              label={
-                <>
-                  <T>Open full screen</T>
-                </>
-              }
-              side="left"
-            >
-              <Maximize2Icon className="size-3.5" />
-            </SharedTooltipTrigger>
-          </div>
-          {expandedSrc !== null ? (
-            <HtmlRenderDialog
-              src={expandedSrc}
-              htmlRender={props.htmlRender}
+    <>
+      <div ref={observeBox} className="group/html-render relative" style={{ height }}>
+        {src !== null ? (
+          <>
+            <HtmlRenderDocument
+              src={src}
+              title={title}
               threadRef={props.threadRef}
-              onClose={() => setExpandedSrc(null)}
+              className="block size-full"
+              containScroll
+              onContentHeight={(height) => {
+                rememberContentHeight(attachmentId, height);
+                setContentHeight(height);
+              }}
+              onFullscreenChange={onFullscreenChange}
+              onAnswer={props.onAnswer}
+              answered={answered}
             />
-          ) : null}
-        </>
-      ) : failed ? (
-        <p className="flex size-full items-center justify-center text-muted-foreground text-xs">
-          <T>
-            Unable to load <Var>{title}</Var>
-          </T>
+            <div className="absolute end-2 top-2 flex gap-1 opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/html-render:opacity-100 pointer-coarse:opacity-100">
+              <SharedTooltipTrigger
+                render={
+                  <Button
+                    aria-label={gt`Open full screen`}
+                    size="icon-xs"
+                    variant="glass"
+                    onClick={async () => {
+                      const url =
+                        loaded !== null && loaded.expiresAt - Date.now() > MIN_URL_LIFE_MS
+                          ? src
+                          : await refresh().catch(() => null);
+                      if (url !== null) {
+                        const fullscreenUrl = new URL(url, window.location.href);
+                        fullscreenUrl.searchParams.set(HTML_RENDER_FULLSCREEN_PARAM, "");
+                        setExpandedSrc(fullscreenUrl.href);
+                      } else
+                        toastManager.add({
+                          type: "error",
+                          title: gt`Page unavailable`,
+                          description: gt`Reconnect to the environment and try again.`,
+                        });
+                    }}
+                  />
+                }
+                label={
+                  <>
+                    <T>Open full screen</T>
+                  </>
+                }
+                side="left"
+              >
+                <Maximize2Icon className="size-3.5" />
+              </SharedTooltipTrigger>
+            </div>
+            {expandedSrc !== null ? (
+              <HtmlRenderDialog
+                src={expandedSrc}
+                htmlRender={props.htmlRender}
+                threadRef={props.threadRef}
+                onAnswer={props.onAnswer}
+                answered={answered}
+                onClose={() => setExpandedSrc(null)}
+              />
+            ) : null}
+          </>
+        ) : failed ? (
+          <p className="flex size-full items-center justify-center text-muted-foreground text-xs">
+            <T>
+              Unable to load <Var>{title}</Var>
+            </T>
+          </p>
+        ) : null}
+      </div>
+      {props.sentSummary === undefined ? null : (
+        <p className="mt-1 flex min-w-0 items-center gap-1 px-1 text-muted-foreground text-xs">
+          <CheckIcon className="size-3.5 shrink-0" />
+          <T>Sent</T>
+          {props.sentSummary === "" ? null : (
+            <span className="truncate">· {props.sentSummary}</span>
+          )}
         </p>
-      ) : null}
-    </div>
+      )}
+    </>
   );
 }
