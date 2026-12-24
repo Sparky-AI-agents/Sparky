@@ -302,11 +302,15 @@ it.effect.each([false, true])(
   "reuses matching checkout remotes for numeric references, context=%s",
   (withContext) => {
     const { git, layer } = makeLayer({
-      response: () =>
-        Response.json({
-          ...bitbucketPullRequest,
-          source: { ...bitbucketPullRequest.source, repository: { full_name: "Sparky-AI-agents/sparky" } },
-        }),
+      response: (request) =>
+        Response.json(
+          request.url.endsWith("/pullrequests/42")
+            ? {
+                ...bitbucketPullRequest,
+                source: { ...bitbucketPullRequest.source, repository: { full_name: "Sparky-AI-agents/sparky" } },
+              }
+            : repositoryJson,
+        ),
     });
     return Effect.gen(function* () {
       const bitbucket = yield* BitbucketApi.BitbucketApi;
@@ -322,7 +326,7 @@ it.effect.each([false, true])(
                   baseUrl: "https://bitbucket.org",
                 },
                 remoteName: "upstream",
-                remoteUrl: "git@bitbucket.org:PingDotGG/Sparky.git",
+                remoteUrl: "git@bitbucket.org:Sparky-AI-agents/sparky.git",
               },
             }
           : {}),
