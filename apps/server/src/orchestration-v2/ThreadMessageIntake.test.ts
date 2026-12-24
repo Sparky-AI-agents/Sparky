@@ -23,8 +23,10 @@ import {
   createAttachmentId,
   createPendingAttachmentId,
   resolveAttachmentPath,
+  resolveAttachmentPathById,
 } from "../attachmentStore.ts";
 import * as ServerConfig from "../config.ts";
+import * as AttachmentClaims from "./AttachmentClaims.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as DocumentText from "../provider/DocumentText.ts";
 import * as ServerSettings from "../serverSettings.ts";
@@ -295,5 +297,25 @@ it.effect("a queued /logout edit without provider management must keep an attach
       expect(captured[1]).not.toHaveProperty("attachments");
       expect(captured[2]).not.toHaveProperty("attachments");
     }).pipe(Effect.provide(makeIntakeRuntime(captured)));
+  }).pipe(Effect.provide(layerIntakeTest)),
+);
+
+it.effect("claims a Commander picture upload so the pending sweep keeps a copy", () =>
+  Effect.gen(function* () {
+    const config = yield* ServerConfig.ServerConfig;
+    const pendingId = ChatAttachmentId.make(createPendingAttachmentId("png")!);
+    NodeFS.writeFileSync(
+      NodePath.join(config.attachmentsDir, `${pendingId}.png`),
+      new Uint8Array([7, 8, 9]),
+    );
+    const claimed = yield* AttachmentClaims.claimCommanderPicture(pendingId);
+    expect(claimed.attachmentId).not.toBe(pendingId);
+    expect(claimed.claimedPaths).toHaveLength(1);
+    const claimedPath = resolveAttachmentPathById({
+      attachmentsDir: config.attachmentsDir,
+      attachmentId: claimed.attachmentId,
+    });
+    expect(claimedPath).not.toBeNull();
+    expect(NodeFS.readFileSync(claimedPath!)).toEqual(Buffer.from([7, 8, 9]));
   }).pipe(Effect.provide(layerIntakeTest)),
 );

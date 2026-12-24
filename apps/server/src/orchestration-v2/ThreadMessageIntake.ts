@@ -196,6 +196,21 @@ export const dispatchCommand = Effect.fn("ThreadMessageIntake.dispatchCommand")(
         ),
       );
   }
+  if (command.type === "thread.metadata.update" && command.commanderAvatar?.kind === "upload") {
+    const picture = yield* AttachmentClaims.claimCommanderPicture(command.commanderAvatar.attachmentId);
+    return yield* threads
+      .dispatch({
+        ...command,
+        commanderAvatar: { kind: "upload", attachmentId: picture.attachmentId },
+      })
+      .pipe(
+        Effect.tapError((error) =>
+          dispatchWasNotAccepted(error)
+            ? AttachmentClaims.releaseClaimedAttachments(picture.claimedPaths)
+            : Effect.void,
+        ),
+      );
+  }
   if (
     command.type !== "message.dispatch" &&
     (command.type !== "queued-run.edit" || command.attachments === undefined)

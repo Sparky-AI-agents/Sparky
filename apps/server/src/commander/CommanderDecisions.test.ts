@@ -162,6 +162,9 @@ it.effect("a press after clearing the chat is refused and the decision is withdr
       threadId: COMMANDER_THREAD_ID,
     });
     assert.deepEqual(yield* stateOf, { status: "outdated", reason: "withdrawn" });
+    const projections = yield* ProjectionStore.ProjectionStoreV2;
+    const thread = yield* projections.getThread(COMMANDER_THREAD_ID);
+    assert.isDefined(thread.commanderChat?.clearedAt);
     assert.isTrue(Exit.isFailure(yield* Effect.exit(press("late", "Merge"))));
   }).pipe(Effect.provide(layer)),
 );

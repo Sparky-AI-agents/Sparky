@@ -1,19 +1,22 @@
 import * as FileSystem from "effect/FileSystem";
 import {
   ChatAttachmentId,
+  COMMANDER_THREAD_ID,
   getProviderAttachmentLimitError,
   type ChatAttachment,
 } from "@sparky/contracts";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
-import { isSvgAttachment } from "@sparky/shared/image";
+import { imageMimeType, isSvgAttachment } from "@sparky/shared/image";
 
 import { attachmentStoragePaths, extractedTextPath } from "../attachmentPaths.ts";
 import {
+  parseAttachmentFileExtension,
   parseThreadSegmentFromAttachmentId,
   PENDING_ATTACHMENT_THREAD_SEGMENT,
   planAttachmentClaim,
   resolveAttachmentPath,
+  resolveAttachmentPathById,
 } from "../attachmentStore.ts";
 import * as ServerConfig from "../config.ts";
 import * as DocumentText from "../provider/DocumentText.ts";
@@ -166,3 +169,28 @@ export const claimPendingAttachments = Effect.fn("AttachmentClaims.claimPendingA
     return { attachments, claimedPaths } satisfies ClaimedAttachments;
   },
 );
+
+/** A picture is one pending image, claimed the way a message's image is, so the pending sweep keeps it. */
+export const claimCommanderPicture = Effect.fn("AttachmentClaims.claimCommanderPicture")(function* (
+  attachmentId: ChatAttachmentId,
+) {
+  const serverConfig = yield* ServerConfig.ServerConfig;
+  const fileSystem = yield* FileSystem.FileSystem;
+  const path = resolveAttachmentPathById({ attachmentsDir: serverConfig.attachmentsDir, attachmentId });
+  const extension = parseAttachmentFileExtension(attachmentId);
+  const name = `picture.${extension ?? ""}`;
+  const mimeType = path === null || extension === null ? null : imageMimeType({ name, mimeType: "" });
+  if (path === null || mimeType === null) {
+    return yield* new AttachmentClaimError({ message: "A picture must be an uploaded image." });
+  }
+  const info = yield* fileSystem.stat(path).pipe(
+    Effect.mapError(
+      (cause) => new AttachmentClaimError({ message: "The picture upload was not found.", cause }),
+    ),
+  );
+  const claimed = yield* claimPendingAttachments({
+    threadId: COMMANDER_THREAD_ID,
+    attachments: [{ type: "image", id: attachmentId, name, mimeType, sizeBytes: Number(info.size) }],
+  });
+  return { attachmentId: claimed.attachments[0]!.id, claimedPaths: claimed.claimedPaths };
+});
