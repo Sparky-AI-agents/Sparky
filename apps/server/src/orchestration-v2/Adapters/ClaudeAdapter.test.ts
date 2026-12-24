@@ -26,6 +26,7 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
 import {
   ChatAttachmentId,
+  COMMANDER_THREAD_ID,
   type ChatAttachment,
   ChatFileAttachment,
   ChatImageAttachment,
@@ -4978,6 +4979,97 @@ describe("ClaudeAdapter MCP apps, startup status & elicitations", () => {
         assert.include(
           (yield* sendWithNote("Created Jira issue PROJ-43")).text,
           `<external_mcp_app_item-1 updated_at="${noteSetAt}">Created Jira issue PROJ-43`,
+        );
+      }).pipe(Effect.provide(layerAdapterTest)),
+  );
+
+  it.effect(
+    "gives a Commander its rule and notes with each turn and steer, and a normal thread neither",
+    () =>
+      Effect.gen(function* () {
+        const h = yield* makeClaudeHarness();
+        const commander = {
+          appThread: { id: COMMANDER_THREAD_ID },
+          appContext: AdapterHarness.commanderAppContext(),
+        };
+        const lastOffered = () => {
+          const content = h.claude.offers().at(-1)?.message.content;
+          return typeof content === "string"
+            ? content
+            : (content ?? []).map((b) => (b.type === "text" ? b.text : "")).join("\n");
+        };
+        const turn = yield* h.startTurn("Plan the week", commander);
+        assert.include(lastOffered(), "You are the Commander.");
+        assert.include(lastOffered(), AdapterHarness.COMMANDER_NOTE);
+        yield* h.steerTurn(turn, "And Friday?", commander);
+        assert.include(lastOffered(), "You are the Commander.");
+        yield* h.finishTurn();
+
+        yield* h.startTurn("A plain question");
+        assert.notInclude(lastOffered(), "Commander");
+        assert.notInclude(lastOffered(), AdapterHarness.COMMANDER_NOTE);
+        yield* h.finishTurn();
+      }).pipe(Effect.provide(layerAdapterTest)),
+  );
+
+  it.effect(
+    "sends the Commander\x27s notes again after a compaction, and reminds it while its turn runs",
+    () =>
+      Effect.gen(function* () {
+        const h = yield* makeClaudeHarness();
+        const commander = {
+          appThread: { id: COMMANDER_THREAD_ID },
+          appContext: AdapterHarness.commanderAppContext(),
+        };
+        const lastOffered = () => {
+          const content = h.claude.offers().at(-1)?.message.content;
+          return typeof content === "string"
+            ? content
+            : (content ?? []).map((b) => (b.type === "text" ? b.text : "")).join("\n");
+        };
+        yield* h.startTurn("Plan the week", commander);
+        yield* h.claude.emitAndWait(
+          F.compactBoundary({ trigger: "auto", pre_tokens: 1500, post_tokens: 400 }),
+        );
+        yield* h.finishTurn();
+        yield* h.startTurn("Next", commander);
+        assert.include(lastOffered(), AdapterHarness.COMMANDER_NOTE);
+        yield* h.finishTurn();
+
+        const options = ClaudeAdapter.makeClaudeQueryOptions({
+          modelSelection: CLAUDE_TEST_MODEL_SELECTION,
+          nativeThreadId: "native-commander",
+          resume: false,
+          cwd: "/workspace",
+          permissionMode: "bypassPermissions",
+          commanderThread: true,
+          commanderEntries: AdapterHarness.commanderAppContext(),
+        });
+        const [compacted] = options.hooks?.SessionStart ?? [];
+        assert.equal(compacted?.matcher, "compact");
+        const output = yield* Effect.promise(() =>
+          compacted!.hooks[0]!(
+            {
+              hook_event_name: "SessionStart",
+              source: "compact",
+              session_id: "native-commander",
+              transcript_path: "",
+              cwd: "/workspace",
+            },
+            undefined,
+            { signal: new AbortController().signal },
+          ),
+        );
+        assert.include(JSON.stringify(output), "You are the Commander.");
+        assert.include(JSON.stringify(output), AdapterHarness.COMMANDER_NOTE);
+        assert.isUndefined(
+          ClaudeAdapter.makeClaudeQueryOptions({
+            modelSelection: CLAUDE_TEST_MODEL_SELECTION,
+            nativeThreadId: "native-normal",
+            resume: false,
+            cwd: "/workspace",
+            permissionMode: "bypassPermissions",
+          }).hooks?.SessionStart,
         );
       }).pipe(Effect.provide(layerAdapterTest)),
   );

@@ -261,7 +261,10 @@ import {
   SPARKY_CODE_BROWSER_TOOL_INSTRUCTIONS,
   sparkyCodeOrchestrationInstructions,
 } from "@sparky/provider-core/server/orchestrationInstructions";
-import { formatAppContextEntry } from "@sparky/provider-core/server/commanderContext";
+import {
+  commanderTurnEntries,
+  formatAppContextEntry,
+} from "@sparky/provider-core/server/commanderContext";
 import { buildRuntimeInstructions } from "@sparky/provider-core/server/runtimeInstructions";
 import {
   mcpToolPresentation,
@@ -2707,6 +2710,17 @@ const subagentInstructions =
       },
     });
 
+/** The system prompt outlives a compaction; the reminder does not, and the turn may still be running. */
+const commanderCompactionReminder =
+  (entries: ClaudeAppContext): HookCallback =>
+  () =>
+    Promise.resolve({
+      hookSpecificOutput: {
+        hookEventName: "SessionStart" as const,
+        additionalContext: entries.map(formatAppContextEntry).join("\n"),
+      },
+    });
+
 export function makeClaudeQueryOptions(input: {
   readonly modelSelection: ModelSelection;
   readonly modelCatalog?: ClaudeModelCatalog;
@@ -2726,6 +2740,8 @@ export function makeClaudeQueryOptions(input: {
   readonly agentFeedback?: AgentFeedbackMode;
   /** The Commander's own thread: it sends with `commander_send`, so it gets no `send_to_user` instructions. */
   readonly commanderThread?: boolean;
+  /** The Commander's rule and notes; sent again after a compaction, while the turn still runs. */
+  readonly commanderEntries?: ClaudeAppContext;
   /** The thread's Sparky MCP session holds the `preview` capability. */
   readonly browserToolsAvailable?: boolean;
   readonly homeWidgetsAvailable?: boolean;
@@ -2843,6 +2859,7 @@ export function makeClaudeQueryOptions(input: {
       ? { ...input.environment, CLAUDE_CODE_ENABLE_CFC: "1" }
       : input.environment;
   const agentFeedback = input.mcpServers === undefined ? "off" : (input.agentFeedback ?? "off");
+  const commanderEntries = input.commanderEntries ?? [];
   const disallowedTools = input.disallowedTools;
   const options: ClaudeAgentSdkQueryOptions = {
     model: compiledSelection.apiModelId,
@@ -2913,7 +2930,7 @@ export function makeClaudeQueryOptions(input: {
         ...launchAppendSystemPrompt,
       ].join("\n\n"),
     },
-    ...(browserInstructions || input.onStop !== undefined
+    ...(browserInstructions || input.onStop !== undefined || commanderEntries.length > 0
       ? {
           hooks: {
             ...(browserInstructions
@@ -2925,6 +2942,13 @@ export function makeClaudeQueryOptions(input: {
                   ],
                 }
               : {}),
+            ...(commanderEntries.length === 0
+              ? {}
+              : {
+                  SessionStart: [
+                    { matcher: "compact", hooks: [commanderCompactionReminder(commanderEntries)] },
+                  ],
+                }),
             ...(input.onStop === undefined ? {} : { Stop: [{ hooks: [input.onStop] }] }),
           },
         }
@@ -15492,7 +15516,12 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
           );
           const queryOptions = makeClaudeQueryOptions({
             agentFeedback: turnInput.agentFeedback ?? "off",
-            ...(isCommanderThread(turnInput.appThread) ? { commanderThread: true } : {}),
+            ...(isCommanderThread(turnInput.appThread)
+              ? {
+                  commanderThread: true,
+                  commanderEntries: commanderTurnEntries(turnInput.appThread),
+                }
+              : {}),
             modelSelection: turnInput.modelSelection,
             modelCatalog: catalog,
             nativeThreadId,
