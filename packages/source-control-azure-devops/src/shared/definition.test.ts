@@ -97,7 +97,7 @@ describe("Azure DevOps repository keys", () => {
       "https://SparkyTools@dev.azure.com/SparkyTools/Platform/_git/Sparky",
     ]) {
       expect(registry.repositoryKeyFromRemote(remote), remote).toBe(
-        "dev.azure.com/sparky/platform/_git/sparky",
+        "dev.azure.com/sparkytools/platform/_git/sparky",
       );
     }
   });
