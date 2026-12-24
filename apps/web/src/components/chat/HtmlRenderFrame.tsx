@@ -40,8 +40,7 @@ export function HtmlRenderFrame(props: {
   readonly htmlRender: HtmlRenderReference;
   readonly threadRef: ScopedThreadRef | undefined;
   readonly onFullscreenChange?: (fullscreen: boolean) => void;
-  /** The summary of the reader's recorded answer, once the page has one. */
-  readonly sentSummary?: string | undefined;
+  readonly answered?: boolean | undefined;
   /** Unset where the page cannot answer its thread. */
   readonly onAnswer?: ((value: unknown, summary: string) => Promise<void>) | undefined;
 }) {
@@ -104,7 +103,7 @@ export function HtmlRenderFrame(props: {
             }}
             onFullscreenChange={onFullscreenChange}
             onAnswer={props.onAnswer}
-            answered={props.sentSummary !== undefined}
+            answered={props.answered}
           />
           <div className="absolute end-2 top-2 flex gap-1 opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/html-render:opacity-100 pointer-coarse:opacity-100">
             <SharedTooltipTrigger
@@ -147,7 +146,7 @@ export function HtmlRenderFrame(props: {
               htmlRender={props.htmlRender}
               threadRef={props.threadRef}
               onAnswer={props.onAnswer}
-              answered={props.sentSummary !== undefined}
+              answered={props.answered}
               onClose={() => setExpandedSrc(null)}
             />
           ) : null}

@@ -442,7 +442,7 @@ export function HtmlRenderTimelineRow({
         htmlRender={row.htmlRender}
         threadRef={ctx.threadRef ?? undefined}
         onFullscreenChange={onFullscreenChange}
-        sentSummary={sentSummary}
+        answered={sentSummary !== undefined}
         onAnswer={
           onAnswerHtmlRender &&
           ((value, summary) => onAnswerHtmlRender(row.htmlRender, value, summary))
