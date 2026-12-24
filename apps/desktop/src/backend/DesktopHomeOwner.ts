@@ -1,4 +1,3 @@
-// oxlint-disable effecttsgo/node-builtin-import -- Probes the server's native SQLite ownership lock.
 import * as NodeSqlite from "node:sqlite";
 
 import * as Clock from "effect/Clock";

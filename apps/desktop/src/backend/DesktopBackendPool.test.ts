@@ -394,7 +394,11 @@ describe("DesktopBackendPool", () => {
       }).pipe(
         Effect.provide(
           layerPool(Ref.makeUnsafe("WSL (Ubuntu)"), {
-            config: { ...runningConfig, runningDistro: "Ubuntu", wslSparkyHome: "/home/me/.sparky" },
+            config: {
+              ...runningConfig,
+              runningDistro: "Ubuntu",
+              wslSparkyHome: "/home/me/.sparky",
+            },
             fileSystem: {
               exists: () => Effect.succeed(true),
               readFileString: (path) => Effect.die(`read the desktop home's ${path}`),

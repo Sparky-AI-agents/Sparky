@@ -105,7 +105,9 @@ function layer(input: {
     Layer.provide(
       ServerConfig.layerTest(
         process.cwd(),
-        input.fileSystem ? "/tmp/sparky-source-control-repos" : { prefix: "sparky-source-control-repos-" },
+        input.fileSystem
+          ? "/tmp/sparky-source-control-repos"
+          : { prefix: "sparky-source-control-repos-" },
       ),
     ),
   );

@@ -220,11 +220,15 @@ function selectOpenCodeRuntimeTextGeneration(
 ): ProviderTextGeneration {
   return {
     ...(v1.generateSparkyModelTurn && v2.generateSparkyModelTurn
-      ? { generateSparkyModelTurn: (input: Parameters<NonNullable<ProviderTextGeneration["generateSparkyModelTurn"]>>[0]) =>
-        byOpenCodeRuntime(resolve, {
-          v1: v1.generateSparkyModelTurn!(input),
-          v2: v2.generateSparkyModelTurn!(input),
-        }) }
+      ? {
+          generateSparkyModelTurn: (
+            input: Parameters<NonNullable<ProviderTextGeneration["generateSparkyModelTurn"]>>[0],
+          ) =>
+            byOpenCodeRuntime(resolve, {
+              v1: v1.generateSparkyModelTurn!(input),
+              v2: v2.generateSparkyModelTurn!(input),
+            }),
+        }
       : {}),
     generateCommitMessage: (input) =>
       byOpenCodeRuntime(resolve, {

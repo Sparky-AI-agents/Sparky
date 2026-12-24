@@ -16,7 +16,9 @@ test(
   "A pending send does not submit text typed while workspace defaults load",
   WEB,
   async ({ sparky, app, browser, screen }) => {
-    const project = await sparky.project("demo", { "sparky.json": '{"defaultThreadEnvMode":"local"}' });
+    const project = await sparky.project("demo", {
+      "sparky.json": '{"defaultThreadEnvMode":"local"}',
+    });
     await sparky.thread({ project, title: "Earlier work", messages: ["first"] });
 
     await browser.addInitScript(() => {

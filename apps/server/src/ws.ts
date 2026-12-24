@@ -1164,7 +1164,7 @@ export const ServerLifecycleAndTelemetryWsRpcGroup = pickServerWsRpcGroup(
 );
 
 const AUTH_ACCESS_WS_RPC_TAGS = [WS_METHODS.subscribeAuthAccess] as const;
-export const AuthAccessWsRpcGroup = pickServerWsRpcGroup(AUTH_ACCESS_WS_RPC_TAGS);
+const AuthAccessWsRpcGroup = pickServerWsRpcGroup(AUTH_ACCESS_WS_RPC_TAGS);
 
 const ORCHESTRATION_READ_WS_RPC_TAGS = [
   ORCHESTRATION_V2_WS_METHODS.getThreadFamily,
@@ -2767,7 +2767,7 @@ export const layerServerLifecycleAndTelemetryWsRpc = (currentSessionId: AuthSess
     }),
   );
 
-export const layerAuthAccessWsRpc = (currentSessionId: AuthSessionId) =>
+const layerAuthAccessWsRpc = (currentSessionId: AuthSessionId) =>
   AuthAccessWsRpcGroup.toLayer(
     Effect.gen(function* () {
       const serverAuth = yield* EnvironmentAuth.EnvironmentAuth;

@@ -56,7 +56,9 @@ export const threadTitleEvaluationCases = [
     source: "https://github.com/Sparky-AI-agents/sparky/pull/10462",
     request: "Review the reset credit routing change.",
     previousTitle: "Review PR 10462",
-    messages: [{ role: "user", text: "Review https://github.com/Sparky-AI-agents/sparky/pull/10462" }],
+    messages: [
+      { role: "user", text: "Review https://github.com/Sparky-AI-agents/sparky/pull/10462" },
+    ],
     rubric: "Name reset credit routing. Distinguish it from displaying credit balances.",
   },
   {

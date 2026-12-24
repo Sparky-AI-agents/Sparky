@@ -8,7 +8,6 @@ import {
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { HttpClient } from "effect/http";
 
@@ -54,7 +53,7 @@ export type PullRequestDiffLoadError =
   | RemoteEnvironmentRequestError
   | PullRequestDiffCredentialRejectedError;
 
-export const fetchEnvironmentPullRequestDiff = Effect.fn(
+const fetchEnvironmentPullRequestDiff = Effect.fn(
   "clientRuntime.state.fetchEnvironmentPullRequestDiff",
 )(function* (input: {
   readonly prepared: PreparedConnection;

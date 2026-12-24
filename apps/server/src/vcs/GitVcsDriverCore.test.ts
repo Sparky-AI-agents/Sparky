@@ -2399,7 +2399,12 @@ it.effect("lets a worktree checkout that is still working run past five minutes"
     const worktreePath = path.join(cwd, "worktree");
 
     const creation = yield* driver
-      .createWorktree({ cwd, refName: "main", newRefName: "sparky/slow-checkout", path: worktreePath })
+      .createWorktree({
+        cwd,
+        refName: "main",
+        newRefName: "sparky/slow-checkout",
+        path: worktreePath,
+      })
       .pipe(Effect.forkChild);
     yield* Deferred.await(checkoutStarted);
     yield* TestClock.adjust("6 minutes");
@@ -6675,7 +6680,11 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
             newRefName: "local-feature",
           });
           assert.equal(
-            yield* git(localWorktree, ["config", "--get", "branch.local-feature.sparky-merge-base"]),
+            yield* git(localWorktree, [
+              "config",
+              "--get",
+              "branch.local-feature.sparky-merge-base",
+            ]),
             "local-base",
           );
           yield* git(localWorktree, ["commit", "--allow-empty", "-m", "local feature"]);
@@ -6729,7 +6738,11 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
           }),
         );
         assert.equal(traced, initial);
-        yield* git(cwd, ["update-ref", "refs/sparky/orchestration-v2/checkpoints/thread/turn", "HEAD"]);
+        yield* git(cwd, [
+          "update-ref",
+          "refs/sparky/orchestration-v2/checkpoints/thread/turn",
+          "HEAD",
+        ]);
         assert.equal(yield* snapshot, initial);
         yield* git(cwd, ["fetch", "origin"]);
         assert.equal(yield* snapshot, initial);
@@ -9073,7 +9086,12 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         yield* initRepoWithCommit(cwd);
         const driver = yield* GitVcsDriver.GitVcsDriver;
 
-        yield* git(cwd, ["remote", "add", "origin", "https://github.com/Sparky-AI-agents/sparky.git"]);
+        yield* git(cwd, [
+          "remote",
+          "add",
+          "origin",
+          "https://github.com/Sparky-AI-agents/sparky.git",
+        ]);
 
         const reusedForSsh = yield* driver.ensureRemote({
           cwd,
@@ -9971,7 +9989,10 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         assert.strictEqual(status.branchChanges?.deletions, 0);
         // gh pr create consumes this setting verbatim as the hosted target branch.
         assert.equal(
-          yield* driver.readConfigValue(worktreePath, "branch.feature/from-upstream.sparky-merge-base"),
+          yield* driver.readConfigValue(
+            worktreePath,
+            "branch.feature/from-upstream.sparky-merge-base",
+          ),
           "release",
         );
         assert.equal(changes.baseRef, "upstream/release");

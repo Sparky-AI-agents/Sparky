@@ -808,7 +808,11 @@ it.effect(
               runtimeMode: "approval-required",
               interactionMode: "plan",
             }),
-            McpToolAccessTestkit.liveThreadShell(otherThreadId, { runtimeMode: "auto" }),
+            McpToolAccessTestkit.liveThreadShell(otherThreadId, {
+              runtimeMode: "approval-required",
+              interactionMode: "plan",
+              activeRunId: RunId.make("mcp-core-other-run"),
+            }),
           ],
           wrapThreads: () => ({
             dispatch: (command) =>

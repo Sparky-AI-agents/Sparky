@@ -1,4 +1,3 @@
-// oxlint-disable effecttsgo/node-builtin-import -- Holds the server's native SQLite ownership lock.
 import * as NodeSqlite from "node:sqlite";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";

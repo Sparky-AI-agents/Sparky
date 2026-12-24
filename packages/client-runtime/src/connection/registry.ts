@@ -61,7 +61,9 @@ import {
 function unsupportedState(
   entry: ConnectionCatalogEntry,
 ): Pick<ConnectionCatalogEntry, "unsupportedReason"> {
-  return entry.unsupportedReason === undefined ? {} : { unsupportedReason: entry.unsupportedReason };
+  return entry.unsupportedReason === undefined
+    ? {}
+    : { unsupportedReason: entry.unsupportedReason };
 }
 
 export class EnvironmentNotRegisteredError extends Schema.TaggedError<EnvironmentNotRegisteredError>()(
@@ -1296,7 +1298,8 @@ export const make = Effect.gen(function* () {
       environmentId,
       Effect.gen(function* () {
         const entry = (yield* SubscriptionRef.get(entries)).get(environmentId);
-        if (entry === undefined || entry.unsupportedReason === (error?.message ?? undefined)) return;
+        if (entry === undefined || entry.unsupportedReason === (error?.message ?? undefined))
+          return;
         const { unsupportedReason: _previousReason, ...rest } = entry;
         // Compatibility pauses connections without changing the user's saved on/off choice.
         const next: ConnectionCatalogEntry =

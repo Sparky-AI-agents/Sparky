@@ -1,36 +1,21 @@
 import { EnvironmentId } from "@sparky/contracts";
 import { describe, expect, it } from "@effect/vitest";
-import * as Schema from "effect/Schema";
-import * as Effect from "effect/Effect";
-import * as Option from "effect/Option";
 
 import {
   BearerConnectionCredential,
   BearerConnectionProfile,
   BearerConnectionRegistration,
 } from "../connection/catalog.ts";
+import { BearerConnectionTarget } from "../connection/model.ts";
 import {
-  BearerConnectionTarget,
-  PrimaryConnectionTarget,
-} from "../connection/model.ts";
-import { makePullRequestRoutingPermissions } from "../connection/pullRequestRoutingPermissions.ts";
-import {
-  ConnectionCatalogDocument,
   EMPTY_CONNECTION_CATALOG_DOCUMENT,
-  catalogRoutes,
-  lastConnectedRoutesFromCatalog,
-  setRoutesInCatalog,
   registerConnectionInCatalog,
   removeConnectionFromCatalog,
   setConnectionEnabledInCatalog,
   setConnectionPinnedInCatalog,
-  setLastConnectedRouteInCatalog,
 } from "./storageDocument.ts";
 
-const decodeConnectionCatalogDocument = Schema.decodeUnknownEffect(ConnectionCatalogDocument);
-
 const ENVIRONMENT_ID = EnvironmentId.make("environment-1");
-const decodeCatalogDocument = Schema.decodeUnknownSync(ConnectionCatalogDocument);
 
 const BEARER_TARGET = new BearerConnectionTarget({
   environmentId: ENVIRONMENT_ID,
@@ -122,5 +107,4 @@ describe("ConnectionCatalogDocument", () => {
       [],
     );
   });
-
 });

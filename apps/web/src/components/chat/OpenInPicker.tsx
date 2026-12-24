@@ -69,7 +69,7 @@ export const OpenInPicker = memo(function OpenInPicker({
   keybindings,
   availableEditors,
   openInCwd,
-  openInCwdIsFile = false,
+  openInCwdIsFile: _openInCwdIsFile = false,
   presentation = "toolbar",
   compact = false,
   enableShortcut = true,

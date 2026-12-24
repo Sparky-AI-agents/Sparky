@@ -1,7 +1,4 @@
-import {
-  EnvironmentId,
-  type ServerConfigStreamEvent,
-} from "@sparky/contracts";
+import { EnvironmentId, type ServerConfigStreamEvent } from "@sparky/contracts";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
@@ -232,8 +229,6 @@ export const Client = {
       }),
     );
   },
-
-
 
   setEnabled(ref: HostRef, enabled: boolean): StoryStep {
     return doStep(`${enabled ? "enable" : "disable"} ${ref.environmentId}`, (state) =>

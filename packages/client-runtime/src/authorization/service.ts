@@ -6,7 +6,10 @@ import * as Option from "effect/Option";
 import * as HttpClient from "effect/http/HttpClient";
 import type { EnvironmentId, ExecutionEnvironmentDescriptor } from "@sparky/contracts";
 
-import { resolveDirectBearerWebSocketConnection, resolveRemoteWebSocketConnectionUrl } from "./remote.ts";
+import {
+  resolveDirectBearerWebSocketConnection,
+  resolveRemoteWebSocketConnectionUrl,
+} from "./remote.ts";
 import { mapRemoteEnvironmentError, environmentMismatchError } from "../connection/errors.ts";
 import {
   type ConnectionAttemptError,
@@ -164,6 +167,3 @@ const makeWithOptions = Effect.fn("RemoteEnvironmentAuthorization.make")(functio
 
 export const layerWithOptions = (options: RemoteEnvironmentAuthorizationOptions = {}) =>
   Layer.effect(RemoteEnvironmentAuthorization, makeWithOptions(options));
-
-export const layer = layerWithOptions();
-

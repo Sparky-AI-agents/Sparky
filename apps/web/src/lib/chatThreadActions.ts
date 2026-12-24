@@ -1,11 +1,6 @@
 import { scopeProjectRef } from "@sparky/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@sparky/client-runtime/state/shell";
-import type {
-  EnvironmentId,
-  ModelSelection,
-  ProjectId,
-  ScopedProjectRef,
-} from "@sparky/contracts";
+import type { EnvironmentId, ModelSelection, ProjectId, ScopedProjectRef } from "@sparky/contracts";
 import type { ComposerThreadDraftState, DraftThreadEnvMode } from "../composerDraftStore";
 
 type ComposerModelSelectionState = Pick<

@@ -82,7 +82,7 @@ vi.mock(import("../state/entities"), async (original) => ({
 }));
 vi.mock(import("../remoteOpen"), async (original) => ({
   ...(await original()),
-  useRemoteOpenResolution: () => ({ state: { mode: "local-exec" }, isResolved: true }) as never,
+  resolveRemoteOpen: () => ({ state: { mode: "local-exec" }, isResolved: true }) as never,
 }));
 vi.mock(import("../hooks/useLocalStorage"), async (original) => ({
   ...(await original()),
@@ -280,7 +280,7 @@ it.each(["link-to-thread"])("rechecks %s after a native context menu returns", a
   );
 });
 
-it("opens a remote environment's localhost link in the system browser through a forward", async () => {
+it("opens a localhost link in the system browser as given", async () => {
   using _setup = setup();
   await using screen = await renderMarkdown("[App](http://localhost:3000/docs?x=1#top)");
   // Keeps the test page from following the link; React's handlers run before this.
@@ -292,7 +292,6 @@ it("opens a remote environment's localhost link in the system browser through a 
     window.removeEventListener("click", stopNavigation);
   }
   await vi.waitFor(() =>
-    expect(state.openExternal).toHaveBeenCalledWith("http://localhost:45000/docs?x=1#top"),
+    expect(state.openExternal).toHaveBeenCalledWith("http://localhost:3000/docs?x=1#top"),
   );
-  expect(state.openExternal).not.toHaveBeenCalledWith("http://localhost:3000/docs?x=1#top");
 });

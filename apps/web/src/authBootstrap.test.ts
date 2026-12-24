@@ -73,14 +73,6 @@ function sequence<A>(...values: ReadonlyArray<A>) {
   return () => values[Math.min(index++, values.length - 1)]!;
 }
 
-function createSignal() {
-  let resolve = () => {};
-  const promise = new Promise<void>((resolvePromise) => {
-    resolve = resolvePromise;
-  });
-  return { promise, resolve };
-}
-
 let disposeHttpTest: (() => Promise<void>) | undefined;
 
 async function installAuthApi(input: {

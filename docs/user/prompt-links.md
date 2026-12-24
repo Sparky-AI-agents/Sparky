@@ -26,7 +26,6 @@ https://app.sparky.invalid/new?pr=owner/name/123&prompt=Fix%20the%20failing%20ch
 
 ## How links open
 
-
 - **No `repo`**: Opens a no-project draft on your last-used machine.
 - **`repo`**: Opens in your most recent project for that repo (or offers **Clone** / **Use without project**).
 - **`provider` / `model`**: Applied if configured; otherwise falls back to your default with a notice.

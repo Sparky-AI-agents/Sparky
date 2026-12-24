@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { deriveAuthClientMetadata, resolveSessionCookieName } from "./utils.ts";
+import { resolveSessionCookieName } from "./utils.ts";
 
 describe("session cookie isolation", () => {
   it("isolates loopback web servers by port and server state", () => {

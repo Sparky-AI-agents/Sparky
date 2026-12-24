@@ -22,9 +22,9 @@ irm https://sparky.invalid/install.ps1 | iex
 
 Set `SPARKY_CHANNEL=nightly` for nightly builds or `SPARKY_VERSION=<ver>` to pin a version. To try once without installing, run `npx sparky@latest` (requires Node.js; always runs the latest stable release).
 
-| Task                          | Command                                                                 |
-| ----------------------------- | ----------------------------------------------------------------------- |
-| Start server and open web app | `sparky` (or `sparky ./my-project`)                                             |
+| Task                          | Command                                                                     |
+| ----------------------------- | --------------------------------------------------------------------------- |
+| Start server and open web app | `sparky` (or `sparky ./my-project`)                                         |
 | Start server without browser  | `sparky serve`                                                              |
 | Run in the background         | `sparky service install` ([Background service](./background-service.md))    |
 | Update                        | `sparky update`                                                             |
@@ -47,13 +47,13 @@ node apps/server/dist/bin.mjs
 
 Choose your installer on the [download page](https://sparky.invalid/download) or install via a package manager:
 
-| Platform                | Command                                                          |
-| ----------------------- | ---------------------------------------------------------------- |
-| macOS                   | `brew install --cask sparky`                                    |
+| Platform                | Command                                                              |
+| ----------------------- | -------------------------------------------------------------------- |
+| macOS                   | `brew install --cask sparky`                                         |
 | Windows                 | `winget install SparkyTools.Sparky` or `scoop install extras/sparky` |
-| Debian / Ubuntu         | `sudo apt install ./Sparky-*.deb`                               |
-| Arch Linux              | `yay -S sparky-bin` (or `yay -S sparky-nightly-bin`)             |
-| Nix (flakes, Nix 2.30+) | `nix profile add github:NixOS/nixpkgs/nixos-unstable#sparky`     |
+| Debian / Ubuntu         | `sudo apt install ./Sparky-*.deb`                                    |
+| Arch Linux              | `yay -S sparky-bin` (or `yay -S sparky-nightly-bin`)                 |
+| Nix (flakes, Nix 2.30+) | `nix profile add github:NixOS/nixpkgs/nixos-unstable#sparky`         |
 
 If you haven't added the Extras bucket, run `scoop bucket add extras` before installing with Scoop.
 

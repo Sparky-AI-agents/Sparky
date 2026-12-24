@@ -1,5 +1,4 @@
 import { msg } from "gt-i18n";
-import { translatableMessage } from "../errors/translatable.ts";
 import {
   WS_METHODS,
   PullRequestRef,
@@ -20,10 +19,7 @@ import * as SubscriptionRef from "effect/SubscriptionRef";
 
 import * as EnvironmentRegistry from "../connection/registry.ts";
 import * as EnvironmentSupervisor from "../connection/supervisor.ts";
-import {
-  PullRequestRoutingPermissions,
-  pullRequestRoutingConnectionKey,
-} from "../connection/pullRequestRoutingPermissions.ts";
+import { PullRequestRoutingPermissions } from "../connection/pullRequestRoutingPermissions.ts";
 import type { ConnectionCatalogEntry } from "../connection/catalog.ts";
 import type { RpcSession } from "../rpc/session.ts";
 import {
@@ -32,6 +28,7 @@ import {
   type EnvironmentRpcInput,
   type EnvironmentUnaryRpcTag,
 } from "../rpc/client.ts";
+import { translatableMessage } from "../errors/translatable.ts";
 
 const reads = new Set<string>([
   WS_METHODS.pullRequestsSummary,

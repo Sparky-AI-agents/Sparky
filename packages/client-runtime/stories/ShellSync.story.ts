@@ -17,8 +17,8 @@ import * as Stream from "effect/Stream";
 import * as EnvironmentShells from "../src/state/environmentShells.ts";
 import {
   v2Project,
-  v2ShellSnapshot,
   v2ThreadShell,
+  v2ShellSnapshot,
 } from "../src/state/orchestrationV2TestFixtures.ts";
 import * as ThreadCommandQueue from "../src/state/threadCommandQueue.ts";
 import { recordRpcStream } from "../testkit/story/Runner.ts";
@@ -46,12 +46,6 @@ const TEST_PR_LINK: ThreadPullRequestLink = {
   linkedAt: "2026-06-20T00:00:00.000Z",
   snapshot: null,
   stack: null,
-};
-
-const STALE_PR_LINK: ThreadPullRequestLink = {
-  ...TEST_PR_LINK,
-  number: 99,
-  url: "https://github.com/Sparky-AI-agents/sparky/pull/99",
 };
 
 describe("Spec: Environment Shell Synchronization", () => {

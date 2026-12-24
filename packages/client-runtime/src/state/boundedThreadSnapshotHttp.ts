@@ -3,7 +3,6 @@ import { boundedSnapshotProjection } from "@sparky/shared/orchestrationV2Bounded
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-import * as Option from "effect/Option";
 import { HttpClient } from "effect/http";
 
 import type { PreparedConnection } from "../connection/model.ts";
@@ -15,7 +14,7 @@ import * as ThreadSnapshotLoader from "./threadSnapshotHttp.ts";
 
 const DEFAULT_BOUNDED_THREAD_SNAPSHOT_TIMEOUT_MS = 6_000;
 
-export const fetchEnvironmentBoundedThreadSnapshot = Effect.fn(
+const fetchEnvironmentBoundedThreadSnapshot = Effect.fn(
   "clientRuntime.state.fetchEnvironmentBoundedThreadSnapshot",
 )(function* (input: {
   readonly prepared: PreparedConnection;

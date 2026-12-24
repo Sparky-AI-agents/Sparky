@@ -368,9 +368,9 @@ describe("collectComposerInlineTokens", () => {
     expect(
       collectComposerInlineTokens("see [checkout.png](sparky-context://v1/image/ctx_abc) ok"),
     ).toEqual([]);
-    expect(collectComposerInlineTokens("see ![ctx_abc](sparky-context://v1/image/ctx_abc) ok")).toEqual(
-      [],
-    );
+    expect(
+      collectComposerInlineTokens("see ![ctx_abc](sparky-context://v1/image/ctx_abc) ok"),
+    ).toEqual([]);
   });
 
   it.each(["app/routes/posts.$postId.tsx", "pages/posts/[id].tsx"])(

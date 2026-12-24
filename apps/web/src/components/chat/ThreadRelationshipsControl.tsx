@@ -367,13 +367,7 @@ function RemoteSubagentRow(props: {
       <Tooltip>
         <TooltipTrigger
           delay={200}
-          render={
-            <ThreadDetailsControl
-              size="sm"
-              variant="ghost"
-              part="row"
-            />
-          }
+          render={<ThreadDetailsControl size="sm" variant="ghost" part="row" />}
         >
           <ThreadRelationshipIcon
             // The task's own driver here is only a "remote" label.

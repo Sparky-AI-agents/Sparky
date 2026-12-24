@@ -115,7 +115,7 @@ export const COMMANDER_NAME_MAX_LENGTH = 60;
 export const COMMANDER_ROLE_MAX_LENGTH = 160;
 /** Codex truncates a context entry over 4,000 bytes. At 3 bytes a character, name, role and instructions at their caps still fit one with the persona wrapper. */
 export const COMMANDER_INSTRUCTIONS_MAX_LENGTH = 1_000;
-export const COMMANDER_NOTE_MAX_LENGTH = 200;
+const COMMANDER_NOTE_MAX_LENGTH = 200;
 export const COMMANDER_NOTES_MAX_COUNT = 20;
 /** Notes sent with each turn. Codex truncates a context entry over 4,000 bytes, and 1,000 characters is at most 3,000 bytes. */
 export const COMMANDER_NOTES_CONTEXT_MAX_LENGTH = 1_000;

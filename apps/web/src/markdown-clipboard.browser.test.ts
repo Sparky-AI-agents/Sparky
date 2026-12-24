@@ -41,10 +41,10 @@ describe("restoring pasted Markdown links", () => {
     {
       case: "bare web addresses that URL normalization rewrites",
       plain:
-        "See https://sparky.invalid, https://de.wikipedia.org/wiki/Straße, https://Sparky.CODES/docs, https://sparky.invalid:443/docs, http://sparky.invalid:80/docs, https://sparky.invalid?q=1, and https://sparky.invalid#top.",
-      html: '<p>See <a href="https://sparky.invalid/">https://sparky.invalid</a>, <a href="https://de.wikipedia.org/wiki/Stra%C3%9Fe">https://de.wikipedia.org/wiki/Straße</a>, <a href="https://sparky.invalid/docs">https://Sparky.CODES/docs</a>, <a href="https://sparky.invalid/docs">https://sparky.invalid:443/docs</a>, <a href="http://sparky.invalid/docs">http://sparky.invalid:80/docs</a>, <a href="https://sparky.invalid/?q=1">https://sparky.invalid?q=1</a>, and <a href="https://sparky.invalid/#top">https://sparky.invalid#top</a>.</p>',
+        "See https://sparky.invalid, https://de.wikipedia.org/wiki/Straße, https://Sparky.INVALID/docs, https://sparky.invalid:443/docs, http://sparky.invalid:80/docs, https://sparky.invalid?q=1, and https://sparky.invalid#top.",
+      html: '<p>See <a href="https://sparky.invalid/">https://sparky.invalid</a>, <a href="https://de.wikipedia.org/wiki/Stra%C3%9Fe">https://de.wikipedia.org/wiki/Straße</a>, <a href="https://sparky.invalid/docs">https://Sparky.INVALID/docs</a>, <a href="https://sparky.invalid/docs">https://sparky.invalid:443/docs</a>, <a href="http://sparky.invalid/docs">http://sparky.invalid:80/docs</a>, <a href="https://sparky.invalid/?q=1">https://sparky.invalid?q=1</a>, and <a href="https://sparky.invalid/#top">https://sparky.invalid#top</a>.</p>',
       expected:
-        "See https://sparky.invalid, https://de.wikipedia.org/wiki/Straße, https://Sparky.CODES/docs, https://sparky.invalid:443/docs, http://sparky.invalid:80/docs, https://sparky.invalid?q=1, and https://sparky.invalid#top.",
+        "See https://sparky.invalid, https://de.wikipedia.org/wiki/Straße, https://Sparky.INVALID/docs, https://sparky.invalid:443/docs, http://sparky.invalid:80/docs, https://sparky.invalid?q=1, and https://sparky.invalid#top.",
     },
     {
       case: "links inside a numbered list whose plain text writes the numbers",

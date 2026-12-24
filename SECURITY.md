@@ -21,17 +21,17 @@ and ceilings hold, not what a full-scope session can do once issued.
 
 ## Principals
 
-| Principal                                                       | How it gets in                                                 | What it may do                                                                                                    |
-| --------------------------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Anyone who reaches the port                                     | Network                                                        | Read the environment descriptor and run OAuth flows. Nothing else.                                                |
-| Full-scope client (desktop, browser, `sparky auth session issue`)   | Session issuance, token exchange                               | Everything the server's OS user can do. This is the default grant.                                                |
-| Narrow client                                                   | Session with explicit scopes                                   | Only the RPCs and routes its scopes allow. Can never widen its own grant.                                         |
-| MCP client (outside agent, subject `mcp-client`)                | OAuth on `/mcp`                                                | Only `/mcp`, within a read-only grant or a runtime-mode ceiling. Every other route rejects it.                    |
-| Agent run by Sparky                                                 | Thread's runtime mode and thread credential                    | Within its runtime mode, managed policy, and the MCP access declared per tool.                                    |
-| Signed asset URL                                                | Minted with `filesystem:read`                                  | One file, by device and inode identity, until it expires.                                                         |
-| Webhook sender                                                  | A task's webhook URL, plus its signing secret when required    | Start that one task's run with content of its choosing. Nothing in the request is trusted beyond the signature check. |
-| Managed policy                                                  | Admin-deployed file, read at startup                           | Ceilings and locks the server enforces for every client.                                                          |
-| Preview pages, HTML renders, file previews, agent output        | Rendered by clients                                            | Untrusted content. It must never run script in the app's origin or reach Electron IPC or Node.                    |
+| Principal                                                         | How it gets in                                              | What it may do                                                                                                        |
+| ----------------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Anyone who reaches the port                                       | Network                                                     | Read the environment descriptor and run OAuth flows. Nothing else.                                                    |
+| Full-scope client (desktop, browser, `sparky auth session issue`) | Session issuance, token exchange                            | Everything the server's OS user can do. This is the default grant.                                                    |
+| Narrow client                                                     | Session with explicit scopes                                | Only the RPCs and routes its scopes allow. Can never widen its own grant.                                             |
+| MCP client (outside agent, subject `mcp-client`)                  | OAuth on `/mcp`                                             | Only `/mcp`, within a read-only grant or a runtime-mode ceiling. Every other route rejects it.                        |
+| Agent run by Sparky                                               | Thread's runtime mode and thread credential                 | Within its runtime mode, managed policy, and the MCP access declared per tool.                                        |
+| Signed asset URL                                                  | Minted with `filesystem:read`                               | One file, by device and inode identity, until it expires.                                                             |
+| Webhook sender                                                    | A task's webhook URL, plus its signing secret when required | Start that one task's run with content of its choosing. Nothing in the request is trusted beyond the signature check. |
+| Managed policy                                                    | Admin-deployed file, read at startup                        | Ceilings and locks the server enforces for every client.                                                              |
+| Preview pages, HTML renders, file previews, agent output          | Rendered by clients                                         | Untrusted content. It must never run script in the app's origin or reach Electron IPC or Node.                        |
 
 ## A real finding crosses one of these
 

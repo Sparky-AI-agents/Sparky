@@ -123,9 +123,17 @@ export interface TranscriptionPostProcessingResult {
 }
 
 export interface ProviderTextGeneration {
-  readonly generateSparkyModelTurn?: (input: {cwd:string; prompt:string; modelSelection:ModelSelection}) => Effect.Effect<{
-    readonly text:string; readonly calls:ReadonlyArray<{readonly name:string; readonly arguments:string}>;
-  },TextGenerationError>;
+  readonly generateSparkyModelTurn?: (input: {
+    cwd: string;
+    prompt: string;
+    modelSelection: ModelSelection;
+  }) => Effect.Effect<
+    {
+      readonly text: string;
+      readonly calls: ReadonlyArray<{ readonly name: string; readonly arguments: string }>;
+    },
+    TextGenerationError
+  >;
   readonly generateTranscriptionPostProcessing: (
     input: TranscriptionPostProcessingInput,
   ) => Effect.Effect<TranscriptionPostProcessingResult, TextGenerationError>;
@@ -160,9 +168,22 @@ export interface SparkyConnectionInput {
 }
 export class SparkyConnection extends Context.Reference<{
   readonly isBundledLauncher: (command: string, args: ReadonlyArray<string>) => boolean;
-  readonly complete:(input:SparkyConnectionInput)=>Effect.Effect<{
-    readonly text:string; readonly calls:ReadonlyArray<{readonly name:string;readonly arguments:string}>;
-  },TextGenerationError>;
+  readonly complete: (input: SparkyConnectionInput) => Effect.Effect<
+    {
+      readonly text: string;
+      readonly calls: ReadonlyArray<{ readonly name: string; readonly arguments: string }>;
+    },
+    TextGenerationError
+  >;
 }>("sparky/provider-core/SparkyConnection", {
-  defaultValue:()=>({ isBundledLauncher:()=>false, complete:()=>Effect.fail(new TextGenerationError({operation:"generateSparkyModelTurn",detail:"No connected model runner is available."})) }),
+  defaultValue: () => ({
+    isBundledLauncher: () => false,
+    complete: () =>
+      Effect.fail(
+        new TextGenerationError({
+          operation: "generateSparkyModelTurn",
+          detail: "No connected model runner is available.",
+        }),
+      ),
+  }),
 }) {}

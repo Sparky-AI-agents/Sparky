@@ -1,9 +1,7 @@
 import { thrownErrorMessage } from "@sparky/client-runtime/errors";
 
 import { scopeProjectRef, scopeThreadRef } from "@sparky/client-runtime/environment";
-import {
-  squashAtomCommandFailure,
-} from "@sparky/client-runtime/state/runtime";
+import { squashAtomCommandFailure } from "@sparky/client-runtime/state/runtime";
 import type { EnvironmentId, ScopedThreadRef } from "@sparky/contracts";
 import { sourceControlClients } from "@sparky/client-runtime/source-control-clients";
 import { promptLinkAppPath } from "@sparky/shared/promptLinks";
@@ -109,7 +107,6 @@ export function DesktopWebLinkCoordinator() {
     toastManager.add(
       stackedThreadToast({ type: "error", title: gt`Could not open the link`, description }),
     );
-
 
   const startThread = async (
     url: string,

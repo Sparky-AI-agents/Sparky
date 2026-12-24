@@ -25,7 +25,9 @@ it.live("keeps leading file filters in case-insensitive regex searches", () =>
   Effect.gen(function* () {
     const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "sparky-search-regex-filters-" });
+    const cwd = yield* fileSystem.makeTempDirectoryScoped({
+      prefix: "sparky-search-regex-filters-",
+    });
     yield* fileSystem.makeDirectory(path.join(cwd, "src"));
     yield* fileSystem.makeDirectory(path.join(cwd, "other"));
     yield* fileSystem.writeFileString(path.join(cwd, "src/app.ts"), "HELLO\n");
@@ -90,7 +92,9 @@ it.live("answers content searches with git grep while a slow content index build
     const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const vcsProcess = yield* VcsProcess.VcsProcess;
-    const repoRoot = yield* fileSystem.makeTempDirectoryScoped({ prefix: "sparky-content-warmup-" });
+    const repoRoot = yield* fileSystem.makeTempDirectoryScoped({
+      prefix: "sparky-content-warmup-",
+    });
     yield* vcsProcess.run({
       operation: "test.gitInit",
       command: "git",

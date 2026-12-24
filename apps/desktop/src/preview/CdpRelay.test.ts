@@ -421,7 +421,10 @@ describe("CDP relay reconnects", () => {
 
     const bySession = (method: string) =>
       written.filter((m) => m["method"] === method).map((m) => m["sessionId"]);
-    expect(bySession("Network.requestWillBeSent")).toEqual(["sparky-preview-page", extraA.sessionId]);
+    expect(bySession("Network.requestWillBeSent")).toEqual([
+      "sparky-preview-page",
+      extraA.sessionId,
+    ]);
     expect(bySession("Runtime.consoleAPICalled")).toEqual(["sparky-preview-page"]);
     expect(bySession("Page.loadEventFired")).toEqual([
       "sparky-preview-page",

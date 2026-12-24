@@ -13,7 +13,10 @@ import {
   type ServerSettings,
 } from "@sparky/contracts";
 import { useAtomValue } from "@effect/atom-react";
-import { SPARKY_TOOLS_TITLE, alwaysAllowedCount } from "@sparky/client-runtime/state/shared-settings";
+import {
+  SPARKY_TOOLS_TITLE,
+  alwaysAllowedCount,
+} from "@sparky/client-runtime/state/shared-settings";
 import { FoldedSettingsSection } from "./FoldedSettingsSection";
 import { scopeThreadRef } from "@sparky/client-runtime/environment";
 import { writeAgentMcpServerOff } from "@sparky/client-runtime/state/server";

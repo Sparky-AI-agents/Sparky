@@ -78,7 +78,10 @@ describe("pi Sparky MCP injection", () => {
       assert.equal(gated.env[SPARKY_MCP_BROWSER_TOOLS_ENV], preview ? "1" : "0");
     }
     assert.equal(launch.env[SPARKY_PI_RUNTIME_MODE_ENV], "approval-required");
-    assert.equal(launch.env[SPARKY_PI_MCP_EXTENSION_PATH_ENV], "/tmp/cache/pi-sparky-mcp-extension.ts");
+    assert.equal(
+      launch.env[SPARKY_PI_MCP_EXTENSION_PATH_ENV],
+      "/tmp/cache/pi-sparky-mcp-extension.ts",
+    );
 
     const permissionOnly = buildPiRpcLaunch({
       launchArgs: [],
@@ -175,7 +178,10 @@ describe("materializePiSparkyMcpExtension", () => {
               .remove(path.join(directory, "pi-sparky-mcp-extension.ts"), { force: true })
               .pipe(Effect.ignore);
             yield* Effect.all(
-              [materializePiSparkyMcpExtension(directory), materializePiSparkyMcpExtension(directory)],
+              [
+                materializePiSparkyMcpExtension(directory),
+                materializePiSparkyMcpExtension(directory),
+              ],
               { concurrency: "unbounded" },
             );
           }
