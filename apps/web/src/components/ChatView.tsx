@@ -153,7 +153,7 @@ import { projectScriptCwd, resolveProjectScripts } from "@sparky/shared/projectS
 import { resolveProjectSettings } from "@sparky/shared/projectSettings";
 import { orchestrationV2WorktreePending } from "@sparky/shared/orchestrationV2ThreadError";
 import { resolveTerminalSessionLabel } from "@sparky/shared/terminalLabelsCopy";
-import { useAtomValue } from "@effect/atom-react";
+import { useAtom, useAtomValue } from "@effect/atom-react";
 import {
   type CSSProperties,
   type MouseEvent as ReactMouseEvent,
@@ -956,11 +956,9 @@ export default function ChatView(props: ChatViewProps) {
     );
   };
   const setMultipleModelSelectionsStable = useStableCallback(setMultipleModelSelections);
-  const multipleModelModeAtom = draftMultiModelModeAtom(routeThreadKey);
-  const multipleModelMode = useAtomValue(multipleModelModeAtom);
-  const setMultipleModelModeStable = useStableCallback((enabled: boolean) => {
-    appAtomRegistry.update(multipleModelModeAtom, () => enabled);
-  });
+  const [multipleModelMode, setMultipleModelMode] = useAtom(
+    draftMultiModelModeAtom(routeThreadKey),
+  );
   const feedbackUploadsInFlightRef = useRef(new Set<string>());
 
   const terminalUiState = useTerminalUiStateStore((state) =>
@@ -4371,7 +4369,7 @@ export default function ChatView(props: ChatViewProps) {
                                 }
                                 onMultipleModelSelectionsChange={setMultipleModelSelectionsStable}
                                 multipleModelMode={multipleModelMode}
-                                onMultipleModelModeChange={setMultipleModelModeStable}
+                                onMultipleModelModeChange={setMultipleModelMode}
                                 composerRef={composerRef}
                                 composerDraftTarget={composerDraftTarget}
                                 environmentId={environmentId}
