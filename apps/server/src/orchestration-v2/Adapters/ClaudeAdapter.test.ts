@@ -49,6 +49,7 @@ import {
 import * as IdAllocator from "@sparky/provider-core/server/IdAllocator";
 import * as McpProviderSessions from "@sparky/provider-core/server/McpProviderSessions";
 import * as ProviderAdapter from "@sparky/provider-core/server/ProviderAdapter";
+import { commanderTurnEntries } from "@sparky/provider-core/server/commanderContext";
 import type * as ProviderContinuationRequests from "@sparky/provider-core/server/ProviderContinuationRequests";
 import * as ProviderEventLoggers from "@sparky/provider-core/server/ProviderEventLoggers";
 import { makeProviderFailure } from "@sparky/provider-core/server/failure";
@@ -5043,7 +5044,7 @@ describe("ClaudeAdapter MCP apps, startup status & elicitations", () => {
           cwd: "/workspace",
           permissionMode: "bypassPermissions",
           commanderThread: true,
-          commanderEntries: AdapterHarness.commanderAppContext(),
+          commanderEntries: () => AdapterHarness.commanderAppContext(),
         });
         const [compacted] = options.hooks?.SessionStart ?? [];
         assert.equal(compacted?.matcher, "compact");
@@ -5072,6 +5073,44 @@ describe("ClaudeAdapter MCP apps, startup status & elicitations", () => {
           }).hooks?.SessionStart,
         );
       }).pipe(Effect.provide(layerAdapterTest)),
+  );
+
+  it.effect("on a reused live query, a compaction hook sends the notes of the latest turn", () =>
+    Effect.gen(function* () {
+      const h = yield* makeClaudeHarness();
+      const firstThread = {
+        id: COMMANDER_THREAD_ID,
+        commanderNotes: [{ id: "note-1", text: AdapterHarness.COMMANDER_NOTE }],
+      };
+      const first = { appThread: firstThread, appContext: commanderTurnEntries(firstThread) };
+      const secondThread = {
+        id: COMMANDER_THREAD_ID,
+        commanderNotes: [{ id: "note-2", text: "Standing note: ship on Monday." }],
+      };
+      const second = { appThread: secondThread, appContext: commanderTurnEntries(secondThread) };
+      yield* h.startTurn("Plan the week", first);
+      yield* h.finishTurn();
+      yield* h.startTurn("Plan again", second);
+      yield* h.finishTurn();
+      // Changing the notes did not open a new query, so the hook belongs to the first one.
+      assert.lengthOf(h.claude.openedInputs(), 1);
+      const [compacted] = h.claude.openedInputs()[0]!.options.hooks?.SessionStart ?? [];
+      const output = yield* Effect.promise(() =>
+        compacted!.hooks[0]!(
+          {
+            hook_event_name: "SessionStart",
+            source: "compact",
+            session_id: "native-commander",
+            transcript_path: "",
+            cwd: "/workspace",
+          },
+          undefined,
+          { signal: new AbortController().signal },
+        ),
+      );
+      assert.include(JSON.stringify(output), "Standing note: ship on Monday.");
+      assert.notInclude(JSON.stringify(output), AdapterHarness.COMMANDER_NOTE);
+    }).pipe(Effect.provide(layerAdapterTest)),
   );
 
   describe("MCP elicitations", () => {

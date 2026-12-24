@@ -2711,15 +2711,22 @@ const subagentInstructions =
     });
 
 /** The system prompt outlives a compaction; the reminder does not, and the turn may still be running. */
+// Read when the hook fires: a live query outlives the turn that opened it, so its notes may have changed.
 const commanderCompactionReminder =
-  (entries: ClaudeAppContext): HookCallback =>
-  () =>
-    Promise.resolve({
-      hookSpecificOutput: {
-        hookEventName: "SessionStart" as const,
-        additionalContext: entries.map(formatAppContextEntry).join("\n"),
-      },
-    });
+  (entries: () => ClaudeAppContext): HookCallback =>
+  () => {
+    const current = entries();
+    return Promise.resolve(
+      current.length === 0
+        ? {}
+        : {
+            hookSpecificOutput: {
+              hookEventName: "SessionStart" as const,
+              additionalContext: current.map(formatAppContextEntry).join("\n"),
+            },
+          },
+    );
+  };
 
 export function makeClaudeQueryOptions(input: {
   readonly modelSelection: ModelSelection;
@@ -2741,7 +2748,7 @@ export function makeClaudeQueryOptions(input: {
   /** The Commander's own thread: it sends with `commander_send`, so it gets no `send_to_user` instructions. */
   readonly commanderThread?: boolean;
   /** The Commander's rule and notes; sent again after a compaction, while the turn still runs. */
-  readonly commanderEntries?: ClaudeAppContext;
+  readonly commanderEntries?: () => ClaudeAppContext;
   /** The thread's Sparky MCP session holds the `preview` capability. */
   readonly browserToolsAvailable?: boolean;
   readonly homeWidgetsAvailable?: boolean;
@@ -2859,7 +2866,7 @@ export function makeClaudeQueryOptions(input: {
       ? { ...input.environment, CLAUDE_CODE_ENABLE_CFC: "1" }
       : input.environment;
   const agentFeedback = input.mcpServers === undefined ? "off" : (input.agentFeedback ?? "off");
-  const commanderEntries = input.commanderEntries ?? [];
+  const commanderEntries = input.commanderEntries;
   const disallowedTools = input.disallowedTools;
   const options: ClaudeAgentSdkQueryOptions = {
     model: compiledSelection.apiModelId,
@@ -2930,7 +2937,7 @@ export function makeClaudeQueryOptions(input: {
         ...launchAppendSystemPrompt,
       ].join("\n\n"),
     },
-    ...(browserInstructions || input.onStop !== undefined || commanderEntries.length > 0
+    ...(browserInstructions || input.onStop !== undefined || commanderEntries !== undefined
       ? {
           hooks: {
             ...(browserInstructions
@@ -2942,7 +2949,7 @@ export function makeClaudeQueryOptions(input: {
                   ],
                 }
               : {}),
-            ...(commanderEntries.length === 0
+            ...(commanderEntries === undefined
               ? {}
               : {
                   SessionStart: [
@@ -6989,6 +6996,8 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
         // Digests of MCP app notes already in each native session's history, by key. Cleared when it
         // compacts; persisted in native metadata so a restarted server does not resend them.
         const deliveredAppContext = new Map<string, ReadonlyMap<string, string>>();
+        // The Commander's rule and notes as of each native session's latest turn; read by its compaction hook.
+        const commanderEntriesByNativeThread = new Map<string, ClaudeAppContext>();
         const latestPlanByKind = yield* Ref.make(new Map<string, OrchestrationV2PlanArtifact>());
         // Claude 5 task tools edit one list per native session, across turns.
         const taskListsByNativeThread = yield* Ref.make(
@@ -15250,6 +15259,10 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
           nativeThreadId: string,
           queryPolicy: Effect.Success<ReturnType<typeof queryPolicyForTurn>>,
         ) {
+          commanderEntriesByNativeThread.set(
+            nativeThreadId,
+            commanderTurnEntries(turnInput.appThread),
+          );
           const mcpSession = yield* mcpSessions.read(turnInput.threadId);
           // Claude Code defers its goal Stop hook only for its own background tasks, so a goal
           // re-prompts in a loop while Sparky work that will wake this thread is still running.
@@ -15519,7 +15532,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
             ...(isCommanderThread(turnInput.appThread)
               ? {
                   commanderThread: true,
-                  commanderEntries: commanderTurnEntries(turnInput.appThread),
+                  commanderEntries: () => commanderEntriesByNativeThread.get(nativeThreadId) ?? [],
                 }
               : {}),
             modelSelection: turnInput.modelSelection,
