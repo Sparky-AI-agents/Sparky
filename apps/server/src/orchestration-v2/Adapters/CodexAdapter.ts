@@ -983,6 +983,12 @@ function codexTurnTrigger(
   return undefined;
 }
 
+/** The user wrote a project's standing instructions; anything else may carry an app's or agent's text. */
+const codexContextKind = (
+  entry: NonNullable<ProviderAdapter.ProviderAdapterTurnInput["appContext"]>[number],
+): "application" | "untrusted" =>
+  entry.project === "instructions" ? "application" : "untrusted";
+
 export const buildCodexTurnStartParams = Effect.fn("CodexAdapter.buildCodexTurnStartParams")(
   function* (input: {
     readonly nativeThreadId: string;
@@ -1037,7 +1043,7 @@ export const buildCodexTurnStartParams = Effect.fn("CodexAdapter.buildCodexTurnS
                   ? entry.text
                   : `${entry.text} (turn ${input.runOrdinal})`,
             }
-          : { kind: "untrusted" as const, value: entry.text },
+          : { kind: codexContextKind(entry), value: entry.text },
       ]),
     );
     const sparkyContext =
@@ -10105,7 +10111,8 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                   input: [
                     ...unsentNotes.map((entry) => ({
                       type: "text" as const,
-                      text: entry.everyTurn
+                      text:
+                        entry.everyTurn || entry.project !== undefined
                         ? formatAppContextEntry(entry)
                         : `<external_${entry.key}>${entry.text}</external_${entry.key}>`,
                     })),
@@ -10130,7 +10137,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                     ...Object.fromEntries(
                       recordedNotes.map((entry) => [
                         entry.key,
-                        { kind: "untrusted" as const, value: entry.text },
+                        { kind: codexContextKind(entry), value: entry.text },
                       ]),
                     ),
                   });

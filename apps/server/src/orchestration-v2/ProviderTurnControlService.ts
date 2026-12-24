@@ -22,6 +22,7 @@ import * as Stream from "effect/Stream";
 import { commanderTurnContext } from "@sparky/provider-core/server/commanderContext";
 import * as ProviderAdapter from "@sparky/provider-core/server/ProviderAdapter";
 import * as McpAppModelContext from "../mcpApps/McpAppModelContext.ts";
+import * as ProjectMemory from "../project/ProjectMemory.ts";
 import * as EventSink from "./EventSink.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import * as ProviderSessionManager from "./ProviderSessionManager.ts";
@@ -109,6 +110,7 @@ export const layer: Layer.Layer<
   never,
   | EventSink.EventSinkV2
   | McpAppModelContext.McpAppModelContext
+  | ProjectMemory.ProjectMemory
   | ProjectionStore.ProjectionStoreV2
   | ProviderSessionManager.ProviderSessionManagerV2
 > = Layer.effect(
@@ -118,6 +120,7 @@ export const layer: Layer.Layer<
     const projections = yield* ProjectionStore.ProjectionStoreV2;
     const sessions = yield* ProviderSessionManager.ProviderSessionManagerV2;
     const mcpAppModelContext = yield* McpAppModelContext.McpAppModelContext;
+    const projectMemory = yield* ProjectMemory.ProjectMemory;
 
     const load = Effect.fn("ProviderTurnControlService.load")(function* (input: {
       readonly threadId: ThreadId;
@@ -431,9 +434,17 @@ export const layer: Layer.Layer<
               cause: "The persisted steering message or target run is missing.",
             });
           }
+          const thread = yield* projections.getThread(input.threadId);
           const appContext = [
             ...(yield* McpAppModelContext.forProvider(mcpAppModelContext, input.threadId)),
-            ...commanderTurnContext(yield* projections.getThread(input.threadId)),
+            ...(yield* projectMemory.turnContext({
+              thread,
+              run,
+              providerThread: loaded.providerThread,
+              message,
+              steering: true,
+            })),
+            ...commanderTurnContext(thread),
           ];
           yield* loaded.session.value
             .steerTurn({
