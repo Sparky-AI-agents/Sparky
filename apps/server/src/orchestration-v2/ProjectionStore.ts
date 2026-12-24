@@ -840,12 +840,9 @@ export interface ProjectionStoreV2Shape {
     ReadonlyArray<ThreadId>,
     ProjectionStoreV2Error
   >;
-  /** The Commander's open decisions, and the newest message its user sees. */
-  readonly getCommanderDecisions: () => Effect.Effect<
-    {
-      readonly open: ReadonlyArray<OrchestrationV2ConversationMessage>;
-      readonly newestMessageId: MessageId | null;
-    },
+  /** The Commander's open decisions its user can see, oldest first. */
+  readonly getOpenCommanderDecisions: () => Effect.Effect<
+    ReadonlyArray<OrchestrationV2ConversationMessage>,
     ProjectionStoreV2Error
   >;
   /** Every active thread, in shell order. */
@@ -13375,9 +13372,9 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       return rows.map((row) => ThreadId.make(row.thread_id));
     }, Effect.mapError(shellSnapshotReadError));
 
-    const getCommanderDecisions = Effect.fn("ProjectionStore.getCommanderDecisions")(
+    const getOpenCommanderDecisions = Effect.fn("ProjectionStore.getOpenCommanderDecisions")(
       function* () {
-        const open = yield* sql<PayloadRow>`
+        const rows = yield* sql<PayloadRow>`
           SELECT payload_json FROM orchestration_v2_projection_messages AS messages
           WHERE thread_id = ${COMMANDER_THREAD_ID}
             AND role = 'assistant'
@@ -13385,17 +13382,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
             AND ${commanderChatMessageCondition(sql)}
           ORDER BY created_at, message_id
         `;
-        const [newest] = yield* sql<{ readonly message_id: string }>`
-          SELECT message_id FROM orchestration_v2_projection_messages AS messages
-          WHERE thread_id = ${COMMANDER_THREAD_ID}
-            AND ${commanderChatMessageCondition(sql)}
-          ORDER BY created_at DESC, message_id DESC
-          LIMIT 1
-        `;
-        return {
-          open: yield* decodeRows(decodeMessagePayload, COMMANDER_THREAD_ID)(open),
-          newestMessageId: newest === undefined ? null : MessageId.make(newest.message_id),
-        };
+        return yield* decodeRows(decodeMessagePayload, COMMANDER_THREAD_ID)(rows);
       },
       Effect.mapError(controlReadError(COMMANDER_THREAD_ID)),
     );
@@ -13687,7 +13674,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       countThreads: readOnReader(countThreads),
       findWelcomeThreadId: readOnReader(findWelcomeThreadId),
       listPersonaThreadIds: readOnReader(listPersonaThreadIds),
-      getCommanderDecisions: readOnReader(getCommanderDecisions),
+      getOpenCommanderDecisions: readOnReader(getOpenCommanderDecisions),
       listActiveShellIndex: readOnReader(listActiveShellIndex),
       listActiveThreads: readOnReader(listActiveThreads),
       readShellSnapshot: readOnReader(readShellSnapshot),

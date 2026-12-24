@@ -8317,10 +8317,11 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       return answer;
     }
     if (command.createdBy !== "user" || command.scheduledTaskId !== undefined) return undefined;
-    const { open, newestMessageId } = yield* projectionStore
-      .getCommanderDecisions()
+    const open = yield* projectionStore
+      .getOpenCommanderDecisions()
       .pipe(mapDispatchError(command));
-    const replied = open.find((message) => message.id === newestMessageId);
+    // A typed reply answers the newest open question; older ones are still on screen, so they stay open.
+    const replied = open[open.length - 1];
     if (replied !== undefined) {
       yield* settleCommanderDecision({
         command,
@@ -16749,8 +16750,8 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
       effects: Ref.Ref<Array<PendingOrchestrationEffectV2>>,
     ) {
-      const { open } = yield* projectionStore
-        .getCommanderDecisions()
+      const open = yield* projectionStore
+        .getOpenCommanderDecisions()
         .pipe(mapDispatchError(command));
       yield* Effect.forEach(
         open,

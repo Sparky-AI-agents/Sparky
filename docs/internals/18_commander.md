@@ -23,7 +23,7 @@ Buttons are a `decision` on that message:
 | ----------------------- | ------------------------------------------------------------------------------ | ---------------------------------- |
 | `open`                  | It is sent.                                                                    | Buttons. Disabled while offline.   |
 | `answered`              | A press is accepted.                                                           | The pressed one marked, all inert. |
-| `outdated`, `replied`   | The user types a message while the decision is the newest message in the chat. | Inert, "You replied".              |
+| `outdated`, `replied`   | The user types a message: the newest open decision becomes `replied`.          | Inert, "You replied".              |
 | `outdated`, `withdrawn` | The Commander withdraws it, or the chat is cleared.                            | Inert, "No longer needed".         |
 
 A press is a normal `message.dispatch` from the user: `text` is the label and `decisionAnswer` names the message. The server accepts it and marks the decision answered in one commit, and rejects a press on a decision that is not open. Two devices can therefore never both answer. `withMessageSenderNote` tells the model which message was answered. A client must not queue a press for later: an old "Merge" must not fire on reconnect.
