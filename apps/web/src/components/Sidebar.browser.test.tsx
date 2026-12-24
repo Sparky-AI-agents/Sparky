@@ -994,10 +994,11 @@ describe("sidebar thread card layout", () => {
       heights: [82, 82, 82, 82, 82],
     },
     {
-      // Under Fit, only the long title takes a second line; the hint stays at one line.
+      // Under Fit, a title takes a second line only when it needs one: the long title, and a short
+      // one that the badges sharing its line squeeze ("linked"). The hint keeps reserving one line.
       name: "title wrapping onto two lines",
       layout: { middle: ["title:wrap"] },
-      heights: [64, 84, 64, 64, 64],
+      heights: [64, 84, 84, 64, 64],
       reserved: [64, 64, 64, 64, 64],
     },
     {
