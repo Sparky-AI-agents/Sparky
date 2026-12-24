@@ -22,8 +22,12 @@ import {
 } from "@sparky/client-runtime/state/subagentRuntime";
 import {
   deriveThreadSubagentsOverview,
+  groupWorkerRows,
   type ThreadSubagentOverviewRow,
+  type WorkerGroup,
+  type WorkerGroupId,
 } from "@sparky/client-runtime/state/thread-subagents";
+import { isCommanderThread } from "@sparky/client-runtime/state/thread-settled";
 import { subagentRequest, threadFamilyRead } from "@sparky/client-runtime/state/threads";
 import {
   AuthOrchestrationOperateScope,
@@ -45,7 +49,7 @@ import {
   GitForkIcon,
   SquareIcon,
 } from "lucide-react";
-import { createContext, Fragment, use, useState, type ReactNode } from "react";
+import { createContext, Fragment, use, useId, useState, type ReactNode } from "react";
 
 import { RelativeTime } from "~/components/RelativeTime";
 import { useSideThreadTrigger } from "~/hooks/useSideThreadTrigger";
@@ -814,6 +818,30 @@ function SubagentRowItem(props: {
   );
 }
 
+const WORKER_GROUP_LABELS: Record<WorkerGroupId, ReactNode> = {
+  working: <T context="Commander worker group">Working</T>,
+  waiting: <T context="Commander worker group">Waiting on you</T>,
+  failed: <T context="Commander worker group">Failed</T>,
+  review: <T context="Commander worker group">Ready for review</T>,
+  idle: <T context="Commander worker group">Idle or resolved</T>,
+};
+
+function WorkerGroupSection({ group }: { readonly group: WorkerGroup }) {
+  const headingId = useId();
+  return (
+    <section aria-labelledby={headingId} className="not-first:pt-2">
+      <h3 id={headingId} className="px-2 pb-0.5 text-2xs font-medium text-muted-foreground">
+        {WORKER_GROUP_LABELS[group.id]}
+      </h3>
+      <ul aria-labelledby={headingId} className="m-0 flex list-none flex-col p-0">
+        {group.rows.map((row) => (
+          <SubagentRowItem key={row.key} row={row} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function ThreadSubagentsPanel({ threadRef }: { readonly threadRef: ScopedThreadRef }) {
   const configs = useServerConfigs();
   if (configs.get(threadRef.environmentId) === undefined) return null;
@@ -976,11 +1004,17 @@ function EnabledThreadSubagentsPanel({ threadRef }: { readonly threadRef: Scoped
         <div data-testid="thread-subagents-panel" className="flex h-full min-h-0 flex-col">
           <ScrollArea scrollFade className="min-h-0 flex-1">
             <div className="flex flex-col p-1.5">
-              <ul aria-label={gt`Subagents`} className="m-0 flex list-none flex-col p-0">
-                {overview.rows.map((row) => (
-                  <SubagentRowItem key={row.key} row={row} />
-                ))}
-              </ul>
+              {currentThread !== null && isCommanderThread(currentThread) ? (
+                groupWorkerRows(overview.rows).map((group) => (
+                  <WorkerGroupSection key={group.id} group={group} />
+                ))
+              ) : (
+                <ul aria-label={gt`Subagents`} className="m-0 flex list-none flex-col p-0">
+                  {overview.rows.map((row) => (
+                    <SubagentRowItem key={row.key} row={row} />
+                  ))}
+                </ul>
+              )}
               {familyReadState === "failed" ? (
                 <div className="mt-2 flex items-center justify-between gap-2 border-t border-border/60 px-2 pt-2 text-xs text-muted-foreground">
                   <span className="min-w-0 truncate">
