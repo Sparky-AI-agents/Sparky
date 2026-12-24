@@ -261,6 +261,11 @@ import {
   SPARKY_CODE_BROWSER_TOOL_INSTRUCTIONS,
   sparkyCodeOrchestrationInstructions,
 } from "@sparky/provider-core/server/orchestrationInstructions";
+import {
+  commanderPromptContext,
+  commanderTurnContext,
+  formatAppContextEntry,
+} from "@sparky/provider-core/server/commanderContext";
 import { buildRuntimeInstructions } from "@sparky/provider-core/server/runtimeInstructions";
 import {
   mcpToolPresentation,
@@ -2721,6 +2726,19 @@ const subagentInstructions =
       },
     });
 
+/** The system prompt outlives a compaction; the reminder does not, and the turn may still be running. */
+const commanderCompactionReminder =
+  (commander: Commander): HookCallback =>
+  () => {
+    const thread = { commander };
+    const additionalContext = commanderPromptContext(thread, commanderTurnContext(thread));
+    return Promise.resolve(
+      additionalContext === undefined
+        ? {}
+        : { hookSpecificOutput: { hookEventName: "SessionStart" as const, additionalContext } },
+    );
+  };
+
 export function makeClaudeQueryOptions(input: {
   readonly modelSelection: ModelSelection;
   readonly modelCatalog?: ClaudeModelCatalog;
@@ -2931,7 +2949,7 @@ export function makeClaudeQueryOptions(input: {
         ...launchAppendSystemPrompt,
       ].join("\n\n"),
     },
-    ...(browserInstructions || input.onStop !== undefined
+    ...(browserInstructions || input.onStop !== undefined || input.commander !== undefined
       ? {
           hooks: {
             ...(browserInstructions
@@ -2943,6 +2961,13 @@ export function makeClaudeQueryOptions(input: {
                   ],
                 }
               : {}),
+            ...(input.commander === undefined
+              ? {}
+              : {
+                  SessionStart: [
+                    { matcher: "compact", hooks: [commanderCompactionReminder(input.commander)] },
+                  ],
+                }),
             ...(input.onStop === undefined ? {} : { Stop: [{ hooks: [input.onStop] }] }),
           },
         }
@@ -3738,7 +3763,9 @@ const unseenClaudeAppContext = (
   seen: ReadonlyMap<string, string> | undefined,
 ): ClaudeAppContext => {
   const digests = claudeAppContextDigests(appContext);
-  return appContext.filter((entry) => seen?.get(entry.key) !== digests.get(entry.key));
+  return appContext.filter(
+    (entry) => entry.everyTurn || seen?.get(entry.key) !== digests.get(entry.key),
+  );
 };
 
 // MCP app notes are app-written, so they go as quoted user input like Codex's untrusted context.
@@ -3756,13 +3783,10 @@ const withClaudeAppContext = (
   ) {
     return message;
   }
-  const contextBlocks = appContext.map((entry) => {
-    const updatedAt = entry.updatedAt === undefined ? "" : ` updated_at="${entry.updatedAt}"`;
-    return {
-      type: "text" as const,
-      text: `<external_${entry.key}${updatedAt}>${entry.text}</external_${entry.key}>`,
-    };
-  });
+  const contextBlocks = appContext.map((entry) => ({
+    type: "text" as const,
+    text: formatAppContextEntry(entry),
+  }));
   const bytes = Buffer.byteLength(encodeClaudeJson(contextBlocks));
   reservation.budget.pending.bytes += bytes;
   reservation.bytes += bytes;

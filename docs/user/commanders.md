@@ -38,9 +38,9 @@ A Commander thread can message another Commander's thread in the same environmen
 
 A read-only Commander is not allowed to change files or run commands itself.
 
-- **Claude:** Sparky denies the editing and shell tools, so the Commander cannot change files or run commands even if asked.
-- **Other providers:** Sparky only tells the agent to stay read-only. The agent follows that instruction, but Sparky does not block its tools.
-- **Pi and Antigravity:** Sparky sends neither the persona nor the read-only instruction, so these threads are not restricted.
+- **Claude, Cursor, Muse Code, OpenCode and Pi:** Sparky blocks the editing and shell tools, so the Commander cannot use them even if asked.
+- **Codex:** Commands run in Codex's read-only sandbox. The Commander can look around with them but cannot change files.
+- **Antigravity, Kiro, fx and other ACP agents:** Sparky only tells the agent to stay read-only. The agent follows that instruction, but Sparky cannot block its tools.
 
 ## Related
 
