@@ -31,7 +31,7 @@ import * as ThreadShellUpdates from "./threadShellUpdates.ts";
 const isUnavailable = Schema.is(EnvironmentRpcUnavailableError);
 
 /** Failures that say nothing about whether the server would accept the change. */
-const isTransient = (cause: Cause.Cause<unknown>) =>
+export const isTransient = (cause: Cause.Cause<unknown>) =>
   cause.reasons.some(
     (reason) =>
       Cause.isInterruptReason(reason) ||
