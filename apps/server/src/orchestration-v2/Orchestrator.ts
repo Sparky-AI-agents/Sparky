@@ -16,7 +16,13 @@ import {
   runRanAfter,
   usageLimitBlockedRun,
 } from "@sparky/shared/orchestrationV2ThreadError";
-import { isListedThreadLineage, sameThreadGroup, threadIssueKeysEqual } from "@sparky/contracts";
+import {
+  COMMANDER_THREAD_GROUP,
+  isCommanderThreadGroup,
+  isListedThreadLineage,
+  sameThreadGroup,
+  threadIssueKeysEqual,
+} from "@sparky/contracts";
 import { canonicalizeGitCafePullRequestUrl } from "@sparky/source-control-definitions/registry";
 import { threadPullRequestsOf } from "../sourceControl/threadPullRequests.ts";
 import {
@@ -745,6 +751,10 @@ export function threadHasUnfinishedWork(records: {
 }
 
 /** What a command would do to the Commander that no caller may, or undefined. */
+/** The Commander's group has one name and no icon, and no other group may take its id. */
+const commanderGroupMisnamed = (group: ThreadGroup | null | undefined) =>
+  isCommanderThreadGroup(group) && !sameThreadGroup(group, COMMANDER_THREAD_GROUP);
+
 function commanderRefusal(command: OrchestrationV2ServerCommand): string | undefined {
   if (command.type === "thread.fork") {
     return command.sourceThreadId === COMMANDER_THREAD_ID ? "forked" : undefined;
@@ -4700,6 +4710,14 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       "orchestration_v2.driver": command.modelSelection.instanceId,
     });
 
+    if (commanderGroupMisnamed(command.group)) {
+      return yield* new OrchestratorDispatchError({
+        commandId: command.commandId,
+        commandType: command.type,
+        cause: "The Commander's group has one name and no icon.",
+      });
+    }
+
     // Tombstones reserve their ids too; recreating one would overwrite its history.
     const existing = yield* findThread(command.threadId);
     if (existing !== null) {
@@ -4711,10 +4729,11 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
 
     const now = yield* DateTime.now;
     const emitEvent = emit(events, command);
-    // Clients hide groups while the setting is off. A thread one still asks to group starts ungrouped.
+    // Clients hide groups while the setting is off, except the Commander's. A thread that asks for
+    // another group while it is off starts ungrouped.
+    const groupsOn = (yield* serverSettings.getSettings.pipe(Effect.orDie)).threadGroupsEnabled;
     const group =
-      command.group !== undefined &&
-      (yield* serverSettings.getSettings.pipe(Effect.orDie)).threadGroupsEnabled
+      command.group !== undefined && (groupsOn || isCommanderThreadGroup(command.group))
         ? command.group
         : undefined;
     const thread: OrchestrationV2AppThread = {
@@ -5103,12 +5122,33 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       // Older clients drop the icon, so the membership check reads only id and name.
       const sameGroup = (group: ThreadGroup | null | undefined) =>
         group?.id === thread.group?.id && group?.name === thread.group?.name;
-      // Clients hide groups while the setting is off. This refuses one that still writes.
-      if (!(yield* serverSettings.getSettings.pipe(Effect.orDie)).threadGroupsEnabled) {
+      // Clients hide groups while the setting is off. This refuses one that still writes, except
+      // joining or leaving the Commander's group, which is never behind the setting.
+      const commanderMove =
+        isCommanderThreadGroup(command.group) ||
+        (command.group === null && isCommanderThreadGroup(thread.group));
+      if (
+        !commanderMove &&
+        !(yield* serverSettings.getSettings.pipe(Effect.orDie)).threadGroupsEnabled
+      ) {
         return yield* new OrchestratorDispatchError({
           commandId: command.commandId,
           commandType: command.type,
           cause: "Thread groups is off on this machine. Turn it on in its Settings → Labs.",
+        });
+      }
+      if (thread.id === COMMANDER_THREAD_ID && !isCommanderThreadGroup(command.group)) {
+        return yield* new OrchestratorDispatchError({
+          commandId: command.commandId,
+          commandType: command.type,
+          cause: "The Commander's thread stays in the Commander's group.",
+        });
+      }
+      if (commanderGroupMisnamed(command.group)) {
+        return yield* new OrchestratorDispatchError({
+          commandId: command.commandId,
+          commandType: command.type,
+          cause: "The Commander's group has one name and no icon.",
         });
       }
       if (command.expectedGroup !== undefined && !sameGroup(command.expectedGroup)) {
@@ -7036,10 +7076,12 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     );
     // A fork the user sees as its own thread stays with its source's group, and an ungrouped
     // source joins a new one with it. A side chat does not, nor does a fork of a thread listed
-    // under another, whose group may be stale. The source's lock is held here.
+    // under another, whose group may be stale. The Commander's group is never a fork's: the source
+    // keeps it. The source's lock is held here.
     const groupsFork =
       command.sideChat !== true &&
       canShareGroup(sourceProjection.thread) &&
+      !isCommanderThreadGroup(sourceProjection.thread.group) &&
       (yield* serverSettings.getSettings.pipe(Effect.orDie)).threadGroupsEnabled;
     const sourceGroup = sourceProjection.thread.group ?? undefined;
     const madeGroup =

@@ -1,4 +1,5 @@
 import {
+  COMMANDER_THREAD_GROUP,
   COMMANDER_THREAD_ID,
   CommandId,
   DEFAULT_MODEL,
@@ -55,6 +56,7 @@ export const ensureCommander = Effect.fn("CommanderUpgrade.ensureCommander")(fun
     commandId: CommandId.make("commander-upgrade:create"),
     threadId: COMMANDER_THREAD_ID,
     projectId,
+    group: COMMANDER_THREAD_GROUP,
     title: "Commander",
     titleRenamed: true,
     modelSelection: defaultModelSelection ?? FALLBACK_MODEL,

@@ -28,6 +28,8 @@ import {
   type ApplicationStoredEvent,
   CheckpointId,
   CheckpointRef,
+  COMMANDER_THREAD_GROUP,
+  COMMANDER_THREAD_ID,
   CommandId,
   ComposerContextId,
   EnvironmentId,
@@ -49,6 +51,7 @@ import {
   RunAttemptId,
   RunId,
   ScheduledTaskId,
+  type ThreadGroup,
   ThreadId,
 } from "@sparky/contracts";
 import * as Effect from "effect/Effect";
@@ -640,7 +643,6 @@ it.layer(layerProjectDeletionTest)("project deletion during thread commands", (i
         );
       }),
   );
-
 
   it.effect.each(["no fork", "a live fork"] as const)(
     "a queued edit's cleanup keeps a file earlier history still shows, with %s",
@@ -2382,7 +2384,6 @@ it.layer(layerTest)("OrchestrationV2LayerLive", (it) => {
     }),
   );
 
-
   it.effect("sends an idle thread's async answer and its files to the selected provider", () =>
     Effect.gen(function* () {
       const orchestrator = yield* Orchestrator.OrchestratorV2;
@@ -2993,7 +2994,10 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
       assert.instanceOf(staleWorkspaceUpdate, Orchestrator.OrchestratorDispatchError);
       const projectionAfterStaleWorkspaceUpdate = yield* orchestrator.getThreadProjection(threadId);
       assert.equal(projectionAfterStaleWorkspaceUpdate.thread.branch, "feature/v2");
-      assert.equal(projectionAfterStaleWorkspaceUpdate.thread.worktreePath, "/tmp/sparky-v2-worktree");
+      assert.equal(
+        projectionAfterStaleWorkspaceUpdate.thread.worktreePath,
+        "/tmp/sparky-v2-worktree",
+      );
       const pullRequestSnapshot = yield* orchestrator.getShellSnapshot();
       const pullRequest = {
         projectId,
@@ -3487,6 +3491,160 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
       assert.equal(projection.thread.modelSelection.model, "gpt-5.5");
       assert.isNotNull(projection.thread.archivedAt);
       assert.isNotNull(projection.thread.deletedAt);
+    }),
+  );
+
+  it.effect("the Commander's group works with Labs off, and no other group does", () =>
+    Effect.gen(function* () {
+      const orchestrator = yield* Orchestrator.OrchestratorV2;
+      const settings = yield* ServerSettings.ServerSettingsService;
+      const projectId = ProjectId.make("commander-group-project");
+      yield* seedProject({
+        projectId,
+        title: "Commander group project",
+        workspaceRoot: "/workspace/commander-group",
+        defaultModelSelection: null,
+        createdAt: "2026-09-07T00:00:00.000Z",
+      });
+      const userGroup = { id: "commander-group-team", name: "Team" };
+      const create = (threadId: ThreadId, group?: ThreadGroup) =>
+        orchestrator.dispatch({
+          type: "thread.create",
+          createdBy: "user",
+          creationSource: "web",
+          commandId: CommandId.make(`commander-group-create-${threadId}`),
+          threadId,
+          projectId,
+          title: threadId,
+          modelSelection,
+          runtimeMode: "full-access",
+          interactionMode: "default",
+          branch: null,
+          worktreePath: null,
+          ...(group === undefined ? {} : { group }),
+        });
+      const setGroup = (
+        threadId: ThreadId,
+        label: string,
+        group: ThreadGroup | null,
+        expectedGroup: ThreadGroup | null = null,
+      ) =>
+        orchestrator.dispatch({
+          type: "thread.group.set",
+          commandId: CommandId.make(`commander-group-set-${label}`),
+          threadId,
+          group,
+          expectedGroup,
+        });
+      const groupOf = (threadId: ThreadId) =>
+        orchestrator
+          .getThreadProjection(threadId)
+          .pipe(Effect.map((projection) => projection.thread.group ?? null));
+      const refused = <A, E>(effect: Effect.Effect<A, E>) =>
+        Effect.flip(effect).pipe(
+          Effect.map((error) => assert.instanceOf(error, Orchestrator.OrchestratorDispatchError)),
+        );
+      const worker = ThreadId.make("commander-group-worker");
+      const user = ThreadId.make("commander-group-user");
+
+      assert.isFalse((yield* settings.getSettings).threadGroupsEnabled);
+      yield* create(COMMANDER_THREAD_ID, COMMANDER_THREAD_GROUP);
+      assert.deepEqual(yield* groupOf(COMMANDER_THREAD_ID), COMMANDER_THREAD_GROUP);
+
+      // With Labs off, a thread that asks for another group starts ungrouped, and a group write
+      // to one is refused. Joining or leaving the Commander's group is still allowed.
+      yield* create(user, userGroup);
+      assert.isNull(yield* groupOf(user));
+      yield* refused(setGroup(user, "off-team", userGroup));
+      yield* setGroup(user, "off-join", COMMANDER_THREAD_GROUP);
+      assert.deepEqual(yield* groupOf(user), COMMANDER_THREAD_GROUP);
+      yield* refused(setGroup(user, "off-to-team", userGroup, COMMANDER_THREAD_GROUP));
+      yield* setGroup(user, "off-leave", null, COMMANDER_THREAD_GROUP);
+      assert.isNull(yield* groupOf(user));
+      const created = ThreadId.make("commander-group-created");
+      yield* create(created, COMMANDER_THREAD_GROUP);
+      assert.deepEqual(yield* groupOf(created), COMMANDER_THREAD_GROUP);
+      yield* create(worker);
+      assert.isNull(yield* groupOf(worker));
+
+      // The reserved id takes one name and no icon, whatever the setting.
+      const captain = { id: COMMANDER_THREAD_GROUP.id, name: "Captain" };
+      yield* refused(setGroup(user, "off-captain", captain));
+      yield* refused(create(ThreadId.make("commander-group-captain"), captain));
+
+      // A user takes a thread out of the Commander's group, and a retry of the join that first
+      // put it there leaves it out.
+      const joinCommandId = CommandId.make(`spawn-group:child:${worker}`);
+      yield* orchestrator.dispatch({
+        type: "thread.group.set",
+        commandId: joinCommandId,
+        threadId: worker,
+        group: COMMANDER_THREAD_GROUP,
+        expectedGroup: null,
+      });
+      yield* setGroup(worker, "worker-leave", null, COMMANDER_THREAD_GROUP);
+      const retry = yield* orchestrator.dispatch({
+        type: "thread.group.set",
+        commandId: joinCommandId,
+        threadId: worker,
+        group: COMMANDER_THREAD_GROUP,
+        expectedGroup: null,
+      });
+      assert.isTrue(retry.replayed);
+      assert.isNull(yield* groupOf(worker));
+      yield* setGroup(worker, "worker-rejoin", COMMANDER_THREAD_GROUP);
+
+      // The Commander's thread stays in its group, whatever the setting.
+      yield* refused(setGroup(COMMANDER_THREAD_ID, "commander-leave", null));
+      yield* refused(setGroup(COMMANDER_THREAD_ID, "commander-move", userGroup));
+
+      yield* settings.updateSettings({ threadGroupsEnabled: true });
+      yield* refused(setGroup(COMMANDER_THREAD_ID, "on-commander-leave", null));
+      yield* refused(setGroup(COMMANDER_THREAD_ID, "on-commander-move", userGroup));
+      assert.deepEqual(yield* groupOf(COMMANDER_THREAD_ID), COMMANDER_THREAD_GROUP);
+
+      // A fork of a thread in the Commander's group joins no group, and the thread stays in it.
+      const workerRunId = RunId.make("commander-group-worker-run");
+      yield* (yield* EventSink.EventSinkV2).write({
+        events: [
+          {
+            id: EventId.make("commander-group-worker-run-created"),
+            type: "run.created",
+            threadId: worker,
+            runId: workerRunId,
+            occurredAt: yield* DateTime.now,
+            payload: {
+              id: workerRunId,
+              threadId: worker,
+              ordinal: 1,
+              providerInstanceId: modelSelection.instanceId,
+              modelSelection,
+              providerThreadId: null,
+              userMessageId: MessageId.make("commander-group-worker-message"),
+              rootNodeId: null,
+              activeAttemptId: null,
+              status: "completed",
+              requestedAt: yield* DateTime.now,
+              startedAt: yield* DateTime.now,
+              completedAt: yield* DateTime.now,
+              checkpointId: null,
+              contextHandoffId: null,
+            },
+          },
+        ],
+      });
+      const fork = ThreadId.make("commander-group-fork");
+      yield* orchestrator.dispatch({
+        type: "thread.fork",
+        commandId: CommandId.make("commander-group-fork"),
+        sourceThreadId: worker,
+        targetThreadId: fork,
+        sourcePoint: { type: "run", runId: workerRunId },
+        createdBy: "user",
+        creationSource: "web",
+      });
+      assert.isNull(yield* groupOf(fork));
+      assert.deepEqual(yield* groupOf(worker), COMMANDER_THREAD_GROUP);
     }),
   );
 
@@ -4803,7 +4961,9 @@ it.layer(layerScratchPromotionTest)("turning a No project thread into a project"
       const orchestrator = yield* Orchestrator.OrchestratorV2;
       const tasks = yield* ScheduledTaskService.ScheduledTaskService;
       const fileSystem = yield* FileSystem.FileSystem;
-      const destination = yield* fileSystem.makeTempDirectoryScoped({ prefix: "sparky-thread-move-" });
+      const destination = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "sparky-thread-move-",
+      });
       const newProjectId = ProjectId.make("move-thread-destination");
       yield* projects.create({
         commandId: CommandId.make("move-thread-project"),
@@ -4867,7 +5027,9 @@ it.layer(layerScratchPromotionTest)("turning a No project thread into a project"
       const eventSink = yield* EventSink.EventSinkV2;
       const outbox = yield* EffectOutbox.EffectOutboxV2;
       const fileSystem = yield* FileSystem.FileSystem;
-      const missing = yield* fileSystem.makeTempDirectoryScoped({ prefix: "sparky-repair-missing-" });
+      const missing = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "sparky-repair-missing-",
+      });
       const replacement = yield* fileSystem.makeTempDirectoryScoped({
         prefix: "sparky-repair-replacement-",
       });
@@ -5213,7 +5375,10 @@ it.layer(Layer.fresh(layerSharedApplicationDataPlaneTest))("PR link events", (it
           ...key,
           number,
           watching: true,
-          link: { url: `https://github.com/Sparky-AI-agents/sparky/pull/${number}`, source: "agent" },
+          link: {
+            url: `https://github.com/Sparky-AI-agents/sparky/pull/${number}`,
+            source: "agent",
+          },
         });
       }
       yield* orchestrator.dispatch({
