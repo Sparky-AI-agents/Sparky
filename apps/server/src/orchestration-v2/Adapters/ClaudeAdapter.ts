@@ -121,7 +121,6 @@ import {
 import {
   type AgentFeedbackMode,
   type ChatAttachment,
-  type Commander,
   PROVIDER_SEND_TURN_MAX_FILE_BYTES,
   ClaudeSettings,
   TrimmedNonEmptyString,
@@ -262,11 +261,7 @@ import {
   SPARKY_CODE_BROWSER_TOOL_INSTRUCTIONS,
   sparkyCodeOrchestrationInstructions,
 } from "@sparky/provider-core/server/orchestrationInstructions";
-import {
-  commanderPromptContext,
-  commanderTurnContext,
-  formatAppContextEntry,
-} from "@sparky/provider-core/server/commanderContext";
+import { formatAppContextEntry } from "@sparky/provider-core/server/commanderContext";
 import { buildRuntimeInstructions } from "@sparky/provider-core/server/runtimeInstructions";
 import {
   mcpToolPresentation,
@@ -862,21 +857,6 @@ export interface ClaudeAgentSdkQueryPresetTools {
 export type ClaudeAgentSdkQueryTools = ClaudeAgentSdkQueryToolList | ClaudeAgentSdkQueryPresetTools;
 
 export const CLAUDE_READ_ONLY_ALLOWED_TOOLS = ["Read", "Glob", "Grep"] as const;
-
-/**
- * Denied for a read-only Commander. Deny rules outrank every permission mode, so this holds
- * in Full access too, and it leaves the thread's modes alone: a delegated child may never
- * exceed the modes it inherits.
- */
-export const CLAUDE_READ_ONLY_COMMANDER_DENIED_TOOLS = [
-  "Edit",
-  "MultiEdit",
-  "Write",
-  "NotebookEdit",
-  "Bash",
-  "PowerShell",
-  "Monitor",
-] as const;
 
 function claudeAgentSdkQueryToolsForSdk(
   tools: ClaudeAgentSdkQueryTools,
@@ -2727,19 +2707,6 @@ const subagentInstructions =
       },
     });
 
-/** The system prompt outlives a compaction; the reminder does not, and the turn may still be running. */
-const commanderCompactionReminder =
-  (commander: Commander): HookCallback =>
-  () => {
-    const thread = { commander };
-    const additionalContext = commanderPromptContext(thread, commanderTurnContext(thread));
-    return Promise.resolve(
-      additionalContext === undefined
-        ? {}
-        : { hookSpecificOutput: { hookEventName: "SessionStart" as const, additionalContext } },
-    );
-  };
-
 export function makeClaudeQueryOptions(input: {
   readonly modelSelection: ModelSelection;
   readonly modelCatalog?: ClaudeModelCatalog;
@@ -2757,8 +2724,6 @@ export function makeClaudeQueryOptions(input: {
   readonly environment?: NodeJS.ProcessEnv;
   readonly mcpServers?: ClaudeQueryOptions["mcpServers"];
   readonly agentFeedback?: AgentFeedbackMode;
-  /** The persona goes in the system prompt; a read-only one also denies edit and shell tools. */
-  readonly commander?: Commander;
   /** The Commander's own thread: it sends with `commander_send`, so it gets no `send_to_user` instructions. */
   readonly commanderThread?: boolean;
   /** The thread's Sparky MCP session holds the `preview` capability. */
@@ -2878,10 +2843,7 @@ export function makeClaudeQueryOptions(input: {
       ? { ...input.environment, CLAUDE_CODE_ENABLE_CFC: "1" }
       : input.environment;
   const agentFeedback = input.mcpServers === undefined ? "off" : (input.agentFeedback ?? "off");
-  const disallowedTools =
-    input.commander?.readOnly === true
-      ? [...(input.disallowedTools ?? []), ...CLAUDE_READ_ONLY_COMMANDER_DENIED_TOOLS]
-      : input.disallowedTools;
+  const disallowedTools = input.disallowedTools;
   const options: ClaudeAgentSdkQueryOptions = {
     model: compiledSelection.apiModelId,
     // Sparky names threads; a supplied title skips Claude's redundant naming request.
@@ -2939,7 +2901,6 @@ export function makeClaudeQueryOptions(input: {
           harness: "Claude Code",
           agentFeedback,
           runtimePolicy: { cwd: input.cwd, workspace: input.workspace },
-          commander: input.commander,
         }) +
           (input.mcpServers?.[CLAUDE_SPARKY_MCP_SERVER] === undefined
             ? ""
@@ -2952,7 +2913,7 @@ export function makeClaudeQueryOptions(input: {
         ...launchAppendSystemPrompt,
       ].join("\n\n"),
     },
-    ...(browserInstructions || input.onStop !== undefined || input.commander !== undefined
+    ...(browserInstructions || input.onStop !== undefined
       ? {
           hooks: {
             ...(browserInstructions
@@ -2964,13 +2925,6 @@ export function makeClaudeQueryOptions(input: {
                   ],
                 }
               : {}),
-            ...(input.commander === undefined
-              ? {}
-              : {
-                  SessionStart: [
-                    { matcher: "compact", hooks: [commanderCompactionReminder(input.commander)] },
-                  ],
-                }),
             ...(input.onStop === undefined ? {} : { Stop: [{ hooks: [input.onStop] }] }),
           },
         }
@@ -15538,9 +15492,6 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
           );
           const queryOptions = makeClaudeQueryOptions({
             agentFeedback: turnInput.agentFeedback ?? "off",
-            ...(turnInput.appThread.commander === undefined
-              ? {}
-              : { commander: turnInput.appThread.commander }),
             ...(isCommanderThread(turnInput.appThread) ? { commanderThread: true } : {}),
             modelSelection: turnInput.modelSelection,
             modelCatalog: catalog,

@@ -51,7 +51,6 @@ import {
 import {
   type AgentFeedbackMode,
   codexMcpToolApprovalKey,
-  type Commander,
   CodexSettings,
   isOrchestrationV2WorkActive,
   type OrchestrationV2GoalCommand,
@@ -205,10 +204,7 @@ import {
 } from "@sparky/provider-core/server/subagentProjection";
 import * as IdAllocator from "@sparky/provider-core/server/IdAllocator";
 import * as ProviderAdapter from "@sparky/provider-core/server/ProviderAdapter";
-import {
-  buildCommanderInstructions,
-  buildWorkspaceInstructions,
-} from "@sparky/provider-core/server/runtimeInstructions";
+import { buildWorkspaceInstructions } from "@sparky/provider-core/server/runtimeInstructions";
 
 import {
   CODEX_DRIVER_KIND,
@@ -877,17 +873,8 @@ function codexRuntimeModeTurnDefaults(runtimeMode: RuntimeMode): {
 
 const codexTurnPermissions = Effect.fnUntraced(function* (
   runtimePolicy: ProviderAdapter.ProviderAdapterRuntimePolicy,
-  commander: Commander | undefined,
 ) {
   const runtimeModeDefaults = codexRuntimeModeTurnDefaults(runtimePolicy.runtimeMode);
-  // Full access's approval policy refuses every sandbox escalation and still lets MCP tools ask.
-  if (commander?.readOnly === true) {
-    return {
-      approvalPolicy: codexRuntimeModeTurnDefaults("full-access").approvalPolicy,
-      approvalsReviewer: runtimeModeDefaults.approvalsReviewer,
-      sandboxPolicy: { type: "readOnly" as const },
-    };
-  }
   const approvalPolicy =
     runtimePolicy.approvalPolicy === undefined
       ? runtimeModeDefaults.approvalPolicy
@@ -919,11 +906,9 @@ const codexTurnPermissions = Effect.fnUntraced(function* (
  */
 const codexLoadPermissions = Effect.fnUntraced(function* (
   runtimePolicy: ProviderAdapter.ProviderAdapterRuntimePolicy,
-  commander: Commander | undefined,
 ) {
   const { approvalPolicy, approvalsReviewer, sandboxPolicy } = yield* codexTurnPermissions(
     runtimePolicy,
-    commander,
   );
   return {
     approvalsReviewer,
@@ -996,8 +981,6 @@ export const buildCodexTurnStartParams = Effect.fn("CodexAdapter.buildCodexTurnS
     readonly homeWidgetsAvailable?: boolean;
     readonly subscriptionSharing?: boolean;
     readonly appContext?: ProviderAdapter.ProviderAdapterTurnInput["appContext"];
-    /** The thread's Commander; its persona is its own entry, as Codex truncates entries over 4,000 bytes. */
-    readonly commander?: Commander | undefined;
     /** Tells one turn's `everyTurn` context from the last: Codex skips an entry that did not change. */
     readonly runOrdinal?: number;
     /** Set only for a model that offers Cyber Access; custom models never do. */
@@ -1007,7 +990,6 @@ export const buildCodexTurnStartParams = Effect.fn("CodexAdapter.buildCodexTurnS
   }) {
     const { approvalPolicy, approvalsReviewer, sandboxPolicy } = yield* codexTurnPermissions(
       input.runtimePolicy,
-      input.commander,
     );
     const selectedEffort = codexReasoningEffort(input.models ?? [], input.modelSelection);
     const effort =
@@ -1061,22 +1043,12 @@ export const buildCodexTurnStartParams = Effect.fn("CodexAdapter.buildCodexTurnS
       workspaceInstructions === ""
         ? undefined
         : { sparky_workspace: { kind: "application" as const, value: workspaceInstructions } };
-    const commanderContext =
-      input.commander === undefined
-        ? undefined
-        : {
-            sparky_commander: {
-              kind: "application" as const,
-              value: buildCommanderInstructions(input.commander),
-            },
-          };
     const additionalContext =
       sparkyContext === undefined &&
       workspaceContext === undefined &&
-      commanderContext === undefined &&
       Object.keys(appContext).length === 0
         ? undefined
-        : { ...sparkyContext, ...workspaceContext, ...commanderContext, ...appContext };
+        : { ...sparkyContext, ...workspaceContext, ...appContext };
     return yield* decodeCodexTurnStartParams({
       threadId: input.nativeThreadId,
       input: input.codexInput,
@@ -9101,7 +9073,6 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               modelSelection: turnInput.modelSelection,
               hasSparkyMcp: mcpSession !== undefined,
               agentFeedback: turnInput.agentFeedback ?? "off",
-              commander: turnInput.appThread.commander,
               runOrdinal: turnInput.runOrdinal,
               browserToolsAvailable: mcpSession?.browserToolsAvailable ?? true,
               homeWidgetsAvailable: Option.exists(
@@ -9832,7 +9803,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 ...(threadInput.restartContinuationRunId === undefined ||
                 threadInput.runtimePolicy === undefined
                   ? {}
-                  : yield* codexLoadPermissions(threadInput.runtimePolicy, input.commander)),
+                  : yield* codexLoadPermissions(threadInput.runtimePolicy)),
               });
               // Codex resumes an active goal's turns right after the response; own them before it.
               const previousRoot = rootProviderThreads.get(nativeThreadId);
