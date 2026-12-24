@@ -600,6 +600,15 @@ export const sameThreadGroup = (
   b: ThreadGroup | null | undefined,
 ) => a?.id === b?.id && a?.name === b?.name && iconKey(a?.icon) === iconKey(b?.icon);
 
+/** A Claude artifact a thread published, or one of its subagents did. Keyed by `artifactId`. */
+export const ThreadArtifact = Schema.Struct({
+  artifactId: TrimmedNonEmptyString,
+  url: TrimmedNonEmptyString,
+  title: TrimmedNonEmptyString,
+  updatedAt: IsoDateTime,
+});
+export type ThreadArtifact = typeof ThreadArtifact.Type;
+
 export const OrchestrationV2AppThread = Schema.Struct({
   ...OrchestrationV2CreationFields,
   id: ThreadId,
@@ -616,6 +625,10 @@ export const OrchestrationV2AppThread = Schema.Struct({
   branchPullRequest: Schema.optional(Schema.NullOr(ThreadLinkedPullRequest)),
   /** Issues linked to this thread; optional so pre-linking servers still decode. */
   issues: Schema.optional(Schema.Array(ThreadIssueLink)),
+  /** Artifacts this thread and its subagents published; absent on servers before the Artifacts tab. */
+  artifacts: Schema.optional(Schema.Array(ThreadArtifact)),
+  /** When the thread's stored history was read for artifacts, so it is read once. */
+  artifactsScannedAt: Schema.optional(IsoDateTime),
   activeProviderThreadId: Schema.NullOr(ProviderThreadId),
   historyOrigin: Schema.optional(OrchestrationV2ThreadHistoryOrigin),
   linkOrigin: Schema.optional(OrchestrationV2LinkOrigin),
@@ -3807,6 +3820,17 @@ export const OrchestrationV2Command = Schema.Union([
     commandId: CommandId,
     threadId: ThreadId,
     ...ThreadIssueKey.fields,
+  }),
+  Schema.Struct({
+    type: Schema.Literal("thread.artifacts.update"),
+    commandId: CommandId,
+    threadId: ThreadId,
+    /** Adds or replaces artifacts by `artifactId`; the newer `updatedAt` wins. */
+    record: Schema.optional(Schema.Array(ThreadArtifact)),
+    /** Drops artifacts by `artifactId`; one the thread does not list is ignored. */
+    remove: Schema.optional(Schema.Array(TrimmedNonEmptyString)),
+    /** Marks the thread's stored history as read for artifacts. */
+    scanned: Schema.optional(Schema.Boolean),
   }),
   Schema.Struct({
     type: Schema.Literal("thread.pull-request.watch"),

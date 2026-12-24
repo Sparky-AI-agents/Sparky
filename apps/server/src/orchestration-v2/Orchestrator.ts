@@ -7,6 +7,7 @@ import type {
   OrchestrationV2ThreadHistoryPage,
   ProjectId,
   ServerSettings as ServerSettingsValue,
+  ThreadArtifact,
   ThreadGroup,
 } from "@sparky/contracts";
 import {
@@ -770,6 +771,7 @@ function commandThreadId(command: OrchestrationV2ServerCommand): ThreadId {
     case "thread.pull-request-link.sync":
     case "thread.issue.link":
     case "thread.issue.unlink":
+    case "thread.artifacts.update":
     case "thread.pull-request.watch":
     case "thread.pull-request-watch.sync":
     case "thread.pull-request-watch.checks-reopen":
@@ -4972,6 +4974,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           | "thread.pull-request-link.sync"
           | "thread.issue.link"
           | "thread.issue.unlink"
+          | "thread.artifacts.update"
           | "thread.pull-request.watch"
           | "thread.pull-request-watch.sync"
           | "thread.pull-request-watch.checks-reopen"
@@ -6092,6 +6095,26 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
             updatedAt: command.type === "thread.pull-request-link.sync" ? thread.updatedAt : now,
           };
         }
+        case "thread.artifacts.update": {
+          const artifacts = new Map(
+            (thread.artifacts ?? []).map((artifact): [string, ThreadArtifact] => [
+              artifact.artifactId,
+              artifact,
+            ]),
+          );
+          for (const artifactId of command.remove ?? []) artifacts.delete(artifactId);
+          for (const artifact of command.record ?? []) {
+            const existing = artifacts.get(artifact.artifactId);
+            if (existing === undefined || existing.updatedAt <= artifact.updatedAt) {
+              artifacts.set(artifact.artifactId, artifact);
+            }
+          }
+          return {
+            ...thread,
+            artifacts: [...artifacts.values()],
+            ...(command.scanned === true ? { artifactsScannedAt: DateTime.formatIso(now) } : {}),
+          };
+        }
         case "thread.issue.link":
         case "thread.issue.unlink": {
           const links = thread.issues ?? [];
@@ -6395,6 +6418,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           return "thread.marked-unread" as const;
         case "thread.workspace.move":
         case "thread.metadata.update":
+        case "thread.artifacts.update":
         case "thread.title.regeneration.complete":
           return "thread.metadata-updated" as const;
         case "thread.pull-request.link":
@@ -18373,6 +18397,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       case "thread.pull-request-link.sync":
       case "thread.issue.link":
       case "thread.issue.unlink":
+      case "thread.artifacts.update":
       case "thread.pull-request.watch":
       case "thread.pull-request.sync":
       case "thread.title.regeneration.complete":
