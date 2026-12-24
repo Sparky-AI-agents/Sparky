@@ -312,6 +312,15 @@ const makeHarness = Effect.fn("makePullRequestsToolkitHarness")(function* (
                 }
               : McpToolAccessTestkit.liveThreadShell(id),
           ),
+        // The caller's own turn, so the Commander-driven check has a projection to read.
+        getThreadProjection: (id) =>
+          Effect.succeed(
+            McpToolAccessTestkit.idleThreadProjection(
+              id === thread.id
+                ? v2PullRequestThread(thread)
+                : McpToolAccessTestkit.liveThreadShell(id),
+            ),
+          ),
       }),
     ),
   );

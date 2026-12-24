@@ -26,6 +26,7 @@ import * as McpToolkitSupport from "../../../../testkit/McpToolkitSupport.ts";
 import { OrchestratorRuntimeModeAboveCeilingError } from "../../../orchestration-v2/Orchestrator.ts";
 import * as ProjectStore from "../../../orchestration-v2/ProjectStore.ts";
 import * as ThreadLaunch from "../../../orchestration-v2/ThreadLaunchService.ts";
+import * as McpToolAccessTestkit from "../../McpToolAccess.testkit.ts";
 import * as ThreadManagement from "../../../orchestration-v2/ThreadManagementService.ts";
 import * as ManagedProjectFolders from "../../../project/ManagedProjectFolders.ts";
 import * as Project from "../../../project/ProjectService.ts";
@@ -132,6 +133,11 @@ const clientLaunchHarness = (input: {
       ThreadManagement.ThreadManagementService.of({
         ...real,
         // A thread exists once a launch started it.
+        // The caller's projection, so the Commander-driven check can read its turn.
+        getThreadProjection: (threadId) =>
+          threadId === input.callerThread?.id
+            ? Effect.succeed(McpToolAccessTestkit.idleThreadProjection(input.callerThread))
+            : real.getThreadProjection(threadId),
         getThreadShell: (threadId) => {
           if (threadId === input.callerThread?.id) return Effect.succeed(input.callerThread);
           const launch = input.launched.find((candidate) => candidate.threadId === threadId);

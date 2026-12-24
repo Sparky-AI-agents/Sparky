@@ -1,6 +1,8 @@
 import { OrchestratorMcpFailure, TrimmedNonEmptyString, WorkflowHook } from "@sparky/contracts";
 import * as Schema from "effect/Schema";
 import * as SecureRandom from "effect/crypto/SecureRandom";
+import * as SqlClient from "effect/sql/SqlClient";
+import { ApprovalMessageIdField } from "../../../commander/CommanderApprovals.ts";
 import { McpSchema, Tool, Toolkit } from "effect/ai";
 
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
@@ -19,6 +21,7 @@ const WorkflowTool = Tool.make("sparky_workflow", {
   description:
     "Durable workflow runs on this server. start: `workflow`, `input`, `idempotencyKey` (same key, same run). list: runs, newest first, by `status`, `tag` and `subject` (the web address or thread id a run is about); page with `limit` and `before` (the last run's id), and `more` says whether older runs follow (a page lists a skipped run no other run invoked only by `status`). read: one run and its steps. questions: what runs ask a person, by `kind`. hooks: the URL paths that start runs. store: what workflows keep, under keys starting with `key`; store_set a `key` to `value`; store_delete. signal: wake a wait with `value`, addressed by `runId` and `wait`, or by `workflow` and `channel`; answers a question as `{choice, reason?}`. withdraw: end the question `wait` of `runId` unanswered, with an optional `reason`; its run goes on as if the question timed out. resume: run a paused run's failed step again. cancel.",
   parameters: Schema.Struct({
+    approvalMessageId: ApprovalMessageIdField,
     action: Schema.Literals([
       ...WORKFLOW_READ_ACTIONS,
       "hooks",
@@ -72,6 +75,7 @@ const WorkflowTool = Tool.make("sparky_workflow", {
     Workflows.Workflows,
     ThreadManagementService.ThreadManagementService,
     SecureRandom.SecureRandom,
+    SqlClient.SqlClient,
   ],
 })
   .annotate(Tool.Title, "Workflow runs")

@@ -102,6 +102,7 @@ export const sendCommanderMessage = Effect.fn("CommanderSend.send")(function* (
       text,
       attachments,
       ...(input.buttons === undefined ? {} : { buttons: input.buttons }),
+      ...(input.approves === undefined ? {} : { approves: input.approves }),
       withdraw: input.withdraw ?? [],
     })
     .pipe(

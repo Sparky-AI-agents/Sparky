@@ -45,7 +45,6 @@ import {
   pullRequestWake,
   threadFinishedWake,
   threadQuestionWake,
-  threadWakeKey,
 } from "./commanderWakes.ts";
 
 const isNotifyLaunch = (input: unknown): boolean =>

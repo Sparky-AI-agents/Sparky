@@ -9,6 +9,7 @@ import {
 } from "@sparky/contracts";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import * as SqlitePersistence from "../../../persistence/Sqlite.ts";
 import type * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import { McpSchema, McpServer } from "effect/ai";
@@ -32,6 +33,7 @@ const handlersWith = (
     Layer.provideMerge(
       Layer.mergeAll(
         NodeCrypto.layer,
+        SqlitePersistence.layerMemory,
         McpToolAccessTestkit.liveThreadsLayer,
         Layer.succeed(McpInvocationContext.McpInvocationContext, {
           environmentId: EnvironmentId.make("environment:workflow"),
@@ -233,6 +235,7 @@ it.effect(
           McpHttpServer.toolkitRegistration(WorkflowToolkit, WorkflowHandlers.layer).pipe(
             Layer.provideMerge(McpHttpServer.layerInProcessMcpServer),
             Layer.provide(NodeCrypto.layer),
+            Layer.provide(SqlitePersistence.layerMemory),
             Layer.provide(McpToolAccessTestkit.liveThreadsLayer),
             Layer.provide(
               Layer.succeed(

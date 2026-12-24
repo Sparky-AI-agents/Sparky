@@ -26,6 +26,8 @@ import {
   CommanderNotes,
 } from "@sparky/contracts";
 import * as SecureRandom from "effect/crypto/SecureRandom";
+import * as SqlClient from "effect/sql/SqlClient";
+import { ApprovalMessageIdField } from "../../../commander/CommanderApprovals.ts";
 import * as Schema from "effect/Schema";
 import { McpSchema, Tool, Toolkit } from "effect/ai";
 
@@ -77,6 +79,7 @@ const commandTool = {
     McpInvocationContext.McpInvocationContext,
     ThreadManagementService.ThreadManagementService,
     SecureRandom.SecureRandom,
+    SqlClient.SqlClient,
   ],
 };
 // Its own tool, so a machine with Labs → Thread groups off advertises nothing about groups.
@@ -131,6 +134,7 @@ const QueueTool = Tool.make("sparky_queue", {
     ]),
     threadId: Schema.optional(ThreadId),
     queuedRunId: Schema.optional(RunId),
+    approvalMessageId: ApprovalMessageIdField,
     text: Schema.optional(Schema.String.check(Schema.isMaxLength(100000))),
     beforeRunId: Schema.optional(Schema.NullOr(RunId)).annotateKey({ advertiseNull: true }),
     targetRunId: Schema.optional(RunId),
@@ -211,6 +215,7 @@ const ThreadTransferTool = Tool.make("sparky_thread_transfer", {
     sourcePoint: Schema.optional(OrchestrationV2ThreadForkSourcePoint),
     targetThreadId: Schema.optional(ThreadId),
     title: Schema.optional(TrimmedNonEmptyString),
+    approvalMessageId: ApprovalMessageIdField,
   }),
   success: Schema.Union([
     Schema.Struct({ sequence: NonNegativeInt, targetThreadId: ThreadId }),

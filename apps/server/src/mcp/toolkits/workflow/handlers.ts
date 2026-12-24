@@ -4,6 +4,11 @@ import * as Effect from "effect/Effect";
 
 import * as Workflows from "../../../workflows/Workflows.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
+import {
+  requireApproval,
+  refuseWhenCommanderDrives,
+  spendApproval,
+} from "../../../commander/CommanderApprovals.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
 import { WORKFLOW_READ_ACTIONS, WorkflowToolkit } from "./tools.ts";
 
@@ -64,6 +69,7 @@ export const layer = McpToolAccess.toLayer(WorkflowToolkit, {
           return { hooks: yield* workflows.hooks.pipe(Effect.mapError(refused)) };
         }
         if (input.action === "start") {
+          yield* refuseWhenCommanderDrives("start workflows");
           const name = yield* required(input.workflow, "workflow");
           const idempotencyKey = yield* required(input.idempotencyKey, "idempotencyKey");
           const { runId } = yield* workflows
@@ -72,6 +78,7 @@ export const layer = McpToolAccess.toLayer(WorkflowToolkit, {
           return yield* workflows.get(runId).pipe(Effect.mapError(refused));
         }
         if (input.action === "signal") {
+          yield* refuseWhenCommanderDrives("answer workflow questions");
           const value = yield* required(input.value, "value");
           const byRun = input.runId !== undefined || input.wait !== undefined;
           const byChannel = input.workflow !== undefined || input.channel !== undefined;
@@ -119,11 +126,20 @@ export const layer = McpToolAccess.toLayer(WorkflowToolkit, {
         }
         if (input.action === "store_set" || input.action === "store_delete") {
           const key = yield* required(input.key, "key");
+          const approval =
+            input.action === "store_delete"
+              ? yield* requireApproval({
+                  kind: "store_delete",
+                  target: key,
+                  approvalMessageId: input.approvalMessageId,
+                })
+              : undefined;
           const value =
             input.action === "store_set" ? yield* required(input.value, "value") : undefined;
           yield* (
             value === undefined ? workflows.storeDelete(key) : workflows.storeSet(key, value)
           ).pipe(Effect.mapError(refused));
+          yield* spendApproval(approval);
           return { entries: yield* workflows.stored(key).pipe(Effect.mapError(refused)) };
         }
         const runId = yield* required(input.runId, "runId");

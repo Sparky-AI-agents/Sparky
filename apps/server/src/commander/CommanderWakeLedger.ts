@@ -24,15 +24,18 @@ export const layer = Layer.effect(
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient;
     return CommanderWakeLedger.of({
-      get: (key) =>
-        sql<{ readonly value: string }>`
+      get: Effect.fn("CommanderWakeLedger.get")(function* (key) {
+        const rows = yield* sql<{ readonly value: string }>`
           SELECT value FROM commander_wake_told WHERE key = ${key}
-        `.pipe(Effect.map((rows) => rows[0]?.value ?? null)),
-      set: (key, value) =>
-        sql`
+        `;
+        return rows[0]?.value ?? null;
+      }),
+      set: Effect.fn("CommanderWakeLedger.set")(function* (key, value) {
+        yield* sql`
           INSERT INTO commander_wake_told (key, value) VALUES (${key}, ${value})
           ON CONFLICT(key) DO UPDATE SET value = excluded.value
-        `.pipe(Effect.asVoid),
+        `;
+      }),
     });
   }),
 );
@@ -41,10 +44,11 @@ export const layer = Layer.effect(
 export const layerMemory = Layer.sync(CommanderWakeLedger, () => {
   const values = new Map<string, string>();
   return CommanderWakeLedger.of({
-    get: (key) => Effect.sync(() => values.get(key) ?? null),
-    set: (key, value) =>
-      Effect.sync(() => {
-        values.set(key, value);
-      }),
+    get: Effect.fn("CommanderWakeLedger.getMemory")(function* (key) {
+      return yield* Effect.sync(() => values.get(key) ?? null);
+    }),
+    set: Effect.fn("CommanderWakeLedger.setMemory")(function* (key, value) {
+      yield* Effect.sync(() => values.set(key, value));
+    }),
   });
 });

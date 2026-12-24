@@ -126,6 +126,7 @@ import {
   runOutcome,
 } from "../orchestration-v2/RestartBackgroundNote.ts";
 import { commanderWorkerMode } from "../commander/commanderWorkers.ts";
+import { drivenByCommanderWith } from "../commander/CommanderApprovals.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 import { placeholderThreadTitle } from "../orchestration-v2/placeholderThreadTitle.ts";
 import { firstLineTitle } from "./firstLineTitle.ts";
@@ -3667,6 +3668,7 @@ const make = Effect.gen(function* () {
     createThreads: Effect.fn("OrchestratorMcpService.createThreads")(
       function* (callerScope, input) {
         const { scope, parent } = yield* loadThreadCaller(callerScope, "create_threads");
+        const startsCommanderWork = yield* drivenByCommanderWith(threadManagement, scope);
         const parentRun = ThreadManagementService.latestActiveRun(parent);
         if (
           parentRun === undefined ||
@@ -3767,7 +3769,7 @@ const make = Effect.gen(function* () {
                   ...(parent.thread.linkOrigin === undefined
                     ? {}
                     : { linkOrigin: parent.thread.linkOrigin }),
-                  ...(isCommanderThread(parent.thread) ? { startedByCommander: true } : {}),
+                  ...(startsCommanderWork ? { startedByCommander: true } : {}),
                   ...(initialMessage === undefined ? {} : { initialMessage }),
                 })
                 .pipe(

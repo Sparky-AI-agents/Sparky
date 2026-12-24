@@ -390,6 +390,9 @@ const checkedHandlers = <Handlers>(declarations: Declarations<Handlers>): Handle
 const THREAD_ONLY = new Set<unknown>([
   McpInvocationContext.hiddenFromOutsideClients,
   McpInvocationContext.hiddenWithoutBackgroundWait,
+  // Outside clients never see it; the Commander and every other thread do.
+  McpInvocationContext.hiddenFromOutsideClientsAndCommander,
+  McpInvocationContext.shownOnlyToCommander,
 ]);
 
 const routed = Effect.fn("McpToolAccess.routed")(function* <Tools extends Record<string, Tool.Any>>(

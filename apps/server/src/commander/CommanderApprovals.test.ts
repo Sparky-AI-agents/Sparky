@@ -13,7 +13,9 @@ import * as McpInvocationContext from "../mcp/McpInvocationContext.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 import {
+  drivenByCommanderFor,
   recordApproval,
+  refuseWhenCommanderDrives,
   requireApproval,
   spendApproval,
   type ApprovalKind,
@@ -24,6 +26,7 @@ const HEAD = "abc123";
 const T0 = DateTime.makeUnsafe("2026-12-24T10:00:00Z");
 const T1 = DateTime.makeUnsafe("2026-12-24T10:01:00Z");
 const T2 = DateTime.makeUnsafe("2026-12-24T10:02:00Z");
+const T3 = DateTime.makeUnsafe("2026-12-24T10:03:00Z");
 
 type Fake = Record<string, unknown>;
 
@@ -329,3 +332,237 @@ it.effect("a call from outside Sparky is not gated", () =>
     assert.isUndefined(spend);
   }).pipe(Effect.provide(harness({}))),
 );
+
+const lineage = { parentThreadId: null, relationshipToParent: null };
+const subagentOf = (parent: string) => ({
+  startedByCommander: undefined,
+  lineage: { parentThreadId: parent, relationshipToParent: "subagent" },
+});
+const approveMerge = (id: string, button: string) =>
+  recordApproval({
+    messageId: id as MessageId,
+    approves: {
+      button,
+      actions: [{ kind: "pull_request_merge", target: PR, headSha: HEAD }],
+    },
+  });
+
+it.effect("an earlier button approval ends when the user later says no to the same target", () =>
+  Effect.gen(function* () {
+    yield* approveMerge("q1", "Merge");
+    yield* approveMerge("q2", "Merge");
+    const refused = yield* Effect.flip(requireApproval(merge()));
+    assert.include(refused.message, "not approved");
+  }).pipe(
+    Effect.provide(
+      harness({
+        caller: COMMANDER_THREAD_ID,
+        messages: [
+          question("q1", T0, ["Merge", "Not now"], "Merge"),
+          pressed("Merge", T1, "q1"),
+          question("q2", T2, ["Merge", "Not now"]),
+          pressed("Not now", T3, "q2"),
+        ],
+      }),
+    ),
+  ),
+);
+
+it.effect("a button approval from before the chat was cleared approves nothing", () =>
+  Effect.gen(function* () {
+    yield* askMerge();
+    const refused = yield* Effect.flip(requireApproval(merge()));
+    assert.include(refused.message, "not approved");
+  }).pipe(
+    Effect.provide(
+      harness({
+        caller: COMMANDER_THREAD_ID,
+        clearedAt: "2026-12-24T10:02:00Z",
+        messages: [question("q1", T0, ["Merge", "Not now"], "Merge"), pressed("Merge", T1)],
+      }),
+    ),
+  ),
+);
+
+it.effect("a subagent chain that loops back on itself is refused, not treated as ungated", () =>
+  Effect.gen(function* () {
+    const refused = yield* Effect.flip(requireApproval({ kind: "project_delete", target: "p1" }));
+    assert.include(refused.message, "loops back");
+  }).pipe(
+    Effect.provide(
+      harness({
+        caller: "loop-a" as ThreadId,
+        shells: { "loop-a": subagentOf("loop-b"), "loop-b": subagentOf("loop-a") },
+        runs: [{ id: "run-1", status: "running" }],
+        messages: [],
+      }),
+    ),
+  ),
+);
+
+it.effect("a deep subagent chain still reaches the worker the Commander started at the top", () => {
+  const chain: Record<string, Fake> = {};
+  for (let i = 0; i < 8; i += 1) {
+    chain[`deep-${i}`] = subagentOf(i === 7 ? worker : `deep-${i + 1}`);
+  }
+  return Effect.gen(function* () {
+    const refused = yield* Effect.flip(requireApproval({ kind: "project_delete", target: "p1" }));
+    assert.include(refused.message, "Report back");
+  }).pipe(
+    Effect.provide(
+      harness({
+        caller: "deep-0" as ThreadId,
+        shells: { ...startedByCommander, ...chain },
+        runs: [{ id: "run-1", status: "running" }],
+        messages: [],
+      }),
+    ),
+  );
+});
+
+it.effect("a thread whose running turn was sent by a Commander-started agent is refused", () =>
+  Effect.gen(function* () {
+    const refused = yield* Effect.flip(requireApproval({ kind: "project_delete", target: "p1" }));
+    assert.include(refused.message, "Report back");
+  }).pipe(
+    Effect.provide(
+      harness({
+        caller: "plain-2" as ThreadId,
+        shells: {
+          "plain-2": { startedByCommander: undefined, lineage },
+          [COMMANDER_THREAD_ID]: {},
+        },
+        runs: [{ id: "run-2", status: "running" }],
+        messages: [
+          userMessage("c-2", T1, {
+            runId: "run-2",
+            createdBy: "agent",
+            senderThreadId: COMMANDER_THREAD_ID,
+          }),
+        ],
+      }),
+    ),
+  ),
+);
+
+it.effect("a turn a real user started is not gated, even with a Commander message in it", () =>
+  Effect.gen(function* () {
+    const spend = yield* requireApproval({ kind: "project_delete", target: "p1" });
+    assert.isUndefined(spend);
+  }).pipe(
+    Effect.provide(
+      harness({
+        caller: "plain-3" as ThreadId,
+        shells: { "plain-3": { startedByCommander: undefined, lineage } },
+        runs: [{ id: "run-3", status: "running" }],
+        messages: [
+          userMessage("u-3", T1, { runId: "run-3" }),
+          userMessage("c-3", T2, {
+            runId: "run-3",
+            createdBy: "agent",
+            senderThreadId: COMMANDER_THREAD_ID,
+          }),
+        ],
+      }),
+    ),
+  ),
+);
+
+it.effect("a fork of a worker the Commander started is driven by the Commander too", () =>
+  Effect.gen(function* () {
+    const refused = yield* Effect.flip(requireApproval({ kind: "project_delete", target: "p1" }));
+    assert.include(refused.message, "Report back");
+  }).pipe(
+    Effect.provide(
+      harness({
+        caller: "fork-1" as ThreadId,
+        shells: {
+          ...startedByCommander,
+          "fork-1": {
+            startedByCommander: undefined,
+            lineage,
+            forkedFrom: { type: "run", threadId: worker, runId: "run-0" },
+          },
+        },
+        runs: [{ id: "run-1", status: "running" }],
+        messages: [],
+      }),
+    ),
+  ),
+);
+
+it.effect("a merge back into another thread needs the user's approval like a merge", () =>
+  Effect.gen(function* () {
+    yield* recordApproval({
+      messageId: "q9" as MessageId,
+      approves: {
+        button: "Merge back",
+        actions: [{ kind: "thread_merge_back", target: "thread:target" }],
+      },
+    });
+    const spend = yield* requireApproval({ kind: "thread_merge_back", target: "thread:target" });
+    assert.isDefined(spend);
+  }).pipe(
+    Effect.provide(
+      harness({
+        caller: COMMANDER_THREAD_ID,
+        messages: [
+          question("q9", T0, ["Merge back", "No"], "Merge back"),
+          pressed("Merge back", T1, "q9"),
+        ],
+      }),
+    ),
+  ),
+);
+
+it.effect("a Commander-driven caller cannot schedule tasks", () =>
+  Effect.gen(function* () {
+    const refused = yield* Effect.flip(refuseWhenCommanderDrives("schedule tasks"));
+    assert.include(refused.message, "cannot schedule tasks");
+  }).pipe(
+    Effect.provide(
+      harness({
+        caller: worker,
+        shells: startedByCommander,
+        runs: [{ id: "run-1", status: "running" }],
+        messages: [],
+      }),
+    ),
+  ),
+);
+
+it.effect("a worker answering a real user's turn may still schedule", () =>
+  refuseWhenCommanderDrives("schedule tasks").pipe(
+    Effect.provide(
+      harness({
+        caller: worker,
+        shells: startedByCommander,
+        runs: [{ id: "run-1", status: "running" }],
+        messages: [userMessage("u-4", T1, { runId: "run-1" })],
+      }),
+    ),
+  ),
+);
+
+it.effect("a thread launched by a Commander-driven worker is started by the Commander", () =>
+  Effect.gen(function* () {
+    assert.isTrue(yield* drivenByCommanderFor(scopeOf(worker)));
+  }).pipe(
+    Effect.provide(
+      harness({
+        caller: worker,
+        shells: startedByCommander,
+        runs: [{ id: "run-1", status: "running" }],
+        messages: [],
+      }),
+    ),
+  ),
+);
+
+/** The scope of a call from `caller`, for the functions that take one. */
+const scopeOf = (caller: ThreadId): McpInvocationContext.McpInvocationScope =>
+  ({
+    thread: { threadId: caller, subagent: false },
+    capabilities: new Set(["orchestration"]),
+    threadGroups: false,
+  }) as never;

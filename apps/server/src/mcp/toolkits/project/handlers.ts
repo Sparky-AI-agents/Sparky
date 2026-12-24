@@ -51,6 +51,7 @@ import {
 } from "../../delegatedTaskModes.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import { calledByCommander, commanderWorkerMode } from "../../../commander/commanderWorkers.ts";
+import { callerDrivenByCommander } from "../../../commander/CommanderApprovals.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
 import * as OrchestrationMcp from "../../OrchestratorMcpService.ts";
 import { firstLineTitle } from "../../firstLineTitle.ts";
@@ -454,6 +455,7 @@ const launchesThread = McpToolAccess.startsThreads(
               ),
             );
       const byCommander = calledByCommander(scope);
+      const startsCommanderWork = yield* callerDrivenByCommander();
       const ceiling =
         byCommander && projectSettings !== undefined
           ? commanderWorkerMode(context.limits.runtimeMode, projectSettings.defaultRuntimeMode)
@@ -634,7 +636,7 @@ const launchesThread = McpToolAccess.startsThreads(
         createdBy: "agent",
         creationSource: "mcp",
         ...(linkOrigin === undefined ? {} : { linkOrigin }),
-        ...(byCommander ? { startedByCommander: true as const } : {}),
+        ...(startsCommanderWork ? { startedByCommander: true as const } : {}),
         // Kept only alongside linkOrigin: thread.create drops it otherwise.
         ...(input.delegatedFrom === undefined ? {} : { delegatedFrom: input.delegatedFrom }),
         // A link's word for it, like `delegatedFrom`: nothing else may name a run.

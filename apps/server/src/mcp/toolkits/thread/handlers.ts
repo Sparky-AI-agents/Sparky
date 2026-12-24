@@ -24,6 +24,11 @@ import { modelSelectionCommandType } from "@sparky/shared/model";
 import { topOfPinnedRunOrderKey } from "@sparky/shared/pinOrderKey";
 
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
+import {
+  refuseWhenCommanderDrives,
+  requireApproval,
+  spendApproval,
+} from "../../../commander/CommanderApprovals.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
 import {
   dispatchFailure,
@@ -193,6 +198,7 @@ const writesThread = <P extends { readonly threadId?: ThreadId | undefined }, A,
 export const layer = McpToolAccess.toLayer(ThreadToolkit, {
   run_scheduled_task_now: McpToolAccess.writesEnvironment((input) =>
     Effect.gen(function* () {
+      yield* refuseWhenCommanderDrives("run scheduled tasks");
       const scheduler = yield* ScheduledTasks.ScheduledTaskService;
       const { tasks } = yield* scheduler.list().pipe(Effect.mapError(unavailable));
       if (!tasks.some((task) => task.id === input.taskId))
@@ -272,6 +278,11 @@ export const layer = McpToolAccess.toLayer(ThreadToolkit, {
           if (input.action === "merge_back") {
             const targetThreadId = yield* required(input.targetThreadId, "targetThreadId");
             yield* readThread(targetThreadId);
+            const approval = yield* requireApproval({
+              kind: "thread_merge_back",
+              target: targetThreadId,
+              approvalMessageId: input.approvalMessageId,
+            });
             const result = yield* threads
               .dispatch({
                 type: "thread.merge_back",
@@ -283,6 +294,7 @@ export const layer = McpToolAccess.toLayer(ThreadToolkit, {
                 creationSource: "mcp",
               })
               .pipe(Effect.mapError(dispatchFailure));
+            yield* spendApproval(approval);
             return { sequence: result.sequence, targetThreadId };
           }
           const targetThreadId = ThreadId.make(`${commandId}:fork`);
@@ -553,12 +565,21 @@ export const layer = McpToolAccess.toLayer(ThreadToolkit, {
               targetRunId,
             }));
           }
-          default:
-            return yield* dispatch(input.threadId, (common) => ({
+          default: {
+            const { projection: current } = yield* readThread(input.threadId);
+            const approval = yield* requireApproval({
+              kind: "queue_cancel",
+              target: `${current.thread.id}/${runId}`,
+              approvalMessageId: input.approvalMessageId,
+            });
+            const cancelled = yield* dispatch(input.threadId, (common) => ({
               ...common,
               type: "queued-run.cancel",
               runId,
             }));
+            yield* spendApproval(approval);
+            return cancelled;
+          }
         }
       }),
     ),

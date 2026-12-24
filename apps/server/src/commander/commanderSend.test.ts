@@ -58,3 +58,42 @@ it.effect("two identical commander_send calls both dispatch their own message", 
     ),
   );
 });
+
+/** The approval a button grants goes with the message, so the user can see what it covers. */
+it.effect("a send that names an approving button carries it on the dispatched message", () => {
+  const dispatched: Array<{ readonly approves?: unknown }> = [];
+  const threadManagement = {
+    dispatch: (command: { readonly approves?: unknown }) =>
+      Effect.sync(() => {
+        dispatched.push({ approves: command.approves });
+      }),
+  } as unknown as ThreadManagementService.ThreadManagementServiceShape;
+  const approves = {
+    button: "Merge",
+    actions: [
+      {
+        kind: "pull_request_merge" as const,
+        target: "https://github.com/acme/app/pull/7",
+        headSha: "abc123",
+      },
+    ],
+  };
+  return Effect.gen(function* () {
+    yield* sendCommanderMessage({
+      message: "Merge PR 7?",
+      buttons: ["Merge", "Not now"],
+      approves,
+    });
+    assert.deepEqual(dispatched[0]?.approves, approves);
+  }).pipe(
+    Effect.provide(
+      Layer.mergeAll(
+        Layer.succeed(ThreadManagementService.ThreadManagementService, threadManagement),
+        Layer.succeed(FileSystem.FileSystem, {} as never),
+        Layer.succeed(ServerConfig.ServerConfig, {} as never),
+        Layer.succeed(DocumentText.DocumentText, {} as never),
+        SqlitePersistence.layerMemory,
+      ),
+    ),
+  );
+});
