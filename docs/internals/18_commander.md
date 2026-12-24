@@ -89,6 +89,16 @@ The Commander's thread and every thread it launches share one thread group, `COM
 
 The Commander's thread is the marker. If it exists at startup, the upgrade is done. Otherwise the server archives every thread that has `commander`, then creates the Commander last. A crash in between runs it again, and each archive uses a command id derived from its thread id, so its receipt makes a repeat do nothing. If a thread refuses to be archived, log it and go on. A thread the user unarchives later stays unarchived. The old `commanders` settings are dropped when their schema goes.
 
+## Rule delivery
+
+Every turn and every message a Commander sends during a turn carries its rule and notes (`commanderTurnEntries`). A compaction drops them from the provider's history, so each adapter sends them again when it can see the compaction:
+
+- **Claude**: a SessionStart hook on compaction, so the running turn hears them at once; the next message resends them too.
+- **Cursor, Muse, ACP, Pi**: a steer once the compaction completes.
+- **Codex**: restores its additional context after a compaction, which carries the rule and notes.
+- **OpenCode v1**: sends them with every message, and does not observe compaction.
+- **OpenCode v2**: sees `session.compaction.ended` but does not resend at that point. The next message carries the rule and notes, so a turn still running after a compaction goes without until its next message. Resending needs a replay test that delivers the compaction events, which we do not have yet.
+
 ## Until it ships
 
 The last thread to merge deletes this section.

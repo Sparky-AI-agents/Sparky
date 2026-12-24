@@ -73,7 +73,14 @@ it.effect("archives persona threads once and leaves one Commander", () =>
     const persona = yield* create("thread:persona");
     const sql = yield* SqlClient.SqlClient;
     // Only stored rows still carry a persona: no command sets one any more.
-    const legacyPersona = { id: "lead", name: "Lead", role: "Leads the work", picture: "commander", instructions: "Delegate, never edit.", readOnly: false };
+    const legacyPersona = {
+      id: "lead",
+      name: "Lead",
+      role: "Leads the work",
+      picture: "commander",
+      instructions: "Delegate, never edit.",
+      readOnly: false,
+    };
     yield* sql`
       UPDATE orchestration_v2_projection_threads
       SET payload_json = json_set(payload_json, '$.commander', json(${JSON.stringify(legacyPersona)}))

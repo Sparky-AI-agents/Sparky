@@ -1,5 +1,10 @@
 import { expect, it } from "@effect/vitest";
-import { COMMANDER_THREAD_ID, EnvironmentId, ProjectId, ProviderInstanceId } from "@sparky/contracts";
+import {
+  COMMANDER_THREAD_ID,
+  EnvironmentId,
+  ProjectId,
+  ProviderInstanceId,
+} from "@sparky/contracts";
 import * as Effect from "effect/Effect";
 
 import * as McpToolkitSupport from "../../testkit/McpToolkitSupport.ts";
@@ -31,7 +36,11 @@ const commanderClient: McpInvocationScope = {
     sessionId: "commander",
     label: "Commander",
     access: "full-access",
-    senderThread: { environmentId: EnvironmentId.make("schedule-test"), threadId: COMMANDER_THREAD_ID, title: "Commander" },
+    senderThread: {
+      environmentId: EnvironmentId.make("schedule-test"),
+      threadId: COMMANDER_THREAD_ID,
+      title: "Commander",
+    },
   },
 };
 
@@ -93,18 +102,22 @@ it.effect("a Commander-driven caller cannot bind a new schedule to a thread", ()
   }).pipe(Effect.provide(layerCore)),
 );
 
-it.effect("a Commander-driven caller cannot edit a schedule that runs in a thread the user chose", () =>
-  Effect.gen(function* () {
-    const schedules = yield* Schedules.ScheduledTaskService;
-    const { task } = yield* schedules.upsert({ ...taskInput, threadMode: "fresh_session" });
-    const error = yield* Mcp.OrchestratorMcpService.pipe(
-      Effect.flatMap((mcp) =>
-        mcp.updateScheduledTask(commanderClient, { scheduledTaskId: task.id, enabled: false }),
-      ),
-      Effect.provide(Mcp.layer),
-      Effect.flip,
-    );
-    expect(error.code).toBe("invalid_request");
-    expect((yield* schedules.list()).tasks.find((item) => item.id === task.id)?.enabled).toBe(true);
-  }).pipe(Effect.provide(layerCore)),
+it.effect(
+  "a Commander-driven caller cannot edit a schedule that runs in a thread the user chose",
+  () =>
+    Effect.gen(function* () {
+      const schedules = yield* Schedules.ScheduledTaskService;
+      const { task } = yield* schedules.upsert({ ...taskInput, threadMode: "fresh_session" });
+      const error = yield* Mcp.OrchestratorMcpService.pipe(
+        Effect.flatMap((mcp) =>
+          mcp.updateScheduledTask(commanderClient, { scheduledTaskId: task.id, enabled: false }),
+        ),
+        Effect.provide(Mcp.layer),
+        Effect.flip,
+      );
+      expect(error.code).toBe("invalid_request");
+      expect((yield* schedules.list()).tasks.find((item) => item.id === task.id)?.enabled).toBe(
+        true,
+      );
+    }).pipe(Effect.provide(layerCore)),
 );
