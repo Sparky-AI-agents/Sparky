@@ -25,7 +25,6 @@ import * as OtelEnvironment from "@sparky/shared/otelEnvironment";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as HostProcess from "@sparky/shared/HostProcess";
-import packageJson from "../../package.json" with { type: "json" };
 import { deriveServerPaths } from "../config.ts";
 import * as ProcessRunner from "../processRunner.ts";
 import { acquireServerOwnership } from "../serverOwnership.ts";

@@ -42,8 +42,6 @@ import * as Scope from "effect/Scope";
 import * as SubscriptionRef from "effect/SubscriptionRef";
 import { AsyncResult, Atom, AtomRegistry } from "effect/reactivity";
 
-import { BearerConnectionCredential } from "../../src/connection/catalog.ts";
-import { ConnectionTransientError } from "../../src/connection/model.ts";
 import * as ConnectionProfileStore from "../../src/connection/profileStore.ts";
 import {
   PullRequestRoutingPermissions,
