@@ -89,6 +89,8 @@ export const layerTaskFoldersWithGit = (
     deletedAt: null,
     workspaceRoot: state.workspaceRoot,
     trackedFolders: state.trackedFolders,
+    coordinator: null,
+    workers: [],
   });
   const layerProjectStore = Layer.effect(
     ProjectStore.ProjectStoreV2,

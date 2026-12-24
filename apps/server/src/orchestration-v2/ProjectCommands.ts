@@ -5,10 +5,12 @@ import {
   type EventId,
   MAX_SCRIPT_ID_LENGTH,
   type ModelSelection,
+  type ProjectCoordinator,
   type ProjectIconOverride,
   ProjectId,
   type ProjectScript,
   type ProjectTrackedFolder,
+  type ProjectWorker,
   SCRIPT_RUN_COMMAND_PATTERN,
   type ThreadEnvMode,
 } from "@sparky/contracts";
@@ -44,6 +46,8 @@ export interface ProjectMetaUpdateCommand {
   readonly projectIcon?: ProjectIconOverride | null;
   readonly scripts?: ReadonlyArray<ProjectScript>;
   readonly trackedFolders?: ReadonlyArray<ProjectTrackedFolder>;
+  readonly coordinator?: ProjectCoordinator | null;
+  readonly setWorker?: ProjectWorker;
   readonly pinned?: boolean;
   readonly archived?: boolean;
 }
@@ -111,6 +115,14 @@ export interface ProjectCommandState {
 }
 
 const isScriptRunCommand = Schema.is(SCRIPT_RUN_COMMAND_PATTERN);
+
+const withWorker = (workers: ReadonlyArray<ProjectWorker>, worker: ProjectWorker) => [
+  ...workers.filter(
+    (entry) =>
+      entry.threadId !== worker.threadId || entry.environmentId !== worker.environmentId,
+  ),
+  worker,
+];
 
 /** Read state and commit the planned event under the project lock. */
 export function planProjectCommand(input: {
@@ -235,6 +247,10 @@ export function planProjectCommand(input: {
           ...(command.trackedFolders === undefined
             ? {}
             : { trackedFolders: command.trackedFolders }),
+          ...(command.coordinator === undefined ? {} : { coordinator: command.coordinator }),
+          ...(command.setWorker === undefined
+            ? {}
+            : { workers: withWorker(project.workers, command.setWorker) }),
           // Repeating a pin or archive keeps the original time.
           ...(command.pinned === undefined
             ? {}
