@@ -1,9 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
 
-import type { Commander } from "@sparky/contracts";
-
 import {
-  buildCommanderInstructions,
   buildRuntimeInstructions,
   PULL_REQUEST_LINKING_INSTRUCTIONS,
 } from "./runtimeInstructions.ts";
@@ -88,25 +85,5 @@ describe("buildRuntimeInstructions", () => {
     assert.isAbove(shown, 0);
     assert.include(block, `\n- Not listed: ${128 - shown} more\n</workspace_folders>`);
     assert.isBelow(new TextEncoder().encode(block).length, 4000);
-  });
-
-  it("ends with the thread's Commander, and tells a read-only one it is read-only", () => {
-    const planner: Commander = {
-      id: "planner",
-      name: "Planner",
-      role: "Plans the work",
-      picture: "planner",
-      instructions: "Plan only.",
-      readOnly: false,
-    };
-    const plain = buildRuntimeInstructions({ harness: "Codex" });
-    const worn = buildRuntimeInstructions({ harness: "Codex", commander: planner });
-    assert.equal(worn, plain + "\n\n" + buildCommanderInstructions(planner));
-    assert.include(worn, "You are working as Planner: Plans the work.\nPlan only.");
-    assert.notInclude(worn, "read-only");
-    assert.include(
-      buildCommanderInstructions({ ...planner, readOnly: true }),
-      "This thread is read-only.",
-    );
   });
 });

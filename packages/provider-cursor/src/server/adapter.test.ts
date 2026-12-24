@@ -1914,67 +1914,6 @@ describe("CursorAdapter", () => {
       }).pipe(Effect.scoped, Effect.provide(CURSOR_TEST_LAYER)),
   );
 
-  it.effect(
-    "blocks a read-only Commander's edits and reminds it on turns, steers and after compaction",
-    () =>
-      Effect.gen(function* () {
-        const steered = yield* Queue.unbounded<string>();
-        const sent: Array<string> = [];
-        const opened: Array<ReturnType<typeof makeCursorAgentOptions> | undefined> = [];
-        const finished = yield* Deferred.make<ReturnType<typeof cursorRunResult>>();
-        const { thread } = yield* openCursorHarness({
-          commander: AdapterHarness.readOnlyCommander,
-          open: (openInput) =>
-            Effect.sync(() => {
-              opened.push(openInput.options);
-              return {
-                agentId: "native-cursor-commander",
-                listMessages: Effect.succeed([]),
-                close: Effect.void,
-                send: (input) =>
-                  Effect.sync(() => {
-                    sent.push(typeof input.message === "string" ? input.message : "");
-                    return {
-                      agentId: "native-cursor-commander",
-                      runId: `run-${sent.length}`,
-                      wait: Effect.suspend(() =>
-                        input.onDelta!({ type: "summary-completed" }),
-                      ).pipe(Effect.orDie, Effect.andThen(Deferred.await(finished))),
-                      cancel: Effect.void,
-                      steer: (text: string) =>
-                        Queue.offer(steered, text).pipe(Effect.as("complete_delivered" as const)),
-                    };
-                  }),
-              };
-            }),
-        });
-        const turn = yield* thread.startTurn("Lead the review.");
-        assert.include(sent[0], "Delegate, never edit.");
-        assert.include(sent[0], "<sparky_commander_reminder>");
-        // Cursor compacted mid-run, so the running turn hears its Commander again.
-        const restored = yield* Queue.take(steered);
-        assert.include(restored, "Delegate, never edit.");
-        assert.include(restored, "<sparky_commander_reminder>");
-        yield* turn.steer("Look at the tests too.");
-        assert.include(
-          yield* Queue.take(steered),
-          "Look at the tests too.\n\n<sparky_commander_reminder>",
-        );
-        yield* Deferred.succeed(finished, cursorRunResult("finished", { id: "run-1" }));
-        yield* turn.awaitTerminal();
-        yield* thread.turn("Continue.");
-        assert.include(sent[1], "Delegate, never edit.");
-        assert.include(sent[1], "<sparky_commander_reminder>");
-        assert.deepEqual(opened[0]?.disallowedTools, [
-          "shell",
-          "edit",
-          "delete",
-          "applyAgentDiff",
-          "task",
-        ]);
-      }).pipe(Effect.scoped, Effect.provide(CURSOR_TEST_LAYER)),
-  );
-
   it.effect("reopens a fresh session when a cached worker session is no longer alive", () =>
     Effect.gen(function* () {
       let firstAlive = true;

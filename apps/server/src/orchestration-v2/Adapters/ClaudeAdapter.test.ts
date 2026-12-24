@@ -55,7 +55,6 @@ import type * as McpProviderSession from "@sparky/provider-core/server/mcpSessio
 import { SPARKY_CODE_BROWSER_TOOL_INSTRUCTIONS } from "@sparky/provider-core/server/orchestrationInstructions";
 import * as AdapterHarness from "@sparky/provider-testing/adapterHarness";
 import * as HostProcess from "@sparky/shared/HostProcess";
-import { BUILTIN_COMMANDERS } from "@sparky/shared/commanders";
 import { formatClaudeResumeCompactionQuestion } from "@sparky/shared/claudeCompaction";
 import { backgroundWorkHoldsCompletion } from "@sparky/shared/orchestrationV2PendingBackgroundWork";
 import { mcpAppFromToolItem, toolOutputImages } from "@sparky/shared/toolOutput";
@@ -579,68 +578,6 @@ describe("ClaudeAdapter query policy, launch args, MCP config & redaction", () =
     assert.equal(options.permissionMode, expected);
     assert.isUndefined(options.extraArgs?.["permission-mode"]);
     assert.isUndefined(options.extraArgs?.["dangerously-skip-permissions"]);
-  });
-
-  it("puts a Commander's persona in the system prompt and denies edit and shell tools only when it is read-only", () => {
-    const [lead, planner] = BUILTIN_COMMANDERS;
-    assert.isDefined(lead);
-    assert.isDefined(planner);
-    const base = {
-      modelSelection: CLAUDE_TEST_MODEL_SELECTION,
-      nativeThreadId: "native-commander",
-      resume: false,
-      cwd: "/workspace",
-      permissionMode: "bypassPermissions",
-    } as const;
-    const readOnly = ClaudeAdapter.makeClaudeQueryOptions({ ...base, commander: lead! });
-    assert.deepEqual(readOnly.disallowedTools, [
-      "Edit",
-      "MultiEdit",
-      "Write",
-      "NotebookEdit",
-      "Bash",
-      "PowerShell",
-      "Monitor",
-    ]);
-    // Children inherit the thread's modes and may never exceed them, so read-only is not a mode.
-    assert.equal(readOnly.permissionMode, "bypassPermissions");
-    assert.include(
-      (readOnly.systemPrompt as { readonly append?: string }).append,
-      "You are working as Commander",
-    );
-    const helper = ClaudeAdapter.makeClaudeQueryOptions({ ...base, commander: planner! });
-    assert.isUndefined(helper.disallowedTools);
-    assert.include(
-      (helper.systemPrompt as { readonly append?: string }).append,
-      "You are working as Planner",
-    );
-    assert.isUndefined(ClaudeAdapter.makeClaudeQueryOptions(base).disallowedTools);
-    assert.isUndefined(ClaudeAdapter.makeClaudeQueryOptions(base).hooks?.SessionStart);
-  });
-
-  it("reminds a Commander right after a compaction, while its turn still runs", async () => {
-    const { hooks } = ClaudeAdapter.makeClaudeQueryOptions({
-      modelSelection: CLAUDE_TEST_MODEL_SELECTION,
-      nativeThreadId: "native-commander",
-      resume: false,
-      cwd: "/workspace",
-      permissionMode: "bypassPermissions",
-      commander: BUILTIN_COMMANDERS[0]!,
-    });
-    const [compacted] = hooks?.SessionStart ?? [];
-    assert.equal(compacted?.matcher, "compact");
-    const output = await compacted!.hooks[0]!(
-      {
-        hook_event_name: "SessionStart",
-        source: "compact",
-        session_id: "native-commander",
-        transcript_path: "",
-        cwd: "/workspace",
-      },
-      undefined,
-      { signal: new AbortController().signal },
-    );
-    assert.include(JSON.stringify(output), "You are still working as Commander");
   });
 
   it("passes workspace folders and every --add-dir and --plugin-dir launch directory to Claude", () => {

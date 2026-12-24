@@ -9,7 +9,6 @@ import { sparkyCodeOrchestrationSections } from "@sparky/provider-core/server/or
 import { PULL_REQUEST_LINKING_INSTRUCTIONS } from "@sparky/provider-core/server/runtimeInstructions";
 
 import {
-  PI_SPARKY_COMMANDER_COMMAND,
   PI_SPARKY_COMPACTION_EXTENSION_SOURCE,
   PI_SPARKY_COMPACTION_POINT_COMMAND,
   PI_SPARKY_COMPACTION_POINT_STATUS,
@@ -89,48 +88,6 @@ async function loadHooks(
   });
   return handlers;
 }
-
-describe("Pi Commander", () => {
-  it("adds its instructions to the prompt and blocks edit and shell tools only when read-only", async () => {
-    type Hook = (event: object) => unknown;
-    const handlers = new Map<string, Hook>();
-    const commands = new Map<string, CommandHandler>();
-    const source = NodeModule.stripTypeScriptTypes(
-      PI_SPARKY_MCP_EXTENSION_SOURCE.replace(/^import .*;$/gm, "").replace(
-        "export default async function",
-        "async function",
-      ),
-    );
-    await NodeVM.runInNewContext(`${source}\nsparkyMcpExtension(pi)`, {
-      Buffer,
-      process: { env: {} },
-      pi: {
-        // The Commander's hooks register first, ahead of the approval prompts they must outrank.
-        on: (name: string, handler: Hook) => handlers.has(name) || handlers.set(name, handler),
-        registerCommand: (name: string, options: { handler: CommandHandler }) =>
-          commands.set(name, options.handler),
-      },
-    });
-    const wear = (readOnly: boolean) =>
-      commands.get(PI_SPARKY_COMMANDER_COMMAND)!(
-        Buffer.from(JSON.stringify({ instructions: "Lead the work.", readOnly })).toString(
-          "base64",
-        ),
-      );
-    const prompt = () => handlers.get("before_agent_start")!({ systemPrompt: "base" });
-    const blocked = () =>
-      ["edit", "write", "bash", "subagent", "read", "mcp__sparky__delegate_task"].filter(
-        (toolName) => handlers.get("tool_call")!({ toolName }) !== undefined,
-      );
-    assert.isUndefined(prompt());
-    assert.isEmpty(blocked());
-    await wear(false);
-    assert.include(JSON.stringify(prompt()), "base\\n\\nLead the work.");
-    assert.isEmpty(blocked());
-    await wear(true);
-    assert.deepEqual(blocked(), ["edit", "write", "bash", "subagent"]);
-  });
-});
 
 describe("Pi orchestration prompt section", () => {
   it.each([

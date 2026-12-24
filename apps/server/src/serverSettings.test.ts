@@ -111,6 +111,25 @@ function strictSecretReferencePaths(
 }
 
 it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings", (it) => {
+  it.effect("an old settings file with personas still decodes", () =>
+    Effect.gen(function* () {
+      const persona = {
+        id: "lead",
+        name: "Lead",
+        role: "Leads the work",
+        picture: "commander",
+        instructions: "Delegate, never edit.",
+        readOnly: true,
+      } as const;
+      const file = JSON.stringify({
+        ...Schema.encodeSync(ServerSettings)(DEFAULT_SERVER_SETTINGS),
+        commanders: [persona],
+      });
+      const decoded = yield* decodeServerSettingsJson(file);
+      assert.deepEqual(decoded.commanders, [persona]);
+    }),
+  );
+
   it.effect("persists and revokes one Codex tool approval without losing another", () =>
     Effect.gen(function* () {
       const service = yield* ServerSettingsModule.ServerSettingsService;

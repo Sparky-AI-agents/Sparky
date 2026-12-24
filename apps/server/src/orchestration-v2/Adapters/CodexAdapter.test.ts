@@ -9,7 +9,6 @@ import {
   type ProviderTextDeltaUpdate,
 } from "./ProviderTextDeltaCoalescer.ts";
 import {
-  type Commander,
   CheckpointId,
   CodexSettings,
   EnvironmentId,
@@ -294,34 +293,6 @@ describe("CodexAdapter runtime policy", () => {
         autoAcceptEdits.additionalContext?.["sparky_workspace"]?.value,
         "- api (Git repository): /work/api",
       );
-    }),
-  );
-
-  it.effect("sends a Commander's persona as its own application entry", () =>
-    Effect.gen(function* () {
-      const params = yield* CodexAdapter.buildCodexTurnStartParams({
-        nativeThreadId: "native-commander",
-        codexInput: [{ type: "text", text: "go" }],
-        runtimePolicy: { runtimeMode: "full-access", interactionMode: "default", cwd: null },
-        modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
-        commander: {
-          id: "planner",
-          name: "Planner",
-          role: "Plans the work",
-          picture: "planner",
-          instructions: "Plan only.",
-          readOnly: false,
-        },
-      });
-      assert.deepEqual(params.additionalContext, {
-        sparky_commander: {
-          kind: "application",
-          value: `<commander_persona>
-You are working as Planner: Plans the work.
-Plan only.
-</commander_persona>`,
-        },
-      });
     }),
   );
 
@@ -690,7 +661,6 @@ const openCodexHarness = Effect.fn("CodexAdapter.test.openCodexHarness")(functio
     readonly attachmentsDir?: string;
     readonly runtimePolicy?: Partial<ProviderAdapter.ProviderAdapterRuntimePolicy>;
     readonly ensureThread?: boolean;
-    readonly commander?: Commander;
   } = {},
 ) {
   const scenario = options.scenario ?? "codex-test";
@@ -746,7 +716,6 @@ const openCodexHarness = Effect.fn("CodexAdapter.test.openCodexHarness")(functio
     providerSessionId: ProviderSessionId.make(`provider-session-${scenario}`),
     modelSelection: CODEX_TEST_MODEL_SELECTION,
     runtimePolicy: { ...CODEX_TEST_RUNTIME_POLICY, ...options.runtimePolicy },
-    ...(options.commander === undefined ? {} : { commander: options.commander }),
     promptSuggestions: options.promptSuggestions ?? Effect.succeed(false),
     backgroundCompaction: options.backgroundCompaction ?? Effect.succeed(false),
   });
@@ -1494,53 +1463,6 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
         });
         assert.equal((yield* turn.awaitTerminal()).status, "completed");
         assert.isTrue(controller.requests().some((request) => request.method === "turn/steer"));
-      }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
-  );
-
-  it.effect(
-    "reminds a Commander on every turn and steer, and runs a read-only one without write access",
-    () =>
-      Effect.gen(function* () {
-        const { thread, controller } = yield* openCodexHarness({
-          scenario: "commander",
-          commander: AdapterHarness.readOnlyCommander,
-          client: { onTurnStart: () => Effect.void },
-        });
-        const params = (method: string) =>
-          controller
-            .requests()
-            .filter((request) => request.method === method)
-            .map((request) => request.params as Record<string, unknown>);
-        const reminders: Array<unknown> = [];
-        for (const text of ["First", "Second"]) {
-          const turn = yield* thread.startTurn(text);
-          yield* turn.awaitStarted();
-          const start = params("turn/start").at(-1)!;
-          assert.deepEqual(start["sandboxPolicy"], { type: "readOnly" });
-          assert.deepInclude((start["approvalPolicy"] as { granular: object }).granular, {
-            sandbox_approval: false,
-            mcp_elicitations: true,
-          });
-          const context = start["additionalContext"] as Record<string, { kind: string }>;
-          assert.equal(context["sparky_commander_reminder"]?.kind, "application");
-          reminders.push(context["sparky_commander_reminder"]);
-          for (const steer of ["Also this", "And this"]) {
-            yield* turn.steer(steer);
-            assert.include(
-              JSON.stringify(params("turn/steer").at(-1)!["input"]),
-              "<sparky_commander_reminder>You are still working as Lead",
-            );
-          }
-          const nativeTurn = params("turn/steer").at(-1)!;
-          yield* controller.completeTurn({
-            threadId: String(nativeTurn["threadId"]),
-            turnId: String(nativeTurn["expectedTurnId"]),
-            status: "completed",
-          });
-          yield* turn.awaitTerminal();
-        }
-        // Codex skips an entry whose value did not change since the last turn.
-        assert.notDeepEqual(reminders[0], reminders[1]);
       }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
   );
 
