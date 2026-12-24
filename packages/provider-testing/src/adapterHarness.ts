@@ -1,7 +1,9 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
+import { commanderTurnEntries } from "@sparky/provider-core/server/commanderContext";
 import {
   CheckpointId,
+  COMMANDER_THREAD_ID,
   MessageId,
   type ModelSelection,
   NodeId,
@@ -108,6 +110,25 @@ export const turnMessage = (
     : { carriedSteerMessageIds: overrides.carriedSteerMessageIds }),
 });
 
+/** Notes in a Commander thread's context, so a test can find them in what a provider is sent. */
+export const COMMANDER_NOTE = "Standing note: ship on Friday.";
+
+/** The context RunExecutionService gives a Commander thread: its rule and its notes. */
+export const commanderAppContext = () =>
+  commanderTurnEntries({
+    id: COMMANDER_THREAD_ID,
+    commanderNotes: [{ id: "note-1", text: COMMANDER_NOTE }],
+  });
+
+/** A Commander thread and its context, as RunExecutionService gives them, for tests that open a thread. */
+export const commanderTurnOptions = () => {
+  const thread = {
+    id: COMMANDER_THREAD_ID,
+    commanderNotes: [{ id: "note-1", text: COMMANDER_NOTE }],
+  };
+  return { appThread: thread, appContext: commanderTurnEntries(thread) };
+};
+
 export const appThread = (input: {
   readonly threadId: ThreadId;
   readonly modelSelection: ModelSelection;
@@ -180,6 +201,8 @@ function summarizeAdapterEvents(
 
 export interface OpenHarnessOptions {
   readonly threadId?: ThreadId;
+  /** Fields of the app thread the adapter sees, such as a Commander thread's id and notes. */
+  readonly appThread?: Partial<OrchestrationV2AppThread>;
   readonly providerSessionId?: ProviderSessionId;
   readonly model?: string;
   readonly modelSelection?: ModelSelection;
@@ -691,16 +714,19 @@ export const open = Effect.fn("AdapterHarness.open")(function* (
         return currentProviderThread;
       };
 
-      const thread = appThread({
-        threadId,
-        modelSelection,
-        now,
-        ...(threadOptions.title === undefined ? {} : { title: threadOptions.title }),
-        runtimeMode: policy.runtimeMode,
-        interactionMode: policy.interactionMode,
-        worktreePath: policy.cwd,
-        activeProviderThreadId: initialProviderThread.id,
-      });
+      const thread: OrchestrationV2AppThread = {
+        ...appThread({
+          threadId,
+          modelSelection,
+          now,
+          ...(threadOptions.title === undefined ? {} : { title: threadOptions.title }),
+          runtimeMode: policy.runtimeMode,
+          interactionMode: policy.interactionMode,
+          worktreePath: policy.cwd,
+          activeProviderThreadId: initialProviderThread.id,
+        }),
+        ...options.appThread,
+      };
 
       let ordinalCounter = 0;
       let steerCounter = 0;

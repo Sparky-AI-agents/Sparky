@@ -22,7 +22,8 @@ export function commanderTurnEntries(thread: CommanderThread): AppContext {
   if (!isCommanderThread(thread)) return [];
   const notes = commanderNotesContext(thread.commanderNotes ?? []);
   return [
-    { key: "sparky_commander_turn", text: COMMANDER_TURN_REMINDER },
+    // The rule goes with every turn and message, and holds after a provider rebuilds its context.
+    { key: "sparky_commander_turn", text: COMMANDER_TURN_REMINDER, everyTurn: true },
     ...(notes === undefined ? [] : [{ key: "sparky_commander_notes", text: notes }]),
   ];
 }
