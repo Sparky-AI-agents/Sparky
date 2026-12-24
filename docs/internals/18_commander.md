@@ -26,6 +26,8 @@ Buttons are a `decision` on that message:
 | `outdated`, `replied`   | The user types a message while the decision is the newest message in the chat. | Inert, "You replied".              |
 | `outdated`, `withdrawn` | The Commander withdraws it, or the chat is cleared.                            | Inert, "No longer needed".         |
 
+When a user's message ends a run with no `commander_send` after it, `CommanderReactor` starts one follow-up turn; if that turn also sends nothing, its last text is shown as a message. Failed, interrupted and wake-started runs never remind. Commands are keyed by the user message, so a reminder happens at most once.
+
 A press is a normal `message.dispatch` from the user: `text` is the label and `decisionAnswer` names the message. The server accepts it and marks the decision answered in one commit, and rejects a press on a decision that is not open. Two devices can therefore never both answer. `withMessageSenderNote` tells the model which message was answered. A client must not queue a press for later: an old "Merge" must not fire on reconnect.
 
 ## What clients receive
@@ -52,6 +54,10 @@ A server cannot know which other environments its user has, so each one creates 
 4. If the home is not connected, the chat says which machine it lives on and offers to use this one. That starts with the other Commander's own chat. History does not move.
 
 The Commander reaches other environments through environment links, as any agent does. An environment that a client is connected to but that is not linked to the home is out of its reach.
+
+## Wake-ups
+
+`CommanderReactor` (in `apps/server/src/commander`) wakes the Commander when a top-level thread finishes or fails, when it waits for an answer or permission, or when a linked pull request's checks or review change. It listens to live events only, so a restart replays nothing. The last state told per thread and per pull request is kept in `commander_wake_told`; a pull request's first sync is only a baseline. Wake-ups are delayed a few seconds so close events share one message, and they wait while the Commander runs or cannot run. A launch with `notifyOnCompletion` is reported by its own notice, so the reactor leaves that run out.
 
 ## The Commander's group
 
