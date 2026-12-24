@@ -314,72 +314,70 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
         className="overflow-x-hidden"
         fixedHeader={
           <SidebarGroup>
-            <div className="flex flex-col gap-2">
-              <div
-                className={cn(
-                  "flex h-8 items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground",
-                  !compactSearchOpen && "max-md:hidden",
-                )}
-              >
-                <SearchIcon className="size-4 shrink-0 text-sidebar-muted-foreground/80" />
-                {/* Native search inputs clear on Escape even during IME composition. */}
-                <SidebarInput
-                  ref={searchInputRef}
-                  nativeInput
-                  type="text"
-                  value={query}
-                  onChange={(event) => {
-                    setQuery(event.currentTarget.value);
-                    setScrollActiveResult(true);
-                    setActiveResultIndex(0);
+            <div
+              className={cn(
+                "flex h-8 items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground",
+                !compactSearchOpen && "max-md:hidden",
+              )}
+            >
+              <SearchIcon className="size-4 shrink-0 text-sidebar-muted-foreground/80" />
+              {/* Native search inputs clear on Escape even during IME composition. */}
+              <SidebarInput
+                ref={searchInputRef}
+                nativeInput
+                type="text"
+                value={query}
+                onChange={(event) => {
+                  setQuery(event.currentTarget.value);
+                  setScrollActiveResult(true);
+                  setActiveResultIndex(0);
+                }}
+                onKeyDown={handleSearchKeyDown}
+                onFocus={() => setCompactSearchOpen(true)}
+                placeholder={gt`Search`}
+                aria-label={gt`Search settings`}
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded={isSearching && hasResults}
+                aria-controls={isSearching && hasResults ? "settings-search-results" : undefined}
+                aria-activedescendant={
+                  isSearching && results[activeResultIndex]
+                    ? `settings-search-result-${results[activeResultIndex].id}`
+                    : undefined
+                }
+                className="min-w-0 flex-1"
+              />
+              {isSearching ? (
+                <Button
+                  type="button"
+                  size="icon-micro"
+                  variant="ghost-muted"
+                  className="shrink-0"
+                  aria-label={gt`Clear settings search`}
+                  onClick={() => {
+                    clearSearch();
+                    searchInputRef.current?.focus();
                   }}
-                  onKeyDown={handleSearchKeyDown}
-                  onFocus={() => setCompactSearchOpen(true)}
-                  placeholder={gt`Search`}
-                  aria-label={gt`Search settings`}
-                  role="combobox"
-                  aria-autocomplete="list"
-                  aria-expanded={isSearching && hasResults}
-                  aria-controls={isSearching && hasResults ? "settings-search-results" : undefined}
-                  aria-activedescendant={
-                    isSearching && results[activeResultIndex]
-                      ? `settings-search-result-${results[activeResultIndex].id}`
-                      : undefined
-                  }
-                  className="min-w-0 flex-1"
-                />
-                {isSearching ? (
-                  <Button
-                    type="button"
-                    size="icon-micro"
-                    variant="ghost-muted"
-                    className="shrink-0"
-                    aria-label={gt`Clear settings search`}
-                    onClick={() => {
-                      clearSearch();
-                      searchInputRef.current?.focus();
-                    }}
-                  >
-                    <XIcon className="size-3" />
-                  </Button>
-                ) : (
-                  <Kbd>/</Kbd>
-                )}
-              </div>
-              {compactSearchOpen ? null : (
-                <SidebarMenu className="md:hidden">
-                  <SidebarMenuItem>
-                    <SidebarMenuButton
-                      ref={compactSearchButtonRef}
-                      aria-label={gt`Search settings`}
-                      onClick={() => setCompactSearchOpen(true)}
-                    >
-                      <SearchIcon />
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </SidebarMenu>
+                >
+                  <XIcon className="size-3" />
+                </Button>
+              ) : (
+                <Kbd>/</Kbd>
               )}
             </div>
+            {compactSearchOpen ? null : (
+              <SidebarMenu className="md:hidden">
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    ref={compactSearchButtonRef}
+                    aria-label={gt`Search settings`}
+                    onClick={() => setCompactSearchOpen(true)}
+                  >
+                    <SearchIcon />
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            )}
           </SidebarGroup>
         }
       >
