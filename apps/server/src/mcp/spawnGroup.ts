@@ -1,7 +1,14 @@
 // oxlint-disable effecttsgo/node-builtin-import -- randomUUID only makes dispatch command ids unique; nothing replays or seeds them
 import * as NodeCrypto from "node:crypto";
 
-import { CommandId, sameThreadGroup, type ThreadGroup, type ThreadId } from "@sparky/contracts";
+import {
+  COMMANDER_THREAD_GROUP,
+  CommandId,
+  isCommanderThreadGroup,
+  sameThreadGroup,
+  type ThreadGroup,
+  type ThreadId,
+} from "@sparky/contracts";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -104,6 +111,12 @@ export const groupSpawnedThread = Effect.fn("SpawnGroup.groupSpawnedThread")(fun
   joinChild: (group: ThreadGroup) => Effect.Effect<unknown, E, R>,
   once?: string,
 ) {
+  const parent = yield* threads.getThreadShell(parentId).pipe(Effect.orElseSucceed(() => null));
+  // The Commander's group is not behind Labs, and it makes no new group, so this runs first.
+  if (isCommanderThreadGroup(parent?.group)) {
+    yield* joinChild(COMMANDER_THREAD_GROUP).pipe(Effect.ignore);
+    return;
+  }
   if (scope.threadGroups !== true) return;
   yield* Effect.acquireUseRelease(
     enterBatch(parentId),
