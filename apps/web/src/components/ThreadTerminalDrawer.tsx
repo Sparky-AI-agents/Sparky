@@ -10,6 +10,7 @@ import {
 } from "@sparky/client-runtime/state/runtime";
 import {
   INITIAL_TERMINAL_OUTPUT_CURSOR,
+  readTerminalOutputUpdate,
   type TerminalOutputCursor,
   type TerminalSessionState,
 } from "@sparky/client-runtime/state/terminal";
