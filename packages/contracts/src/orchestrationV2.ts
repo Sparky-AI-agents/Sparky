@@ -57,6 +57,7 @@ import { ThreadToolOverrides } from "./agentTools.ts";
 import {
   Commander,
   CommanderAvatar,
+  CommanderButtons,
   CommanderChat,
   CommanderDecision,
   CommanderDecisionAnswer,
@@ -4419,6 +4420,17 @@ const OrchestrationV2InternalCommand = Schema.Union([
         notification: OrchestrationV2Notification,
       }),
     ),
+  }),
+  // The Commander's `commander_send`, after its tool has checked the input and copied the media.
+  Schema.Struct({
+    type: Schema.Literal("commander.message.send"),
+    commandId: CommandId,
+    threadId: ThreadId,
+    messageId: MessageId,
+    text: Schema.String,
+    attachments: Schema.Array(ChatAttachment),
+    buttons: Schema.optional(CommanderButtons),
+    withdraw: Schema.Array(MessageId),
   }),
 ]);
 export type OrchestrationV2InternalCommand = typeof OrchestrationV2InternalCommand.Type;
