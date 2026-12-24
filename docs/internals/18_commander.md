@@ -53,6 +53,16 @@ A server cannot know which other environments its user has, so each one creates 
 
 The Commander reaches other environments through environment links, as any agent does. An environment that a client is connected to but that is not linked to the home is out of its reach.
 
+## The Commander's group
+
+The Commander's thread and every thread it launches share one thread group, `COMMANDER_THREAD_GROUP` in [`orchestrationV2.ts`](../../packages/contracts/src/orchestrationV2.ts). Check membership with `isCommanderThreadGroup`, never by comparing ids. The id is reserved: the server refuses any other name or icon for it.
+
+- It does not follow Labs → Thread groups. With the setting off, the server still accepts creating a thread in this group, joining it and leaving it. Every other group write is refused, and clients still see this group and no other.
+- The Commander's thread joins it at creation and cannot leave or move.
+- A thread launched from a thread in this group joins it, in any project. A fork of one joins no group. Only the user takes a thread out, and nothing puts it back: a retry of the join reuses the launch's command id, and messaging a thread never touches groups.
+- To add a thread while the setting is off, send `thread.group.set` with this group. To remove it, send `thread.group.set` with `null` and `expectedGroup` set to this group.
+- The sidebar needs the constant for the Commander's row and the helper to tell its members apart.
+
 ## Upgrade
 
 The Commander's thread is the marker. If it exists at startup, the upgrade is done. Otherwise the server archives every thread that has `commander`, then creates the Commander last. A crash in between runs it again, and each archive uses a command id derived from its thread id, so its receipt makes a repeat do nothing. If a thread refuses to be archived, log it and go on. A thread the user unarchives later stays unarchived. The old `commanders` settings are dropped when their schema goes.
