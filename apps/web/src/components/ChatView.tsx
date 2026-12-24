@@ -4606,9 +4606,7 @@ export default function ChatView(props: ChatViewProps) {
                                     : {})}
                                   autoEnvironmentLabel={autoEnvironmentLabel}
                                   onAutoEnvironment={
-                                    draftId && !machineLocked && canAutoBalanceEnvironments
-                                      ? onAutoEnvironmentStable
-                                      : undefined
+                                    canAutoBalanceDraft ? onAutoEnvironmentStable : undefined
                                   }
                                   availableEnvironments={logicalProjectEnvironments}
                                 />
@@ -4688,11 +4686,7 @@ export default function ChatView(props: ChatViewProps) {
                   machineLocked={machineLocked}
                   availableEnvironments={logicalProjectEnvironments}
                   autoEnvironmentLabel={autoEnvironmentLabel}
-                  onAutoEnvironment={
-                    draftId && !machineLocked && canAutoBalanceEnvironments
-                      ? onAutoEnvironmentStable
-                      : undefined
-                  }
+                  onAutoEnvironment={canAutoBalanceDraft ? onAutoEnvironmentStable : undefined}
                   {...(canChangeEnvironment
                     ? { onEnvironmentChange: onEnvironmentChangeStable }
                     : {})}
