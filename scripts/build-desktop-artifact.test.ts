@@ -768,7 +768,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
       arch: "x64",
       signed: false,
       privatePreviewRequested: true,
-      repository: "Sparky-AI-agents/sparky-private",
+      repository: "Sparky-AI-agents/Sparky",
       eventName: "workflow_dispatch",
     } as const;
     assert.equal(
@@ -779,7 +779,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
       { arch: "arm64" },
       { signed: true },
       { privatePreviewRequested: false },
-      { repository: "Sparky-AI-agents/sparky" },
+      { repository: "Sparky-AI-agents/other-repo" },
       { repository: undefined },
       { eventName: "push" },
       { eventName: undefined },
