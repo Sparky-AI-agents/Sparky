@@ -251,12 +251,13 @@ const revokedSince = (
   sinceMs: number,
 ): boolean =>
   projection.messages.some((message) => {
-    if (epochMs(message.createdAt) <= sinceMs) return false;
     const answer = message.decisionAnswer;
     if (answer !== undefined) {
+      if (epochMs(message.createdAt) <= sinceMs) return false;
       const approving = questionButtons.get(answer.messageId);
       return approving !== undefined && answer.button !== approving;
     }
+    // A withdrawal happens when it is recorded, however old the question is.
     return (
       questionButtons.has(message.id) &&
       message.decision?.state.status === "outdated" &&

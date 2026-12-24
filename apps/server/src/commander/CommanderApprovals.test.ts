@@ -167,6 +167,39 @@ it.effect("another button approves nothing", () =>
   ),
 );
 
+it.effect("withdrawing a question asked before an approval revokes that approval", () =>
+  Effect.gen(function* () {
+    yield* askMerge();
+    yield* recordApproval({
+      messageId: "q2" as MessageId,
+      approves: {
+        button: "Merge",
+        actions: [{ kind: "pull_request_merge", target: PR, headSha: HEAD }],
+      },
+    });
+    const refused = yield* Effect.flip(requireApproval(merge()));
+    assert.include(refused.message, "withdrawn, after that approval");
+  }).pipe(
+    Effect.provide(
+      harness({
+        caller: COMMANDER_THREAD_ID,
+        messages: [
+          ...withQuestion("Merge"),
+          {
+            ...question("q2", T0, ["Merge", "Not now"]),
+            updatedAt: T2,
+            decision: {
+              buttons: ["Merge", "Not now"],
+              state: { status: "outdated", reason: "withdrawn" },
+            },
+          },
+          pressed("Merge", T1),
+        ],
+      }),
+    ),
+  ),
+);
+
 it.effect("a merge after new commits is refused until the user approves the new head", () =>
   Effect.gen(function* () {
     yield* askMerge();
