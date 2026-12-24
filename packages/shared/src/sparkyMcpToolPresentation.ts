@@ -517,6 +517,7 @@ const SPARKY_MCP_TOOL_DEFINITIONS = {
   html_preview: tool(["Preview", "Previewing", "Previewed", "an HTML page"], "html-preview"),
   html_render: tool(["Render", "Rendering", "Rendered", "an HTML page"], "html-render"),
   send_to_user: tool(["Send", "Sending", "Sent", "a message"], "send-to-user"),
+  commander_send: tool(["Send", "Sending", "Sent", "a message"], "send-to-user"),
   sparky_feedback: tool(["Write", "Writing", "Wrote", "Sparky feedback"], "feedback"),
   tool_search: tool(["Search", "Searching", "Searched", "Sparky"], "tool-search"),
 } satisfies Record<string, SparkyMcpToolDefinition>;

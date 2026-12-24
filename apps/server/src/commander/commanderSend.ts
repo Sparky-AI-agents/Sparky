@@ -26,8 +26,7 @@ import {
 } from "../orchestration-v2/AttachmentClaims.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 
-const invalid = (message: string, cause?: unknown) =>
-  new OrchestratorMcpFailure({ code: "invalid_request", message, cause });
+const invalid = (message: string) => new OrchestratorMcpFailure({ code: "invalid_request", message });
 
 /**
  * Copies one authored media file into the attachment store as a pending upload, then claims it for
@@ -47,7 +46,7 @@ const storeMedia = Effect.fn("CommanderSend.storeMedia")(function* (sourcePath: 
   }
   const info = yield* fileSystem
     .stat(sourcePath)
-    .pipe(Effect.mapError((cause) => invalid(`Media file not found: ${sourcePath}`, cause)));
+    .pipe(Effect.mapError(() => invalid(`Media file not found: ${sourcePath}`)));
   if (info.type !== "File") return yield* invalid(`Media path is not a file: ${sourcePath}`);
   const attachmentId = createPendingAttachmentId(attachmentFileExtension(name));
   const destination = resolveAttachmentPathById({
@@ -57,10 +56,10 @@ const storeMedia = Effect.fn("CommanderSend.storeMedia")(function* (sourcePath: 
   if (destination === null) return yield* invalid(`Cannot store '${name}'.`);
   yield* fileSystem
     .makeDirectory(NodePath.dirname(destination), { recursive: true })
-    .pipe(Effect.mapError((cause) => invalid(`Cannot store '${name}'.`, cause)));
+    .pipe(Effect.mapError(() => invalid(`Cannot store '${name}'.`)));
   yield* fileSystem
     .copyFile(sourcePath, destination)
-    .pipe(Effect.mapError((cause) => invalid(`Cannot copy '${name}'.`, cause)));
+    .pipe(Effect.mapError(() => invalid(`Cannot copy '${name}'.`)));
   const sizeBytes = Number(info.size);
   return {
     type: mimeType.startsWith("image/") ? ("image" as const) : ("file" as const),
@@ -89,7 +88,7 @@ export const sendCommanderMessage = Effect.fn("CommanderSend.send")(function* (
       : yield* claimPendingAttachments({
           threadId: COMMANDER_THREAD_ID,
           attachments: stored,
-        }).pipe(Effect.mapError((cause) => invalid(cause.message, cause)));
+        }).pipe(Effect.mapError((cause) => invalid(cause.message)));
   const attachments: ReadonlyArray<ChatAttachment> = claimed.attachments;
   const text = input.message ?? "";
   yield* threadManagement
@@ -106,7 +105,7 @@ export const sendCommanderMessage = Effect.fn("CommanderSend.send")(function* (
     .pipe(
       // A refused send would otherwise leave its copies for the stale-upload sweep.
       Effect.tapError(() => releaseClaimedAttachments(claimed.claimedPaths)),
-      Effect.mapError((cause) => invalid(`Unable to send the message: ${String(cause)}`, cause)),
+      Effect.mapError((cause) => invalid(`Unable to send the message: ${String(cause)}`)),
     );
   return {
     messageId: text === "" && attachments.length === 0 ? null : messageId,

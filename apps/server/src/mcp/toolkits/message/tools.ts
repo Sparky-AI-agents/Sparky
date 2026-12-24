@@ -1,9 +1,12 @@
 import { OrchestratorMcpFailure } from "@sparky/contracts";
 import { CommanderSendInput, COMMANDER_SEND_TOOL_NAME } from "@sparky/shared/commanderChat";
 import { SEND_TO_USER_MAX_LENGTH, SEND_TO_USER_TOOL_NAME } from "@sparky/shared/toolOutput";
+import * as FileSystem from "effect/FileSystem";
 import * as Schema from "effect/Schema";
 import { McpSchema, Tool, Toolkit } from "effect/ai";
 
+import * as ServerConfig from "../../../config.ts";
+import * as DocumentText from "../../../provider/DocumentText.ts";
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 
@@ -51,6 +54,9 @@ const CommanderSendTool = Tool.make(COMMANDER_SEND_TOOL_NAME, {
   dependencies: [
     McpInvocationContext.McpInvocationContext,
     ThreadManagementService.ThreadManagementService,
+    ServerConfig.ServerConfig,
+    FileSystem.FileSystem,
+    DocumentText.DocumentText,
   ],
 })
   .annotate(Tool.Title, "Send a message to the user")
