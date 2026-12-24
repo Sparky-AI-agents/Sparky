@@ -8317,16 +8317,16 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       return answer;
     }
     if (command.createdBy !== "user" || command.scheduledTaskId !== undefined) return undefined;
-    const open = yield* projectionStore
-      .getOpenCommanderDecisions()
+    // A typed reply answers a question only when it is the newest message in the chat. Any message
+    // sent after it means the user is answering something else, so it stays open.
+    const latest = yield* projectionStore
+      .getLatestCommanderChatMessage()
       .pipe(mapDispatchError(command));
-    // A typed reply answers the newest open question; older ones are still on screen, so they stay open.
-    const replied = open[open.length - 1];
-    if (replied !== undefined) {
+    if (latest?.decision?.state.status === "open") {
       yield* settleCommanderDecision({
         command,
         events,
-        message: replied,
+        message: latest,
         state: { status: "outdated", reason: "replied" },
       });
     }

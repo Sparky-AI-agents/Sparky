@@ -845,6 +845,11 @@ export interface ProjectionStoreV2Shape {
     ReadonlyArray<OrchestrationV2ConversationMessage>,
     ProjectionStoreV2Error
   >;
+  /** The newest message of the Commander's chat that its user can see, if any. */
+  readonly getLatestCommanderChatMessage: () => Effect.Effect<
+    OrchestrationV2ConversationMessage | undefined,
+    ProjectionStoreV2Error
+  >;
   /** Every active thread, in shell order. */
   readonly listActiveShellIndex: () => Effect.Effect<
     ReadonlyArray<ActiveShellIndexEntry>,
@@ -13387,6 +13392,23 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       Effect.mapError(controlReadError(COMMANDER_THREAD_ID)),
     );
 
+    const getLatestCommanderChatMessage = Effect.fn(
+      "ProjectionStore.getLatestCommanderChatMessage",
+    )(
+      function* () {
+        const rows = yield* sql<PayloadRow>`
+          SELECT payload_json FROM orchestration_v2_projection_messages AS messages
+          WHERE thread_id = ${COMMANDER_THREAD_ID}
+            AND ${commanderChatMessageCondition(sql)}
+          ORDER BY created_at DESC, message_id DESC
+          LIMIT 1
+        `;
+        const [latest] = yield* decodeRows(decodeMessagePayload, COMMANDER_THREAD_ID)(rows);
+        return latest;
+      },
+      Effect.mapError(controlReadError(COMMANDER_THREAD_ID)),
+    );
+
     const listActiveShellIndex = Effect.fn("ProjectionStore.listActiveShellIndex")(function* () {
       const rows = yield* sql<{
         readonly thread_id: string;
@@ -13675,6 +13697,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       findWelcomeThreadId: readOnReader(findWelcomeThreadId),
       listPersonaThreadIds: readOnReader(listPersonaThreadIds),
       getOpenCommanderDecisions: readOnReader(getOpenCommanderDecisions),
+      getLatestCommanderChatMessage: readOnReader(getLatestCommanderChatMessage),
       listActiveShellIndex: readOnReader(listActiveShellIndex),
       listActiveThreads: readOnReader(listActiveThreads),
       readShellSnapshot: readOnReader(readShellSnapshot),

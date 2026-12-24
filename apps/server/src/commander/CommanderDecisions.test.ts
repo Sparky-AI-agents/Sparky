@@ -151,6 +151,50 @@ it.effect("a press after a typed reply is refused and the decision stays outdate
   }).pipe(Effect.provide(layer)),
 );
 
+it.effect("a typed reply leaves an older question open when a newer message was sent", () =>
+  Effect.gen(function* () {
+    yield* ensureCommander();
+    const orchestrator = yield* Orchestrator.OrchestratorV2;
+    const sql = yield* SqlClient.SqlClient;
+    const later = MessageId.make("later-note");
+    yield* orchestrator.dispatch({
+      type: "message.dispatch",
+      commandId: CommandId.make("seed-later"),
+      threadId: COMMANDER_THREAD_ID,
+      messageId: later,
+      text: "Found a bug",
+      attachments: [],
+      dispatchMode: { type: "defer_start" },
+      createdBy: "user",
+      creationSource: "web",
+    });
+    yield* sql`
+      UPDATE orchestration_v2_projection_messages
+      SET role = 'assistant', payload_json = json_set(payload_json, '$.role', 'assistant', '$.sentToUser', json('true'))
+      WHERE message_id = ${later}
+    `;
+    yield* seedQuestion;
+    yield* sql`
+      UPDATE orchestration_v2_projection_messages
+      SET created_at = '9999-12-31T00:00:00.000Z'
+      WHERE message_id = ${later}
+    `;
+    yield* orchestrator.dispatch({
+      type: "message.dispatch",
+      commandId: CommandId.make("typed-unrelated"),
+      threadId: COMMANDER_THREAD_ID,
+      messageId: MessageId.make("typed-unrelated"),
+      text: "What did you find?",
+      attachments: [],
+      dispatchMode: { type: "defer_start" },
+      createdBy: "user",
+      creationSource: "web",
+    });
+    assert.deepEqual(yield* stateOf, { status: "open" });
+    assert.isTrue(Exit.isSuccess(yield* Effect.exit(press("still-open", "Merge"))));
+  }).pipe(Effect.provide(layer)),
+);
+
 it.effect("a press after clearing the chat is refused and the decision is withdrawn", () =>
   Effect.gen(function* () {
     yield* ensureCommander();
