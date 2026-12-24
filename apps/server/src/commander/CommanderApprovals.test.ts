@@ -178,7 +178,7 @@ it.effect("withdrawing a question asked before an approval revokes that approval
       },
     });
     const refused = yield* Effect.flip(requireApproval(merge()));
-    assert.include(refused.message, "withdrawn, after that approval");
+    assert.include(refused.message, "not approved");
   }).pipe(
     Effect.provide(
       harness({
