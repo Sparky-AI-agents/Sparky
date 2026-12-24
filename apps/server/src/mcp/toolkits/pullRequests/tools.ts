@@ -1,3 +1,5 @@
+import * as SqlClient from "effect/sql/SqlClient";
+import { ApprovalMessageIdField } from "../../../commander/CommanderApprovals.ts";
 import {
   GitCommandFailureReason,
   GitManagerFailureReason,
@@ -909,6 +911,7 @@ const MergePullRequestTool = Tool.make("pull_request_merge", {
   parameters: Schema.Struct({
     ...ThreadPullRequestInput.fields,
     expectedHeadSha: TrimmedNonEmptyString,
+    approvalMessageId: ApprovalMessageIdField,
     method: Schema.optional(PullRequestMergeMethod),
     auto: Schema.optional(
       Schema.Boolean.annotate({
@@ -923,7 +926,7 @@ const MergePullRequestTool = Tool.make("pull_request_merge", {
   }),
   success: MergePullRequestResult,
   failure: PullRequestToolError,
-  dependencies: forgeDependencies,
+  dependencies: [...forgeDependencies, SqlClient.SqlClient],
 })
   .annotate(Tool.Title, "Merge pull request")
   .annotate(Tool.Readonly, false)

@@ -1,3 +1,5 @@
+import * as SqlClient from "effect/sql/SqlClient";
+import { ApprovalMessageIdField } from "../../../commander/CommanderApprovals.ts";
 import {
   OrchestratorMcpCapabilitiesInput,
   OrchestratorMcpCapabilitiesResult,
@@ -177,11 +179,14 @@ const ListScheduledTasksTool = Tool.make("list_scheduled_tasks", {
 
 const DeleteScheduledTaskTool = Tool.make("delete_scheduled_task", {
   description: "Delete a scheduled task now. To pause, use `schedule_task` with `enabled=false`.",
-  parameters: OrchestratorMcpDeleteScheduledTaskInput,
+  parameters: Schema.Struct({
+    ...OrchestratorMcpDeleteScheduledTaskInput.fields,
+    approvalMessageId: ApprovalMessageIdField,
+  }),
   success: OrchestratorMcpDeleteScheduledTaskResult,
   failure: OrchestratorMcpFailure,
   failureMode: "return",
-  dependencies,
+  dependencies: [...dependencies, SqlClient.SqlClient],
 })
   .annotate(Tool.Title, "Delete a scheduled task")
   .annotate(Tool.Destructive, true);

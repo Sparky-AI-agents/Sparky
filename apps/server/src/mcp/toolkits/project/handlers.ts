@@ -1,3 +1,5 @@
+import * as CommanderApprovals from "../../../commander/CommanderApprovals.ts";
+import * as Struct from "effect/Struct";
 import {
   CommandId,
   GitRefName,
@@ -796,13 +798,20 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
           message:
             '"No project" is the built-in scratch project and cannot be deleted through MCP. The user can remove it in Settings.',
         });
+      const approval = yield* CommanderApprovals.requireApproval({
+        kind: "project_delete",
+        target: input.projectId,
+        approvalMessageId: input.approvalMessageId,
+      });
       const projects = yield* Project.ProjectService;
       const clones = yield* ProjectCloneTracker.ProjectCloneTracker;
-      return yield* mutateProjectWithClone(projects, clones, {
-        ...input,
+      const deleted = yield* mutateProjectWithClone(projects, clones, {
+        ...Struct.omit(input, ["approvalMessageId"]),
         type: "project.delete",
         commandId: yield* newCommandId(),
       }).pipe(Effect.mapError(projectFailure));
+      yield* CommanderApprovals.spendApproval(approval);
+      return deleted;
     }),
   ),
   sparky_project_clone: McpToolAccess.writesEnvironment(

@@ -25,6 +25,7 @@ import {
   releaseClaimedAttachments,
 } from "../orchestration-v2/AttachmentClaims.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
+import { recordApproval } from "./CommanderApprovals.ts";
 
 const invalid = (message: string) => new OrchestratorMcpFailure({ code: "invalid_request", message });
 
@@ -107,6 +108,11 @@ export const sendCommanderMessage = Effect.fn("CommanderSend.send")(function* (
       Effect.tapError(() => releaseClaimedAttachments(claimed.claimedPaths)),
       Effect.mapError((cause) => invalid(`Unable to send the message: ${String(cause)}`)),
     );
+  if (input.approves !== undefined) {
+    yield* recordApproval({ messageId, approves: input.approves }).pipe(
+      Effect.mapError((cause) => invalid(cause.message)),
+    );
+  }
   return {
     messageId: text === "" && attachments.length === 0 ? null : messageId,
   };

@@ -1,3 +1,5 @@
+import * as SqlClient from "effect/sql/SqlClient";
+import { ApprovalMessageIdField } from "../../../commander/CommanderApprovals.ts";
 import { McpAttachmentInput } from "../attachment/input.ts";
 import {
   clampedPositiveInt,
@@ -103,11 +105,13 @@ const ProjectDeleteTool = Tool.make("sparky_project_delete", {
   parameters: Schema.Struct({
     projectId: ProjectId,
     force: Schema.optionalKey(Schema.Boolean),
+    approvalMessageId: ApprovalMessageIdField,
   }),
   dependencies: [
     ...shared.dependencies,
     ProjectCloneTracker.ProjectCloneTracker,
     ManagedProjectFolders.ManagedProjectFolders,
+    SqlClient.SqlClient,
   ],
 }).annotate(Tool.Destructive, true);
 const ProjectCloneTool = Tool.make("sparky_project_clone", {

@@ -1,3 +1,5 @@
+import * as CommanderApprovals from "../../../commander/CommanderApprovals.ts";
+import * as Struct from "effect/Struct";
 import { OrchestratorMcpFailure } from "@sparky/contracts";
 import { OrchestratorToolkit } from "./tools.ts";
 import * as Effect from "effect/Effect";
@@ -164,7 +166,14 @@ const handlers = {
     Effect.gen(function* () {
       const scope = yield* McpInvocationContext.McpInvocationContext;
       const service = yield* OrchestratorMcpService.OrchestratorMcpService;
-      return yield* service.deleteScheduledTask(scope, input);
+      const approval = yield* CommanderApprovals.requireApproval({
+        kind: "schedule_delete",
+        target: input.scheduledTaskId,
+        approvalMessageId: input.approvalMessageId,
+      });
+      const deleted = yield* service.deleteScheduledTask(scope, Struct.omit(input, ["approvalMessageId"]));
+      yield* CommanderApprovals.spendApproval(approval);
+      return deleted;
     }),
   ),
   request_secret: McpToolAccess.actsAsCaller((input) =>

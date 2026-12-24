@@ -5,6 +5,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 
 import * as ServerConfig from "../config.ts";
+import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as DocumentText from "../provider/DocumentText.ts";
 
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
@@ -52,6 +53,7 @@ it.effect("two identical commander_send calls both dispatch their own message", 
         Layer.succeed(FileSystem.FileSystem, {} as never),
         Layer.succeed(ServerConfig.ServerConfig, {} as never),
         Layer.succeed(DocumentText.DocumentText, {} as never),
+        SqlitePersistence.layerMemory,
       ),
     ),
   );

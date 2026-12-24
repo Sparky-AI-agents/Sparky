@@ -1,3 +1,4 @@
+import * as CommanderApprovals from "../../../commander/CommanderApprovals.ts";
 import {
   CommandId,
   GitCommandError,
@@ -1654,6 +1655,12 @@ const make = Effect.gen(function* () {
     pull_request_merge: McpToolAccess.writesWithCapability((input) =>
       Effect.gen(function* () {
         const { target, ref } = yield* locate(input);
+        const approval = yield* CommanderApprovals.requireApproval({
+          kind: "pull_request_merge",
+          target: target.url,
+          approvalMessageId: input.approvalMessageId,
+          expectedHeadSha: input.expectedHeadSha,
+        });
         // A host whose plain merge lands the layers below takes no stack scope.
         const stack =
           input.stack === true && !(yield* pullRequests.mergeLandsStack(ref))
@@ -1668,6 +1675,7 @@ const make = Effect.gen(function* () {
             ...stack,
           })
           .pipe(Effect.mapError(forgeFailure));
+        yield* CommanderApprovals.spendApproval(approval);
         // The host has acted by now, so a failed read is not a failed merge: an error here
         // would invite a second merge.
         return yield* pullRequests.summary({ ...ref, allowStale: false }).pipe(
