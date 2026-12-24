@@ -31,6 +31,8 @@ export interface ApprovalSpend {
   readonly source: string;
   readonly kind: ApprovalKind;
   readonly target: string;
+  /** A typed message approves what the user wrote; a button approves one answer's exact grant. */
+  readonly via: "typed" | "button";
 }
 
 /** The optional argument a gated tool takes: the user's message that approved the call. */
@@ -301,7 +303,12 @@ export const requireApproval = Effect.fn("CommanderApprovals.require")(function*
       return yield* refuse(REVOKED);
     }
     if (yield* spentFor(typed.id, input.kind, input.target)) return yield* refuse(SPENT);
-    return { source: typed.id, kind: input.kind, target: input.target } satisfies ApprovalSpend;
+    return {
+      source: typed.id,
+      kind: input.kind,
+      target: input.target,
+      via: "typed",
+    } satisfies ApprovalSpend;
   }
 
   let stale = false;
@@ -337,10 +344,25 @@ export const requireApproval = Effect.fn("CommanderApprovals.require")(function*
       source: grant.message_id,
       kind: input.kind,
       target: input.target,
+      via: "button",
     } satisfies ApprovalSpend;
   }
   return yield* refuse(stale ? STALE : ASK);
 });
+
+/**
+ * A button approves one merge of one PR at one head. A stacked or auto merge reaches past that, so only a
+ * typed approval covers it.
+ */
+export const refuseWiderThanButton = Effect.fn("CommanderApprovals.refuseWiderThanButton")(
+  function* (approval: ApprovalSpend | undefined, wider: boolean) {
+    if (approval?.via === "button" && wider) {
+      return yield* refuse(
+        "A button approval covers one merge of this PR at its head. A stacked or auto merge needs the user to type approval.",
+      );
+    }
+  },
+);
 
 /**
  * For work the Commander may not do at all, such as scheduling. Refuses the call when the Commander

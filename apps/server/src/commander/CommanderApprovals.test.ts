@@ -138,6 +138,7 @@ it.effect("a merge the user approves by button goes ahead once, and not again", 
     yield* askMerge();
     const spend = yield* requireApproval(merge());
     assert.isDefined(spend);
+    assert.equal(spend?.via, "button");
     yield* spendApproval(spend);
     const again = yield* Effect.flip(requireApproval(merge()));
     assert.include(again.message, "not approved");

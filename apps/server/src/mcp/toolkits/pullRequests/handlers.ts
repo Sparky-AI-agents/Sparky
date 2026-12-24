@@ -1661,6 +1661,10 @@ const make = Effect.gen(function* () {
           approvalMessageId: input.approvalMessageId,
           expectedHeadSha: input.expectedHeadSha,
         });
+        yield* CommanderApprovals.refuseWiderThanButton(
+          approval,
+          input.stack === true || input.auto === true,
+        );
         // A host whose plain merge lands the layers below takes no stack scope.
         const stack =
           input.stack === true && !(yield* pullRequests.mergeLandsStack(ref))
