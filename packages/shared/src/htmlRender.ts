@@ -296,7 +296,7 @@ export const HTML_RENDER_LAYOUT_GUIDE = [
 ].join(" ");
 
 export const HTML_RENDER_SUBMIT_GUIDE =
-  "To take the reader's answer, call t3.submit(value, {label}) from a click in the page: it sends the answer as their next message and disables the page. Use buttons for choices, not Copy buttons.";
+  "For the reader's answer, call t3.submit(value, {label}) from a click in the page. It sends the answer as their next message and locks the page. Use buttons, not Copy buttons.";
 
 export const HTML_RENDER_FULLSCREEN_PARAM = "sparky-fullscreen";
 
