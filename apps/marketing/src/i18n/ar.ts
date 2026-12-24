@@ -1,0 +1,95 @@
+import type { Messages } from "./en";
+
+export const ar: Messages = {
+  layout: {
+    defaultTitle: "Sparky",
+    defaultDescription: "Sparky. لوحة تحكم مفتوحة المصدر لوكلاء البرمجة.",
+    socialImageAlt:
+      "Sparky: لوحة تحكم مفتوحة المصدر لوكلاء البرمجة، مع Claude Code وCodex وOpenCode وGrok Build وMuse Code وAntigravity.",
+    homeLabel: "الصفحة الرئيسية لـ Sparky",
+    docs: "المستندات",
+    webApp: "تطبيق الويب",
+    download: "تنزيل",
+    starsLabel: "ضع نجمة لـ Sparky على GitHub، عدد النجوم {stars}",
+    githubStars: "{stars} نجمة على GitHub",
+    language: "اللغة",
+    mitLicensed: "مرخّص بموجب MIT",
+    terms: "الشروط",
+    privacy: "الخصوصية",
+    security: "الأمان",
+  },
+  home: {
+    title: "Sparky | لوحة تحكم مفتوحة المصدر لوكلاء البرمجة",
+    description: "Sparky. لوحة تحكم مفتوحة المصدر لوكلاء البرمجة.",
+    heroTitle: ["مفتوحة المصدر", "لوحة تحكم", "لوكلاء البرمجة."],
+    heroSub:
+      "أدر Claude Code وCodex وAntigravity وOpenCode وGrok Build وMuse Code من واجهة واحدة. استخدم اشتراكك الخاص. وانسخ المشروع كله.",
+    downloadForMac: "تنزيل لنظام macOS",
+    downloadForWindows: "تنزيل لنظام Windows",
+    downloadForLinux: "تنزيل لنظام Linux",
+    sourceLink: "اسرق شيفرتنا (بشكل قانوني)",
+    screenshotAlt: "Sparky يشغّل وكلاء فرعيين من Claude وCodex وMuse وGemini في محادثة واحدة",
+    endorsementsTitle: "يتحمّله أكثر من {users} مطوّر",
+    endorsementsSub: "بعضهم غرّد عنه أيضًا.",
+    endorsementsLabel: "آراء المطوّرين",
+    readPost: "اقرأ منشور {handle} على X",
+    harnessTitle: "استخدم اشتراكك الخاص",
+    harnessBody:
+      "لا يعيد Sparky بيع الرموز. صِل Claude Code أو Codex أو Antigravity أو OpenCode أو Grok Build أو Muse Code ببيانات الاعتماد التي لديك. نحن ننسّق بينها، وأنت تحتفظ بخطتك.",
+    googleSignIn: "تسجيل الدخول عبر Google",
+    harnessPoints: [
+      "لا إعادة بيع للمفاتيح. لا حدود على الحصص.",
+      "بدّل النماذج أثناء المحادثة.",
+      "أدوات تشغيل جديدة كل أسبوع.",
+    ],
+    gitVisualLabel:
+      "رسم توضيحي لسير عمل Git في Sparky: راجع الفروقات، وأودِع التغييرات وادفعها، وافتح طلب سحب.",
+    prReady: "جاهز",
+    prCommits: "3 إيداعات",
+    viewDiff: "عرض الفروقات",
+    openPullRequest: "فتح طلب سحب",
+    commitPush: "إيداع ودفع",
+    gitTitle: "زر واحد للإيداع والدفع وإنشاء طلب السحب.",
+    gitBody:
+      "تكتب كل محادثة وكيل في فرعها الخاص. وعندما تكون النتيجة جيدة، يفتح زر واحد طلب السحب على GitHub بعنوان ووصف وسجل تغييرات مولّدة. دون الحاجة إلى الطرفية.",
+    gitPoints: [
+      "عناوين وأوصاف مولّدة تلقائيًا لطلبات السحب",
+      "مراجعة الفروقات داخل التطبيق قبل الدفع",
+      "طلبات سحب مسودة ومتراكمة وقابلة للتعديل",
+      "يعمل مع مصادقة GitHub الحالية لديك",
+    ],
+    openTitle: "إذا لم يعجبك شيء، فانسخ المشروع.",
+    openPoints: [
+      { lead: "غيّر الواجهة.", rest: "أعد تصميم كل سطح ليناسب ذوقك." },
+      { lead: "أضف وكيلًا.", rest: "اربط أدواتك ونماذجك ومساراتك الخاصة." },
+      { lead: "أصدر نسختك.", rest: "استضفها بنفسك أو وزّعها باسمك." },
+    ],
+    stars: "{stars} نجمة",
+    forkOnGithub: "انسخ على GitHub",
+    browseSource: "تصفّح المصدر",
+    ctaTitle: "وكلاؤك يستحقون أفضل من الطرفية.",
+    ctaSub:
+      "Sparky مجاني ومفتوح المصدر وسريع. ثبّته، وصِل الأداة التي تدفع ثمنها بالفعل، ودع وكلاءك يبدأون العمل.",
+    otherPlatforms: "منصات أخرى",
+  },
+  download: {
+    title: "تنزيل Sparky لأنظمة macOS وWindows وLinux | Sparky",
+    description:
+      "نزّل تطبيق Sparky الرسمي لسطح المكتب لأنظمة macOS أو Windows أو Linux. الموقع sparky.invalid هو موقع التنزيل الرسمي الوحيد.",
+    breadcrumb: "تنزيل",
+    heading: "تنزيل Sparky",
+    channelLabel: "قناة الإصدار",
+    stable: "مستقر",
+    nightly: "Nightly",
+    intelNote: "تستخدم جهاز Mac بمعالج Intel؟ {link}.",
+    intelLink: "نزّل نسخة x64",
+    linuxNote:
+      "للتحديث من داخل التطبيق، ثبّت حزمة .deb أو شغّل AppImage مباشرة. لا يمكن للنسخ المستخرجة تحديث نفسها.",
+    terminal: "الطرفية",
+    tryOnce: "أو جرّبه مرة دون تثبيت:",
+    allBuilds: "جميع الإصدارات على {link}",
+    releasesPage: "صفحة الإصدارات على GitHub",
+    builtAgo: "بُني {age}",
+    releasesFallback: "الإصدارات",
+  },
+};
