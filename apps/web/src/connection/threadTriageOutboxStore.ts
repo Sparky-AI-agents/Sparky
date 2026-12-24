@@ -1,5 +1,7 @@
 import {
+  makeThreadMessageOutboxStore,
   makeThreadTriageOutboxStore,
+  type OutboxModify,
   ThreadTriageOutboxStorageError,
 } from "@sparky/client-runtime/platform";
 import * as Effect from "effect/Effect";
@@ -9,15 +11,23 @@ import * as Stream from "effect/Stream";
 const KEY = "sparky:thread-triage-outbox";
 
 /** In localStorage, so tabs share it and clearing the environment cache keeps unsynced changes. */
-export const browserThreadTriageOutboxStore = makeThreadTriageOutboxStore(
+const localStorageModify =
+  (key: string): OutboxModify =>
   (next) =>
     Effect.try({
       try: () => {
-        const value = next(window.localStorage.getItem(KEY));
-        if (value !== null) window.localStorage.setItem(KEY, value);
+        const value = next(window.localStorage.getItem(key));
+        if (value !== null) window.localStorage.setItem(key, value);
       },
       catch: (cause) => new ThreadTriageOutboxStorageError({ cause }),
-    }),
+    });
+
+export const browserThreadMessageOutboxStore = makeThreadMessageOutboxStore(
+  localStorageModify("sparky:thread-message-outbox"),
+);
+
+export const browserThreadTriageOutboxStore = makeThreadTriageOutboxStore(
+  localStorageModify(KEY),
   Stream.callback<void>((queue) =>
     Effect.acquireRelease(
       Effect.sync(() => {
