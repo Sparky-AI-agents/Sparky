@@ -46,12 +46,12 @@ function makeProject(): OrchestrationProjectShell {
       locator: {
         source: "git-remote",
         remoteName: "origin",
-        remoteUrl: "git@github.com:SparkyTools/Sparky.git",
+        remoteUrl: "git@github.com:Sparky-AI-agents/sparky.git",
       },
       provider: SourceControlProviderKind.make("github"),
-      displayName: "SparkyTools/Sparky",
-      owner: "SparkyTools",
-      name: "Sparky",
+      displayName: "Sparky-AI-agents/sparky",
+      owner: "Sparky-AI-agents",
+      name: "sparky",
     },
     createdAt: "2026-08-01T00:00:00.000Z",
     updatedAt: "2026-08-01T00:00:00.000Z",
@@ -282,12 +282,12 @@ describe("PullRequestWatchService", () => {
         const harness = yield* makeHarness();
         expect(yield* harness.setWatching(true, { number: 9 })).toMatchObject({
           host: "github.com",
-          repository: "Sparky-AI-agents/sparky",
+          repository: "sparky-ai-agents/sparky",
           number: 9,
           watching: true,
         });
         expect(yield* harness.setWatching(false, { number: 9 })).toMatchObject({
-          repository: "Sparky-AI-agents/sparky",
+          repository: "sparky-ai-agents/sparky",
           number: 9,
           wasWatching: true,
         });
