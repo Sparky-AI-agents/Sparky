@@ -481,7 +481,12 @@ it.effect("the Commander's workers run at the user's default mode and are marked
         },
       });
       const launch = (extra: object) =>
-        call("sparky_thread_launch", { projectId, title: "Fix the parser", message: "Go.", ...extra });
+        call("sparky_thread_launch", {
+          projectId,
+          title: "Fix the parser",
+          message: "Go.",
+          ...extra,
+        });
 
       const broader = yield* launch({ runtimeMode: "full-access" });
       expect(broader.at(-1)?.result).toMatchObject({ code: "runtime_mode_escalation_denied" });

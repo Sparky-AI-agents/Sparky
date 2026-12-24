@@ -17,6 +17,11 @@ import * as NodeHttpServerRequest from "@effect/platform-node/NodeHttpServerRequ
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as AgentMcpServers from "./mcp/AgentMcpServers.ts";
 import { listAgentTools } from "./mcp/resolveAgentTools.ts";
+import {
+  isEventForClient,
+  shellForClient,
+  showsWorkToClient,
+} from "./commander/commanderClientView.ts";
 import * as Orchestrator from "./orchestration-v2/Orchestrator.ts";
 import { CanRememberProjectApproval } from "./orchestration-v2/CommandPolicy.ts";
 
@@ -1408,6 +1413,11 @@ const enrichProjectShells = Effect.fn("ws.orchestrationV2.enrichProjectShells")(
     ),
 );
 
+const refuseHiddenWork = (threadId: ThreadId) =>
+  showsWorkToClient(threadId)
+    ? Effect.void
+    : Effect.fail(new Error("The Commander's own work is not shown."));
+
 export const subscribeOrchestrationV2Thread = Effect.fn("ws.orchestrationV2.subscribeThread")(
   function* (
     input: {
@@ -1467,6 +1477,7 @@ export const subscribeOrchestrationV2Thread = Effect.fn("ws.orchestrationV2.subs
           afterSequence,
         })
         .pipe(
+          Stream.filter((stored) => isEventForClient(stored.event)),
           Stream.map(threadStreamEventItem),
           coalesceThreadLiveStream,
           Stream.mapError(
@@ -1490,6 +1501,7 @@ export const subscribeOrchestrationV2Thread = Effect.fn("ws.orchestrationV2.subs
           skipUnknownEventTypes: true,
         })
         .pipe(
+          Stream.filter((stored) => isEventForClient(stored.event)),
           Stream.map((stored) => ({
             kind: "event" as const,
             sequence: stored.sequence,
@@ -1831,7 +1843,10 @@ export const subscribeOrchestrationV2Shell = Effect.fn("ws.orchestrationV2.subsc
               return yield* projectItem(stored);
             }
             const shell = yield* shellReads.get(stored.event)!;
-            return shellStreamItemFromThreadShell({ stored, shell });
+            return shellStreamItemFromThreadShell({
+              stored,
+              shell: shell === null ? null : shellForClient(shell),
+            });
           }),
         { concurrency: 8 },
       );
@@ -2922,7 +2937,10 @@ export const layerOrchestrationReadWsRpc = OrchestrationReadWsRpcGroup.toLayer(
         // materialize unbounded messages or turn items.
         const fields = input.fields;
         const canReadRecordSlice =
-          fields !== undefined && !fields.includes("turnItems") && !fields.includes("messages");
+          showsWorkToClient(input.threadId) &&
+          fields !== undefined &&
+          !fields.includes("turnItems") &&
+          !fields.includes("messages");
         return Effect.annotateCurrentSpan({ "orchestration_v2.thread_id": input.threadId }).pipe(
           Effect.andThen(
             (canReadRecordSlice
@@ -3493,7 +3511,8 @@ const layerWsRpc = (
               ),
             ),
           [ORCHESTRATION_V2_WS_METHODS.getTurnDiff]: (input) =>
-            checkpointDiffQuery.getTurnDiff(input).pipe(
+            refuseHiddenWork(input.threadId).pipe(
+              Effect.andThen(checkpointDiffQuery.getTurnDiff(input)),
               Effect.mapError(
                 (cause) =>
                   new OrchestrationGetTurnDiffError({
@@ -3503,7 +3522,8 @@ const layerWsRpc = (
               ),
             ),
           [ORCHESTRATION_V2_WS_METHODS.getFullThreadDiff]: (input) =>
-            checkpointDiffQuery.getFullThreadDiff(input).pipe(
+            refuseHiddenWork(input.threadId).pipe(
+              Effect.andThen(checkpointDiffQuery.getFullThreadDiff(input)),
               Effect.mapError(
                 (cause) =>
                   new OrchestrationGetFullThreadDiffError({
@@ -3761,7 +3781,9 @@ const layerWsRpc = (
               ),
             ),
           [ORCHESTRATION_V2_WS_METHODS.subscribePromptSuggestion]: (input) =>
-            providerSessionManager.subscribePromptSuggestion(input.threadId),
+            showsWorkToClient(input.threadId)
+              ? providerSessionManager.subscribePromptSuggestion(input.threadId)
+              : Stream.make(null),
           [WS_METHODS.workflowsSubscribe]: (input) =>
             input.changes === true ? workflows.watch : Workflows.wholeLists(workflows.watch),
           [WS_METHODS.workflowsCounts]: (_input) => workflows.counts,

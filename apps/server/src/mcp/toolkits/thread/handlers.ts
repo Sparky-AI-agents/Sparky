@@ -14,6 +14,7 @@ import {
   type CommanderNote,
 } from "@sparky/contracts";
 import { INDEFINITE_SNOOZE_UNTIL } from "@sparky/contracts/settings";
+import { isCommanderThread } from "@sparky/shared/commanderChat";
 import * as Effect from "effect/Effect";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Option from "effect/Option";

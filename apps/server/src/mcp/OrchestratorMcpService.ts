@@ -1635,7 +1635,7 @@ const make = Effect.gen(function* () {
   });
   /** The broadest mode a caller's new threads may run in: its own, or the user's default for the Commander. */
   const startedModeCeiling = Effect.fn("OrchestratorMcpService.startedModeCeiling")(function* (
-    parent: Pick<OrchestrationV2AppThread, "id" | "runtimeMode">,
+    parent: Pick<OrchestrationV2ThreadShell, "id" | "runtimeMode">,
     projectId: ProjectId,
   ) {
     if (!isCommanderThread(parent)) return parent.runtimeMode;

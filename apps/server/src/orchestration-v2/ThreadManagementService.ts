@@ -78,6 +78,7 @@ import { threadPullRequestsOf } from "../sourceControl/threadPullRequests.ts";
 import * as ProviderSessionManager from "./ProviderSessionManager.ts";
 import * as ThreadCommandExecutor from "./ThreadCommandExecutor.ts";
 import { DispatchModeLimit, exceededDispatchModeLimit } from "./DispatchModeLimit.ts";
+import { isItemForClient } from "../commander/commanderClientView.ts";
 import { projectTurnItemForDetail } from "./WireProjection.ts";
 import {
   cancelledBeforeStart,
@@ -2354,7 +2355,9 @@ const make = Effect.gen(function* () {
       return ensureProjectionTranscript(input.threadId).pipe(
         Effect.andThen(orchestrator.getTurnItem(input)),
         Effect.flatMap((item) =>
-          item === null ? Effect.succeed(null) : commandOutput.withLiveOutput(item),
+          item === null || !isItemForClient(item)
+            ? Effect.succeed(null)
+            : commandOutput.withLiveOutput(item),
         ),
         Effect.map((item) => {
           const detail = item === null ? null : projectTurnItemForDetail(item);

@@ -39,6 +39,7 @@ import {
 } from "@sparky/shared/paletteSearch";
 import { threadSearchPullRequests } from "@sparky/shared/threadPullRequests";
 import {
+  commanderChatMessageCondition,
   unaccentedMessageSearchText,
   indexedMessageCondition,
   nonPlaceholderMessageCondition,
@@ -466,6 +467,7 @@ export const messageHitsQuery = (
       -- Answers to an agent's question show inside its question card, where
       -- neither find nor a jump can reach them.
       AND messages.message_id NOT LIKE 'async-answer:%'
+      AND ${commanderChatMessageCondition(sql)}
       -- Nor can they reach a rolled-back turn, or a message of a stopped turn
       -- that no shown item carries, such as a queued prompt that never ran.
       AND NOT EXISTS (

@@ -36,6 +36,7 @@ import type * as SqlClient from "effect/sql/SqlClient";
 import * as Stream from "effect/Stream";
 
 import type * as OrchestrationEventStore from "../persistence/OrchestrationEventStore.ts";
+import { shellsForClient } from "../commander/commanderClientView.ts";
 import { bufferLatestLiveStream } from "./LiveStreamBudget.ts";
 import type { ActiveShellIndexEntry } from "./ProjectionStore.ts";
 import type { ShellChanges } from "./ShellChangeLog.ts";
@@ -486,7 +487,7 @@ export const loadSubscriberShellSnapshot = Effect.fn("ShellStream.loadSubscriber
       .pipe(NodeSqliteClient.readOnly);
     const base = buildActiveShellSnapshot({
       projects: read.projects,
-      threads: yield* read.decodeThreads,
+      threads: shellsForClient(yield* read.decodeThreads),
       snapshotSequence: read.snapshotSequence,
     });
     const facts = read.facts ?? shellTrimFacts(base.threads);
@@ -524,7 +525,7 @@ export const loadShellSnapshotParts = Effect.fn("ShellStream.loadShellSnapshotPa
     .pipe(NodeSqliteClient.readOnly);
   return {
     projects: read.projects,
-    threads: yield* read.decodeThreads,
+    threads: shellsForClient(yield* read.decodeThreads),
     snapshotSequence: read.snapshotSequence,
   };
 });

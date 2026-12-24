@@ -25,6 +25,7 @@ import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 
 import * as HistoryReads from "../diagnostics/HistoryReads.ts";
+import { isItemForClient } from "../commander/commanderClientView.ts";
 import * as EventSink from "./EventSink.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
 
@@ -238,7 +239,7 @@ export const make = Effect.gen(function* () {
           );
         const item = yield* projections.getTurnItem(target);
         // Non-command rows would hold output subscriptions open forever.
-        if (item === null || item.type !== "command_execution") {
+        if (item === null || item.type !== "command_execution" || !isItemForClient(item)) {
           return yield* new OrchestrationV2CommandOutputError({
             threadId: target.threadId,
             message: "No such command.",

@@ -20,6 +20,7 @@ import * as Option from "effect/Option";
 import * as Predicate from "effect/Predicate";
 import * as Schema from "effect/Schema";
 
+import { isItemForClient } from "../commander/commanderClientView.ts";
 import * as Orchestrator from "../orchestration-v2/Orchestrator.ts";
 import type * as ProviderAdapter from "@sparky/provider-core/server/ProviderAdapter";
 import * as ProviderSessionManager from "../orchestration-v2/ProviderSessionManager.ts";
@@ -79,7 +80,7 @@ const make = Effect.gen(function* () {
       .getTurnItem({ threadId: input.threadId, itemId: input.itemId })
       .pipe(Effect.mapError((cause) => fail(input.threadId, "request-failed", cause)));
     const app: McpAppReference | undefined =
-      item?.type === "dynamic_tool" ? mcpAppFromToolItem(item) : undefined;
+      item?.type === "dynamic_tool" && isItemForClient(item) ? mcpAppFromToolItem(item) : undefined;
     if (item === null || app === undefined || item.providerThreadId === null) {
       return yield* fail(input.threadId, "not-an-app");
     }

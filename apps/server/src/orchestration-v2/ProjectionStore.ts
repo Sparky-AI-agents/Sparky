@@ -10,6 +10,8 @@ import {
 } from "@sparky/contracts";
 import { isCommanderChatMessage, isCommanderThread } from "@sparky/shared/commanderChat";
 import { applyThreadPullRequestLinkUpdate } from "../sourceControl/threadPullRequests.ts";
+import { chatTimelinePage, threadForClient } from "../commander/commanderClientView.ts";
+import { commanderChatMessageCondition } from "./messageSearchIndex.ts";
 import { projectTurnItemForWire } from "./WireProjection.ts";
 import * as Digest from "effect/crypto/Digest";
 import * as Stream from "effect/Stream";
@@ -1152,6 +1154,24 @@ export interface ProjectionStoreV2Shape {
     ProjectionStoreV2Error
   >;
 }
+
+/** Runs a client gets with the Commander's chat, besides unfinished ones: enough for its status. */
+const COMMANDER_CHAT_RUN_LIMIT = 20;
+
+const emptyProjectionRecords = {
+  attempts: [],
+  nodes: [],
+  subagents: [],
+  providerSessions: [],
+  providerThreads: [],
+  providerTurns: [],
+  runtimeRequests: [],
+  plans: [],
+  checkpointScopes: [],
+  checkpoints: [],
+  contextHandoffs: [],
+  contextTransfers: [],
+} satisfies Partial<OrchestrationV2ThreadProjection>;
 
 type ProjectionWindow = Omit<
   Parameters<ProjectionStoreV2Shape["getThreadSnapshotWindow"]>[1],
@@ -9305,8 +9325,98 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         sql.withTransaction(effect).pipe(Effect.mapError(controlReadError(threadId))),
     );
 
+    /**
+     * The Commander's chat: what its user may see, and nothing else, so no reader has to page past
+     * its hidden work. Readers for clients take this in place of the whole thread.
+     */
+    const readCommanderChat = Effect.fn("ProjectionStore.readCommanderChat")(
+      function* () {
+        const { thread, runs } = yield* getThreadRecords(COMMANDER_THREAD_ID, ["runs"], {
+          latestRunLimit: COMMANDER_CHAT_RUN_LIMIT,
+          runStatuses: ["preparing", "starting", "running", "waiting", "queued"],
+        });
+        if (thread.deletedAt !== null)
+          return yield* new ProjectionStoreThreadNotFoundError({ threadId: COMMANDER_THREAD_ID });
+        const clearedAt = thread.commanderChat?.clearedAt;
+        const messageRows = yield* sql<{ readonly message_id: string }>`
+          SELECT message_id FROM orchestration_v2_projection_messages AS messages
+          WHERE thread_id = ${COMMANDER_THREAD_ID}
+            AND ${commanderChatMessageCondition(sql)}
+        `;
+        const { messages } =
+          messageRows.length === 0
+            ? { messages: [] }
+            : yield* getThreadRecords(COMMANDER_THREAD_ID, ["messages"], {
+                messageIds: messageRows.map((row) => MessageId.make(row.message_id)),
+              });
+        const items = yield* decodeRows(
+          decodeTurnItemPayload,
+          COMMANDER_THREAD_ID,
+        )(
+          yield* sql<PayloadRow>`
+            SELECT payload_json FROM orchestration_v2_projection_turn_items
+            WHERE thread_id = ${COMMANDER_THREAD_ID}
+              AND (
+                (
+                  type = 'user_message'
+                  AND json_extract(payload_json, '$.createdBy') = 'user'
+                  AND json_extract(payload_json, '$.scheduledTaskId') IS NULL
+                )
+                OR (type = 'assistant_message' AND json_extract(payload_json, '$.sentToUser') = 1)
+              )
+              ${
+                clearedAt === undefined
+                  ? sql``
+                  : sql`AND COALESCE(
+                      json_extract(payload_json, '$.startedAt'),
+                      json_extract(payload_json, '$.updatedAt')
+                    ) > ${clearedAt}`
+              }
+            ORDER BY ordinal, turn_item_id
+          `,
+        );
+        const [latest] = yield* sql<{ readonly snapshot_sequence: number | null }>`
+          SELECT MAX(sequence) AS snapshot_sequence
+          FROM orchestration_events
+          WHERE application_event_version = 2
+            AND aggregate_kind = 'thread'
+            AND stream_id = ${COMMANDER_THREAD_ID}
+        `;
+        const projection = threadForClient({
+          ...emptyProjectionRecords,
+          thread,
+          runs,
+          messages,
+          turnItems: items,
+          visibleTurnItems: items.map((item, position) => ({
+            position,
+            visibility: "local" as const,
+            sourceThreadId: COMMANDER_THREAD_ID,
+            sourceItemId: item.id,
+            item,
+          })),
+          updatedAt: thread.updatedAt,
+        });
+        return {
+          schemaVersion: ORCHESTRATION_V2_PROJECTION_SCHEMA_VERSION,
+          snapshotSequence: latest?.snapshot_sequence ?? 0,
+          projection,
+        };
+      },
+      (effect) =>
+        sql
+          .withTransaction(effect)
+          .pipe(
+            Effect.mapError((cause) =>
+              isProjectionStoreThreadNotFoundError(cause) || isProjectionStoreReadError(cause)
+                ? cause
+                : new ProjectionStoreReadError({ threadId: COMMANDER_THREAD_ID, cause }),
+            ),
+          ),
+    );
+
     const getThreadSnapshot: ProjectionStoreV2Shape["getThreadSnapshot"] = (threadId) =>
-      sql
+      threadId === COMMANDER_THREAD_ID ? readCommanderChat() : sql
         .withTransaction(
           Effect.gen(function* () {
             const projection = yield* getThreadProjection(threadId);
@@ -9696,7 +9806,13 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
     );
 
     const { searchThread, searchThreadStream } = yield* makeThreadFind((threadId) =>
-      readTimelineIndex(threadId, new Set()).pipe(Effect.map((index) => index.visible)),
+      Effect.gen(function* () {
+        const { visible } = yield* readTimelineIndex(threadId, new Set());
+        if (threadId !== COMMANDER_THREAD_ID) return visible;
+        const { projection } = yield* readCommanderChat();
+        const shown = new Set(projection.turnItems.map((item) => item.id));
+        return visible.filter((row) => shown.has(row.sourceItemId));
+      }),
     );
 
     /**
@@ -11069,6 +11185,33 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       (effect, threadId) => effect.pipe(Effect.mapError(controlReadError(threadId))),
     );
 
+    const readCommanderChatPage = Effect.fn("ProjectionStore.readCommanderChatPage")(function* (
+      cursor: string,
+      throughEntryId: string | undefined,
+    ) {
+      const { snapshotSequence, projection } = yield* readCommanderChat();
+      const page = yield* Effect.try({
+        try: () =>
+          selectHistoryPageFromCursor({
+            items: projection.visibleTurnItems,
+            cursor,
+            snapshotSequence,
+            throughEntryId,
+          }),
+        catch: (cause) => new ProjectionStoreReadError({ threadId: COMMANDER_THREAD_ID, cause }),
+      });
+      const messageIds = new Set(
+        page.items.flatMap(({ item }) => ("messageId" in item ? [item.messageId] : [])),
+      );
+      return {
+        snapshotSequence,
+        items: page.items,
+        nextCursor: page.nextCursor,
+        hasMoreHistory: page.hasMoreHistory,
+        messages: projection.messages.filter((message) => messageIds.has(message.id)),
+      };
+    });
+
     const getThreadHistoryPage: ProjectionStoreV2Shape["getThreadHistoryPage"] = (
       threadId,
       cursor,
@@ -11076,7 +11219,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       conversationOnly,
       mode,
     ) =>
-      (mode === "detached" || mode === "detached-turns") && throughEntryId !== undefined
+      threadId === COMMANDER_THREAD_ID ? readCommanderChatPage(cursor, throughEntryId) : (mode === "detached" || mode === "detached-turns") && throughEntryId !== undefined
         ? Effect.gen(function* () {
             const around = yield* readDetachedHistoryPage(
               threadId,
@@ -11218,7 +11361,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
     });
 
     const getTimelinePage: ProjectionStoreV2Shape["getTimelinePage"] = (threadId, options) =>
-      sql
+      threadId === COMMANDER_THREAD_ID ? readCommanderChat().pipe(Effect.map(({projection}) => chatTimelinePage(projection.visibleTurnItems, options))) : sql
         .withTransaction(
           Effect.gen(function* () {
             // With crossed bounds or a zero-size backward page the two flags use different cursors.
@@ -11457,7 +11600,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       threadId,
       options,
     ) =>
-      sql
+      threadId === COMMANDER_THREAD_ID ? readCommanderChat() : sql
         .withTransaction(
           Effect.gen(function* () {
             const historyAnchor =

@@ -11513,7 +11513,12 @@ it.layer(layerTest)("ProjectionStoreV2", (it) => {
       for (const threadId of [commanderId, plainId]) {
         yield* say(threadId, `${threadId}:user`, now, "Please review the release");
         yield* say(threadId, `${threadId}:reply`, later, "r".repeat(500));
-        yield* say(threadId, `${threadId}:hidden:reply`, DateTime.add(later, { seconds: 1 }), "hidden");
+        yield* say(
+          threadId,
+          `${threadId}:hidden:reply`,
+          DateTime.add(later, { seconds: 1 }),
+          "hidden",
+        );
       }
 
       const snapshot = yield* store.getShellSnapshot();

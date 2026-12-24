@@ -2,6 +2,7 @@ import { assistantCitationsToPlainText } from "@sparky/shared/assistantCitations
 import { ATTACHMENT_ONLY_BOOTSTRAP_PROMPT } from "@sparky/shared/composerContextReferences";
 import { markdownLinkDestinationScanner } from "@sparky/shared/markdownLinks";
 import { INDEX_DROPPED_ACCENTS } from "@sparky/shared/paletteSearch";
+import { COMMANDER_THREAD_ID } from "@sparky/contracts";
 import * as Effect from "effect/Effect";
 import type * as SqlClient from "effect/sql/SqlClient";
 
@@ -18,6 +19,33 @@ export const nonPlaceholderMessageCondition = (sql: SqlClient.SqlClient, row = "
     ELSE json_extract(${row}.payload_json, '$.text')
   END COLLATE BINARY <> '${ATTACHMENT_ONLY_BOOTSTRAP_PROMPT.replaceAll("'", "''")}'
 `);
+
+/**
+ * `isCommanderChatMessage` in SQL, for the Commander's row in the outer query; true for the rest.
+ * The index holds its hidden messages too, so every search has to ask this.
+ */
+export const commanderChatMessageCondition = (sql: SqlClient.SqlClient, row = "messages") =>
+  sql.literal(`(
+  ${row}.thread_id <> '${COMMANDER_THREAD_ID}'
+  OR (
+    (
+      (
+        ${row}.role = 'user'
+        AND json_extract(${row}.payload_json, '$.createdBy') = 'user'
+        AND json_extract(${row}.payload_json, '$.scheduledTaskId') IS NULL
+      )
+      OR (${row}.role = 'assistant' AND json_extract(${row}.payload_json, '$.sentToUser') = 1)
+    )
+    AND json_extract(${row}.payload_json, '$.createdAt') > COALESCE(
+      (
+        SELECT json_extract(commander.payload_json, '$.commanderChat.clearedAt')
+        FROM orchestration_v2_projection_threads AS commander
+        WHERE commander.thread_id = ${row}.thread_id
+      ),
+      ''
+    )
+  )
+)`);
 
 const excludedThreadSql = (alias: string) => `
   ${alias}.deleted_at IS NOT NULL

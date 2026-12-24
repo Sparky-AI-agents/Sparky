@@ -27,6 +27,7 @@ import {
   toolOutputImages,
 } from "@sparky/shared/toolOutput";
 
+import { runForClient, threadForClient } from "../commander/commanderClientView.ts";
 import { graphemePrefix } from "../utils/graphemePrefix.ts";
 
 // A checkpoint over vendored or generated trees can list 15k+ files; the card needs a prefix.
@@ -656,9 +657,10 @@ export function projectContextHandoffForWire(
 }
 
 export function projectThreadProjectionForWire(
-  projection: OrchestrationV2ThreadProjection,
+  whole: OrchestrationV2ThreadProjection,
   options?: WireProjectionOptions,
 ): OrchestrationV2ThreadProjection {
+  const projection = threadForClient(whole);
   const projectedById = new Map<string, OrchestrationV2TurnItem>();
   const project = (item: OrchestrationV2TurnItem) => {
     const key = `${item.threadId}:${item.id}`;
@@ -683,6 +685,13 @@ export function projectThreadProjectionForWire(
   };
 }
 
+function projectRunEvent<
+  T extends Extract<OrchestrationV2DomainEvent, { type: "run.created" | "run.updated" }>,
+>(event: T): T {
+  const payload = runForClient(event.payload);
+  return payload === event.payload ? event : { ...event, payload };
+}
+
 export function projectDomainEventForWire(
   event: OrchestrationV2DomainEvent,
 ): OrchestrationV2DomainEvent {
@@ -692,7 +701,9 @@ export function projectDomainEventForWire(
       ? { ...event, payload: projectContextHandoffForWire(event.payload) }
       : event.type === "checkpoint.captured"
         ? { ...event, payload: projectRewindCheckpoint(event.payload) }
-        : event;
+        : event.type === "run.created" || event.type === "run.updated"
+          ? projectRunEvent(event)
+          : event;
 }
 
 // Keyed on the stored event PubSub hands every subscriber, so all of them share one projection
