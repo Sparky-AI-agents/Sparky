@@ -16822,7 +16822,11 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       const decision =
         command.buttons === undefined
           ? undefined
-          : { buttons: command.buttons, state: { status: "open" as const } };
+          : {
+              buttons: command.buttons,
+              state: { status: "open" as const },
+              ...(command.approves === undefined ? {} : { approves: command.approves }),
+            };
       const message: OrchestrationV2ConversationMessage = {
         createdBy: "agent",
         creationSource: "server",

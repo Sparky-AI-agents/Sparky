@@ -59,6 +59,7 @@ import {
   CommanderAvatar,
   CommanderButtons,
   CommanderChat,
+  CommanderApproval,
   CommanderDecision,
   CommanderDecisionAnswer,
   CommanderId,
@@ -4439,6 +4440,7 @@ const OrchestrationV2InternalCommand = Schema.Union([
     text: Schema.String,
     attachments: Schema.Array(ChatAttachment),
     buttons: Schema.optional(CommanderButtons),
+    approves: Schema.optional(CommanderApproval),
     withdraw: Schema.Array(MessageId),
   }),
 ]);

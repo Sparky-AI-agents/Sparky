@@ -74,8 +74,55 @@ export const CommanderButtons = Schema.Array(CommanderButtonLabel).check(
 );
 
 /** A question the Commander sent with buttons. Only an `open` one can be pressed, and it never reopens. */
+/**
+ * One thing a button approves. The server gates the matching tool on it, and a merge also names the
+ * head the user saw, so a push after the question no longer counts.
+ */
+export const CommanderApprovedAction = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("pull_request_merge"),
+    target: TrimmedNonEmptyString.annotate({ description: "The PR URL." }),
+    headSha: TrimmedNonEmptyString.annotate({ description: "The PR head the user is shown." }),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("project_delete"),
+    target: TrimmedNonEmptyString.annotate({ description: "The project id." }),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("schedule_delete"),
+    target: TrimmedNonEmptyString.annotate({ description: "The scheduled task id." }),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("thread_merge_back"),
+    target: TrimmedNonEmptyString.annotate({ description: "The thread the code merges into." }),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("queue_cancel"),
+    target: TrimmedNonEmptyString.annotate({
+      description: "The thread id and queued run id, as threadId/runId.",
+    }),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("store_delete"),
+    target: TrimmedNonEmptyString.annotate({ description: "The workflow store key." }),
+  }),
+]);
+export type CommanderApprovedAction = typeof CommanderApprovedAction.Type;
+
+/** The button that approves the actions, and what it covers. Other buttons approve nothing. */
+export const CommanderApproval = Schema.Struct({
+  button: TrimmedNonEmptyString,
+  actions: Schema.Array(CommanderApprovedAction).check(
+    Schema.isMinLength(1),
+    Schema.isMaxLength(10),
+  ),
+});
+export type CommanderApproval = typeof CommanderApproval.Type;
+
 export const CommanderDecision = Schema.Struct({
   buttons: CommanderButtons,
+  /** Shown to the user: which actions the approving button covers. */
+  approves: Schema.optional(CommanderApproval),
   state: Schema.Union([
     Schema.Struct({ status: Schema.Literal("open") }),
     Schema.Struct({ status: Schema.Literal("answered"), button: CommanderButtonLabel }),
