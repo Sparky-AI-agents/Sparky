@@ -107,6 +107,7 @@ import {
   scheduledRunTaskId,
   turnItemsSinceContextBoundary,
 } from "./contextBoundary.ts";
+import { coordinatorRolloverDue } from "./coordinatorRollover.ts";
 import { isPlaceholderThreadTitle } from "./placeholderThreadTitle.ts";
 import { combinePullRequestWatchWakes, type PullRequestWatchWake } from "./pullRequestWatch.ts";
 import { outputRequestProblem } from "./runOutput.ts";
@@ -2087,6 +2088,29 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     return false;
   });
 
+  const startsCoordinatorRollover = Effect.fn("Orchestrator.startsCoordinatorRollover")(function* (
+    projection: OrchestrationV2ThreadProjection,
+    message: Parameters<typeof coordinatorRolloverDue>[0]["message"],
+    run: Parameters<typeof coordinatorRolloverDue>[0]["run"],
+  ) {
+    const coordinator = Option.getOrNull(
+      yield* projects.get(projection.thread.projectId),
+    )?.coordinator;
+    if (coordinator?.threadId !== projection.thread.id) return false;
+    const nowMs = DateTime.toEpochMillis(yield* DateTime.now);
+    if (!coordinatorRolloverDue({ coordinator, projection, message, run, nowMs })) return false;
+    const active = projection.providerThreads.find(
+      (candidate) => candidate.id === projection.thread.activeProviderThreadId,
+    );
+    const session = projection.providerSessions.find(
+      (candidate) => candidate.id === active?.providerSessionId,
+    );
+    return (
+      session === undefined ||
+      !(yield* sessionHasBackgroundWork(session, projection.providerThreads))
+    );
+  });
+
   // Runs in every command transaction; avoid reading thousands of finished leaf nodes.
   const readCommandProjection = (
     threadId: ThreadId,
@@ -3058,7 +3082,12 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         ),
       );
       const followsCurrent = followsCurrentConversation(queuedMessage);
-      const freshContext = queuedRun.freshContext === true;
+      const contextRollover =
+        queuedRun.freshContext !== true &&
+        (yield* startsCoordinatorRollover(projection, queuedMessage, queuedRun).pipe(
+          Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })),
+        ));
+      const freshContext = queuedRun.freshContext === true || contextRollover;
       // A scheduled fresh run is a side conversation, so it must not drop the fork's context.
       const supersededForkTransfer =
         freshContext && queuedMessage.scheduledTaskId === undefined
@@ -3470,6 +3499,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         ...queuedRun,
         providerThreadId: queuedProviderThread.id,
         ordinal,
+        ...(contextRollover ? { freshContext: true, contextRollover: true } : {}),
         status: "starting",
         queuePosition: null,
         startedAt: null,
@@ -8676,7 +8706,15 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     ) {
       dispatchMode = { type: "queue_after_active" };
     }
-    const freshContext = command.freshContext === true;
+    const contextRollover =
+      command.freshContext !== true &&
+      goalCommand === null &&
+      dispatchMode.type === "start_immediately" &&
+      !projection.runs.some(isActiveRun) &&
+      (yield* startsCoordinatorRollover(projection, command, command).pipe(
+        mapDispatchError(command),
+      ));
+    const freshContext = command.freshContext === true || contextRollover;
     // A result is asked of one whole turn, so a send that declares one never joins a running turn.
     // A run that continues one cut short still owes that run's result.
     const continuedRunId =
@@ -9322,6 +9360,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           : { usageLimitContinuationOfRunId: command.usageLimitContinuationOfRunId }),
         ...(continuedTaskId === undefined ? {} : { delegatedTaskId: continuedTaskId }),
         ...(freshContext ? { freshContext: true } : {}),
+        ...(contextRollover ? { contextRollover: true } : {}),
         ...output,
       };
       const attempt: OrchestrationV2RunAttempt = {
@@ -9744,6 +9783,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         ...(continuedTaskId === undefined ? {} : { delegatedTaskId: continuedTaskId }),
         ...wakeWorkStartedAt(projection, command),
         ...(freshContext ? { freshContext: true } : {}),
+        ...(contextRollover ? { contextRollover: true } : {}),
         ...output,
       };
       const attempt: OrchestrationV2RunAttempt = {
