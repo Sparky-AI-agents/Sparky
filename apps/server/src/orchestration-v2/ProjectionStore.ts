@@ -840,6 +840,14 @@ export interface ProjectionStoreV2Shape {
     ReadonlyArray<ThreadId>,
     ProjectionStoreV2Error
   >;
+  /** The Commander's open decisions, and the newest message its user sees. */
+  readonly getCommanderDecisions: () => Effect.Effect<
+    {
+      readonly open: ReadonlyArray<OrchestrationV2ConversationMessage>;
+      readonly newestMessageId: MessageId | null;
+    },
+    ProjectionStoreV2Error
+  >;
   /** Every active thread, in shell order. */
   readonly listActiveShellIndex: () => Effect.Effect<
     ReadonlyArray<ActiveShellIndexEntry>,
@@ -13367,6 +13375,31 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       return rows.map((row) => ThreadId.make(row.thread_id));
     }, Effect.mapError(shellSnapshotReadError));
 
+    const getCommanderDecisions = Effect.fn("ProjectionStore.getCommanderDecisions")(
+      function* () {
+        const open = yield* sql<PayloadRow>`
+          SELECT payload_json FROM orchestration_v2_projection_messages AS messages
+          WHERE thread_id = ${COMMANDER_THREAD_ID}
+            AND role = 'assistant'
+            AND json_extract(payload_json, '$.decision.state.status') = 'open'
+            AND ${commanderChatMessageCondition(sql)}
+          ORDER BY created_at, message_id
+        `;
+        const [newest] = yield* sql<{ readonly message_id: string }>`
+          SELECT message_id FROM orchestration_v2_projection_messages AS messages
+          WHERE thread_id = ${COMMANDER_THREAD_ID}
+            AND ${commanderChatMessageCondition(sql)}
+          ORDER BY created_at DESC, message_id DESC
+          LIMIT 1
+        `;
+        return {
+          open: yield* decodeRows(decodeMessagePayload, COMMANDER_THREAD_ID)(open),
+          newestMessageId: newest === undefined ? null : MessageId.make(newest.message_id),
+        };
+      },
+      Effect.mapError(controlReadError(COMMANDER_THREAD_ID)),
+    );
+
     const listActiveShellIndex = Effect.fn("ProjectionStore.listActiveShellIndex")(function* () {
       const rows = yield* sql<{
         readonly thread_id: string;
@@ -13654,6 +13687,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       countThreads: readOnReader(countThreads),
       findWelcomeThreadId: readOnReader(findWelcomeThreadId),
       listPersonaThreadIds: readOnReader(listPersonaThreadIds),
+      getCommanderDecisions: readOnReader(getCommanderDecisions),
       listActiveShellIndex: readOnReader(listActiveShellIndex),
       listActiveThreads: readOnReader(listActiveThreads),
       readShellSnapshot: readOnReader(readShellSnapshot),

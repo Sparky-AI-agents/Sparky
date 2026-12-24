@@ -9,6 +9,7 @@ import {
 import { BUILTIN_COMMANDERS } from "@sparky/shared/commanders";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import * as SqlClient from "effect/sql/SqlClient";
 
 import * as ProviderReplayHarness from "../../testkit/ProviderReplayHarness.ts";
 import * as Orchestrator from "../orchestration-v2/Orchestrator.ts";
@@ -33,6 +34,7 @@ const runtime = ProviderReplayHarness.layerWithRegistry(
 );
 const layer = Layer.mergeAll(
   runtime,
+  SqlitePersistence.layerMemory,
   ServerSettings.layerTest(settings),
   Layer.succeed(ManagedProjectFolders.ManagedProjectFolders, {
     scratchRoot: Effect.succeedNone,
@@ -49,7 +51,7 @@ it.effect("archives persona threads once and leaves one Commander", () =>
   Effect.gen(function* () {
     const orchestrator = yield* Orchestrator.OrchestratorV2;
     const projections = yield* ProjectionStore.ProjectionStoreV2;
-    const create = (id: string, commander = false) => {
+    const create = (id: string) => {
       const threadId = ThreadId.make(id);
       return orchestrator
         .dispatch({
@@ -65,12 +67,18 @@ it.effect("archives persona threads once and leaves one Commander", () =>
           worktreePath: null,
           createdBy: "user",
           creationSource: "web",
-          ...(commander ? { commander: BUILTIN_COMMANDERS[0]! } : {}),
         })
         .pipe(Effect.as(threadId));
     };
     const plain = yield* create("thread:plain");
-    const persona = yield* create("thread:persona", true);
+    const persona = yield* create("thread:persona");
+    const sql = yield* SqlClient.SqlClient;
+    // Only stored rows still carry a persona: no command sets one any more.
+    yield* sql`
+      UPDATE orchestration_v2_projection_threads
+      SET payload_json = json_set(payload_json, '$.commander', json(${JSON.stringify(BUILTIN_COMMANDERS[0])}))
+      WHERE thread_id = ${persona}
+    `;
 
     yield* ensureCommander();
 

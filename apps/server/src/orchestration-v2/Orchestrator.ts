@@ -57,6 +57,7 @@ import {
   type OrchestrationV2DomainEvent,
   type OrchestrationV2ExecutionNode,
   type OrchestrationV2ProviderSession,
+  type CommanderDecision,
   type OrchestrationV2ProviderThread,
   type OrchestrationV2ProviderTurn,
   type OrchestrationV2RemoteTaskChild,
@@ -95,7 +96,7 @@ import {
   TrimmedNonEmptyString,
   managedRuntimeModeCeilingMessage,
 } from "@sparky/contracts";
-import { isCommanderThread } from "@sparky/shared/commanderChat";
+import { isCommanderChatMessage, isCommanderThread } from "@sparky/shared/commanderChat";
 import * as KeyedLock from "@sparky/shared/KeyedLock";
 import { threadToolOverridesEqual } from "@sparky/shared/agentTools";
 import { modelSelectionsEqual } from "@sparky/shared/model";
@@ -773,6 +774,11 @@ function commanderRefusal(command: OrchestrationV2ServerCommand): string | undef
       return undefined;
   }
 }
+
+const isCommanderOnlyCommand = (command: OrchestrationV2ServerCommand): boolean =>
+  command.type === "thread.commander-chat.clear" ||
+  (command.type === "thread.metadata.update" && command.commanderAvatar !== undefined) ||
+  (command.type === "message.dispatch" && command.decisionAnswer !== undefined);
 
 function commandThreadId(command: OrchestrationV2ServerCommand): ThreadId {
   switch (command.type) {
@@ -5922,6 +5928,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           return {
             ...thread,
             ...(command.title === undefined ? {} : { title: command.title, titleRenamed: true }),
+            ...(command.commanderAvatar === undefined
+              ? {}
+              : { commanderChat: { ...thread.commanderChat, avatar: command.commanderAvatar } }),
             ...(command.limitRecovery === undefined ? {} : { limitRecovery }),
             ...(command.limitRecovery !== undefined &&
             limitRecovery?.snooze === true &&
@@ -7389,6 +7398,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     readonly idleCompaction?: OrchestrationV2ConversationMessage["idleCompaction"];
     readonly delegatedCompletion?: OrchestrationV2ConversationMessage["delegatedCompletion"];
     readonly notification?: OrchestrationV2ConversationMessage["notification"];
+    readonly decisionAnswer?: OrchestrationV2ConversationMessage["decisionAnswer"];
     readonly forceRestart: boolean;
   }) {
     const targetRun = input.projection.runs.find((candidate) => candidate.id === input.targetRunId);
@@ -7542,6 +7552,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           ...(input.senderThreadId === undefined ? {} : { senderThreadId: input.senderThreadId }),
           ...(input.linkedSender === undefined ? {} : { linkedSender: input.linkedSender }),
           ...(input.idleCompaction === undefined ? {} : { idleCompaction: input.idleCompaction }),
+          ...(input.decisionAnswer === undefined ? {} : { decisionAnswer: input.decisionAnswer }),
           id: input.messageId,
           threadId: input.command.threadId,
           runId: messageInput.runId,
@@ -8224,12 +8235,113 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     }
   });
 
+  const settleCommanderDecision = Effect.fn("Orchestrator.settleCommanderDecision")(
+    function* (input: {
+      readonly command: DispatchCommand;
+      readonly events: Ref.Ref<Array<OrchestrationV2DomainEvent>>;
+      readonly message: OrchestrationV2ConversationMessage;
+      readonly state: CommanderDecision["state"];
+    }) {
+      const { command, message } = input;
+      if (message.decision === undefined) return;
+      const decision = { ...message.decision, state: input.state };
+      const now = yield* DateTime.now;
+      const item = yield* projectionStore
+        .getTurnItem({ threadId: message.threadId, itemId: idAllocator.derive.userTurnItem({ messageId: message.id }) })
+        .pipe(mapDispatchError(command));
+      const emitEvent = emit(input.events, command);
+      const about = {
+        threadId: message.threadId,
+        ...(message.runId === null ? {} : { runId: message.runId }),
+        occurredAt: now,
+      };
+      yield* emitEvent({
+        ...about,
+        type: "message.updated",
+        payload: { ...message, decision, updatedAt: now },
+      });
+      if (item?.type !== "assistant_message") return;
+      yield* emitEvent({
+        ...about,
+        type: "turn-item.updated",
+        payload: { ...item, decision, updatedAt: now },
+      });
+    },
+  );
+
+  /** What a user's message does to the Commander's open decisions, and the answer it carries. */
+  const settleDecisionsForMessage = Effect.fn("Orchestrator.settleDecisionsForMessage")(function* (
+    command: Extract<OrchestrationV2Command, { readonly type: "message.dispatch" }>,
+    events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
+  ) {
+    const answer = command.decisionAnswer;
+    const stored = yield* projectionStore
+      .getMessagesById(command.threadId, [
+        command.messageId,
+        ...(answer === undefined ? [] : [answer.messageId]),
+      ])
+      .pipe(mapDispatchError(command));
+    // The same message sent again, as after a declined steer, already settled its decision.
+    const existing = stored.get(command.messageId);
+    if (existing !== undefined) return existing.decisionAnswer;
+    if (answer !== undefined) {
+      const asked = stored.get(answer.messageId);
+      const refusal =
+        command.createdBy !== "user" || command.scheduledTaskId !== undefined
+          ? "Only the user can answer the Commander."
+          : asked?.decision === undefined ||
+              !isCommanderChatMessage(
+                asked,
+                (yield* projectionStore.getThread(command.threadId).pipe(mapDispatchError(command)))
+                  .commanderChat?.clearedAt,
+              )
+            ? "That question is gone."
+            : asked.decision.state.status !== "open"
+              ? "That question was already answered or is no longer needed."
+              : !asked.decision.buttons.includes(answer.button) || command.text !== answer.button
+                ? "That is not one of the answers."
+                : undefined;
+      if (refusal !== undefined || asked === undefined) {
+        return yield* new OrchestratorDispatchError({
+          commandId: command.commandId,
+          commandType: command.type,
+          cause: refusal,
+        });
+      }
+      yield* settleCommanderDecision({
+        command,
+        events,
+        message: asked,
+        state: { status: "answered", button: answer.button },
+      });
+      return answer;
+    }
+    if (command.createdBy !== "user" || command.scheduledTaskId !== undefined) return undefined;
+    const { open, newestMessageId } = yield* projectionStore
+      .getCommanderDecisions()
+      .pipe(mapDispatchError(command));
+    const replied = open.find((message) => message.id === newestMessageId);
+    if (replied !== undefined) {
+      yield* settleCommanderDecision({
+        command,
+        events,
+        message: replied,
+        state: { status: "outdated", reason: "replied" },
+      });
+    }
+    return undefined;
+  });
+
   const dispatchMessage = Effect.fn("Orchestrator.dispatchMessage")(function* (
     command: Extract<OrchestrationV2Command, { readonly type: "message.dispatch" }>,
     events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
     effects: Ref.Ref<Array<PendingOrchestrationEffectV2>>,
   ) {
     yield* ensureWithinTurnInputLimit(command, command.text);
+    const decisionAnswer =
+      command.threadId === COMMANDER_THREAD_ID
+        ? yield* settleDecisionsForMessage(command, events)
+        : undefined;
     const keepRunIds = [
       command.manualContinuationOfRunId,
       command.restartContinuationOfRunId,
@@ -8709,7 +8821,16 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     ) {
       dispatchMode = { type: "queue_after_active" };
     }
-    const freshContext = command.freshContext === true;
+    const clearedAt = projection.thread.commanderChat?.clearedAt;
+    const freshContext =
+      command.freshContext === true ||
+      // The first turn after a clear starts fresh, whoever sends it.
+      (clearedAt !== undefined &&
+        !projection.runs.some(
+          (run) =>
+            DateTime.toEpochMillis(run.requestedAt) >= Date.parse(clearedAt) &&
+            !cancelledBeforeStart(run),
+        ));
     // A result is asked of one whole turn, so a send that declares one never joins a running turn.
     // A run that continues one cut short still owes that run's result.
     const continuedRunId =
@@ -9061,6 +9182,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         ...(command.senderThreadId === undefined ? {} : { senderThreadId: command.senderThreadId }),
         ...(command.linkedSender === undefined ? {} : { linkedSender: command.linkedSender }),
         ...(command.idleCompaction === undefined ? {} : { idleCompaction: command.idleCompaction }),
+        decisionAnswer,
         forceRestart: dispatchMode.type === "restart_active",
       });
       return;
@@ -9397,6 +9519,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         ...(command.linkedSender === undefined ? {} : { linkedSender: command.linkedSender }),
         ...(command.idleCompaction === undefined ? {} : { idleCompaction: command.idleCompaction }),
         ...(followsThreadSelection ? { followsThreadSelection: true as const } : {}),
+        ...(decisionAnswer === undefined ? {} : { decisionAnswer }),
         id: command.messageId,
         threadId: command.threadId,
         runId,
@@ -9819,6 +9942,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         ...(command.linkedSender === undefined ? {} : { linkedSender: command.linkedSender }),
         ...(command.idleCompaction === undefined ? {} : { idleCompaction: command.idleCompaction }),
         ...(followsThreadSelection ? { followsThreadSelection: true as const } : {}),
+        ...(decisionAnswer === undefined ? {} : { decisionAnswer }),
         id: command.messageId,
         threadId: command.threadId,
         runId,
@@ -13952,6 +14076,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       ...(queuedMessage.idleCompaction === undefined
         ? {}
         : { idleCompaction: queuedMessage.idleCompaction }),
+      decisionAnswer: queuedMessage.decisionAnswer,
       forceRestart: false,
     });
   });
@@ -16618,6 +16743,73 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     return undefined;
   });
 
+  const dispatchCommanderChatClear = Effect.fn("Orchestrator.dispatchCommanderChatClear")(
+    function* (
+      command: Extract<OrchestrationV2Command, { readonly type: "thread.commander-chat.clear" }>,
+      events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
+      effects: Ref.Ref<Array<PendingOrchestrationEffectV2>>,
+    ) {
+      const { open } = yield* projectionStore
+        .getCommanderDecisions()
+        .pipe(mapDispatchError(command));
+      yield* Effect.forEach(
+        open,
+        (message) =>
+          settleCommanderDecision({
+            command,
+            events,
+            message,
+            state: { status: "outdated", reason: "withdrawn" },
+          }),
+        { discard: true },
+      );
+      // Its workers keep running: a clear ends the conversation, not the work.
+      const cancelUnsettledEffects = yield* dispatchThreadStop(
+        {
+          type: "thread.stop",
+          commandId: command.commandId,
+          threadId: command.threadId,
+          reason: "The chat was cleared",
+          stopDelegatedTasks: false,
+        },
+        events,
+        effects,
+      );
+      const { runs } = yield* projectionStore
+        .getThreadRecords(command.threadId, ["runs"], { runStatuses: ["queued"] })
+        .pipe(mapDispatchError(command));
+      for (const run of runs) {
+        if (run.status !== "queued") continue;
+        yield* dispatchQueuedRunCancel(
+          {
+            type: "queued-run.cancel",
+            commandId: command.commandId,
+            threadId: command.threadId,
+            runId: run.id,
+          },
+          events,
+        );
+      }
+      const { thread } = yield* getProjectionWithPendingEvents(command.threadId, events);
+      const now = yield* DateTime.now;
+      yield* emit(
+        events,
+        command,
+      )({
+        type: "thread.metadata-updated",
+        threadId: command.threadId,
+        providerInstanceId: thread.providerInstanceId,
+        occurredAt: now,
+        payload: {
+          ...thread,
+          commanderChat: { ...thread.commanderChat, clearedAt: DateTime.formatIso(now) },
+          updatedAt: now,
+        },
+      });
+      return cancelUnsettledEffects;
+    },
+  );
+
   const dispatchCheckpointRollback = Effect.fn("Orchestrator.dispatchCheckpointRollback")(
     function* (
       command: Extract<OrchestrationV2Command, { readonly type: "checkpoint.rollback" }>,
@@ -18109,13 +18301,19 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
 
   const refuseForCommander = (command: DispatchCommand) => {
     const change = commanderRefusal(command);
-    return change === undefined
+    const cause =
+      change !== undefined
+        ? `The Commander can't be ${change}.`
+        : isCommanderOnlyCommand(command) && commandThreadId(command) !== COMMANDER_THREAD_ID
+          ? "Only the Commander's thread takes this."
+          : undefined;
+    return cause === undefined
       ? Effect.void
       : Effect.fail(
           new OrchestratorDispatchError({
             commandId: command.commandId,
             commandType: command.type,
-            cause: `The Commander can't be ${change}.`,
+            cause,
           }),
         );
   };
@@ -18528,6 +18726,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         break;
       case "thread.stop":
         cancelUnsettledEffects = yield* dispatchThreadStop(command, events, effects);
+        break;
+      case "thread.commander-chat.clear":
+        cancelUnsettledEffects = yield* dispatchCommanderChatClear(command, events, effects);
         break;
       case "queued-message.promote-to-steer":
         cancelUnsettledEffects = yield* dispatchQueuedMessagePromoteToSteer(
