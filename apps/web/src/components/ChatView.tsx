@@ -1551,7 +1551,12 @@ export default function ChatView(props: ChatViewProps) {
     activeProjectIsScratch && draftId !== null,
   );
   const hasMultipleEnvironments = logicalProjectEnvironments.length > 1;
-  const canAutoBalanceEnvironments = hasMultipleEnvironments && !activeProjectIsScratch;
+  // Group and Commander drafts were opened for a particular machine.
+  const canAutoBalanceEnvironments =
+    hasMultipleEnvironments &&
+    !activeProjectIsScratch &&
+    !draftThread?.group &&
+    !draftThread?.commanderId;
   const activeEnvironmentOption =
     logicalProjectEnvironments.find(
       (environment) => environment.environmentId === activeThread?.environmentId,
@@ -1650,15 +1655,9 @@ export default function ChatView(props: ChatViewProps) {
     hasMultipleEnvironments && !machineLocked && draftId !== null && !draftThread?.promotedTo;
 
   const loadBalancingSettings = useClientSettings((settings) => ({
-    loadBalancingEnabled: settings.loadBalancingEnabled,
     loadBalancingWeights: settings.loadBalancingWeights,
   }));
-  const canAutoBalanceDraft = Boolean(
-    draftId &&
-    !machineLocked &&
-    canAutoBalanceEnvironments &&
-    loadBalancingSettings.loadBalancingEnabled,
-  );
+  const canAutoBalanceDraft = Boolean(draftId && !machineLocked && canAutoBalanceEnvironments);
   const composerHasAttachments = useComposerDraftStore((store) => {
     if (!canAutoBalanceDraft) return false;
     const draft = store.getComposerDraft(composerDraftTarget);
@@ -4621,12 +4620,7 @@ export default function ChatView(props: ChatViewProps) {
                                     : {})}
                                   autoEnvironmentLabel={autoEnvironmentLabel}
                                   onAutoEnvironment={
-                                    draftId &&
-                                    !machineLocked &&
-                                    canAutoBalanceEnvironments &&
-                                    loadBalancingSettings.loadBalancingEnabled
-                                      ? onAutoEnvironmentStable
-                                      : undefined
+                                    canAutoBalanceDraft ? onAutoEnvironmentStable : undefined
                                   }
                                   availableEnvironments={logicalProjectEnvironments}
                                 />
@@ -4706,14 +4700,7 @@ export default function ChatView(props: ChatViewProps) {
                   machineLocked={machineLocked}
                   availableEnvironments={logicalProjectEnvironments}
                   autoEnvironmentLabel={autoEnvironmentLabel}
-                  onAutoEnvironment={
-                    draftId &&
-                    !machineLocked &&
-                    canAutoBalanceEnvironments &&
-                    loadBalancingSettings.loadBalancingEnabled
-                      ? onAutoEnvironmentStable
-                      : undefined
-                  }
+                  onAutoEnvironment={canAutoBalanceDraft ? onAutoEnvironmentStable : undefined}
                   {...(canChangeEnvironment
                     ? { onEnvironmentChange: onEnvironmentChangeStable }
                     : {})}
