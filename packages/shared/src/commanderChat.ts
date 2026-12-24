@@ -17,6 +17,9 @@ import { SEND_TO_USER_MAX_LENGTH } from "./toolOutput.ts";
 
 export const COMMANDER_MEDIA_MAX_COUNT = 8;
 
+/** The tool the Commander sends with. `send_to_user` stays for every other thread. */
+export const COMMANDER_SEND_TOOL_NAME = "commander_send";
+
 /** What `send_to_user` takes from the Commander. Every other thread keeps the plain `message`. */
 export const CommanderSendInput = Schema.Struct({
   message: Schema.optional(

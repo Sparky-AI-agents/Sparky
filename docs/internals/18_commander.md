@@ -13,9 +13,9 @@ The Commander is the thread whose id is `COMMANDER_THREAD_ID`, the same in every
 
 ## Messages
 
-`send_to_user` stays the only tool. From the Commander it takes `CommanderSendInput`: text, media paths, buttons, and `withdraw`. Other threads keep today's input, description and transcript row, so list the wider schema only to the Commander's thread, and refuse the extra fields from any other.
+The Commander sends with `commander_send`, which takes `CommanderSendInput`: text, media paths, buttons, and `withdraw`. Every other thread keeps `send_to_user` with its own input. Each tool is shown only to the right thread (`EnabledWhen`), and each handler refuses the wrong caller, so a thread that sees neither still cannot call the other.
 
-A send from the Commander also writes an assistant message with `sentToUser: true`. The tool result is not enough for three reasons: a button changes after the call ends, the "last text" fallback has no tool call, and providers report tool results differently. The fallback marks the turn's last assistant text the same way. Images and videos are copied into the attachment store and go in `attachments`, so they outlive the worktree they came from. The result returns the message id, which `withdraw` takes.
+A send is the server-only `commander.message.send` command, so it gets a receipt: the tool derives its command id from the request, and a retry of the same send adds nothing. It writes an assistant message with `sentToUser: true`. The tool result is not enough for three reasons: a button changes after the call ends, the "last text" fallback has no tool call, and providers report tool results differently. The fallback marks the turn's last assistant text the same way. Images and videos are copied into the attachment store and go in `attachments`, so they outlive the worktree they came from. The result returns the message id, which `withdraw` takes.
 
 Buttons are a `decision` on that message:
 

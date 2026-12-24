@@ -1,0 +1,111 @@
+import * as NodeCrypto from "node:crypto";
+import * as NodePath from "node:path";
+
+import {
+  COMMANDER_THREAD_ID,
+  ChatAttachmentId,
+  CommandId,
+  MessageId,
+  OrchestratorMcpFailure,
+  type ChatAttachment,
+} from "@sparky/contracts";
+import { type CommanderSendInput } from "@sparky/shared/commanderChat";
+import { mediaMimeType } from "@sparky/shared/mediaPreview";
+import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
+
+import {
+  attachmentFileExtension,
+  createPendingAttachmentId,
+  resolveAttachmentPathById,
+} from "../attachmentStore.ts";
+import * as ServerConfig from "../config.ts";
+import { claimPendingAttachments } from "../orchestration-v2/AttachmentClaims.ts";
+import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
+
+const invalid = (message: string, cause?: unknown) =>
+  new OrchestratorMcpFailure({ code: "invalid_request", message, cause });
+
+/**
+ * Copies one authored media file into the attachment store as a pending upload, then claims it for
+ * the Commander. Pending copies are reclaimed by the stale-upload sweep if the send never lands.
+ */
+const storeMedia = Effect.fn("CommanderSend.storeMedia")(function* (sourcePath: string) {
+  const serverConfig = yield* ServerConfig.ServerConfig;
+  const fileSystem = yield* FileSystem.FileSystem;
+  const name = NodePath.basename(sourcePath);
+  const mimeType = mediaMimeType(sourcePath);
+  if (
+    mimeType === null ||
+    !(mimeType.startsWith("image/") || mimeType.startsWith("video/")) ||
+    mimeType === "image/svg+xml"
+  ) {
+    return yield* invalid(`'${name}' is not an image or video.`);
+  }
+  const info = yield* fileSystem
+    .stat(sourcePath)
+    .pipe(Effect.mapError((cause) => invalid(`Media file not found: ${sourcePath}`, cause)));
+  if (info.type !== "File") return yield* invalid(`Media path is not a file: ${sourcePath}`);
+  const attachmentId = createPendingAttachmentId(attachmentFileExtension(name));
+  const destination = resolveAttachmentPathById({
+    attachmentsDir: serverConfig.attachmentsDir,
+    attachmentId,
+  });
+  if (destination === null) return yield* invalid(`Cannot store '${name}'.`);
+  yield* fileSystem
+    .makeDirectory(NodePath.dirname(destination), { recursive: true })
+    .pipe(Effect.mapError((cause) => invalid(`Cannot store '${name}'.`, cause)));
+  yield* fileSystem
+    .copyFile(sourcePath, destination)
+    .pipe(Effect.mapError((cause) => invalid(`Cannot copy '${name}'.`, cause)));
+  const sizeBytes = Number(info.size);
+  return {
+    type: mimeType.startsWith("image/") ? ("image" as const) : ("file" as const),
+    id: ChatAttachmentId.make(attachmentId),
+    name,
+    mimeType,
+    sizeBytes,
+  };
+});
+
+/**
+ * What `commander_send` does: stores the media, then dispatches one command. The command id is
+ * derived from the request, so a retry of the same send finds its receipt and does not send twice.
+ */
+export const sendCommanderMessage = Effect.fn("CommanderSend.send")(function* (
+  input: CommanderSendInput,
+  requestNamespace: string,
+) {
+  const threadManagement = yield* ThreadManagementService.ThreadManagementService;
+  const key = NodeCrypto.createHash("sha256")
+    .update(JSON.stringify([requestNamespace, input]))
+    .digest("hex")
+    .slice(0, 32);
+  const messageId = MessageId.make(`commander-send:${key}`);
+  const stored = yield* Effect.forEach(input.media ?? [], storeMedia, { concurrency: 1 });
+  const attachments: ReadonlyArray<ChatAttachment> =
+    stored.length === 0
+      ? []
+      : (yield* claimPendingAttachments({
+          threadId: COMMANDER_THREAD_ID,
+          attachments: stored,
+        }).pipe(Effect.mapError((cause) => invalid(cause.message, cause)))).attachments;
+  const text = input.message ?? "";
+  yield* threadManagement
+    .dispatch({
+      type: "commander.message.send",
+      commandId: CommandId.make(`command:mcp:commander-send:${key}`),
+      threadId: COMMANDER_THREAD_ID,
+      messageId,
+      text,
+      attachments,
+      ...(input.buttons === undefined ? {} : { buttons: input.buttons }),
+      withdraw: input.withdraw ?? [],
+    })
+    .pipe(
+      Effect.mapError((cause) => invalid(`Unable to send the message: ${String(cause)}`, cause)),
+    );
+  return {
+    messageId: text === "" && attachments.length === 0 ? null : messageId,
+  };
+});

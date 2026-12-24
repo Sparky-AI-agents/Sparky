@@ -212,3 +212,57 @@ it.effect("a press after clearing the chat is refused and the decision is withdr
     assert.isTrue(Exit.isFailure(yield* Effect.exit(press("late", "Merge"))));
   }).pipe(Effect.provide(layer)),
 );
+
+const sendCommand = (id: string, buttons?: ReadonlyArray<string>) => ({
+  type: "commander.message.send" as const,
+  commandId: CommandId.make(`send-${id}`),
+  threadId: COMMANDER_THREAD_ID,
+  messageId: MessageId.make(id),
+  text: "Merge the PR?",
+  attachments: [],
+  ...(buttons === undefined ? {} : { buttons }),
+  withdraw: [],
+});
+
+it.effect("a sent message carries its buttons, and a retry of the same send adds nothing", () =>
+  Effect.gen(function* () {
+    yield* ensureCommander();
+    const orchestrator = yield* Orchestrator.OrchestratorV2;
+    const projections = yield* ProjectionStore.ProjectionStoreV2;
+    yield* orchestrator.dispatch(sendCommand("sent-once", ["Merge", "Not now"]));
+    // The retry resends the same command: same command id, so the receipt answers it.
+    yield* orchestrator.dispatch({
+      ...sendCommand("sent-once", ["Merge", "Not now"]),
+      messageId: MessageId.make("sent-retry"),
+    });
+    const found = yield* projections.getMessagesById(COMMANDER_THREAD_ID, [
+      MessageId.make("sent-once"),
+      MessageId.make("sent-retry"),
+    ]);
+    const once = found.get(MessageId.make("sent-once"));
+    assert.isTrue(once?.sentToUser === true);
+    assert.deepEqual(once?.decision, { buttons: ["Merge", "Not now"], state: { status: "open" } });
+    assert.isUndefined(found.get(MessageId.make("sent-retry")));
+  }).pipe(Effect.provide(layer)),
+);
+
+it.effect("withdraw marks the named message's open buttons no longer needed", () =>
+  Effect.gen(function* () {
+    yield* ensureCommander();
+    const orchestrator = yield* Orchestrator.OrchestratorV2;
+    const projections = yield* ProjectionStore.ProjectionStoreV2;
+    yield* orchestrator.dispatch(sendCommand("to-withdraw", ["Merge"]));
+    yield* orchestrator.dispatch({
+      ...sendCommand("withdraw-only"),
+      text: "",
+      withdraw: [MessageId.make("to-withdraw")],
+    });
+    const found = yield* projections.getMessagesById(COMMANDER_THREAD_ID, [
+      MessageId.make("to-withdraw"),
+    ]);
+    assert.deepEqual(found.get(MessageId.make("to-withdraw"))?.decision?.state, {
+      status: "outdated",
+      reason: "withdrawn",
+    });
+  }).pipe(Effect.provide(layer)),
+);

@@ -1,4 +1,5 @@
 import { OrchestratorMcpFailure } from "@sparky/contracts";
+import { CommanderSendInput, COMMANDER_SEND_TOOL_NAME } from "@sparky/shared/commanderChat";
 import { SEND_TO_USER_MAX_LENGTH, SEND_TO_USER_TOOL_NAME } from "@sparky/shared/toolOutput";
 import * as Schema from "effect/Schema";
 import { McpSchema, Tool, Toolkit } from "effect/ai";
@@ -33,8 +34,31 @@ const SendToUserTool = Tool.make(SEND_TO_USER_TOOL_NAME, {
   .annotate(Tool.Destructive, false)
   .annotate(Tool.Idempotent, false)
   .annotate(Tool.OpenWorld, false)
-  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClientsAndCommander)
   // Claude Code defers MCP tools behind ToolSearch; Anthropic says to declare this from the first request.
   .annotate(Tool.Meta, { "anthropic/alwaysLoad": true });
 
-export const MessageToolkit = Toolkit.make(SendToUserTool);
+// The Commander's only way to reach its user: text, media and buttons, with the message id back.
+const CommanderSendTool = Tool.make(COMMANDER_SEND_TOOL_NAME, {
+  description:
+    "Send the user a message from the Commander's chat. Only messages sent this way reach the user. Send finished results, problems you can't solve, decisions the user must make (with buttons), important finds, and a short 'on it' for long work. Nothing else.",
+  parameters: CommanderSendInput,
+  success: Schema.Struct({
+    messageId: Schema.NullOr(Schema.String),
+  }),
+  failure: OrchestratorMcpFailure,
+  failureMode: "return",
+  dependencies: [
+    McpInvocationContext.McpInvocationContext,
+    ThreadManagementService.ThreadManagementService,
+  ],
+})
+  .annotate(Tool.Title, "Send a message to the user")
+  .annotate(Tool.Readonly, false)
+  .annotate(Tool.Destructive, false)
+  .annotate(Tool.Idempotent, true)
+  .annotate(Tool.OpenWorld, false)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.shownOnlyToCommander)
+  .annotate(Tool.Meta, { "anthropic/alwaysLoad": true });
+
+export const MessageToolkit = Toolkit.make(SendToUserTool, CommanderSendTool);

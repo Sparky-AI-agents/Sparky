@@ -861,6 +861,7 @@ function commandThreadId(command: OrchestrationV2ServerCommand): ThreadId {
     case "link_request.record":
     case "feedback_request.record":
     case "handoff_request.record":
+    case "commander.message.send":
       return command.threadId;
     case "thread.fork":
     case "thread.merge_back":
@@ -8247,7 +8248,10 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       const decision = { ...message.decision, state: input.state };
       const now = yield* DateTime.now;
       const item = yield* projectionStore
-        .getTurnItem({ threadId: message.threadId, itemId: idAllocator.derive.userTurnItem({ messageId: message.id }) })
+        .getTurnItem({
+          threadId: message.threadId,
+          itemId: idAllocator.derive.userTurnItem({ messageId: message.id }),
+        })
         .pipe(mapDispatchError(command));
       const emitEvent = emit(input.events, command);
       const about = {
@@ -16744,6 +16748,84 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     return undefined;
   });
 
+  /**
+   * The Commander's `commander_send`: one message the user sees, its buttons, and the withdrawals it
+   * names, in one commit. The tool derives the command id, so a retry finds the receipt.
+   */
+  const dispatchCommanderMessageSend = Effect.fn("Orchestrator.dispatchCommanderMessageSend")(
+    function* (
+      command: Extract<OrchestrationV2InternalCommand, { readonly type: "commander.message.send" }>,
+      events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
+    ) {
+      const { threadId } = command;
+      const withdrawn = yield* projectionStore
+        .getMessagesById(threadId, command.withdraw)
+        .pipe(mapDispatchError(command));
+      for (const id of command.withdraw) {
+        const message = withdrawn.get(id);
+        if (message?.decision?.state.status !== "open") continue;
+        yield* settleCommanderDecision({
+          command,
+          events,
+          message,
+          state: { status: "outdated", reason: "withdrawn" },
+        });
+      }
+      // A withdraw-only send has nothing to show.
+      if (command.text === "" && command.attachments.length === 0) return;
+      const now = yield* DateTime.now;
+      const ordinal = yield* projectionStore
+        .getNextTurnItemOrdinal(threadId)
+        .pipe(mapDispatchError(command));
+      const decision =
+        command.buttons === undefined
+          ? undefined
+          : { buttons: command.buttons, state: { status: "open" as const } };
+      const message: OrchestrationV2ConversationMessage = {
+        createdBy: "agent",
+        creationSource: "server",
+        id: command.messageId,
+        threadId,
+        runId: null,
+        nodeId: null,
+        role: "assistant",
+        text: command.text,
+        attachments: command.attachments,
+        sentToUser: true,
+        ...(decision === undefined ? {} : { decision }),
+        streaming: false,
+        createdAt: now,
+        updatedAt: now,
+      };
+      const item: OrchestrationV2TurnItem = {
+        id: idAllocator.derive.userTurnItem({ messageId: command.messageId }),
+        threadId,
+        runId: null,
+        nodeId: null,
+        providerThreadId: null,
+        providerTurnId: null,
+        nativeItemRef: null,
+        parentItemId: null,
+        ordinal,
+        status: "completed",
+        title: null,
+        startedAt: now,
+        completedAt: now,
+        updatedAt: now,
+        type: "assistant_message",
+        messageId: command.messageId,
+        text: command.text,
+        attachments: command.attachments,
+        sentToUser: true,
+        ...(decision === undefined ? {} : { decision }),
+        streaming: false,
+      };
+      const emitEvent = emit(events, command);
+      yield* emitEvent({ threadId, occurredAt: now, type: "message.updated", payload: message });
+      yield* emitEvent({ threadId, occurredAt: now, type: "turn-item.updated", payload: item });
+    },
+  );
+
   const dispatchCommanderChatClear = Effect.fn("Orchestrator.dispatchCommanderChatClear")(
     function* (
       command: Extract<OrchestrationV2Command, { readonly type: "thread.commander-chat.clear" }>,
@@ -18943,6 +19025,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         break;
       case "secret_request.record":
         yield* dispatchSecretRequestRecord(command, events);
+        break;
+      case "commander.message.send":
+        yield* dispatchCommanderMessageSend(command, events);
         break;
       case "feedback_request.record":
         yield* dispatchFeedbackRequestRecord(command, events);

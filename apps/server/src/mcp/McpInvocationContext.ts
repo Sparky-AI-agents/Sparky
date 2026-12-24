@@ -1,4 +1,5 @@
 import {
+  COMMANDER_THREAD_ID,
   type AgentFeedbackMode,
   type AuthMcpClientAccess,
   type EnvironmentId,
@@ -229,6 +230,23 @@ export const hiddenFromOutsideClients = (): boolean => {
   const fiber = Fiber.getCurrent();
   const scope = fiber && Context.getOrUndefined(fiber.context, McpInvocationContext);
   return scope === undefined || scope.thread !== undefined;
+};
+
+/** `send_to_user` for every thread but the Commander, which sends with `commander_send` instead. */
+export const hiddenFromOutsideClientsAndCommander = (): boolean => {
+  const fiber = Fiber.getCurrent();
+  const scope = fiber && Context.getOrUndefined(fiber.context, McpInvocationContext);
+  return (
+    scope === undefined ||
+    (scope.thread !== undefined && scope.thread.threadId !== COMMANDER_THREAD_ID)
+  );
+};
+
+/** `McpSchema.EnabledWhen` for `commander_send`: shown only to the Commander's own thread. */
+export const shownOnlyToCommander = (): boolean => {
+  const fiber = Fiber.getCurrent();
+  const scope = fiber && Context.getOrUndefined(fiber.context, McpInvocationContext);
+  return scope?.thread?.threadId === COMMANDER_THREAD_ID;
 };
 
 /** `hiddenFromOutsideClients`, and hidden from a thread whose provider cannot hold for background work. */
