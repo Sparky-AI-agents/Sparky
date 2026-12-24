@@ -152,8 +152,8 @@ import {
 } from "@sparky/provider-core/server/orchestrationInstructions";
 import {
   type AppContextEntry,
-  commanderCompactionContext,
   commanderCompactionPrompt,
+  commanderTurnEntries,
   formatAppContextEntry,
 } from "@sparky/provider-core/server/commanderContext";
 import { buildRuntimeInstructions } from "@sparky/provider-core/server/runtimeInstructions";
@@ -220,7 +220,7 @@ function unsentAcpSteerContext(
   compacted: boolean,
 ): ReadonlyArray<AppContextEntry> {
   const restored = compacted
-    ? commanderCompactionContext(turnInput.appThread).filter((entry) => !seen?.has(entry.key))
+    ? commanderTurnEntries(turnInput.appThread).filter((entry) => !seen?.has(entry.key))
     : [];
   return unsentAcpAppContext(
     [...restored, ...(steerInput.appContext ?? [])],
@@ -12298,7 +12298,6 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
             harness: flavor.runtimeHarness ?? driver,
             model: turnInput.modelSelection.model,
             runtimePolicy: turnInput.runtimePolicy,
-            commander: turnInput.appThread.commander,
             pullRequestLinking:
               sessionSetup === null ||
               flavor.sessionCarriesPullRequestLinking?.(sessionSetup.initializeResult) !== true,

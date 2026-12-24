@@ -2,7 +2,6 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import {
   CheckpointId,
-  type Commander,
   MessageId,
   type ModelSelection,
   NodeId,
@@ -22,7 +21,6 @@ import {
   type ProviderInteractionMode,
   ThreadId,
 } from "@sparky/contracts";
-import { commanderTurnContext } from "@sparky/provider-core/server/commanderContext";
 import * as IdAllocator from "@sparky/provider-core/server/IdAllocator";
 import * as McpProviderSessions from "@sparky/provider-core/server/McpProviderSessions";
 import * as ProviderAdapter from "@sparky/provider-core/server/ProviderAdapter";
@@ -110,15 +108,6 @@ export const turnMessage = (
     : { carriedSteerMessageIds: overrides.carriedSteerMessageIds }),
 });
 
-export const readOnlyCommander: Commander = {
-  id: "lead",
-  name: "Lead",
-  role: "Leads the work",
-  picture: "commander",
-  instructions: "Delegate, never edit.",
-  readOnly: true,
-};
-
 export const appThread = (input: {
   readonly threadId: ThreadId;
   readonly modelSelection: ModelSelection;
@@ -129,7 +118,6 @@ export const appThread = (input: {
   readonly interactionMode?: ProviderInteractionMode;
   readonly worktreePath?: string | null;
   readonly activeProviderThreadId?: OrchestrationV2AppThread["activeProviderThreadId"];
-  readonly commander?: Commander;
 }): OrchestrationV2AppThread => ({
   id: input.threadId,
   createdBy: "user",
@@ -156,7 +144,6 @@ export const appThread = (input: {
   settledAt: null,
   lastVisitedAt: null,
   deletedAt: null,
-  ...(input.commander === undefined ? {} : { commander: input.commander }),
 });
 
 function summarizeAdapterEvents(
@@ -192,8 +179,6 @@ function summarizeAdapterEvents(
 }
 
 export interface OpenHarnessOptions {
-  /** Gives every thread this Commander, and each turn and steer its standing context. */
-  readonly commander?: Commander;
   readonly threadId?: ThreadId;
   readonly providerSessionId?: ProviderSessionId;
   readonly model?: string;
@@ -416,7 +401,6 @@ export const open = Effect.fn("AdapterHarness.open")(function* (
     providerSessionId,
     modelSelection: defaultModelSelection,
     runtimePolicy: defaultRuntimePolicy,
-    ...(options.commander === undefined ? {} : { commander: options.commander }),
     ...(options.promptSuggestions === undefined
       ? {}
       : { promptSuggestions: options.promptSuggestions }),
@@ -716,10 +700,7 @@ export const open = Effect.fn("AdapterHarness.open")(function* (
         interactionMode: policy.interactionMode,
         worktreePath: policy.cwd,
         activeProviderThreadId: initialProviderThread.id,
-        ...(options.commander === undefined ? {} : { commander: options.commander }),
       });
-      const contextOf = (appContext: ProviderAdapter.ProviderAdapterTurnInput["appContext"]) =>
-        appContext ?? (options.commander === undefined ? undefined : commanderTurnContext(thread));
 
       let ordinalCounter = 0;
       let steerCounter = 0;
@@ -745,7 +726,7 @@ export const open = Effect.fn("AdapterHarness.open")(function* (
         const messageId = turnOptions.messageId ?? MessageId.make(`message:${threadId}:${ordinal}`);
         const turnModel = turnOptions.modelSelection ?? modelSelection;
         const turnPolicy = runtimePolicy({ ...policy, ...turnOptions.runtimePolicy });
-        const appContext = contextOf(turnOptions.appContext);
+        const appContext = turnOptions.appContext;
         const input: ProviderAdapter.ProviderAdapterTurnInput = {
           appThread: thread,
           threadId,
@@ -877,7 +858,7 @@ export const open = Effect.fn("AdapterHarness.open")(function* (
                 const messageId =
                   steerOptions.messageId ??
                   MessageId.make(`message:${threadId}:steer:${++steerCounter}`);
-                const appContext = contextOf(steerOptions.appContext);
+                const appContext = steerOptions.appContext;
                 return session
                   .steerTurn({
                     threadId,

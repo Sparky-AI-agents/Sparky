@@ -11,7 +11,6 @@ import {
   isDelegatedAppThread,
   ProviderDriverKind,
   type ChatAttachment,
-  type Commander,
   type ModelSelection,
   type OrchestrationV2ExecutionNode,
   type OrchestrationV2ProviderFailure,
@@ -50,7 +49,6 @@ import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import { withCommanderPromptContext } from "@sparky/provider-core/server/commanderContext";
 import * as ProviderHost from "@sparky/provider-core/server/ProviderHost";
-import { buildCommanderInstructions } from "@sparky/provider-core/server/runtimeInstructions";
 import {
   makeLatestPromptSampler,
   offerablePromptSuggestion,
@@ -97,7 +95,6 @@ import {
   SPARKY_PI_CACHE_SESSION_ID_ENV,
   PI_SPARKY_COMPACTION_POINT_COMMAND,
   PI_SPARKY_COMPACTION_POINT_STATUS,
-  PI_SPARKY_COMMANDER_COMMAND,
   PI_SPARKY_PREPARED_COMPACTION_COMMAND,
   PI_SPARKY_SERVICE_TIER_COMMAND,
 } from "./mcpExtensionSource.ts";
@@ -4062,21 +4059,6 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
         }
       });
 
-      const applyCommander = Effect.fnUntraced(function* (commander: Commander) {
-        const state = yield* encodePiJson({
-          instructions: buildCommanderInstructions(commander),
-          readOnly: commander.readOnly,
-        });
-        const result = yield* request({
-          type: "prompt",
-          message: `/${PI_SPARKY_COMMANDER_COMMAND} ${Buffer.from(state).toString("base64")}`,
-        });
-        const disposition = recordString(result, "disposition");
-        if (disposition !== undefined && disposition !== "handled") {
-          return yield* protocolError("Sparky's Pi extension did not apply the Commander");
-        }
-      });
-
       // Pi expands a slash command only from the whole text, so one carries no context.
       const withCommanderContext = (
         message: string,
@@ -4262,9 +4244,6 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
               turnInput.message.creationSource === "provider";
             if (!continuation) {
               yield* applySelection(turnInput.modelSelection);
-              if (turnInput.appThread.commander !== undefined) {
-                yield* applyCommander(turnInput.appThread.commander);
-              }
             }
             yield* syncBackgroundCompaction(continuation);
             if (turnInput.appThread.title !== appliedSessionName) {

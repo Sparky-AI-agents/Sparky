@@ -17,7 +17,6 @@ import {
   isOrchestrationV2WorkActive,
   defaultInstanceIdForDriver,
   type ChatAttachment,
-  type Commander,
   type ModelSelection,
   type OrchestrationV2ConversationMessage,
   type OrchestrationV2ExecutionNode,
@@ -251,14 +250,6 @@ function cursorLoadsProjectConfig(
   );
 }
 
-// "task" too: a subagent keeps its own full toolset.
-const CURSOR_READ_ONLY_DISALLOWED_TOOLS = [
-  "shell",
-  "edit",
-  "delete",
-  "applyAgentDiff",
-  "task",
-] satisfies AgentOptions["disallowedTools"];
 
 export function makeCursorAgentOptions(input: {
   readonly apiKey?: string;
@@ -267,7 +258,6 @@ export function makeCursorAgentOptions(input: {
   readonly sdkModels?: ReadonlyArray<SDKModel>;
   readonly runtimePolicy: ProviderAdapter.ProviderAdapterRuntimePolicy;
   readonly threadId: ThreadId;
-  readonly commander?: Commander | undefined;
   readonly platform: NodeJS.Platform;
 }): AgentOptions {
   const policy = cursorRuntimeAgentPolicy(input.runtimePolicy, input.platform);
@@ -276,9 +266,6 @@ export function makeCursorAgentOptions(input: {
     name: `Sparky ${input.threadId}`,
     mode: input.runtimePolicy.interactionMode === "plan" ? "plan" : "agent",
     ...(input.apiKey === undefined ? {} : { apiKey: input.apiKey }),
-    ...(input.commander?.readOnly === true
-      ? { disallowedTools: [...CURSOR_READ_ONLY_DISALLOWED_TOOLS] }
-      : {}),
     local: {
       ...(input.runtimePolicy.cwd === null ? {} : { cwd: input.runtimePolicy.cwd }),
       ...(input.runtimePolicy.workspace === undefined
@@ -2838,7 +2825,6 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
             runtimePolicy: openInput.runtimePolicy,
             platform,
             threadId: openInput.threadId,
-            commander: input.commander,
           });
           if (
             platform === "win32" &&
@@ -2994,7 +2980,6 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
             harness: "Cursor",
             model: turnInput.modelSelection.model,
             runtimePolicy: turnInput.runtimePolicy,
-            commander: turnInput.appThread.commander,
           });
           // Resend only on a new/compacted/rewound conversation or when the instructions change.
           const sendRuntimeInstructions = delivered.runtime !== runtimeInstructions;

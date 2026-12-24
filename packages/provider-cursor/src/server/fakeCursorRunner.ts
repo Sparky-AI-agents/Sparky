@@ -1,6 +1,5 @@
 import type { InteractionUpdate, RunResult } from "@cursor/sdk";
 import {
-  type Commander,
   type ModelSelection,
   ProviderInstanceId,
   ProviderSessionId,
@@ -128,7 +127,6 @@ export const openCursorHarness = Effect.fn("CursorTest.openHarness")(function* (
     readonly cwd?: string;
     readonly environment?: Record<string, string>;
     readonly runtimePolicy?: Partial<ProviderAdapter.ProviderAdapterRuntimePolicy>;
-    readonly commander?: Commander;
     readonly continuationRequests?: ReturnType<
       typeof ProviderContinuationRequests.ProviderContinuationRequests.defaultValue
     >;
@@ -171,7 +169,6 @@ export const openCursorHarness = Effect.fn("CursorTest.openHarness")(function* (
     providerSessionId: ProviderSessionId.make(`session-${threadId}`),
     modelSelection,
     runtimePolicy,
-    ...(options.commander === undefined ? {} : { commander: options.commander }),
   });
   const thread = yield* harness.ensureThread({
     threadId,

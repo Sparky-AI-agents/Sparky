@@ -2,36 +2,28 @@ import type {
   OrchestrationV2AppThread,
   OrchestrationV2ProviderCapabilities,
 } from "@sparky/contracts";
+import { COMMANDER_TURN_REMINDER, isCommanderThread } from "@sparky/shared/commanderChat";
 import { commanderNotesContext } from "@sparky/shared/commanders";
 
 import type { ProviderAdapterTurnInput } from "./ProviderAdapter.ts";
-import { buildCommanderInstructions } from "./runtimeInstructions.ts";
 
 export type AppContext = NonNullable<ProviderAdapterTurnInput["appContext"]>;
 export type AppContextEntry = AppContext[number];
 
-type CommanderThread = Pick<OrchestrationV2AppThread, "commander" | "commanderNotes">;
+type CommanderThread = Pick<OrchestrationV2AppThread, "id" | "commanderNotes">;
 
 /** A Commander works only through Sparky's tools, so a provider that cannot call them cannot run one. */
 export const canRunCommander = (
   capabilities: Pick<OrchestrationV2ProviderCapabilities, "tools">,
 ): boolean => capabilities.tools.supportsMcpTools;
 
-/** What a Commander thread is told with every turn and every message sent during one. */
-export function commanderTurnContext(thread: CommanderThread): AppContext {
-  const { commander } = thread;
-  if (commander === undefined) return [];
+/** What the Commander's thread is told with every turn and every message sent during one. */
+export function commanderTurnEntries(thread: CommanderThread): AppContext {
+  if (!isCommanderThread(thread)) return [];
   const notes = commanderNotesContext(thread.commanderNotes ?? []);
   return [
+    { key: "sparky_commander_turn", text: COMMANDER_TURN_REMINDER },
     ...(notes === undefined ? [] : [{ key: "sparky_commander_notes", text: notes }]),
-    {
-      key: "sparky_commander_reminder",
-      text: [
-        `You are still working as ${commander.name.replaceAll(/\s+/g, " ").trim()}. Your Commander instructions apply to this turn.`,
-        ...(commander.readOnly ? ["This thread is read-only."] : []),
-      ].join(" "),
-      everyTurn: true,
-    },
   ];
 }
 
@@ -44,13 +36,13 @@ export function formatAppContextEntry(entry: AppContextEntry): string {
 
 /**
  * The context block for adapters that keep no record of what the conversation was told. Sending all
- * of it each time needs no compaction signal. Only Commander threads get it.
+ * of it each time needs no compaction signal. Only the Commander's thread gets it.
  */
 export function commanderPromptContext(
-  thread: CommanderThread,
+  thread: Pick<OrchestrationV2AppThread, "id">,
   appContext: AppContext | undefined,
 ): string | undefined {
-  if (thread.commander === undefined || appContext === undefined || appContext.length === 0) {
+  if (!isCommanderThread(thread) || appContext === undefined || appContext.length === 0) {
     return undefined;
   }
   return appContext.map(formatAppContextEntry).join("\n");
@@ -59,7 +51,7 @@ export function commanderPromptContext(
 /** Goes last, so a prompt still opens with the user's words. */
 export function withCommanderPromptContext(
   prompt: string,
-  thread: CommanderThread,
+  thread: Pick<OrchestrationV2AppThread, "id">,
   appContext: AppContext | undefined,
 ): string {
   const context = commanderPromptContext(thread, appContext);
@@ -67,23 +59,7 @@ export function withCommanderPromptContext(
   return prompt.length === 0 ? context : `${prompt}\n\n${context}`;
 }
 
-/** For providers whose instructions ride on the prompt: a compaction drops them with the history. */
-export function commanderCompactionContext(thread: CommanderThread): AppContext {
-  return thread.commander === undefined
-    ? []
-    : [
-        {
-          key: "sparky_commander_instructions",
-          text: buildCommanderInstructions(thread.commander),
-          everyTurn: true,
-        },
-      ];
-}
-
 /** Everything a compaction dropped, as one message for a turn that is still running. */
 export function commanderCompactionPrompt(thread: CommanderThread): string | undefined {
-  return commanderPromptContext(thread, [
-    ...commanderCompactionContext(thread),
-    ...commanderTurnContext(thread),
-  ]);
+  return commanderPromptContext(thread, commanderTurnEntries(thread));
 }

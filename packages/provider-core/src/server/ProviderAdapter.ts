@@ -2,7 +2,6 @@ import type { OrchestrationV2HistoricalMessage } from "@sparky/contracts";
 import {
   type AgentFeedbackMode,
   ChatAttachment,
-  type Commander,
   CheckpointId,
   MessageId,
   ModelSelection,
@@ -594,8 +593,6 @@ export interface ProviderAdapterOpenSessionInput {
   readonly providerSessionId: ProviderSessionId;
   readonly modelSelection: ModelSelection;
   readonly runtimePolicy: ProviderAdapterRuntimePolicy;
-  /** The thread's Commander, for providers that fix their tools when the session opens. */
-  readonly commander?: Commander;
   /** Labs flag, read live: emit `prompt_suggestion.updated` after completed turns, where the provider can. */
   readonly promptSuggestions?: Effect.Effect<boolean>;
   /** Labs flag, read live: compact a thread's context beside the turn, where the provider can. */

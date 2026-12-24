@@ -66,7 +66,7 @@ export function makeSubagentChildThread(input: {
 }): OrchestrationV2AppThread {
   // The remote parent delegated the parent thread, not its subagents.
   // Nor does a subagent take part in its parent's move, or join its group.
-  // A Commander's persona and read-only limit are its own: a helper wears one only when named.
+  // Old persona rows keep their stored `commander`; a subagent never inherits one.
   const {
     delegatedFrom: _delegatedFrom,
     handoff: _handoff,

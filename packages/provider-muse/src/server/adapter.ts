@@ -1766,7 +1766,6 @@ export const makeMuseAdapter = Effect.fn("makeMuseAdapter")(function* (
               cwd,
               environment,
               runtimeMode: input.runtimePolicy.runtimeMode,
-              disableEdits: input.commander?.readOnly === true,
               onProcessExit: (exit) => {
                 Deferred.doneUnsafe(processExited, Effect.succeed(exit));
               },
@@ -2181,7 +2180,6 @@ export const makeMuseAdapter = Effect.fn("makeMuseAdapter")(function* (
                         model: session.model ?? undefined,
                         reasoningEffort: effort,
                         runtimePolicy: turnInput.runtimePolicy,
-                        commander: turnInput.appThread.commander,
                       }) +
                       (hasBrowserTools
                         ? `\n${SPARKY_CODE_BROWSER_TOOL_INSTRUCTIONS.trim()}\n`

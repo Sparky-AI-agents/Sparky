@@ -426,7 +426,6 @@ const sessionRules = (
   grants: ReadonlyArray<Rule>,
   mcpServerName: string | null,
   userTools: UserToolRules,
-  readOnly: boolean,
 ): ReadonlyArray<Rule> => [
   ...(policy.runtimeMode === "full-access"
     ? [rule("*", "allow")]
@@ -448,8 +447,6 @@ const sessionRules = (
   // Plan edits are re-allowed only for plan paths; free-tier sessions refuse denied shell/read.
   ...(policy.interactionMode === "plan" ? [rule("edit", "deny")] : []),
   ...paths,
-  // Shell asks so that Sparky can refuse it: free-tier sessions refuse a denied one.
-  ...(readOnly ? [rule("edit", "deny"), rule("shell", "ask")] : []),
   ...mcpRules(mcpServerName, userTools.mcpServers, userTools.staleMcpServers),
   // Skills the user switched off follow every allow, including saved grants.
   ...userTools.disabledSkills.map((name): Rule => ({
@@ -470,7 +467,6 @@ const sameRules = (left: ReadonlyArray<Rule> | undefined, right: ReadonlyArray<R
 
 // Rejection without a message stops the whole execution, meaning Cancel.
 const DECLINED = "The user declined this request.";
-const READ_ONLY_DECLINED = "This thread is read-only, so shell commands are blocked.";
 const DISMISSED = "The user dismissed this question. Continue without an answer.";
 
 // Steer before decline; otherwise the model sees only Unable to execute command and retries.
@@ -2958,25 +2954,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
       yield* setSessionStatus("waiting", null);
     });
 
-    const readOnly = input.commander?.readOnly === true;
     const onPermissionAsked = Effect.fnUntraced(function* (data: Permission.Request) {
-      if (readOnly && data.action === "shell") {
-        const refused = yield* deliver(
-          client.permission
-            .reply({
-              sessionID: data.sessionID,
-              requestID: data.id,
-              decision: "reject",
-              message: READ_ONLY_DECLINED,
-            })
-            .pipe(Effect.catchTags(permissionGone)),
-        );
-        const state = ownerOf(data.sessionID);
-        if (!refused && state !== undefined) {
-          yield* abandonRequest(state, "read-only shell refusal failed");
-        }
-        return;
-      }
       const turn = threads.get(data.sessionID)?.active;
       const toolName =
         data.source === undefined ? undefined : turn?.tools.get(data.source.id)?.name;
@@ -4511,7 +4489,6 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
             .filter((name) => !mcpServers.includes(name)),
           disabledSkills: tools?.disabledSkills ?? [],
         },
-        readOnly,
       );
     });
 
@@ -5000,7 +4977,6 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
           harness: "OpenCode",
           model: turnInput.modelSelection.model,
           runtimePolicy: turnInput.runtimePolicy,
-          commander: turnInput.appThread.commander,
         }),
         sparkyOrchestrationSystemPrompt(
           mcpAvailable,
