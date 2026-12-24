@@ -66,7 +66,7 @@ const CommanderSendTool = Tool.make(COMMANDER_SEND_TOOL_NAME, {
   .annotate(Tool.Title, "Send a message to the user")
   .annotate(Tool.Readonly, true)
   .annotate(Tool.Destructive, false)
-  .annotate(Tool.Idempotent, true)
+  .annotate(Tool.Idempotent, false)
   .annotate(Tool.OpenWorld, false)
   .annotate(McpSchema.EnabledWhen, McpInvocationContext.shownOnlyToCommander)
   .annotate(Tool.Meta, { "anthropic/alwaysLoad": true });
