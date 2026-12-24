@@ -986,8 +986,7 @@ function codexTurnTrigger(
 /** The user wrote a project's standing instructions; anything else may carry an app's or agent's text. */
 const codexContextKind = (
   entry: NonNullable<ProviderAdapter.ProviderAdapterTurnInput["appContext"]>[number],
-): "application" | "untrusted" =>
-  entry.project === "instructions" ? "application" : "untrusted";
+): "application" | "untrusted" => (entry.project === "instructions" ? "application" : "untrusted");
 
 export const buildCodexTurnStartParams = Effect.fn("CodexAdapter.buildCodexTurnStartParams")(
   function* (input: {
@@ -10113,8 +10112,8 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                       type: "text" as const,
                       text:
                         entry.everyTurn || entry.project !== undefined
-                        ? formatAppContextEntry(entry)
-                        : `<external_${entry.key}>${entry.text}</external_${entry.key}>`,
+                          ? formatAppContextEntry(entry)
+                          : `<external_${entry.key}>${entry.text}</external_${entry.key}>`,
                     })),
                     ...codexInput,
                   ],

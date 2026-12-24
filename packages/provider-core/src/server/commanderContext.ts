@@ -37,8 +37,9 @@ export function commanderTurnContext(thread: CommanderThread): AppContext {
 
 /** Entries an app wrote are marked external, so the model reads them as quoted input. */
 export function formatAppContextEntry(entry: AppContextEntry): string {
-  if (entry.everyTurn || entry.project === "instructions")
+  if (entry.everyTurn || entry.project === "instructions") {
     return `<${entry.key}>${entry.text}</${entry.key}>`;
+  }
   const updatedAt = entry.updatedAt === undefined ? "" : ` updated_at="${entry.updatedAt}"`;
   return `<external_${entry.key}${updatedAt}>${entry.text}</external_${entry.key}>`;
 }
