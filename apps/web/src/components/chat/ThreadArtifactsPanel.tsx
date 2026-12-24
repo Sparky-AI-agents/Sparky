@@ -1,4 +1,4 @@
-import type { ScopedThreadRef, ThreadArtifact } from "@sparky/contracts";
+import type { ScopedThreadRef } from "@sparky/contracts";
 import { useGT } from "gt-react";
 import { CopyIcon, XIcon } from "lucide-react";
 
@@ -11,13 +11,10 @@ import { useAtomCommand } from "~/state/use-atom-command";
 
 import { Button } from "../ui/button";
 
-const NO_ARTIFACTS: ReadonlyArray<ThreadArtifact> = [];
-
 /** Claude artifacts this thread published, or its subagents did, newest first. */
 export function ThreadArtifactsPanel({ threadRef }: { threadRef: ScopedThreadRef }) {
   const gt = useGT();
-  const artifacts =
-    useQuietThreadProjection(threadRef)?.projection?.thread.artifacts ?? NO_ARTIFACTS;
+  const artifacts = useQuietThreadProjection(threadRef)?.projection?.thread.artifacts ?? [];
   const openUrl = useOpenInSystemBrowser(threadRef.environmentId);
   const remove = useAtomCommand(threadEnvironment.removeArtifact, { reportFailure: true });
   const rows = artifacts.toSorted((left, right) => right.updatedAt.localeCompare(left.updatedAt));

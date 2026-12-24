@@ -7,7 +7,6 @@ import type {
   OrchestrationV2ThreadHistoryPage,
   ProjectId,
   ServerSettings as ServerSettingsValue,
-  ThreadArtifact,
   ThreadGroup,
 } from "@sparky/contracts";
 import {
@@ -6097,10 +6096,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         }
         case "thread.artifacts.update": {
           const artifacts = new Map(
-            (thread.artifacts ?? []).map((artifact): [string, ThreadArtifact] => [
-              artifact.artifactId,
-              artifact,
-            ]),
+            thread.artifacts?.map((artifact) => [artifact.artifactId, artifact] as const),
           );
           for (const artifactId of command.remove ?? []) artifacts.delete(artifactId);
           for (const artifact of command.record ?? []) {

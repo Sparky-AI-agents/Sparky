@@ -28,10 +28,6 @@ import * as ProjectionStore from "./ProjectionStore.ts";
 const ARTIFACT_TOOL_NAME = "Artifact";
 const ARTIFACT_URL = /https:\/\/claude\.ai\/(?:code\/)?artifacts?\/([A-Za-z0-9_-]+)/;
 
-type ArtifactChange =
-  | { readonly kind: "published"; readonly artifact: ThreadArtifact }
-  | { readonly kind: "removed"; readonly artifactId: string };
-
 type ArtifactUpdate = {
   readonly record?: ReadonlyArray<ThreadArtifact>;
   readonly remove?: ReadonlyArray<string>;
@@ -40,14 +36,14 @@ type ArtifactUpdate = {
 type ReactorError = Orchestrator.OrchestratorV2Error | ProjectionStore.ProjectionStoreV2Error;
 
 /** What a completed `Artifact` call published or deleted; null for any other call. */
-function artifactChangeOf(item: OrchestrationV2TurnItem): ArtifactChange | null {
+function artifactChangeOf(item: OrchestrationV2TurnItem): ArtifactUpdate | null {
   if (item.type !== "dynamic_tool" || item.toolName !== ARTIFACT_TOOL_NAME) return null;
   const input = item.input;
   if (item.status !== "completed" || !Predicate.isObject(input)) return null;
   if (input.action === "delete") {
     const artifactId =
       typeof input.url === "string" ? ARTIFACT_URL.exec(input.url)?.[1] : undefined;
-    return artifactId === undefined ? null : { kind: "removed", artifactId };
+    return artifactId === undefined ? null : { remove: [artifactId] };
   }
   if (input.action !== undefined && input.action !== "publish") return null;
   if (typeof input.file_path !== "string" && !Array.isArray(input.files)) return null;
@@ -61,20 +57,16 @@ function artifactChangeOf(item: OrchestrationV2TurnItem): ArtifactChange | null 
       ? (input.file_path.split(/[\\/]/).pop() ?? "").replace(/\.[^.]+$/, "")
       : "";
   return {
-    kind: "published",
-    artifact: {
-      artifactId,
-      url,
-      title: named || fromFile || artifactId,
-      updatedAt: DateTime.formatIso(item.completedAt ?? item.updatedAt),
-    },
+    record: [
+      {
+        artifactId,
+        url,
+        title: named || fromFile || artifactId,
+        updatedAt: DateTime.formatIso(item.completedAt ?? item.updatedAt),
+      },
+    ],
   };
 }
-
-const updateOf = (change: ArtifactChange): ArtifactUpdate =>
-  change.kind === "published"
-    ? { record: [change.artifact] }
-    : { remove: [change.artifactId] };
 
 /** The artifacts a thread's history leaves listed, and the ones its last change removed. */
 function replayArtifacts(items: ReadonlyArray<OrchestrationV2TurnItem>): ArtifactUpdate {
@@ -87,13 +79,13 @@ function replayArtifacts(items: ReadonlyArray<OrchestrationV2TurnItem>): Artifac
   );
   for (const item of byCompletion) {
     const change = artifactChangeOf(item);
-    if (change === null) continue;
-    if (change.kind === "removed") {
-      listed.delete(change.artifactId);
-      removed.add(change.artifactId);
-    } else {
-      listed.set(change.artifact.artifactId, change.artifact);
-      removed.delete(change.artifact.artifactId);
+    for (const artifactId of change?.remove ?? []) {
+      listed.delete(artifactId);
+      removed.add(artifactId);
+    }
+    for (const artifact of change?.record ?? []) {
+      listed.set(artifact.artifactId, artifact);
+      removed.delete(artifact.artifactId);
     }
   }
   return { record: [...listed.values()], remove: [...removed] };
@@ -166,7 +158,7 @@ const make = Effect.gen(function* () {
     const thread = yield* projections.findThread(event.threadId);
     if (thread === null || thread.deletedAt !== null) return;
     yield* scanTree(thread);
-    yield* applyToFamily(thread, updateOf(change), `item:${event.payload.id}`, false);
+    yield* applyToFamily(thread, change, `item:${event.payload.id}`, false);
   });
 
   const start: ThreadArtifactReactor["Service"]["start"] = Effect.fn(
