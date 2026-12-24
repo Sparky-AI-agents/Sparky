@@ -1,4 +1,5 @@
 import { projectComposerContextForProvider } from "@sparky/shared/composerContextReferences";
+import { commanderPromptText } from "../commander/commanderMessageId.ts";
 import { Quiescence } from "@sparky/shared/Quiescence";
 import {
   MessageId,
@@ -447,12 +448,15 @@ export const layer: Layer.Layer<
               ...(appContext.length === 0 ? {} : { appContext }),
               message: {
                 messageId: message.id,
-                text: withMessageSenderNote(
+                text: commanderPromptText(
                   message,
-                  projectComposerContextForProvider({
-                    text: message.text,
-                    records: message.context?.records ?? [],
-                  }),
+                  withMessageSenderNote(
+                    message,
+                    projectComposerContextForProvider({
+                      text: message.text,
+                      records: message.context?.records ?? [],
+                    }),
+                  ),
                 ),
                 attachments: message.attachments,
                 createdBy: message.createdBy,

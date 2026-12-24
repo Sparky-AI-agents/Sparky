@@ -4,6 +4,7 @@ import {
   withMessageSenderNote,
 } from "@sparky/contracts";
 import { projectComposerContextForProvider } from "@sparky/shared/composerContextReferences";
+import { commanderPromptText } from "../commander/commanderMessageId.ts";
 import * as Effect from "effect/Effect";
 
 import { isSlashCommandMessage } from "./ContextHandoffDelivery.ts";
@@ -54,12 +55,24 @@ export const restartSteerPrompt = Effect.fn("ProviderTurnStartService.restartSte
     const promptMessages = [...carriedSteers, providerMessage];
     const promptText = promptMessages
       .map((part, index) => {
-        const text = withMessageSenderNote(
-          part,
-          projectComposerContextForProvider({
-            text: part.text,
-            records: part.context?.records ?? [],
-          }),
+        const text = commanderPromptText(
+          "role" in part
+            ? part
+            : {
+                id: part.messageId,
+                threadId: providerMessage.threadId,
+                role: "user" as const,
+                createdBy: part.createdBy,
+                scheduledTaskId: part.scheduledTaskId,
+                decisionAnswer: undefined,
+              },
+          withMessageSenderNote(
+            part,
+            projectComposerContextForProvider({
+              text: part.text,
+              records: part.context?.records ?? [],
+            }),
+          ),
         );
         return part.createdBy === "user" && promptMessages[index - 1]?.createdBy === "agent"
           ? `User message:\n${text}`
