@@ -795,7 +795,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
       }
       // A pop-out has no command palette; there the key only wakes.
       if (returnToMainWindow !== null) return;
-      if (!canSnooze(activeThreadShell, { now: snoozeClock.toISOString() })) {
+      if (!canSnooze(activeThreadShell, { now: snoozeClock })) {
         toastManager.add({
           type: "warning",
           title: messages(msg("Could not snooze thread")),
