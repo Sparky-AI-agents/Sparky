@@ -886,6 +886,30 @@ describe("MuseAdapter", () => {
       }).pipe(Effect.scoped, Effect.provide(MUSE_TEST_LAYER)),
   );
 
+  it.effect(
+    "a compaction that lands after the turn ended sends the Commander's rule to no turn",
+    () =>
+      Effect.gen(function* () {
+        const fake = yield* makeMuse();
+        const commander = AdapterHarness.commanderTurnOptions();
+        const { thread } = yield* openMuse(fake, { appThread: commander.appThread });
+        const { turn, nativeId } = yield* startTurn(thread, fake);
+        yield* fake.emit("turn/completed", { turnId: nativeId, terminal: "completed" });
+        assert.strictEqual((yield* turn.awaitTerminal()).status, "completed");
+        yield* fake.emit("item/completed", {
+          item: {
+            itemId: "compaction-late",
+            turnId: nativeId,
+            kind: "compaction",
+            status: "completed",
+            outcome: "compacted",
+            revision: 1,
+          },
+        });
+        assert.isFalse(fake.calls.some((call) => call.method === "turn/steer"));
+      }).pipe(Effect.scoped, Effect.provide(MUSE_TEST_LAYER)),
+  );
+
   it.effect("resumes the requested native session and reads the same session snapshot", () =>
     Effect.gen(function* () {
       const fake = yield* makeMuse();
