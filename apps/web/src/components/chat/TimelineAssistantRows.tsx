@@ -16,7 +16,7 @@ import { T, useGT, useMessages } from "gt-react";
 import { use, useState } from "react";
 import { type ChatMessage } from "../../types";
 import ChatMarkdown from "../ChatMarkdown";
-import { GitForkIcon, LayoutGridIcon, ReplyIcon } from "lucide-react";
+import { CheckIcon, GitForkIcon, LayoutGridIcon, ReplyIcon } from "lucide-react";
 import { captureAssistantMessageOpening } from "~/lib/assistantTextSelection";
 import { responseContextRecord } from "~/lib/composerContextRecords";
 import { Button } from "../ui/button";
@@ -433,6 +433,7 @@ export function HtmlRenderTimelineRow({
     return <div className="min-w-0 px-1">{ctx.renderHtmlRender(row)}</div>;
   }
   const { onAnswerHtmlRender } = ctx;
+  const sentSummary = ctx.htmlRenderAnswers?.get(row.htmlRender.attachmentId);
   return (
     <div className="html-preview-lane min-w-0 px-1">
       <HtmlRenderFrame
@@ -441,12 +442,19 @@ export function HtmlRenderTimelineRow({
         htmlRender={row.htmlRender}
         threadRef={ctx.threadRef ?? undefined}
         onFullscreenChange={onFullscreenChange}
-        sentSummary={ctx.htmlRenderAnswers?.get(row.htmlRender.attachmentId)}
+        sentSummary={sentSummary}
         onAnswer={
           onAnswerHtmlRender &&
           ((value, summary) => onAnswerHtmlRender(row.htmlRender, value, summary))
         }
       />
+      {sentSummary === undefined ? null : (
+        <p className="mt-1 flex min-w-0 items-center gap-1 text-muted-foreground text-xs">
+          <CheckIcon className="size-3.5 shrink-0" />
+          <T>Sent</T>
+          {sentSummary === "" ? null : <span className="truncate">· {sentSummary}</span>}
+        </p>
+      )}
     </div>
   );
 }
