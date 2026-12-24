@@ -46,6 +46,8 @@ These calls wait for the user when the Commander or a thread it drives makes the
 
 Limit: a shell can still run `gh pr merge` or `rm`. Only the Commander's instructions cover that, and the server cannot see it.
 
+Known gap, linked environments: a worker the Commander drives on another linked environment is not recognised there, because a link carries the calling thread but not that it was started by the Commander. Gated calls from such a worker pass on that environment, so it does not ask the user. Closing it needs the link to carry the flag, which is a protocol change, so it is not in this change.
+
 ## What clients receive
 
 The server filters, so older clients are covered too. For this thread it sends the thread, its runs, and the messages and items that pass `isCommanderChatMessage` and `isCommanderChatItem`. Every other record list is empty, and there are no text deltas. The filter applies to every way out: snapshots, bounded snapshots, history pages, live and replayed events, `getTurnItem`, command output, search, transcript and exports. The sidebar preview must come from a visible message.
