@@ -414,6 +414,7 @@ export function createThreadEnvironmentAtoms<R, E>(
       optimistic.queueWhenOffline(commands.snooze, (input) => ({
         type: "snooze" as const,
         snoozedUntil: input.snoozedUntil,
+        ...(input.untilPullRequestUpdate === true ? { untilPullRequestUpdate: true } : {}),
       })),
       ThreadShellUpdates.snooze,
     ),
