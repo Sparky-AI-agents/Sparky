@@ -65,9 +65,15 @@ if (process.argv.includes("--uninstall")) {
   process.exit(0);
 }
 
-const { endpoint: defaultEndpoint } = JSON.parse(
-  await NodeFSP.readFile(NodePath.join(root, ".task-cache.json"), "utf8"),
-);
+// A checkout without a shared cache has no .task-cache.json, so setup needs a URL from the caller.
+let defaultEndpoint = "";
+try {
+  defaultEndpoint = JSON.parse(
+    await NodeFSP.readFile(NodePath.join(root, ".task-cache.json"), "utf8"),
+  ).endpoint;
+} catch (error) {
+  if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) throw error;
+}
 let credentials: Record<string, { name: string; token: string }> = {};
 try {
   credentials = JSON.parse(
@@ -137,6 +143,8 @@ try {
 }
 if (!name || !token || !/^[a-z0-9-]{1,64}$/.test(name) || token.length < 32)
   throw new Error("A valid developer name and credential token are required.");
+if (!endpoint)
+  throw new Error("No cache URL. Set SPARKY_CACHE_SETUP_URL or add .task-cache.json.");
 const url = new URL(endpoint);
 if (
   (url.protocol !== "https:" &&
