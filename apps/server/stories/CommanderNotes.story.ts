@@ -9,9 +9,12 @@ describe("Spec: Commander notes", () => {
       Story.when(Thread.create(COMMANDER_THREAD_ID), Thread.create(other)),
 
       Story.when(Thread.send(COMMANDER_THREAD_ID, "Start the parser work")),
+      // The rule goes with every turn, even before any note exists.
       Story.call(Provider.startTurn, {
         threadId: COMMANDER_THREAD_ID,
-        raw: { appContext: undefined },
+        raw: {
+          appContext: [{ key: "sparky_commander_turn", text: /^You are the Commander\./ }],
+        },
       }),
       Story.succeed(Provider.startTurn),
       Story.emit(Provider.turnRunning(COMMANDER_THREAD_ID)),
@@ -27,9 +30,11 @@ describe("Spec: Commander notes", () => {
       Story.when(Thread.send(COMMANDER_THREAD_ID, "Continue the parser work")),
       Story.call(Provider.startTurn, {
         threadId: COMMANDER_THREAD_ID,
-        text: "Continue the parser work",
+        // The user's words follow the message-id note the server adds to the Commander's prompt.
+        text: /Continue the parser work$/,
         raw: {
           appContext: [
+            { key: "sparky_commander_turn", text: /^You are the Commander\./ },
             {
               key: "sparky_commander_notes",
               text: /\[n1\] Ship the parser behind the flag parser\.v2\./,
