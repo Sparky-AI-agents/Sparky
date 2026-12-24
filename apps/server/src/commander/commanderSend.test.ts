@@ -1,14 +1,22 @@
 import { assert, it } from "@effect/vitest";
 import { COMMANDER_THREAD_ID } from "@sparky/contracts";
 import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
+
+import * as ServerConfig from "../config.ts";
+import * as DocumentText from "../provider/DocumentText.ts";
 
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 import { sendCommanderMessage } from "./commanderSend.ts";
 
 /** Two identical sends, as "Done." twice, each reach the thread: a second call is not a retry. */
 it.effect("two identical commander_send calls both dispatch their own message", () => {
-  const dispatched: Array<{ readonly commandId: string; readonly messageId: string; readonly text: string }> = [];
+  const dispatched: Array<{
+    readonly commandId: string;
+    readonly messageId: string;
+    readonly text: string;
+  }> = [];
   const threadManagement = {
     dispatch: (command: {
       readonly commandId: string;
@@ -38,7 +46,13 @@ it.effect("two identical commander_send calls both dispatch their own message", 
     );
   }).pipe(
     Effect.provide(
-      Layer.succeed(ThreadManagementService.ThreadManagementService, threadManagement),
+      Layer.mergeAll(
+        Layer.succeed(ThreadManagementService.ThreadManagementService, threadManagement),
+        // Media paths are not used here; the send reads these only to copy attachments.
+        Layer.succeed(FileSystem.FileSystem, {} as never),
+        Layer.succeed(ServerConfig.ServerConfig, {} as never),
+        Layer.succeed(DocumentText.DocumentText, {} as never),
+      ),
     ),
   );
 });
