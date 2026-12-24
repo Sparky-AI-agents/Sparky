@@ -44,6 +44,7 @@ import * as Stream from "effect/Stream";
 
 import * as McpSessionRegistry from "../mcp/McpSessionRegistry.ts";
 import * as McpAppModelContext from "../mcpApps/McpAppModelContext.ts";
+import { COMMANDER_TURN_REMINDER, isCommanderThread } from "@sparky/shared/commanderChat";
 import { commanderNotesContext } from "@sparky/shared/commanders";
 import * as PreviewAgentActivity from "../preview/PreviewAgentActivity.ts";
 import * as ServerSettings from "../serverSettings.ts";
@@ -2627,6 +2628,9 @@ export const layer: Layer.Layer<
               const notes = commanderNotesContext(input.appThread.commanderNotes ?? []);
               const appContext = [
                 ...mcpAppContext,
+                ...(isCommanderThread(input.appThread)
+                  ? [{ key: "sparky_commander_turn", text: COMMANDER_TURN_REMINDER }]
+                  : []),
                 ...(notes === undefined ? [] : [{ key: "sparky_commander_notes", text: notes }]),
               ];
               // Ingestion can settle the run during the context read. A failed
