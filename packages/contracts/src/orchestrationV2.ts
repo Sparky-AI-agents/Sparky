@@ -601,6 +601,15 @@ export const sameThreadGroup = (
   b: ThreadGroup | null | undefined,
 ) => a?.id === b?.id && a?.name === b?.name && iconKey(a?.icon) === iconKey(b?.icon);
 
+/**
+ * The Commander's group, which the Commander's thread and the threads it starts always belong to.
+ * Its id is reserved: no one else may name it or give it an icon, and it is not behind Labs.
+ */
+export const COMMANDER_THREAD_GROUP: ThreadGroup = { id: "commander", name: "Commander" };
+
+export const isCommanderThreadGroup = (group: Pick<ThreadGroup, "id"> | null | undefined) =>
+  group?.id === COMMANDER_THREAD_GROUP.id;
+
 export const OrchestrationV2AppThread = Schema.Struct({
   ...OrchestrationV2CreationFields,
   id: ThreadId,
