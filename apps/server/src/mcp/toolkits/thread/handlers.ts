@@ -13,6 +13,7 @@ import {
   COMMANDER_NOTES_MAX_COUNT,
   type CommanderNote,
 } from "@sparky/contracts";
+import { threadGroupRefusal } from "../../threadGroupRules.ts";
 import { INDEFINITE_SNOOZE_UNTIL } from "@sparky/contracts/settings";
 import { isCommanderThread } from "@sparky/shared/commanderChat";
 import * as Effect from "effect/Effect";
@@ -188,21 +189,6 @@ const required = <A>(value: A | undefined, name: string) =>
 const writesThread = <P extends { readonly threadId?: ThreadId | undefined }, A, E, R>(
   handle: (params: P) => Effect.Effect<A, E, R>,
 ) => McpToolAccess.writesThreads((params: P) => [params.threadId], handle);
-
-// The tool is hidden while the setting is off. A call that still arrives is refused here too.
-const threadGroupsOn = McpInvocationContext.McpInvocationContext.pipe(
-  Effect.flatMap((scope) =>
-    scope.threadGroups === true
-      ? Effect.void
-      : Effect.fail(
-          new OrchestratorMcpFailure({
-            code: "capability_denied",
-            message:
-              "Thread groups is off on this machine. The user can turn it on in its Settings → Labs.",
-          }),
-        ),
-  ),
-);
 
 export const layer = McpToolAccess.toLayer(ThreadToolkit, {
   run_scheduled_task_now: McpToolAccess.writesEnvironment((input) =>
@@ -619,10 +605,20 @@ export const layer = McpToolAccess.toLayer(ThreadToolkit, {
   ),
   sparky_thread_group: writesThread((input) =>
     Effect.gen(function* () {
-      yield* threadGroupsOn;
+      const scope = yield* McpInvocationContext.McpInvocationContext;
       const { threads, projection } = yield* readThread(input.threadId);
       const common = { commandId: yield* newCommandId(), threadId: projection.thread.id };
       const current = projection.thread.group ?? null;
+      const refusal = threadGroupRefusal({
+        action: input.action,
+        callerThreadId: scope.thread?.threadId,
+        labsOn: scope.threadGroups === true,
+        group: input.group,
+        current,
+      });
+      if (refusal !== undefined) {
+        return yield* new OrchestratorMcpFailure({ code: "capability_denied", message: refusal });
+      }
       if (input.action === "group" && !input.group) {
         return yield* new OrchestratorMcpFailure({
           code: "invalid_request",

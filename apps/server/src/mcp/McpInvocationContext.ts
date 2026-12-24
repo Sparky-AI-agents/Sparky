@@ -273,11 +273,14 @@ export const linkedCallersOnly = (): boolean => {
   return scope?.client?.linked === true;
 };
 
-/** `McpSchema.EnabledWhen` for thread group tools. Discovery only: the handler refuses the call too. */
+/**
+ * `McpSchema.EnabledWhen` for thread group tools. Shown while Labs → Thread groups is on, and to the
+ * Commander always, which may group threads into its own group. Discovery only: the handler checks too.
+ */
 export const hiddenWhileThreadGroupsOff = (): boolean => {
   const fiber = Fiber.getCurrent();
   const scope = fiber && Context.getOrUndefined(fiber.context, McpInvocationContext);
-  return scope?.threadGroups === true;
+  return scope?.threadGroups === true || scope?.thread?.threadId === COMMANDER_THREAD_ID;
 };
 
 /** `McpSchema.EnabledWhen` for agent feedback tools, for every client including `sparky feedback`. */
