@@ -2711,7 +2711,15 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
               ...(beforeTokenCount === undefined ? {} : { beforeTokenCount }),
               ...(afterTokenCount === undefined ? {} : { afterTokenCount }),
             });
-            if (turn.commanderReminder !== undefined && !turn.compactionCancelled) {
+            // Only a turn the agent is still working in takes the reminder: a manual compact or a compaction
+            // after the agent settled would otherwise start a model turn with nobody asking.
+            if (
+              turn.commanderReminder !== undefined &&
+              !turn.compactionCancelled &&
+              turn.sawAgentActivity &&
+              !turn.settleWhenIdle &&
+              !turn.manualCompactInFlight
+            ) {
               yield* sendPrompt({
                 providerTurnId: turn.providerTurn.id,
                 kind: "steer",

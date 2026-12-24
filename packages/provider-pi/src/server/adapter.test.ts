@@ -2686,6 +2686,37 @@ describe("PiAdapter", () => {
   );
 
   piTest(
+    "a manual compaction does not start a model turn for the Commander's rule",
+    Effect.gen(function* () {
+      const commander = AdapterHarness.commanderTurnOptions();
+      const { fake, thread } = yield* openPi({ appThread: commander.appThread });
+      const turn = yield* thread.startTurn("/compact", commander);
+      yield* fake.takeRequest("compact");
+      yield* fake.emitAll(pi.compactStart(), pi.compactEnd());
+      yield* fake.emit({ type: "response", command: "compact", success: true });
+      assert.equal((yield* turn.awaitTerminal()).status, "completed");
+      assert.isEmpty(fake.requestsOf("prompt"));
+    }),
+  );
+
+  piTest(
+    "a compaction after the agent settled does not start a model turn for the Commander's rule",
+    Effect.gen(function* () {
+      const commander = AdapterHarness.commanderTurnOptions();
+      const { fake, thread } = yield* openPi({ appThread: commander.appThread });
+      const turn = yield* thread.startTurn("Plan the week", commander);
+      yield* fake.takeRequest("prompt");
+      yield* fake.emitAll(pi.agentStart, pi.settled());
+      const before = fake.requestsOf("prompt").length;
+      yield* fake.emitAll(pi.compactStart(), pi.compactEnd());
+      assert.equal(fake.requestsOf("prompt").length, before);
+      yield* fake.emitTurnEnd();
+      assert.equal((yield* turn.awaitTerminal()).status, "completed");
+      assert.equal(fake.requestsOf("prompt").length, before);
+    }),
+  );
+
+  piTest(
     "sends a normal thread no Commander rule or notes",
     Effect.gen(function* () {
       const { fake, thread } = yield* openPi();
