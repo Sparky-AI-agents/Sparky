@@ -1,6 +1,3 @@
-import * as NodeCrypto from "node:crypto";
-import * as NodePath from "node:path";
-
 import {
   COMMANDER_THREAD_ID,
   ChatAttachmentId,
@@ -13,6 +10,7 @@ import { type CommanderSendInput } from "@sparky/shared/commanderChat";
 import { mediaMimeType } from "@sparky/shared/mediaPreview";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
+import * as SecureRandom from "effect/crypto/SecureRandom";
 
 import {
   attachmentFileExtension,
@@ -37,7 +35,7 @@ const invalid = (message: string) =>
 const storeMedia = Effect.fn("CommanderSend.storeMedia")(function* (sourcePath: string) {
   const serverConfig = yield* ServerConfig.ServerConfig;
   const fileSystem = yield* FileSystem.FileSystem;
-  const name = NodePath.basename(sourcePath);
+  const name = sourcePath.split(/[\\/]/u).pop() ?? sourcePath;
   const mimeType = mediaMimeType(sourcePath);
   if (
     mimeType === null ||
@@ -57,7 +55,7 @@ const storeMedia = Effect.fn("CommanderSend.storeMedia")(function* (sourcePath: 
   });
   if (destination === null) return yield* invalid(`Cannot store '${name}'.`);
   yield* fileSystem
-    .makeDirectory(NodePath.dirname(destination), { recursive: true })
+    .makeDirectory(destination.replace(/[\\/][^\\/]*$/u, ""), { recursive: true })
     .pipe(Effect.mapError(() => invalid(`Cannot store '${name}'.`)));
   yield* fileSystem
     .copyFile(sourcePath, destination)
@@ -81,7 +79,7 @@ export const sendCommanderMessage = Effect.fn("CommanderSend.send")(function* (
   input: CommanderSendInput,
 ) {
   const threadManagement = yield* ThreadManagementService.ThreadManagementService;
-  const key = NodeCrypto.randomUUID();
+  const key = yield* (yield* SecureRandom.SecureRandom).uuidV4();
   const messageId = MessageId.make(`commander-send:${key}`);
   const stored = yield* Effect.forEach(input.media ?? [], storeMedia, { concurrency: 1 });
   const claimed =

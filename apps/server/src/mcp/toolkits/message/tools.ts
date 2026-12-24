@@ -2,6 +2,7 @@ import { OrchestratorMcpFailure } from "@sparky/contracts";
 import { CommanderSendInput, COMMANDER_SEND_TOOL_NAME } from "@sparky/shared/commanderChat";
 import { SEND_TO_USER_MAX_LENGTH, SEND_TO_USER_TOOL_NAME } from "@sparky/shared/toolOutput";
 import * as FileSystem from "effect/FileSystem";
+import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as Schema from "effect/Schema";
 import { McpSchema, Tool, Toolkit } from "effect/ai";
@@ -59,6 +60,7 @@ const CommanderSendTool = Tool.make(COMMANDER_SEND_TOOL_NAME, {
     FileSystem.FileSystem,
     DocumentText.DocumentText,
     SqlClient.SqlClient,
+    SecureRandom.SecureRandom,
   ],
 })
   .annotate(Tool.Title, "Send a message to the user")

@@ -9,11 +9,16 @@ import {
 } from "@sparky/contracts";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
+import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
 
 import { type CommanderReactorDeps, makeCommanderReactor } from "./CommanderReactor.ts";
 import type { CommanderWakeLedgerShape } from "./CommanderWakeLedger.ts";
+
+class ProviderDown extends Schema.TaggedError<ProviderDown>()("ProviderDown", {
+  message: Schema.String,
+}) {}
 
 type Dispatched = {
   readonly type: string;
@@ -123,7 +128,7 @@ const makeWorld = () => {
       attempts += 1;
       if (failures > 0) {
         failures -= 1;
-        return Effect.fail(new Error("provider down")) as never;
+        return Effect.fail(new ProviderDown({ message: "provider down" })) as never;
       }
       sent.push(command);
       return Effect.void as never;

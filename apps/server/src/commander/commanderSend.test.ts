@@ -1,5 +1,6 @@
 import { assert, it } from "@effect/vitest";
 import { COMMANDER_THREAD_ID } from "@sparky/contracts";
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
@@ -54,6 +55,7 @@ it.effect("two identical commander_send calls both dispatch their own message", 
         Layer.succeed(ServerConfig.ServerConfig, {} as never),
         Layer.succeed(DocumentText.DocumentText, {} as never),
         SqlitePersistence.layerMemory,
+        NodeCrypto.layer,
       ),
     ),
   );
@@ -93,6 +95,7 @@ it.effect("a send that names an approving button carries it on the dispatched me
         Layer.succeed(ServerConfig.ServerConfig, {} as never),
         Layer.succeed(DocumentText.DocumentText, {} as never),
         SqlitePersistence.layerMemory,
+        NodeCrypto.layer,
       ),
     ),
   );

@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import * as Hash from "effect/Hash";
 
 import type { ThreadId, ThreadPullRequestSnapshot } from "@sparky/contracts";
 
@@ -73,13 +73,16 @@ export const commanderWakeText = (items: ReadonlyArray<CommanderWakeItem>): stri
   ].join("\n");
 
 /** Stable across a retry of the same batch, so its command is not sent twice. */
+/** Four salted hashes make 32 hex digits. The id is a dedupe key, not a secret. */
+const hex128 = (text: string): string =>
+  [0, 1, 2, 3]
+    .map((salt) => (Hash.string(`${salt}\u0002${text}`) >>> 0).toString(16).padStart(8, "0"))
+    .join("");
+
 export const commanderWakeId = (items: ReadonlyArray<CommanderWakeItem>): string =>
-  createHash("sha256")
-    .update(
-      items
-        .map((item) => `${item.key}\u0000${item.told}`)
-        .sort()
-        .join("\u0001"),
-    )
-    .digest("hex")
-    .slice(0, 32);
+  hex128(
+    items
+      .map((item) => `${item.key}\u0000${item.told}`)
+      .sort()
+      .join("\u0001"),
+  );
