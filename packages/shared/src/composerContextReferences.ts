@@ -122,7 +122,7 @@ export function htmlRenderResultMessage(input: {
   const record: HtmlRenderResultContextRecord = {
     version: 1,
     kind: "html-render-result",
-    contextId: toKindScopedComposerContextId("html-render-result", input.attachmentId),
+    contextId: toComposerContextId(input.attachmentId),
     label: sanitizeComposerContextLabel(input.title, "html-render-result"),
     pageId: input.attachmentId,
     value: input.value,
