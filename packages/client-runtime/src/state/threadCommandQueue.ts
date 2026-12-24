@@ -26,6 +26,7 @@ import {
   settleThread,
   snoozeThread,
   startThreadTurn,
+  type StartThreadTurnInput,
   withCommandDispatch,
 } from "../operations/commands.ts";
 import type {
@@ -33,10 +34,7 @@ import type {
   PendingThreadTriages,
   ThreadTriageOutboxStorageError,
 } from "../platform/threadTriageOutboxStore.ts";
-import type {
-  QueuedThreadMessageInput,
-  QueuedThreadMessages,
-} from "../platform/threadMessageOutboxStore.ts";
+import type { QueuedThreadMessages } from "../platform/threadMessageOutboxStore.ts";
 import { request } from "../rpc/client.ts";
 import * as EnvironmentShells from "./environmentShells.ts";
 import { type ShellCommandDispatch, shellCommandHistoryInvalidated } from "./environmentShells.ts";
@@ -149,7 +147,7 @@ export class ThreadCommandQueue extends Context.Service<
      */
     readonly queueMessageWhenOffline: <A, E, R>(
       thread: ScopedThreadRef,
-      message: QueuedThreadMessageInput,
+      turn: StartThreadTurnInput,
       send: Effect.Effect<A, E, R>,
     ) => Effect.Effect<A | typeof QUEUED_ON_DEVICE, E | ThreadTriageOutboxStorageError, R>;
     /** Removes a message still on the device. False when it was sent already. */

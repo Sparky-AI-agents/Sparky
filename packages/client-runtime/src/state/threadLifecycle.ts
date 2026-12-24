@@ -11,12 +11,9 @@ import { AsyncResult, Atom, type AtomRegistry } from "effect/reactivity";
 import type {
   PendingThreadTriage,
   PendingThreadTriages,
-  ThreadTriageOutboxStorageError,
 } from "../platform/threadTriageOutboxStore.ts";
-import type {
-  QueuedThreadMessageInput,
-  QueuedThreadMessages,
-} from "../platform/threadMessageOutboxStore.ts";
+import type { QueuedThreadMessages } from "../platform/threadMessageOutboxStore.ts";
+import type { StartThreadTurnInput } from "../operations/commands.ts";
 import { isBranchPullRequestLinkedElsewhere } from "../threadPullRequests.ts";
 import { type AtomCommand, provideAtomRuntime } from "./runtime.ts";
 import {
@@ -163,23 +160,11 @@ export function createOptimisticThreadLifecycle<R, E>(
   ) =>
     through(command, (queue, target, sent) => queue.cancelQueued(threadOf(target), cancels, sent));
 
-  // Sends `command`, or keeps its message on the device while the environment is unreachable.
-  const queueMessageWhenOffline = <Input extends { readonly threadId: ThreadId }, A, CE>(
-    command: AtomCommand<Target<Input>, A, CE>,
-    toMessage: (input: Input) => QueuedThreadMessageInput | undefined,
+  const queueMessageWhenOffline = <A, CE>(
+    command: AtomCommand<Target<StartThreadTurnInput>, A, CE>,
   ) =>
-    through(
-      command,
-      (
-        queue,
-        target,
-        sent,
-      ): Effect.Effect<A | { readonly queued: true }, CE | ThreadTriageOutboxStorageError> => {
-        const message = toMessage(target.input);
-        return message === undefined
-          ? sent
-          : queue.queueMessageWhenOffline(threadOf(target), message, sent);
-      },
+    through(command, (queue, target, sent) =>
+      queue.queueMessageWhenOffline(threadOf(target), target.input, sent),
     );
 
   const cancelQueuedMessage = {

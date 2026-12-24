@@ -20,9 +20,11 @@ import * as SubscriptionRef from "effect/SubscriptionRef";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 
 import {
+  type OutboxStore,
   type PendingThreadTriage,
   type PendingThreadTriages,
   ThreadTriageOutboxStore,
+  withoutEntries,
 } from "../platform/threadTriageOutboxStore.ts";
 import { EnvironmentRpcUnavailableError, isRpcClientError } from "../rpc/client.ts";
 import { EMPTY_SHELL_STATE, type EnvironmentShells } from "./environmentShells.ts";
@@ -61,8 +63,43 @@ function seenState(thread: OrchestrationV2ThreadShell, withOrder = true) {
   ]);
 }
 
-const sameEntries = (a: PendingThreadTriages, b: PendingThreadTriages) =>
+type OutboxEntry = { readonly environmentId: EnvironmentId; readonly commandId: CommandId };
+
+const sameEntries = (a: ReadonlyArray<OutboxEntry>, b: ReadonlyArray<OutboxEntry>) =>
   a.length === b.length && a.every((entry, index) => entry.commandId === b[index]!.commandId);
+
+/** An outbox store mirrored in memory, for the atoms that show what it holds. */
+export const makeOutboxEntries = Effect.fnUntraced(function* <Entry extends OutboxEntry>(
+  store: Pick<OutboxStore<Entry>, "update">,
+) {
+  const entries = yield* SubscriptionRef.make<ReadonlyArray<Entry>>([]);
+  // Storage is shared with other tabs, so memory takes each result in the order storage gave it.
+  const order = yield* Semaphore.make(1);
+  const update = (change: (stored: ReadonlyArray<Entry>) => ReadonlyArray<Entry>) =>
+    store.update(change).pipe(
+      Effect.tap((stored) =>
+        SubscriptionRef.update(entries, (current) =>
+          sameEntries(current, stored) ? current : stored,
+        ),
+      ),
+      order.withPermit,
+    );
+  const read = update((stored) => stored);
+  /** Never fails: an entry that stays stored is picked up again on the next pass. */
+  const forget = (commandId: CommandId | undefined) =>
+    commandId === undefined
+      ? Effect.void
+      : update((stored) => withoutEntries(stored, (entry) => entry.commandId === commandId)).pipe(
+          Effect.ignore,
+        );
+  /** The environment's entries, then each change. */
+  const changesFor = (environmentId: EnvironmentId) =>
+    SubscriptionRef.changes(entries).pipe(
+      Stream.map((current) => current.filter((entry) => entry.environmentId === environmentId)),
+      Stream.changesWith(sameEntries),
+    );
+  return { entries, update, read, forget, changesFor };
+});
 
 /** The queued action as seen before the server took it; the thread itself when it cannot apply. */
 const applyQueuedTriage = (
@@ -117,19 +154,7 @@ export const makeThreadTriageOutbox = Effect.fn("ThreadTriageOutbox.make")(funct
 }) {
   const store = yield* ThreadTriageOutboxStore;
   const random = yield* SecureRandom.SecureRandom;
-  const entries = yield* SubscriptionRef.make<PendingThreadTriages>([]);
-  // Storage is shared with other tabs, so memory takes each result in the order storage gave it.
-  const order = yield* Semaphore.make(1);
-  const update = (change: (stored: PendingThreadTriages) => PendingThreadTriages) =>
-    store.update(change).pipe(
-      Effect.tap((stored) =>
-        SubscriptionRef.update(entries, (current) =>
-          sameEntries(current, stored) ? current : stored,
-        ),
-      ),
-      order.withPermit,
-    );
-  const read = update((stored) => stored);
+  const { entries, update, read, forget, changesFor } = yield* makeOutboxEntries(store);
   const shellState = (environmentId: EnvironmentId) =>
     input.shells
       .changes(environmentId)
@@ -143,16 +168,6 @@ export const makeThreadTriageOutbox = Effect.fn("ThreadTriageOutbox.make")(funct
         ),
       ),
     );
-  /** Never fails: a change that stays stored is judged again on the next synchronized shell. */
-  const forget = (commandId: CommandId | undefined) =>
-    commandId === undefined
-      ? Effect.void
-      : update((stored) =>
-          stored.some((entry) => entry.commandId === commandId)
-            ? stored.filter((entry) => entry.commandId !== commandId)
-            : stored,
-        ).pipe(Effect.ignore);
-
   // What the current live replay read first; a change stored after that needs a new replay.
   const replayed = new Map<EnvironmentId, ReadonlySet<CommandId>>();
   // The live shell is the server's state: it wins over a change made against an older one.
@@ -363,14 +378,15 @@ export const makeThreadTriageOutbox = Effect.fn("ThreadTriageOutbox.make")(funct
     const live = (yield* shellState(thread.environmentId)).status === "live";
     let removed = false;
     yield* update((stored) => {
-      const kept = stored.filter(
+      const kept = withoutEntries(
+        stored,
         (entry) =>
-          entry.environmentId !== thread.environmentId ||
-          entry.threadId !== thread.threadId ||
-          entry.action.type !== cancels,
+          entry.environmentId === thread.environmentId &&
+          entry.threadId === thread.threadId &&
+          entry.action.type === cancels,
       );
-      removed = kept.length !== stored.length;
-      return removed ? kept : stored;
+      removed = kept !== stored;
+      return kept;
     });
     if (removed && !live) return CANCELLED_ON_DEVICE;
     const priorCommandId = (yield* pendingFor(thread))?.commandId;
@@ -387,13 +403,7 @@ export const makeThreadTriageOutbox = Effect.fn("ThreadTriageOutbox.make")(funct
   /** The environment's queued changes, then each change; they are sent while its shell is live. */
   const queued = (environmentId: EnvironmentId) =>
     Stream.unwrap(
-      Effect.as(
-        RcMap.get(syncs, environmentId),
-        SubscriptionRef.changes(entries).pipe(
-          Stream.map((current) => current.filter((entry) => entry.environmentId === environmentId)),
-          Stream.changesWith(sameEntries),
-        ),
-      ),
+      Effect.as(RcMap.get(syncs, environmentId), changesFor(environmentId)),
     );
 
   return { queueWhenOffline, cancelQueued, queued };

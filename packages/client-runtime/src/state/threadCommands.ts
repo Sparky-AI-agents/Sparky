@@ -73,7 +73,6 @@ import * as EnvironmentSupervisor from "../connection/supervisor.ts";
 import * as EnvironmentThreads from "./environmentThreads.ts";
 import * as ThreadCommandQueue from "./threadCommandQueue.ts";
 import * as ThreadShellUpdates from "./threadShellUpdates.ts";
-import { queuedMessageInputOf } from "./threadMessageOutbox.ts";
 import { bumpMcpGatewayRevision } from "./mcpGatewayRevision.ts";
 
 export type LoadEarlierThreadHistoryInput = {
@@ -407,7 +406,6 @@ export function createThreadEnvironmentAtoms<R, E>(
     // A message sent while the environment is unreachable is kept on the device and sent in order.
     sendMessage: optimistic.queueMessageWhenOffline(
       threadCommand("send-message", startThreadTurn),
-      queuedMessageInputOf,
     ),
     // Queued inside the optimistic update, so it stays shown until the queued entry replaces it.
     settle: optimistic.wrap(
