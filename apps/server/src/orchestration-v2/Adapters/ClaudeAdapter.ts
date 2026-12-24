@@ -44,6 +44,7 @@ import {
   parseUnusedClaudeCompaction,
 } from "./claudePreparedCompaction.ts";
 
+import { isCommanderThread } from "@sparky/shared/commanderChat";
 import { imageMimeTypeFromBytes } from "@sparky/shared/image";
 import { viewedImagePreviewPath } from "@sparky/shared/mediaPreview";
 import { pastedUrl } from "@sparky/shared/oauthCallback";
@@ -2740,6 +2741,8 @@ export function makeClaudeQueryOptions(input: {
   readonly agentFeedback?: AgentFeedbackMode;
   /** The persona goes in the system prompt; a read-only one also denies edit and shell tools. */
   readonly commander?: Commander;
+  /** The Commander's own thread: it sends with `commander_send`, so it gets no `send_to_user` instructions. */
+  readonly commanderThread?: boolean;
   /** The thread's Sparky MCP session holds the `preview` capability. */
   readonly browserToolsAvailable?: boolean;
   readonly homeWidgetsAvailable?: boolean;
@@ -2926,7 +2929,7 @@ export function makeClaudeQueryOptions(input: {
                 widgetRouting: input.homeWidgetsAvailable === true,
               }) +
               CLAUDE_BACKGROUND_WAIT_INSTRUCTIONS +
-              CLAUDE_SEND_TO_USER_INSTRUCTIONS +
+              (input.commanderThread === true ? "" : CLAUDE_SEND_TO_USER_INSTRUCTIONS) +
               (browserInstructions ? `\n${CLAUDE_BROWSER_INSTRUCTIONS}\n` : "")),
         ...launchAppendSystemPrompt,
       ].join("\n\n"),
@@ -3024,6 +3027,7 @@ export const CLAUDE_READ_ONLY_SPARKY_MCP_ALLOWED_TOOLS: ReadonlyArray<string> = 
   "mcp__sparky__html_preview",
   "mcp__sparky__html_render",
   "mcp__sparky__send_to_user",
+  "mcp__sparky__commander_send",
   "mcp__sparky__sparky_submit_output",
 ];
 
@@ -15513,6 +15517,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
             ...(turnInput.appThread.commander === undefined
               ? {}
               : { commander: turnInput.appThread.commander }),
+            ...(isCommanderThread(turnInput.appThread) ? { commanderThread: true } : {}),
             modelSelection: turnInput.modelSelection,
             modelCatalog: catalog,
             nativeThreadId,

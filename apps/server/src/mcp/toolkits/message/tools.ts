@@ -54,7 +54,7 @@ const CommanderSendTool = Tool.make(COMMANDER_SEND_TOOL_NAME, {
   ],
 })
   .annotate(Tool.Title, "Send a message to the user")
-  .annotate(Tool.Readonly, false)
+  .annotate(Tool.Readonly, true)
   .annotate(Tool.Destructive, false)
   .annotate(Tool.Idempotent, true)
   .annotate(Tool.OpenWorld, false)
