@@ -28,7 +28,12 @@ import {
   ProviderInteractionMode,
   RuntimeMode,
 } from "@sparky/contracts";
-import { effectiveSnoozed, threadWokeAt } from "@sparky/client-runtime/state/thread-settled";
+import {
+  canSnooze,
+  effectiveSnoozed,
+  threadWokeAt,
+} from "@sparky/client-runtime/state/thread-settled";
+import { openCommandPalette } from "../../commandPaletteBus";
 import {
   BACKGROUND_WORK_STOP_RETRY_AFTER_MS,
   type BackgroundWorkStopRequest,
@@ -778,6 +783,27 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
             : messages(msg("Failed to pin thread")),
         ),
       );
+    },
+    "thread.snooze": ({ event }) => {
+      if (eventDocument(event).querySelector(TYPE_TO_FOCUS_FLOATING_LAYER_SELECTOR) !== null)
+        return false;
+      if (!threadTriagePermitted(environmentId)) return false;
+      if (event.repeat || !activeThreadShell || !activeThreadRef || !serverConfigLoaded) return;
+      if (activeThreadSnoozed) {
+        void handleUnsnoozeActiveThread();
+        return;
+      }
+      // A pop-out has no command palette; there the key only wakes.
+      if (returnToMainWindow !== null) return;
+      if (!canSnooze(activeThreadShell, { now: snoozeClock.toISOString() })) {
+        toastManager.add({
+          type: "warning",
+          title: messages(msg("Could not snooze thread")),
+        });
+        return;
+      }
+      // The palette lists the thread's Snooze submenu, the same choices as the thread menu.
+      openCommandPalette({ query: "Snooze" });
     },
     // In the main window it opens the thread's own window; in that window it is the way back.
     "thread.popout": ({ event }) => {
