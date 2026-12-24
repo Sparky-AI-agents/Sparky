@@ -48,8 +48,10 @@ import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
 import { projectFaviconCache } from "../assets/projectFaviconCache";
-import { browserThreadMessageOutboxStore } from "./threadMessageOutboxStore";
-import { browserThreadTriageOutboxStore } from "./threadTriageOutboxStore";
+import {
+  browserThreadMessageOutboxStore,
+  browserThreadTriageOutboxStore,
+} from "./threadTriageOutboxStore";
 
 const DATABASE_NAME = "sparky:connection-runtime";
 const DATABASE_VERSION = 5;

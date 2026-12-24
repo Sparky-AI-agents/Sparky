@@ -54,8 +54,10 @@ import {
   type DesktopBootstrapsRead,
 } from "./desktopLocal";
 import * as ConnectionStorage from "./storage";
-import { browserThreadMessageOutboxStore } from "./threadMessageOutboxStore";
-import { browserThreadTriageOutboxStore } from "./threadTriageOutboxStore";
+import {
+  browserThreadMessageOutboxStore,
+  browserThreadTriageOutboxStore,
+} from "./threadTriageOutboxStore";
 import { clientPresentationMetadata } from "./clientMetadata";
 import { translatableDetail } from "@sparky/client-runtime/errors";
 
