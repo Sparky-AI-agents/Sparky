@@ -250,7 +250,6 @@ function cursorLoadsProjectConfig(
   );
 }
 
-
 export function makeCursorAgentOptions(input: {
   readonly apiKey?: string;
   readonly modelSelection: ModelSelection;

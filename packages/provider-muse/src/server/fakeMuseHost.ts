@@ -241,6 +241,7 @@ export const openMuseHarness = Effect.fn("MuseTest.openHarness")(function* (
     readonly modelSelection: ModelSelection;
     readonly runtimePolicy?: Partial<ProviderAdapter.ProviderAdapterRuntimePolicy>;
     readonly initialNativeThreadId?: string | undefined;
+    readonly appThread?: AdapterHarness.OpenHarnessOptions["appThread"];
     readonly replacement?: FakeMuse;
     readonly existingProviderThread?: OrchestrationV2ProviderThread;
     readonly adapterOverrides?: Pick<
@@ -271,6 +272,7 @@ export const openMuseHarness = Effect.fn("MuseTest.openHarness")(function* (
   });
   const harness = yield* AdapterHarness.open(adapter, {
     threadId,
+    ...(options.appThread === undefined ? {} : { appThread: options.appThread }),
     providerSessionId: ProviderSessionId.make(`session-${instanceId}`),
     modelSelection: options.modelSelection,
     runtimePolicy,

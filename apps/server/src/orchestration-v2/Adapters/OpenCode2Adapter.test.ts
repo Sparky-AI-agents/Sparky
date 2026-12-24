@@ -468,11 +468,12 @@ type ResumedOpts = ReplayOpts & {
 
 const openHarness = Effect.fn("openHarness")(function* (
   entries: ReadonlyArray<ProviderReplayEntry>,
-  opts?: ReplayOpts,
+  opts?: ReplayOpts & { readonly appThread?: AdapterHarness.OpenHarnessOptions["appThread"] },
 ) {
   const adapter = yield* openCode2ReplayAdapter(entries, opts);
   return yield* AdapterHarness.open(adapter, {
     threadId,
+    ...(opts?.appThread === undefined ? {} : { appThread: opts.appThread }),
     providerSessionId,
     modelSelection: bigPickle,
     runtimePolicy: policy(),
@@ -3113,6 +3114,47 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
           assert.equal((yield* turn.value.awaitTerminal()).status, "completed");
         }
       }),
+  );
+
+  it.effect.each([{ commander: true }, { commander: false }])(
+    "gives a Commander its rule and notes on a turn and a steer; a normal thread gets neither: $commander",
+    ({ commander: isCommander }) =>
+      Effect.gen(function* () {
+        const prompts: Array<unknown> = [];
+        const steerId = "msg_commander_steer";
+        const commander = AdapterHarness.commanderTurnOptions();
+        const context = isCommander ? commander.appContext : undefined;
+        const { thread } = yield* openResumed(
+          [
+            ...promptSeq(),
+            execStart(),
+            ...steerSeq(steerId, "And Friday?", {
+              sessionID: SESSION,
+              id: steerId,
+              delivery: "steer",
+            }),
+            delivered(steerId),
+            execOk(),
+          ],
+          {
+            onPrompt: (i) => prompts.push(i),
+            ...(isCommander ? { appThread: commander.appThread } : {}),
+          },
+        );
+        const turn = yield* thread.startTurn("Plan the week", { appContext: context });
+        yield* turn.awaitStarted();
+        yield* turn.steer("And Friday?", { appContext: context });
+        assert.equal((yield* turn.awaitTerminal()).status, "completed");
+        assert.equal(prompts.length, 2);
+        for (const sent of prompts.map((prompt) => JSON.stringify(prompt))) {
+          if (isCommander) {
+            assert.include(sent, "You are the Commander.");
+            assert.include(sent, AdapterHarness.COMMANDER_NOTE);
+          } else {
+            assert.notInclude(sent, "Commander");
+          }
+        }
+      }).pipe(Effect.scoped, Effect.provide(testLayer)),
   );
 
   it.effect.each([false, true])(

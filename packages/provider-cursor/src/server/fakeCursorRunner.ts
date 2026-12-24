@@ -125,6 +125,7 @@ export const openCursorHarness = Effect.fn("CursorTest.openHarness")(function* (
     readonly model?: string;
     readonly modelSelection?: ModelSelection;
     readonly cwd?: string;
+    readonly appThread?: AdapterHarness.OpenHarnessOptions["appThread"];
     readonly environment?: Record<string, string>;
     readonly runtimePolicy?: Partial<ProviderAdapter.ProviderAdapterRuntimePolicy>;
     readonly continuationRequests?: ReturnType<
@@ -166,6 +167,7 @@ export const openCursorHarness = Effect.fn("CursorTest.openHarness")(function* (
   const adapter = yield* adapterEffect;
   const harness = yield* AdapterHarness.open(adapter, {
     threadId,
+    ...(options.appThread === undefined ? {} : { appThread: options.appThread }),
     providerSessionId: ProviderSessionId.make(`session-${threadId}`),
     modelSelection,
     runtimePolicy,

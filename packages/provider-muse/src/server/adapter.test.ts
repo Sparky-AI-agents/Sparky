@@ -836,6 +836,56 @@ describe("MuseAdapter", () => {
     }).pipe(Effect.scoped, Effect.provide(MUSE_TEST_LAYER)),
   );
 
+  it.effect.each([{ commander: true }, { commander: false }])(
+    "gives a Commander its rule and notes on turns, steers and after a compaction; a normal thread gets neither: $commander",
+    ({ commander: isCommander }) =>
+      Effect.gen(function* () {
+        const fake = yield* makeMuse();
+        const commander = AdapterHarness.commanderTurnOptions();
+        const { thread } = yield* openMuse(fake, {
+          ...(isCommander ? { appThread: commander.appThread } : {}),
+        });
+        const texts = (input: unknown) =>
+          (input as ReadonlyArray<{ readonly text?: string }>).map((part) => part.text ?? "");
+        const context = isCommander ? commander.appContext : undefined;
+        const turn = yield* thread.startTurn("Plan the week", { appContext: context });
+        const call = yield* fake.takeCall("turn/start");
+        const nativeId = call.commandId!;
+        yield* turn.awaitStarted();
+        const started = texts(call.params.input).join("\n");
+        yield* turn.steer("Focus on the parser", { appContext: context });
+        const steered = texts((yield* fake.takeCall("turn/steer")).params.input).join("\n");
+        for (const sent of [started, steered]) {
+          if (isCommander) {
+            assert.include(sent, "You are the Commander.");
+          } else {
+            assert.notInclude(sent, "Commander");
+          }
+        }
+        if (!isCommander) {
+          yield* fake.emit("turn/completed", { turnId: nativeId, terminal: "completed" });
+          assert.strictEqual((yield* turn.awaitTerminal()).status, "completed");
+          return;
+        }
+        assert.include(started, AdapterHarness.COMMANDER_NOTE);
+        yield* fake.emit("item/completed", {
+          item: {
+            itemId: "compaction-1",
+            turnId: nativeId,
+            kind: "compaction",
+            status: "completed",
+            outcome: "compacted",
+            revision: 1,
+          },
+        });
+        const restored = texts((yield* fake.takeCall("turn/steer")).params.input).join("\n");
+        assert.include(restored, "You are the Commander.");
+        assert.include(restored, AdapterHarness.COMMANDER_NOTE);
+        yield* fake.emit("turn/completed", { turnId: nativeId, terminal: "completed" });
+        assert.strictEqual((yield* turn.awaitTerminal()).status, "completed");
+      }).pipe(Effect.scoped, Effect.provide(MUSE_TEST_LAYER)),
+  );
+
   it.effect("resumes the requested native session and reads the same session snapshot", () =>
     Effect.gen(function* () {
       const fake = yield* makeMuse();

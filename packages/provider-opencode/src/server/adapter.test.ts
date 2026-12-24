@@ -349,6 +349,7 @@ const limitCatalog = (
 const openHarness = Effect.fn("openHarness")(function* (
   opts: {
     suffix?: string;
+    appThread?: AdapterHarness.OpenHarnessOptions["appThread"];
     sid?: string;
     model?: string;
     options?: ReadonlyArray<ProviderOptionSelection>;
@@ -430,6 +431,7 @@ const openHarness = Effect.fn("openHarness")(function* (
   );
   const harness = yield* AdapterHarness.open(adapter, {
     threadId,
+    ...(opts.appThread === undefined ? {} : { appThread: opts.appThread }),
     providerSessionId: ProviderSessionId.make(`session-opencode-${suffix}`),
     modelSelection,
     runtimePolicy: policy,
@@ -2445,6 +2447,38 @@ it.layer(testLayer)("OpenCodeAdapter", (it) => {
       }),
   );
 
+  it.effect.each([{ commander: true }, { commander: false }])(
+    "gives a Commander its rule and notes on a turn and a steer; a normal thread gets neither: $commander",
+    ({ commander: isCommander }) =>
+      Effect.gen(function* () {
+        const sent: Array<string> = [];
+        const commander = AdapterHarness.commanderTurnOptions();
+        const context = isCommander ? commander.appContext : undefined;
+        const a = yield* openHarness({
+          suffix: "commander",
+          ...(isCommander ? { appThread: commander.appThread } : {}),
+          session: {
+            promptAsync: async (i: { parts: ReadonlyArray<{ text: string }> }) => (
+              sent.push(i.parts.map((part) => part.text).join("\n")),
+              ok(true)
+            ),
+          },
+        });
+        const turn = yield* a.thread.startTurn("Plan the week", { appContext: context });
+        yield* turn.awaitStarted();
+        yield* turn.steer("And Friday?", { appContext: context });
+        for (const text of sent) {
+          if (isCommander) {
+            assert.include(text, "You are the Commander.");
+            assert.include(text, AdapterHarness.COMMANDER_NOTE);
+          } else {
+            assert.notInclude(text, "Commander");
+          }
+        }
+        assert.isAbove(sent.length, 0);
+      }).pipe(Effect.scoped, Effect.provide(testLayer)),
+  );
+
   it.effect.each([
     ["pending revert", { sourceRevert: true }],
     ["cut gone", { source: BG_SOURCE.slice(0, 3) }],
@@ -2551,7 +2585,6 @@ it.layer(testLayer)("OpenCodeAdapter", (it) => {
       );
     }),
   );
-
 
   it.effect("keeps a newly admitted prompt alive across stale idle and delayed busy evidence", () =>
     Effect.gen(function* () {

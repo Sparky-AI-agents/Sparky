@@ -325,6 +325,7 @@ const makeBgSubagentExtractor =
 interface OpenAcpOptions {
   readonly instanceId?: ProviderInstanceId;
   readonly threadId?: ThreadId;
+  readonly appThread?: AdapterHarness.OpenHarnessOptions["appThread"];
   readonly cwd?: string;
   readonly runtimeMode?: RuntimeMode;
   readonly interactionMode?: "default" | "plan";
@@ -397,6 +398,7 @@ const openAcpHarness = Effect.fn("openAcpHarness")(function* (options: OpenAcpOp
   const modelSelection: ModelSelection = options.modelSelection ?? { instanceId, model: "default" };
   const harness = yield* AdapterHarness.open(adapter, {
     threadId,
+    ...(options.appThread === undefined ? {} : { appThread: options.appThread }),
     providerSessionId: ProviderSessionId.make(`provider-session-${threadId}`),
     modelSelection,
     runtimeMode: runtimePolicy.runtimeMode,
@@ -5142,6 +5144,70 @@ describe("AcpAdapter", () => {
         yield* acp.thread.turn("Start native turn 4", { appContext: ctx("Note D") });
         assert.notInclude(prompts.at(-1) ?? "", "external_mcp_app_item-1");
       }).pipe(Effect.provide(layerTest)),
+  );
+
+  it.effect("gives a Commander its rule and notes on turns, steers and after a compaction", () =>
+    Effect.gen(function* () {
+      const prompts: Array<string> = [];
+      const steered = yield* Queue.unbounded<string>();
+      const started = yield* Deferred.make<void>();
+      const gate = yield* Deferred.make<EffectAcpSchema.PromptResponse>();
+      const commander = AdapterHarness.commanderTurnOptions();
+      const acp = yield* openAcpHarness({
+        appThread: commander.appThread,
+        flavor: {
+          capabilities: {
+            ...AcpProviderCapabilities,
+            turns: { ...AcpProviderCapabilities.turns, supportsActiveSteering: true },
+          },
+          steering: {
+            send: (_r, _s, text) => Queue.offer(steered, text).pipe(Effect.as(undefined)),
+          },
+        },
+        runtime: {
+          onPrompt: Effect.fn("commander.onPrompt")(function* (payload) {
+            prompts.push(promptText(payload));
+            if (prompts.length !== 2) return END_TURN;
+            yield* Deferred.succeed(started, undefined);
+            return yield* Deferred.await(gate);
+          }),
+        },
+      });
+      const rule = "You are the Commander.";
+      yield* acp.thread.turn("First", commander);
+      assert.include(prompts[0], rule);
+      assert.include(prompts[0], AdapterHarness.COMMANDER_NOTE);
+
+      const turn = yield* acp.thread.startTurn("Second", commander);
+      yield* Deferred.await(started);
+      assert.include(prompts[1], rule);
+      yield* turn.steer("Before compaction", commander);
+      assert.include(yield* Queue.take(steered), rule);
+
+      yield* acp.controller().emitSessionUpdate(u.compact("compact-commander", "completed"));
+      const restored = yield* Queue.take(steered);
+      assert.include(restored, rule);
+      assert.include(restored, AdapterHarness.COMMANDER_NOTE);
+
+      yield* Deferred.succeed(gate, END_TURN);
+      yield* turn.awaitTerminal();
+    }).pipe(Effect.provide(layerTest)),
+  );
+
+  it.effect("sends a normal thread no Commander rule", () =>
+    Effect.gen(function* () {
+      const prompts: Array<string> = [];
+      const acp = yield* openAcpHarness({
+        runtime: {
+          onPrompt: Effect.fn("plain.onPrompt")(function* (payload) {
+            prompts.push(promptText(payload));
+            return END_TURN;
+          }),
+        },
+      });
+      yield* acp.thread.turn("Plain question");
+      assert.notInclude(prompts[0], "Commander");
+    }).pipe(Effect.provide(layerTest)),
   );
 
   it.effect("looks up each stdio MCP command once per session open, not for terminal env", () =>

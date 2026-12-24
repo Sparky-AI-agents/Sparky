@@ -907,9 +907,8 @@ const codexTurnPermissions = Effect.fnUntraced(function* (
 const codexLoadPermissions = Effect.fnUntraced(function* (
   runtimePolicy: ProviderAdapter.ProviderAdapterRuntimePolicy,
 ) {
-  const { approvalPolicy, approvalsReviewer, sandboxPolicy } = yield* codexTurnPermissions(
-    runtimePolicy,
-  );
+  const { approvalPolicy, approvalsReviewer, sandboxPolicy } =
+    yield* codexTurnPermissions(runtimePolicy);
   return {
     approvalsReviewer,
     // A null policy leaves the choice to Codex, on a turn and on a load alike.

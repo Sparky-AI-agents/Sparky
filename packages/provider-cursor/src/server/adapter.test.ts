@@ -1914,6 +1914,52 @@ describe("CursorAdapter", () => {
       }).pipe(Effect.scoped, Effect.provide(CURSOR_TEST_LAYER)),
   );
 
+  it.effect("gives a Commander its rule and notes on a turn, a steer and after a compaction", () =>
+    Effect.gen(function* () {
+      const steered = yield* Queue.unbounded<string>();
+      const sent: Array<string> = [];
+      const finished = yield* Deferred.make<ReturnType<typeof cursorRunResult>>();
+      const commander = AdapterHarness.commanderTurnOptions();
+      const { thread } = yield* openCursorHarness({
+        appThread: commander.appThread,
+        open: () =>
+          Effect.sync(() => ({
+            agentId: "native-cursor-commander",
+            listMessages: Effect.succeed([]),
+            close: Effect.void,
+            send: (input) =>
+              Effect.sync(() => {
+                sent.push(typeof input.message === "string" ? input.message : "");
+                return {
+                  agentId: "native-cursor-commander",
+                  runId: `run-${sent.length}`,
+                  wait: Effect.suspend(() => input.onDelta!({ type: "summary-completed" })).pipe(
+                    Effect.orDie,
+                    Effect.andThen(Deferred.await(finished)),
+                  ),
+                  cancel: Effect.void,
+                  steer: (text: string) =>
+                    Queue.offer(steered, text).pipe(Effect.as("complete_delivered" as const)),
+                };
+              }),
+          })),
+      });
+      const turn = yield* thread.startTurn("Lead the review.", commander);
+      assert.include(sent[0], "You are the Commander.");
+      assert.include(sent[0], AdapterHarness.COMMANDER_NOTE);
+      // Cursor compacted mid-run, so the running turn hears the rule and notes again.
+      const restored = yield* Queue.take(steered);
+      assert.include(restored, "You are the Commander.");
+      assert.include(restored, AdapterHarness.COMMANDER_NOTE);
+      yield* turn.steer("Look at the tests too.", commander);
+      assert.include(yield* Queue.take(steered), "You are the Commander.");
+      yield* Deferred.succeed(finished, cursorRunResult("finished", { id: "run-1" }));
+      yield* turn.awaitTerminal();
+      yield* thread.turn("A plain question");
+      assert.notInclude(sent[1], "Commander");
+    }).pipe(Effect.scoped, Effect.provide(CURSOR_TEST_LAYER)),
+  );
+
   it.effect("reopens a fresh session when a cached worker session is no longer alive", () =>
     Effect.gen(function* () {
       let firstAlive = true;

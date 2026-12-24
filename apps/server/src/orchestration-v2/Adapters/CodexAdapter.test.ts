@@ -326,6 +326,38 @@ describe("CodexAdapter runtime policy", () => {
       assert.isDefined(withT3.additionalContext?.["sparky_runtime"]);
     }),
   );
+
+  it.effect.each([{ label: "a Commander" }, { label: "a normal thread" }])(
+    "sends $label\x27s context to a turn and a steer only when it has one",
+    ({ label }) =>
+      Effect.gen(function* () {
+        const commander = label === "a Commander";
+        const { thread, controller } = yield* openCodexHarness({
+          scenario: "commander-context",
+          client: { onTurnStart: () => Effect.void },
+        });
+        const params = (method: string) =>
+          controller
+            .requests()
+            .filter((request) => request.method === method)
+            .map((request) => JSON.stringify(request.params));
+        const appContext = commander ? AdapterHarness.commanderAppContext() : undefined;
+        const turn = yield* thread.startTurn("Plan the week", { appContext });
+        yield* turn.awaitStarted();
+        const sentToTurn = params("turn/start").at(-1) ?? "";
+        yield* turn.steer("And Friday?", { appContext });
+        const sentToSteer = params("turn/steer").at(-1) ?? "";
+        for (const sent of [sentToTurn, sentToSteer]) {
+          if (commander) {
+            assert.include(sent, "You are the Commander.");
+          } else {
+            assert.notInclude(sent, "Commander");
+          }
+        }
+        if (commander) assert.include(sentToTurn, AdapterHarness.COMMANDER_NOTE);
+        else assert.notInclude(sentToTurn, AdapterHarness.COMMANDER_NOTE);
+      }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
+  );
 });
 
 describe("CodexAdapter native protocol logging", () => {
