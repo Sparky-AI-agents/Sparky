@@ -472,6 +472,7 @@ const migrationEntries = [
     "ScheduledTaskFailureStreak",
     () => import("./Migrations/162_ScheduledTaskFailureStreak.ts"),
   ],
+  [163, "CommanderWakeTold", () => import("./Migrations/163_CommanderWakeTold.ts")],
 ] as const;
 
 export const migrationManifest = migrationEntries.map(([id, name]) => [id, name] as const);
