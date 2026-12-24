@@ -14,3 +14,6 @@ export const FILE_PREVIEW_SCROLL_METHOD = "sparky/notifications/file-preview-scr
 export const FILE_PREVIEW_RESTORE_SCROLL_METHOD = "sparky/file-preview/restore-scroll";
 export const FILE_PREVIEW_SCROLL_RESTORED_METHOD =
   "sparky/notifications/file-preview-scroll-restored";
+
+export const SUBMIT_METHOD = "sparky/submit";
+export const SUBMIT_STATE_METHOD = "sparky/notifications/submit-state";
