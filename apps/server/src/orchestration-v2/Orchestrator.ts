@@ -6388,11 +6388,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         thread.snoozedUntil != null &&
         pullRequestSnoozeWakes(
           threadPullRequestsOf(thread).find((candidate) =>
-            threadPullRequestKeysEqual(candidate, {
-              host: command.host,
-              repository: command.repository,
-              number: command.number,
-            }),
+            threadPullRequestKeysEqual(candidate, link),
           ),
           link,
         )
