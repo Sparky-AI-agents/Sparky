@@ -1598,7 +1598,7 @@ const layerThemeToolkit = servedToolkitRegistration(ThemeToolkit, ThemeHandlers.
   Layer.provide(ThreadCommandExecutor.layer),
 );
 
-export const layerProjectRegistration = servedToolkitRegistration(
+const layerProjectRegistration = servedToolkitRegistration(
   ProjectToolkit,
   ProjectHandlers.layer,
 );

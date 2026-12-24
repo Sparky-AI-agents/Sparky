@@ -64,16 +64,6 @@ export const Hostname = Context.Reference<string>("@sparky/shared/HostProcess/Ho
   defaultValue: () => NodeOS.hostname(),
 });
 
-export const Username = Context.Reference<string | null>("@sparky/shared/HostProcess/Username", {
-  defaultValue: () => {
-    try {
-      return NodeOS.userInfo().username.trim() || null;
-    } catch {
-      return null;
-    }
-  },
-});
-
 export const HomeDirectory = Context.Reference<string>(
   "@sparky/shared/HostProcess/HomeDirectory",
   {
@@ -146,27 +136,6 @@ export const Addresses = Context.Reference<Effect.Effect<ReadonlySet<string>>>(
       );
       return new Set([...interfaces, ...resolved]);
     }),
-  },
-);
-
-/**
- * Addresses on interfaces with no link-layer address: VPN and other tunnels
- * (macOS utun, WireGuard, tun), which no LAN peer reaches.
- */
-export const TunnelAddresses = Context.Reference<Effect.Effect<ReadonlySet<string>>>(
-  "@sparky/shared/HostProcess/TunnelAddresses",
-  {
-    defaultValue: () =>
-      Effect.sync(
-        () =>
-          new Set(
-            Object.values(NodeOS.networkInterfaces())
-              .flat()
-              .flatMap((entry) =>
-                entry && entry.mac === "00:00:00:00:00:00" ? [entry.address] : [],
-              ),
-          ),
-      ),
   },
 );
 
