@@ -230,10 +230,11 @@ export type FeedbackReport = typeof FeedbackReport.Type;
 
 // The shared resolver knows the presented tools; the prefix covers the rest, such as these.
 // Codex also registers `sparky-direct` for Sparky it keeps out of Code Mode.
-const SPARKY_PREFIX = /^(?:mcp[-_]{1,2})?sparky[-_]?code(?:[-_]direct)?(?:_{1,2}|[.:/])/iu;
+const SPARKY_PREFIX = /^(?:mcp[-_]{1,2})?sparky(?:[-_]?code)?(?:[-_]direct)?(?:_{1,2}|[.:/])/iu;
 
 /** The bare name of a registered Sparky tool however a provider prefixed it, else undefined. */
 export const resolveSparkyToolName = (name: string, toolNames: ReadonlyArray<string>) => {
+  if (toolNames.includes(name)) return name;
   const tool = resolveSparkyMcpToolId(name) ?? name.replace(SPARKY_PREFIX, "");
   if (toolNames.includes(tool)) return tool;
   // OpenCode 2 prefixes tools with `sparky-<thread>_`, underscores and all: the longest name wins.
