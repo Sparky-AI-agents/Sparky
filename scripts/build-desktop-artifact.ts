@@ -1045,7 +1045,7 @@ export function resolveWindowsPayloadFileLimit(input: {
   return input.arch === "x64" &&
     !input.signed &&
     input.privatePreviewRequested &&
-    input.repository?.toLowerCase() === "sparky-ai-agents/sparky-private" &&
+    input.repository?.toLowerCase() === "sparky-ai-agents/sparky" &&
     input.eventName === "workflow_dispatch"
     ? WINDOWS_PRIVATE_PREVIEW_PAYLOAD_FILE_LIMIT
     : WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT;
