@@ -4836,7 +4836,7 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
               state: "open",
               isCrossRepository: true,
               headRepositoryNameWithOwner: "Sparky-AI-agents/sparky.private",
-              headRepositoryOwnerLogin: "pingdotgg",
+              headRepositoryOwnerLogin: "Sparky-AI-agents",
             },
           ],
         });
