@@ -45,13 +45,11 @@ export const QueuedThreadMessage = Schema.Struct({
 export type QueuedThreadMessage = typeof QueuedThreadMessage.Type;
 export type QueuedThreadMessages = ReadonlyArray<QueuedThreadMessage>;
 
-/** Messages kept on the device, in the order they were typed. */
-export type ThreadMessageOutboxStoreShape = OutboxStore<QueuedThreadMessage>;
-
 export const makeThreadMessageOutboxStore = (modify: OutboxModify) =>
   makeOutboxStore(QueuedThreadMessage, modify);
 
-export class ThreadMessageOutboxStore extends Context.Reference<ThreadMessageOutboxStoreShape>(
+/** Messages kept on the device, in the order they were typed. */
+export class ThreadMessageOutboxStore extends Context.Reference<OutboxStore<QueuedThreadMessage>>(
   "@sparky/client-runtime/state/ThreadMessageOutboxStore",
   { defaultValue: () => makeThreadMessageOutboxStore(memoryOutboxModify()) },
 ) {}

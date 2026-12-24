@@ -148,11 +148,7 @@ export const makeThreadMessageOutbox = Effect.fn("ThreadMessageOutbox.make")(fun
   // Messages stored by an earlier session are sent once their environment is live.
   yield* read.pipe(
     Effect.flatMap((stored) =>
-      Effect.forEach(
-        new Set(stored.map((entry) => entry.environmentId)),
-        (environmentId) => watch(environmentId),
-        { discard: true },
-      ),
+      Effect.forEach(new Set(stored.map((entry) => entry.environmentId)), watch, { discard: true }),
     ),
     Effect.ignore,
   );
