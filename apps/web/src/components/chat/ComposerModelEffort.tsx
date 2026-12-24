@@ -9,7 +9,7 @@ import type { ProviderOptionDescriptor, RuntimeMode } from "@sparky/contracts";
 import type { EffortDisplay } from "@sparky/contracts/settings";
 import { getProviderOptionCurrentLabel } from "@sparky/shared/model";
 import { mSource, msg, useGT } from "gt-react";
-import { ChevronUpIcon, WorkflowIcon } from "lucide-react";
+import { ChevronUpIcon, LayersIcon, WorkflowIcon } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 
 import type { MessageResolver } from "~/i18n/messages";
@@ -272,6 +272,25 @@ function UltracodeControl(props: { traits: TraitsSelectionInput }) {
   );
 }
 
+/** Off by default: one click checks several models at once, for a send that starts one thread each. */
+function MultiModelControl(props: { enabled: boolean; onChange: (enabled: boolean) => void }) {
+  const gt = useGT();
+  return (
+    <div className="flex rounded-lg bg-input/40 p-0.5">
+      <button
+        type="button"
+        aria-pressed={props.enabled}
+        data-checked={props.enabled || undefined}
+        className={FOOTER_SEGMENT}
+        onClick={() => props.onChange(!props.enabled)}
+      >
+        <LayersIcon aria-hidden="true" className="size-3" />
+        {gt`Multi-model`}
+      </button>
+    </div>
+  );
+}
+
 /** Permissions change rarely, so the footer names the mode and nests the choice in a menu. */
 function PermissionsMenu(props: {
   runtimeMode: RuntimeMode;
@@ -346,11 +365,19 @@ export function ComposerPickerFooter(props: {
   runtimeMode: RuntimeMode;
   runtimeModeOptions: ReadonlyArray<RuntimeModeOption>;
   onRuntimeModeChange: (mode: RuntimeMode) => void;
+  /** Set only where several models can be checked (a draft with worktree support). */
+  multipleModel?: { enabled: boolean; onChange: (enabled: boolean) => void } | null;
 }) {
   return (
     <div className="flex flex-wrap items-center gap-2 border-t border-border/70 bg-muted/40 px-3 py-2">
       {props.traits ? <SpeedControl traits={props.traits} /> : null}
       {props.traits ? <UltracodeControl traits={props.traits} /> : null}
+      {props.multipleModel ? (
+        <MultiModelControl
+          enabled={props.multipleModel.enabled}
+          onChange={props.multipleModel.onChange}
+        />
+      ) : null}
       <PermissionsMenu
         runtimeMode={props.runtimeMode}
         options={props.runtimeModeOptions}

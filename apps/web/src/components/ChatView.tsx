@@ -461,7 +461,11 @@ import {
 } from "./chat/useSystemComposerBanners";
 import { useDraftHeroLayoutTransition } from "./chat/useDraftHeroLayoutTransition";
 import { useLocalDispatchState } from "./chat/useLocalDispatchState";
-import { draftFanoutSelectionsAtom, draftSendState } from "./chat/chatViewSend";
+import {
+  draftFanoutSelectionsAtom,
+  draftMultiModelModeAtom,
+  draftSendState,
+} from "./chat/chatViewSend";
 import {
   isCompactCommandMessage,
   type LocalThreadErrorEntry,
@@ -952,6 +956,11 @@ export default function ChatView(props: ChatViewProps) {
     );
   };
   const setMultipleModelSelectionsStable = useStableCallback(setMultipleModelSelections);
+  const multipleModelModeAtom = draftMultiModelModeAtom(routeThreadKey);
+  const multipleModelMode = useAtomValue(multipleModelModeAtom);
+  const setMultipleModelModeStable = useStableCallback((enabled: boolean) => {
+    appAtomRegistry.update(multipleModelModeAtom, () => enabled);
+  });
   const feedbackUploadsInFlightRef = useRef(new Set<string>());
 
   const terminalUiState = useTerminalUiStateStore((state) =>
@@ -4361,6 +4370,8 @@ export default function ChatView(props: ChatViewProps) {
                                     .requiredWorktreeBootstrap === true
                                 }
                                 onMultipleModelSelectionsChange={setMultipleModelSelectionsStable}
+                                multipleModelMode={multipleModelMode}
+                                onMultipleModelModeChange={setMultipleModelModeStable}
                                 composerRef={composerRef}
                                 composerDraftTarget={composerDraftTarget}
                                 environmentId={environmentId}

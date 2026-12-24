@@ -68,6 +68,11 @@ import { formatInlineContextReference } from "../../lib/composerContextReference
 export const draftFanoutSelectionsAtom = Atom.family((_routeKey: string) =>
   Atom.make<ReadonlyArray<ModelSelection> | null>(null).pipe(Atom.keepAlive),
 );
+// Whether the model picker is in multi-model mode. Off by default; the picker stays single-select
+// until the user turns it on from the picker's footer.
+export const draftMultiModelModeAtom = Atom.family((_routeKey: string) =>
+  Atom.make(false).pipe(Atom.keepAlive),
+);
 const draftSendStateByRouteKey = new Map<
   string,
   {
