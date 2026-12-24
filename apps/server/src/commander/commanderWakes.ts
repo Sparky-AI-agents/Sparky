@@ -11,17 +11,16 @@ export interface CommanderWakeItem {
 }
 
 /** Titles and URLs are data: one line, quoted, so no text can read as an instruction. */
-export const quoteData = (text: string): string =>
-  JSON.stringify(text.replace(/\s+/gu, " ").trim());
+const quoteData = (text: string): string => JSON.stringify(text.replace(/\s+/gu, " ").trim());
 
-export const threadWakeKey = (threadId: ThreadId): string => `thread:${threadId}`;
+const threadWakeKey = (threadId: ThreadId): string => `thread:${threadId}`;
 
 export const notifyKey = (threadId: ThreadId): string => `notify:${threadId}`;
 
-export const pullRequestWakeKey = (pullRequestKey: string): string => `pr:${pullRequestKey}`;
+const pullRequestWakeKey = (pullRequestKey: string): string => `pr:${pullRequestKey}`;
 
 /** The checks and review state of a pull request; comments and pushes that change neither do not wake. */
-export const pullRequestState = (snapshot: ThreadPullRequestSnapshot): string =>
+const pullRequestState = (snapshot: ThreadPullRequestSnapshot): string =>
   JSON.stringify([
     snapshot.state,
     snapshot.checksState ?? null,

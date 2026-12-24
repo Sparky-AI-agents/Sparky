@@ -39,16 +39,3 @@ export const layer = Layer.effect(
     });
   }),
 );
-
-/** Process memory only, for tests. */
-export const layerMemory = Layer.sync(CommanderWakeLedger, () => {
-  const values = new Map<string, string>();
-  return CommanderWakeLedger.of({
-    get: Effect.fn("CommanderWakeLedger.getMemory")(function* (key) {
-      return yield* Effect.sync(() => values.get(key) ?? null);
-    }),
-    set: Effect.fn("CommanderWakeLedger.setMemory")(function* (key, value) {
-      yield* Effect.sync(() => values.set(key, value));
-    }),
-  });
-});

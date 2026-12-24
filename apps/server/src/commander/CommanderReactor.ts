@@ -53,7 +53,7 @@ const isNotifyLaunch = (input: unknown): boolean =>
     : false;
 
 /** Events close together become one wake-up: this long after the first one. */
-export const WAKE_DEBOUNCE = Duration.seconds(3);
+const WAKE_DEBOUNCE = Duration.seconds(3);
 /** A wake-up that could not start, or a Commander that cannot run, is retried this slowly. */
 const RETRY_AFTER_MS = 60_000;
 const HELD_RECHECK_MS = 30_000;

@@ -242,7 +242,7 @@ export const callerDrivenByCommander = Effect.fn("CommanderApprovals.callerDrive
  * Whether a later press on another answer, or a withdrawal, on a question for this target came after
  * `sinceMs`. Such a press ends every approval the target had before it.
  */
-export const revokedSince = (
+const revokedSince = (
   projection: OrchestrationV2ThreadProjection,
   questionButtons: ReadonlyMap<string, string>,
   sinceMs: number,

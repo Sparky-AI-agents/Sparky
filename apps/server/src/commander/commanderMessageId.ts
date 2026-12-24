@@ -11,11 +11,10 @@ const NEUTRAL = "[sparky\u200B-message-id";
 
 export const neutraliseCommanderMarker = (text: string): string => text.replaceAll(MARKER, NEUTRAL);
 
-export const commanderMessageIdNote = (messageId: string): string =>
-  `[sparky-message-id ${messageId}]`;
+const commanderMessageIdNote = (messageId: string): string => `[sparky-message-id ${messageId}]`;
 
 /** A message the user typed in the Commander's chat, not a press, a schedule, or an agent's text. */
-export const isTypedCommanderMessage = (
+const isTypedCommanderMessage = (
   message: Pick<
     OrchestrationV2ConversationMessage,
     "threadId" | "role" | "createdBy" | "scheduledTaskId" | "decisionAnswer"

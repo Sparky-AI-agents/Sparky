@@ -1,7 +1,4 @@
-import type {
-  OrchestrationV2AppThread,
-  OrchestrationV2ProviderCapabilities,
-} from "@sparky/contracts";
+import type { OrchestrationV2AppThread } from "@sparky/contracts";
 import { COMMANDER_TURN_REMINDER, isCommanderThread } from "@sparky/shared/commanderChat";
 import { commanderNotesContext } from "@sparky/shared/commanders";
 
@@ -11,11 +8,6 @@ export type AppContext = NonNullable<ProviderAdapterTurnInput["appContext"]>;
 export type AppContextEntry = AppContext[number];
 
 type CommanderThread = Pick<OrchestrationV2AppThread, "id" | "commanderNotes">;
-
-/** A Commander works only through Sparky's tools, so a provider that cannot call them cannot run one. */
-export const canRunCommander = (
-  capabilities: Pick<OrchestrationV2ProviderCapabilities, "tools">,
-): boolean => capabilities.tools.supportsMcpTools;
 
 /** What the Commander's thread is told with every turn and every message sent during one. */
 export function commanderTurnEntries(thread: CommanderThread): AppContext {
