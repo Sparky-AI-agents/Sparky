@@ -213,7 +213,7 @@ it.layer(layerTest)("PullRequestWatchReactor", (it) => {
       const key = {
         tracker: IssueTrackerKind.make("github"),
         host: "GitHub.com",
-        scope: "Pingdotgg/Sparkycode",
+        scope: "Sparky-AI-agents/sparky",
         key: "42",
       };
       yield* orchestrator.dispatch({
@@ -254,7 +254,7 @@ it.layer(layerTest)("PullRequestWatchReactor", (it) => {
         [
           {
             host: "github.com",
-            scope: "Pingdotgg/Sparkycode",
+            scope: "Sparky-AI-agents/sparky",
             key: "42",
             source: "manual",
             title: "Issue links",
