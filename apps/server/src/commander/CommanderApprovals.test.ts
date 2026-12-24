@@ -446,6 +446,35 @@ it.effect("a thread whose running turn was sent by a Commander-started agent is 
   ),
 );
 
+it.effect("a user message queued behind a Commander-driven turn does not end its gate", () =>
+  Effect.gen(function* () {
+    const refused = yield* Effect.flip(requireApproval({ kind: "project_delete", target: "p1" }));
+    assert.include(refused.message, "Report back");
+  }).pipe(
+    Effect.provide(
+      harness({
+        caller: "plain-4" as ThreadId,
+        shells: {
+          "plain-4": { startedByCommander: true, lineage },
+          [COMMANDER_THREAD_ID]: {},
+        },
+        runs: [
+          { id: "run-4", status: "running" },
+          { id: "run-5", status: "queued" },
+        ],
+        messages: [
+          userMessage("c-4", T1, {
+            runId: "run-4",
+            createdBy: "agent",
+            senderThreadId: COMMANDER_THREAD_ID,
+          }),
+          userMessage("u-5", T2, { runId: "run-5" }),
+        ],
+      }),
+    ),
+  ),
+);
+
 it.effect("a turn a real user started is not gated, even with a Commander message in it", () =>
   Effect.gen(function* () {
     const spend = yield* requireApproval({ kind: "project_delete", target: "p1" });

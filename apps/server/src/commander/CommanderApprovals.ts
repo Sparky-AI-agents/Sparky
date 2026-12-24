@@ -63,7 +63,8 @@ const storeFailure = (message: string) => (cause: unknown) =>
     message: `${message}: ${cause instanceof Error ? cause.message : String(cause)}`,
   });
 
-const CURRENT_RUN_STATUSES = new Set(["preparing", "queued", "starting", "running", "waiting"]);
+// A queued run is the user's next message, not the turn in progress: it must not end the running turn's gate.
+const CURRENT_RUN_STATUSES = new Set(["preparing", "starting", "running", "waiting"]);
 
 const epochMs = (at: DateTime.Utc) => DateTime.toEpochMillis(at);
 
