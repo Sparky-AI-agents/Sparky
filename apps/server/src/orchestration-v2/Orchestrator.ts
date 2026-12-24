@@ -1000,6 +1000,19 @@ function hasLiveRun(projection: Pick<OrchestrationV2ThreadProjection, "runs">): 
   return projection.runs.some(isLiveRun);
 }
 
+// syncedAt and updatedAt move on every sync or comment, so only these fields count as an update.
+function pullRequestSnoozeWakes(
+  previous: ThreadPullRequestLink | undefined,
+  next: ThreadPullRequestLink,
+): boolean {
+  const before = previous?.snapshot;
+  const after = next.snapshot;
+  if (!before || !after) return false;
+  return (
+    ["state", "isDraft", "reviewDecision", "checksState", "mergeability", "rebaseRequired"] as const
+  ).some((field) => (before[field] ?? null) !== (after[field] ?? null));
+}
+
 function withPullRequestWatch(
   link: ThreadPullRequestLink,
   watch: ThreadPullRequestWatch | undefined,
@@ -5623,6 +5636,16 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           cause: `Thread ${command.threadId} ${blocker} and cannot be snoozed.`,
         });
       }
+      if (
+        command.untilPullRequestUpdate === true &&
+        visibleThreadPullRequests(threadPullRequestsOf(thread)).length === 0
+      ) {
+        return yield* new OrchestratorDispatchError({
+          commandId: command.commandId,
+          commandType: command.type,
+          cause: `Thread ${command.threadId} has no pull request to wait on.`,
+        });
+      }
       snoozedUntil = parsedSnoozedUntil.value;
     }
     let groupSnoozedUntil: DateTime.Utc | null = null;
@@ -5753,6 +5776,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           return {
             ...thread,
             snoozedUntil,
+            snoozedUntilPullRequestUpdate: command.untilPullRequestUpdate === true,
             limitRecovery: thread.limitRecovery ? { ...thread.limitRecovery, snooze: false } : null,
             snoozedAt: now,
             updatedAt: now,
@@ -5831,6 +5855,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
                 ...thread,
                 group: command.group,
                 snoozedUntil: groupSnoozedUntil,
+                snoozedUntilPullRequestUpdate: false,
                 limitRecovery: thread.limitRecovery
                   ? { ...thread.limitRecovery, snooze: false }
                   : null,
@@ -5895,6 +5920,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
             Date.parse(limitRecovery.resetAt) > DateTime.toEpochMillis(now)
               ? {
                   snoozedUntil: DateTime.makeUnsafe(limitRecovery.resetAt),
+                  snoozedUntilPullRequestUpdate: false,
                   // Recovery updates acknowledge the same stopped run; their timestamps must not trigger fresh failure wakes.
                   snoozedAt: now,
                 }
@@ -6356,6 +6382,39 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         occurredAt: now,
         payload: link,
       });
+      if (
+        command.type === "thread.pull-request-link.sync" &&
+        thread.snoozedUntilPullRequestUpdate === true &&
+        thread.snoozedUntil != null &&
+        pullRequestSnoozeWakes(
+          threadPullRequestsOf(thread).find((candidate) =>
+            threadPullRequestKeysEqual(candidate, {
+              host: command.host,
+              repository: command.repository,
+              number: command.number,
+            }),
+          ),
+          link,
+        )
+      ) {
+        yield* emit(
+          events,
+          command,
+        )({
+          type: "thread.unsnoozed",
+          threadId: command.threadId,
+          providerInstanceId: updatedThread.providerInstanceId,
+          occurredAt: now,
+          payload: {
+            ...updatedThread,
+            snoozedUntil: null,
+            snoozedAt: null,
+            snoozedUntilPullRequestUpdate: false,
+            lastSnoozeWakeAt: now,
+            updatedAt: now,
+          },
+        });
+      }
       return;
     }
     const eventType = (() => {
