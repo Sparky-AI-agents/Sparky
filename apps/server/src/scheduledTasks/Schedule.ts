@@ -41,11 +41,9 @@ export function nextScheduledRunAt(
 
   const time = parseTimeOfDay(schedule.timeOfDay);
   if (time === null) return null;
-  const weekdays =
-    schedule.weekdays && schedule.weekdays.length > 0 ? new Set(schedule.weekdays) : null;
-  const daysOfMonth =
-    schedule.daysOfMonth && schedule.daysOfMonth.length > 0 ? new Set(schedule.daysOfMonth) : null;
-  const months = schedule.months && schedule.months.length > 0 ? new Set(schedule.months) : null;
+  const weekdays = new Set(schedule.weekdays);
+  const daysOfMonth = new Set(schedule.daysOfMonth);
+  const months = new Set(schedule.months);
   // Leap days can be eight years apart, so a month and day filter may need that far to match.
   for (let offset = -1; offset <= MAX_FIXED_TIME_SEARCH_DAYS; offset += 1) {
     // Set day and time together so the zone resolves once, for the final wall time: an
@@ -57,9 +55,9 @@ export function nextScheduledRunAt(
     });
     if (DateTime.toEpochMillis(candidate) <= DateTime.toEpochMillis(from)) continue;
     const parts = DateTime.toParts(candidate);
-    if (weekdays !== null && !weekdays.has(parts.weekDay)) continue;
-    if (daysOfMonth !== null && !daysOfMonth.has(parts.day)) continue;
-    if (months !== null && !months.has(parts.month)) continue;
+    if (weekdays.size > 0 && !weekdays.has(parts.weekDay)) continue;
+    if (daysOfMonth.size > 0 && !daysOfMonth.has(parts.day)) continue;
+    if (months.size > 0 && !months.has(parts.month)) continue;
     return candidate;
   }
   return null;
