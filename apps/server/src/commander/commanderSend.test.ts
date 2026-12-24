@@ -1,0 +1,44 @@
+import { assert, it } from "@effect/vitest";
+import { COMMANDER_THREAD_ID } from "@sparky/contracts";
+import * as Effect from "effect/Effect";
+import * as Layer from "effect/Layer";
+
+import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
+import { sendCommanderMessage } from "./commanderSend.ts";
+
+/** Two identical sends, as "Done." twice, each reach the thread: a second call is not a retry. */
+it.effect("two identical commander_send calls both dispatch their own message", () => {
+  const dispatched: Array<{ readonly commandId: string; readonly messageId: string; readonly text: string }> = [];
+  const threadManagement = {
+    dispatch: (command: {
+      readonly commandId: string;
+      readonly messageId: string;
+      readonly text: string;
+      readonly threadId: string;
+    }) =>
+      Effect.sync(() => {
+        assert.equal(command.threadId, COMMANDER_THREAD_ID);
+        dispatched.push({
+          commandId: command.commandId,
+          messageId: command.messageId,
+          text: command.text,
+        });
+      }),
+  } as unknown as ThreadManagementService.ThreadManagementServiceShape;
+
+  return Effect.gen(function* () {
+    yield* sendCommanderMessage({ message: "Done." });
+    yield* sendCommanderMessage({ message: "Done." });
+    assert.equal(dispatched.length, 2);
+    assert.notEqual(dispatched[0]?.commandId, dispatched[1]?.commandId);
+    assert.notEqual(dispatched[0]?.messageId, dispatched[1]?.messageId);
+    assert.deepEqual(
+      dispatched.map((item) => item.text),
+      ["Done.", "Done."],
+    );
+  }).pipe(
+    Effect.provide(
+      Layer.succeed(ThreadManagementService.ThreadManagementService, threadManagement),
+    ),
+  );
+});

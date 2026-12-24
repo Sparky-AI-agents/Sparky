@@ -20,7 +20,10 @@ import {
   resolveAttachmentPathById,
 } from "../attachmentStore.ts";
 import * as ServerConfig from "../config.ts";
-import { claimPendingAttachments } from "../orchestration-v2/AttachmentClaims.ts";
+import {
+  claimPendingAttachments,
+  releaseClaimedAttachments,
+} from "../orchestration-v2/AttachmentClaims.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 
 const invalid = (message: string, cause?: unknown) =>
@@ -69,27 +72,25 @@ const storeMedia = Effect.fn("CommanderSend.storeMedia")(function* (sourcePath: 
 });
 
 /**
- * What `commander_send` does: stores the media, then dispatches one command. The command id is
- * derived from the request, so a retry of the same send finds its receipt and does not send twice.
+ * What `commander_send` does: stores the media, then dispatches one command. A tool call carries
+ * no identity Sparky can see (the MCP request id stays in the transport), so each call gets a
+ * fresh id. A provider that resends the same call sends twice; that beats losing a second "Done.".
  */
 export const sendCommanderMessage = Effect.fn("CommanderSend.send")(function* (
   input: CommanderSendInput,
-  requestNamespace: string,
 ) {
   const threadManagement = yield* ThreadManagementService.ThreadManagementService;
-  const key = NodeCrypto.createHash("sha256")
-    .update(JSON.stringify([requestNamespace, input]))
-    .digest("hex")
-    .slice(0, 32);
+  const key = NodeCrypto.randomUUID();
   const messageId = MessageId.make(`commander-send:${key}`);
   const stored = yield* Effect.forEach(input.media ?? [], storeMedia, { concurrency: 1 });
-  const attachments: ReadonlyArray<ChatAttachment> =
+  const claimed =
     stored.length === 0
-      ? []
-      : (yield* claimPendingAttachments({
+      ? { attachments: [], claimedPaths: [] }
+      : yield* claimPendingAttachments({
           threadId: COMMANDER_THREAD_ID,
           attachments: stored,
-        }).pipe(Effect.mapError((cause) => invalid(cause.message, cause)))).attachments;
+        }).pipe(Effect.mapError((cause) => invalid(cause.message, cause)));
+  const attachments: ReadonlyArray<ChatAttachment> = claimed.attachments;
   const text = input.message ?? "";
   yield* threadManagement
     .dispatch({
@@ -103,6 +104,8 @@ export const sendCommanderMessage = Effect.fn("CommanderSend.send")(function* (
       withdraw: input.withdraw ?? [],
     })
     .pipe(
+      // A refused send would otherwise leave its copies for the stale-upload sweep.
+      Effect.tapError(() => releaseClaimedAttachments(claimed.claimedPaths)),
       Effect.mapError((cause) => invalid(`Unable to send the message: ${String(cause)}`, cause)),
     );
   return {

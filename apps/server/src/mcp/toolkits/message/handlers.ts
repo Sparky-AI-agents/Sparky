@@ -35,7 +35,7 @@ const handlers = {
           message: "Only the Commander can send with commander_send.",
         });
       }
-      return yield* sendCommanderMessage(input, context.requestNamespace);
+      return yield* sendCommanderMessage(input);
     }),
   ),
 } satisfies McpToolAccess.Handlers<typeof MessageToolkit.tools>;
