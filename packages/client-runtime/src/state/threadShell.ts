@@ -10,6 +10,7 @@ import type {
   ThreadId,
 } from "@sparky/contracts";
 import {
+  isCommanderThreadGroup,
   isListedThreadLineage,
   isProviderNativeSubagentThread,
   type OrchestrationV2ThreadShell,
@@ -576,12 +577,12 @@ export function createEnvironmentThreadShellAtoms(input: {
   const environmentThreadsAtom = Atom.family((environmentId: EnvironmentId) =>
     Atom.make((get): ReadonlyArray<OrchestrationV2ThreadShell> => {
       let threads = get(input.snapshotAtom(environmentId))?.threads ?? EMPTY_THREADS;
-      if (
-        !get(input.threadGroupsEnabledAtom(environmentId)) &&
-        threads.some((thread) => thread.group)
-      ) {
+      // The Commander's group shows whatever the setting, and no other group does while it is off.
+      const hidesGroup = (thread: OrchestrationV2ThreadShell) =>
+        !!thread.group && !isCommanderThreadGroup(thread.group);
+      if (!get(input.threadGroupsEnabledAtom(environmentId)) && threads.some(hidesGroup)) {
         threads = threads.map((thread) => {
-          if (!thread.group) return thread;
+          if (!hidesGroup(thread)) return thread;
           let copy = ungrouped.get(thread);
           if (!copy) ungrouped.set(thread, (copy = { ...thread, group: null }));
           return copy;

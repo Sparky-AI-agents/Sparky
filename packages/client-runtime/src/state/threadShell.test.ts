@@ -1,4 +1,5 @@
 import {
+  COMMANDER_THREAD_GROUP,
   EnvironmentId,
   ProjectId,
   RunId,
@@ -113,6 +114,23 @@ describe("v2 thread shell lists", () => {
 
     registry.set(threadGroupsEnabledAtom(remoteEnvironmentId), true);
     expect(groups()).toEqual([group, group]);
+  });
+
+  it("keeps the Commander's group on its threads while the Thread groups setting is off", () => {
+    const { registry, threads, snapshotAtom, threadGroupsEnabledAtom } = makeHarness();
+    const group = { id: "launch", name: "Launch week" };
+    registry.set(snapshotAtom(environmentId), {
+      ...v2ShellSnapshot,
+      threads: [
+        { ...v2ThreadShell, id: ThreadId.make("commander-worker"), group: COMMANDER_THREAD_GROUP },
+        { ...v2ThreadShell, id: ThreadId.make("grouped"), group },
+      ],
+    });
+    registry.set(threadGroupsEnabledAtom(environmentId), false);
+    expect(registry.get(threads.threadShellsAtom).map((thread) => thread.group ?? null)).toEqual([
+      COMMANDER_THREAD_GROUP,
+      null,
+    ]);
   });
 
   it("hides a moved thread's copy only once its continuation is known to be archived or deleted", () => {
