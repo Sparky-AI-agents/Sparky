@@ -432,6 +432,7 @@ export function HtmlRenderTimelineRow({
   if (ctx.renderHtmlRender) {
     return <div className="min-w-0 px-1">{ctx.renderHtmlRender(row)}</div>;
   }
+  const { onAnswerHtmlRender } = ctx;
   return (
     <div className="html-preview-lane min-w-0 px-1">
       <HtmlRenderFrame
@@ -440,6 +441,11 @@ export function HtmlRenderTimelineRow({
         htmlRender={row.htmlRender}
         threadRef={ctx.threadRef ?? undefined}
         onFullscreenChange={onFullscreenChange}
+        sentSummary={ctx.htmlRenderAnswers?.get(row.htmlRender.attachmentId)}
+        onAnswer={
+          onAnswerHtmlRender &&
+          ((value, summary) => onAnswerHtmlRender(row.htmlRender, value, summary))
+        }
       />
     </div>
   );

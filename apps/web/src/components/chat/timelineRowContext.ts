@@ -24,6 +24,7 @@ import type { WorkflowOpening } from "@sparky/client-runtime/state/subagentRunti
 import { createContext, type MouseEvent, type ReactNode } from "react";
 import { type LegendListRef } from "@legendapp/list/react";
 import type { CodexArtifactTemplate } from "@sparky/shared/codexArtifactTemplates";
+import type { HtmlRenderReference } from "@sparky/shared/htmlRender";
 import type { PendingApproval } from "../../session-logic";
 import { type ChatFileAttachment } from "../../types";
 import { type ExpandedImageItem, ExpandedImagePreview } from "./ExpandedImagePreview";
@@ -71,6 +72,11 @@ export interface TimelineRowSharedState {
   onRevertToTurnCount: (targetTurnCount: number, messageId: MessageId) => void;
   onUseArtifactTemplate: (template: CodexArtifactTemplate) => void;
   onSendAppMessage: ((text: string) => Promise<void>) | undefined;
+  /** Each answered html_render page's summary, by attachment id. */
+  htmlRenderAnswers?: ReadonlyMap<string, string> | undefined;
+  onAnswerHtmlRender?:
+    | ((render: HtmlRenderReference, value: unknown, summary: string) => Promise<void>)
+    | undefined;
   onAppFullscreenChange: (rowId: string, fullscreen: boolean) => void;
   onRunShellCommand: ((command: string) => void) | undefined;
   findActive: boolean;

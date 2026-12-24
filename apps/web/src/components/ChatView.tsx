@@ -68,7 +68,7 @@ import { usePendingThreadRequests } from "./chat/usePendingThreadRequests";
 import { isScratchProject } from "@sparky/client-runtime/state/projects";
 import { resolveWorktreeRepositorySelection } from "@sparky/client-runtime/state/thread-repositories";
 import { visibleThreadPullRequests } from "@sparky/shared/threadPullRequests";
-import type { UsageLimitSourceSnapshots } from "@sparky/contracts";
+import type { OrchestrationMessageContext, UsageLimitSourceSnapshots } from "@sparky/contracts";
 import { feedbackBannerItem } from "./chat/ComposerFeedback";
 import { freshSessionBannerItem } from "./chat/ComposerFreshSession";
 import { heldComposerSendBannerItem } from "./chat/ComposerHeldSendBanner";
@@ -289,6 +289,11 @@ import {
 } from "../composerDraftStore";
 import { type TerminalContextDraft } from "../lib/terminalContext";
 import { collectInlineContextIds } from "../lib/composerContextReferences";
+import {
+  htmlRenderAnswerSummaries,
+  htmlRenderResultMessage,
+} from "@sparky/shared/composerContextReferences";
+import type { HtmlRenderReference } from "@sparky/shared/htmlRender";
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
 import { useKnownTerminalSessions, useThreadRunningTerminalIds } from "../state/terminalSessions";
 import { useEnvironmentQuery, useEnvironmentQueryRefresh } from "../state/query";
@@ -2323,7 +2328,7 @@ export default function ChatView(props: ChatViewProps) {
     scheduleComposerFocusStable();
   };
   const insertArtifactTemplateStable = useStableCallback(insertArtifactTemplate);
-  const sendAppMessage = async (text: string) => {
+  const sendAppMessage = async (text: string, context?: OrchestrationMessageContext) => {
     if (!isServerThread || activeThreadId === null) {
       throw new Error(gt`Messages from apps need a started thread.`);
     }
@@ -2331,7 +2336,13 @@ export default function ChatView(props: ChatViewProps) {
       environmentId,
       input: {
         threadId: activeThreadId,
-        message: { messageId: newMessageId(), role: "user", text, attachments: [] },
+        message: {
+          messageId: newMessageId(),
+          role: "user",
+          text,
+          attachments: [],
+          ...(context === undefined ? {} : { context }),
+        },
         runtimeMode,
         interactionMode: DEFAULT_INTERACTION_MODE,
         dispatchMode: "queue",
@@ -2343,6 +2354,17 @@ export default function ChatView(props: ChatViewProps) {
     }
   };
   const sendAppMessageStable = useStableCallback(sendAppMessage);
+  const answerHtmlRenderStable = useStableCallback(
+    async (render: HtmlRenderReference, value: unknown, summary: string) => {
+      const { text, record } = htmlRenderResultMessage({
+        attachmentId: render.attachmentId,
+        title: render.title,
+        value,
+        summary,
+      });
+      await sendAppMessage(text, { version: 1, records: [record] });
+    },
+  );
   const queuedRunsControlRef = useRef<QueuedRunsControlHandle>(null);
   const steerNextQueuedMessage = (repeat = false) =>
     routeKind !== "draft" && queuedRunsControlRef.current?.steerNext(repeat) === true;
@@ -4278,6 +4300,13 @@ export default function ChatView(props: ChatViewProps) {
                   onRevertToTurnCount={onRevertTimelineTurnStable}
                   onUseArtifactTemplate={insertArtifactTemplateStable}
                   onSendAppMessage={sendAppMessageStable}
+                  htmlRenderAnswers={htmlRenderAnswerSummaries(
+                    serverProjection?.messages ?? [],
+                    serverProjection?.runs ?? [],
+                  )}
+                  onAnswerHtmlRender={
+                    canOperateThread && !isProviderSubagent ? answerHtmlRenderStable : undefined
+                  }
                   isRevertingCheckpoint={isRevertingCheckpoint}
                   onImageExpand={onExpandTimelineImageStable}
                   onFileOpen={openFileAttachmentStable}

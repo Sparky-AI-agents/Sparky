@@ -76,6 +76,7 @@ import {
 } from "@legendapp/list/react";
 import { type PendingApproval, type TimelineEntry } from "../../session-logic";
 import type { CodexArtifactTemplate } from "@sparky/shared/codexArtifactTemplates";
+import type { HtmlRenderReference } from "@sparky/shared/htmlRender";
 import { type ChatFileAttachment, type TurnDiffSummary } from "../../types";
 import {
   ArrowRightIcon,
@@ -351,6 +352,10 @@ interface MessagesTimelineProps {
   onRevertToTurnCount: (targetTurnCount: number, messageId: MessageId) => void;
   onUseArtifactTemplate?: (template: CodexArtifactTemplate) => void;
   onSendAppMessage?: (text: string) => Promise<void>;
+  htmlRenderAnswers?: ReadonlyMap<string, string> | undefined;
+  onAnswerHtmlRender?:
+    | ((render: HtmlRenderReference, value: unknown, summary: string) => Promise<void>)
+    | undefined;
   onRunShellCommand?: (command: string) => void;
   isRevertingCheckpoint: boolean;
   onImageExpand: (preview: ExpandedImagePreview) => void;
@@ -474,6 +479,8 @@ const ConversationTimeline = memo(function ConversationTimeline({
   onRevertToTurnCount,
   onUseArtifactTemplate = NOOP_USE_ARTIFACT_TEMPLATE,
   onSendAppMessage,
+  htmlRenderAnswers,
+  onAnswerHtmlRender,
   onRunShellCommand,
   isRevertingCheckpoint,
   onImageExpand,
@@ -1526,6 +1533,8 @@ const ConversationTimeline = memo(function ConversationTimeline({
     onFileOpen,
     onUseArtifactTemplate,
     onSendAppMessage,
+    htmlRenderAnswers,
+    onAnswerHtmlRender,
     onAppFullscreenChange,
     onFileDownload,
     openPullRequest,
