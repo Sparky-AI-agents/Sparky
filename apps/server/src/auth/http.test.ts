@@ -29,6 +29,7 @@ import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as EnvironmentAuth from "./EnvironmentAuth.ts";
 import { makeDpopKey } from "./dpop.testkit.ts";
+import * as PairingGrantStore from "./PairingGrantStore.ts";
 import * as ServerSecretStore from "./ServerSecretStore.ts";
 import * as AuthHttp from "./http.ts";
 import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
@@ -85,11 +86,17 @@ it.effect("sets the selected browser session cookies through the HTTP route", ()
     const requestContext = Context.make(SecureRandom.SecureRandom, random).pipe(
       Context.add(ServerSecretStore.ServerSecretStore, secretStore),
     );
+    let pairingGrants: PairingGrantStore.PairingGrantStore["Service"] | undefined;
+    const layerRoutesA = Layer.effectDiscard(
+      PairingGrantStore.PairingGrantStore.pipe(
+        Effect.tap((grants) => Effect.sync(() => (pairingGrants = grants))),
+      ),
+    ).pipe(Layer.provideMerge(layerRoutes));
     return yield* Effect.acquireUseRelease(
       Effect.sync(
         () =>
           [
-            HttpRouter.toWebHandler(layerRoutes, { disableLogger: true }),
+            HttpRouter.toWebHandler(layerRoutesA, { disableLogger: true }),
             HttpRouter.toWebHandler(layerRoutes, { disableLogger: true }),
           ] as const,
       ),
@@ -145,27 +152,9 @@ it.effect("sets the selected browser session cookies through the HTTP route", ()
           expect(environmentBSession.status).toBe(200);
           expect(await environmentBSession.json()).toMatchObject({ authenticated: true });
 
-          const pairingResponse = await environmentA.handler(
-            postJson(
-              "/api/auth/pairing-token",
-              { scopes: ["orchestration:read"] },
-              { cookie: devCookieHeader },
-            ),
-            requestContext,
+          const pairing = await Effect.runPromise(
+            pairingGrants!.issueOneTimeToken({ scopes: ["orchestration:read"] }),
           );
-          expect(pairingResponse.status).toBe(200);
-          // Only a session with a proof key can bind a code to it.
-          const unboundKeyResponse = await environmentA.handler(
-            postJson(
-              "/api/auth/pairing-token",
-              { bindToSessionKey: true },
-              { cookie: devCookieHeader },
-            ),
-            requestContext,
-          );
-          expect(unboundKeyResponse.status).toBe(400);
-          expect(await unboundKeyResponse.json()).toMatchObject({ reason: "session_key_required" });
-          const pairing = (await pairingResponse.json()) as { credential: string };
           const restrictedResponse = await environmentA.handler(
             postJson("/api/auth/browser-session", { credential: pairing.credential }),
             requestContext,

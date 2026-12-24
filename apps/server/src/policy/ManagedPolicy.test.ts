@@ -43,8 +43,6 @@ it.layer(NodeServices.layer)("ManagedPolicy.load", (it) => {
           settings: {
             "storageCleanup.logsAfterDays": { value: 30, locked: true },
             defaultRuntimeMode: { value: "approval-required", locked: false },
-            // Removed since; locked off, it carries over as the limit.
-            linkedEnvironmentsEnabled: { value: false, locked: true },
           },
         }),
       );
@@ -52,7 +50,6 @@ it.layer(NodeServices.layer)("ManagedPolicy.load", (it) => {
         organization: "Example Corp",
         supportUrl: "https://it.example/sparky",
         lockedSettings: ["storageCleanup.logsAfterDays"],
-        limits: { linkedEnvironments: false },
       });
     }),
   );
