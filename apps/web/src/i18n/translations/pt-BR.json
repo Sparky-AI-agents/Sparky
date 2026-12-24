@@ -464,108 +464,6 @@
   "b6bcd5a674924f68": "Pull requests",
   "b1b6544a2908aef6": "Issues",
   "883cb1fd1467ce6f": "Uso",
-  "a4656c0da1840e7b": [
-    "Usar ",
-    [
-      "names"
-    ],
-    " requer ",
-    [
-      "providerName"
-    ],
-    " ",
-    [
-      "version"
-    ],
-    " ou mais recente, mas o cask claude-code do Homebrew só tem ",
-    [
-      "latestVersion"
-    ],
-    ". Mude para o cask claude-code@latest: ",
-    [
-      "command"
-    ]
-  ],
-  "20538d70a2b66a9f": [
-    [
-      "runtime",
-      "select",
-      {
-        "codex": [
-          "Usar ",
-          [
-            "names"
-          ],
-          " requer a CLI do Codex ",
-          [
-            "version"
-          ],
-          " ou mais recente, mas esta instalação só pode ser atualizada até ",
-          [
-            "latestVersion"
-          ],
-          ". Instale a CLI do Codex de outra forma ou aguarde uma versão mais recente."
-        ],
-        "other": [
-          "Usar ",
-          [
-            "names"
-          ],
-          " requer ",
-          [
-            "providerName"
-          ],
-          " ",
-          [
-            "version"
-          ],
-          " ou mais recente, mas esta instalação só pode ser atualizada até ",
-          [
-            "latestVersion"
-          ],
-          ". Instale ",
-          [
-            "providerName"
-          ],
-          " de outra forma ou aguarde uma versão mais recente."
-        ]
-      }
-    ]
-  ],
-  "0cf800d9fc9b0151": [
-    [
-      "runtime",
-      "select",
-      {
-        "codex": [
-          "Atualize a CLI do Codex para ",
-          [
-            "version"
-          ],
-          " ou mais recente para usar ",
-          [
-            "names"
-          ],
-          "."
-        ],
-        "other": [
-          "Atualize o ",
-          [
-            "providerName"
-          ],
-          " para ",
-          [
-            "version"
-          ],
-          " ou mais recente para usar ",
-          [
-            "names"
-          ],
-          "."
-        ]
-      }
-    ]
-  ],
   "59f4536684883ae6": [
     "Nenhum projeto neste ambiente consegue ler ",
     [
@@ -794,65 +692,7 @@
     ],
     "."
   ],
-  "6e0ac92f285866e9": [
-    "Indisponível neste servidor: ",
-    [
-      "hint"
-    ]
-  ],
-  "a033a865a7861bfe": [
-    "Autenticado como ",
-    [
-      "account"
-    ],
-    " · ",
-    [
-      "detail"
-    ]
-  ],
-  "c0012a8eed24d513": [
-    "Autenticado como ",
-    [
-      "account"
-    ]
-  ],
-  "2dd1b3ac133792fd": [
-    "Autenticado · ",
-    [
-      "detail"
-    ]
-  ],
   "ba513bd51a61d626": "Autenticado",
-  "c00323370f90cbca": [
-    "Disponível. ",
-    [
-      "hint"
-    ]
-  ],
-  "42ea98e35c9634c1": [
-    "Todos os hosts do ",
-    [
-      "provider"
-    ],
-    " estão desativados."
-  ],
-  "b614bcadc63db44f": [
-    "Não autenticado neste servidor. Entre com a ferramenta ",
-    [
-      "tool"
-    ],
-    " no host do servidor ou salve um token aqui."
-  ],
-  "98ab3de98919a4ea": [
-    "Não foi possível verificar o ",
-    [
-      "provider"
-    ],
-    ". ",
-    [
-      "detail"
-    ]
-  ],
   "449bdf8b5897d197": [
     [
       "count",
@@ -5731,9 +5571,6 @@
     ],
     " não está autenticado. Abra as configurações de Controle de versão para ver as instruções de configuração."
   ],
-  "34edf13e0fbde802": "Informe o caminho de um projeto.",
-  "4959f93cc44b0b17": "Caminhos no estilo Windows só são compatíveis com ambientes Windows.",
-  "f1d1686e9329c118": "Caminhos relativos exigem um projeto ativo neste ambiente.",
   "52e0f2acd8eefc92": "Imagem anexada",
   "a9406cb603a18154": "Imagens anexadas",
   "d18a37db2d462005": [
@@ -5969,223 +5806,19 @@
   "773c05ddfc6e1fd3": "O branch está atualizado. Nenhuma ação necessária.",
   "4ff099da295322ea": "O worktree está limpo. Faça alterações antes de fazer commit.",
   "3185100fcff5e9b5": "O commit não está disponível no momento.",
-  "208b09bf47d09af2": "HEAD desanexado: faça checkout de um branch antes de fazer push.",
-  "4c0ada2e443d6ec8": "Faça commit ou stash das alterações locais antes de fazer push.",
   "967be4590b4e8cee": "O branch está atrás do upstream. Faça pull/rebase antes de fazer push.",
   "2f6451d740159f3f": "Adicione um remote \"origin\" antes de fazer push.",
   "ab6c5c4ec7614435": "O push não está disponível no momento.",
-  "e0080dcb2944e8cd": [
-    "Ver ",
-    [
-      "shortLabel"
-    ],
-    " não está disponível no momento."
-  ],
-  "c078adba3169f37a": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": "HEAD desanexado: faça checkout de um branch antes de criar uma solicitação de alteração.",
-        "mr": "HEAD desanexado: faça checkout de um branch antes de criar um MR.",
-        "other": [
-          "HEAD desanexado: faça checkout de um branch antes de criar ",
-          [
-            "changeRequest"
-          ],
-          "."
-        ],
-        "pr": "HEAD desanexado: faça checkout de um branch antes de criar um PR."
-      }
-    ]
-  ],
-  "4fd533f92a56594a": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": "Adicione um remote \"origin\" antes de criar uma solicitação de alteração.",
-        "mr": "Adicione um remote \"origin\" antes de criar um MR.",
-        "other": [
-          "Adicione um remote \"origin\" antes de criar ",
-          [
-            "changeRequest"
-          ],
-          "."
-        ],
-        "pr": "Adicione um remote \"origin\" antes de criar um PR."
-      }
-    ]
-  ],
-  "9e63c7a3ca9ae59d": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": "Não há commits locais para incluir em uma solicitação de alteração.",
-        "mr": "Não há commits locais para incluir em um MR.",
-        "other": [
-          "Não há commits locais para incluir em ",
-          [
-            "changeRequest"
-          ],
-          "."
-        ],
-        "pr": "Não há commits locais para incluir em um PR."
-      }
-    ]
-  ],
-  "4fcad24f8b86e331": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": "O branch está atrás do upstream. Faça pull/rebase antes de criar uma solicitação de alteração.",
-        "mr": "O branch está atrás do upstream. Faça pull/rebase antes de criar um MR.",
-        "other": [
-          "O branch está atrás do upstream. Faça pull/rebase antes de criar ",
-          [
-            "changeRequest"
-          ],
-          "."
-        ],
-        "pr": "O branch está atrás do upstream. Faça pull/rebase antes de criar um PR."
-      }
-    ]
-  ],
-  "c81b5fc1ee2bc0e6": [
-    "Criar ",
-    [
-      "shortLabel"
-    ],
-    " não está disponível no momento."
-  ],
-  "bc98e8d56c68de29": "Fazer commit e push no branch padrão?",
-  "7421576012c25066": [
-    "Esta ação vai fazer commit e push das alterações em \"",
-    [
-      "branch"
-    ],
-    "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."
-  ],
   "cf48122cc0de72b7": [
     "Commit e push em ",
     [
       "branch"
     ]
   ],
-  "c6a62a801b7b9054": "Fazer push no branch padrão?",
-  "01717a8c21b9b8f8": [
-    "Esta ação vai fazer push dos commits locais em \"",
-    [
-      "branch"
-    ],
-    "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."
-  ],
   "3e12875cfcd4c782": [
     "Push em ",
     [
       "branch"
-    ]
-  ],
-  "f4f6ceda3c10578f": [
-    "Fazer commit, push e criar ",
-    [
-      "shortLabel"
-    ],
-    " a partir do branch padrão?"
-  ],
-  "4680723b6d1db669": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": [
-          "Esta ação vai fazer commit, push e criar uma solicitação de alteração em \"",
-          [
-            "branch"
-          ],
-          "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."
-        ],
-        "mr": [
-          "Esta ação vai fazer commit, push e criar um MR em \"",
-          [
-            "branch"
-          ],
-          "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."
-        ],
-        "other": [
-          "Esta ação vai fazer commit, push e criar ",
-          [
-            "changeRequest"
-          ],
-          " em \"",
-          [
-            "branch"
-          ],
-          "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."
-        ],
-        "pr": [
-          "Esta ação vai fazer commit, push e criar um PR em \"",
-          [
-            "branch"
-          ],
-          "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."
-        ]
-      }
-    ]
-  ],
-  "736e4e2ee18a6b47": [
-    "Commit, push e criar ",
-    [
-      "shortLabel"
-    ]
-  ],
-  "5fa8f1eec56e4cc5": [
-    "Fazer push e criar ",
-    [
-      "shortLabel"
-    ],
-    " a partir do branch padrão?"
-  ],
-  "6d3dd673a2fcb218": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": [
-          "Esta ação vai fazer push dos commits locais e criar uma solicitação de alteração em \"",
-          [
-            "branch"
-          ],
-          "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."
-        ],
-        "mr": [
-          "Esta ação vai fazer push dos commits locais e criar um MR em \"",
-          [
-            "branch"
-          ],
-          "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."
-        ],
-        "other": [
-          "Esta ação vai fazer push dos commits locais e criar ",
-          [
-            "changeRequest"
-          ],
-          " em \"",
-          [
-            "branch"
-          ],
-          "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."
-        ],
-        "pr": [
-          "Esta ação vai fazer push dos commits locais e criar um PR em \"",
-          [
-            "branch"
-          ],
-          "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."
-        ]
-      }
     ]
   ],
   "12ebc88b678d7a97": "Ainda não é possível navegar pelas issues deste host.",
@@ -6700,12 +6333,6 @@
   ],
   "4b4347a583a51a97": "Precisa de você",
   "2b33fbdee40824e8": "Precisa de você",
-  "94d9357656f20c22": [
-    "Aguardando você · ",
-    [
-      "tasks"
-    ]
-  ],
   "d0a56145cb89b208": "Aguardando um subagente",
   "b20c254fc4f4c948": "Executando um subagente",
   "70e182db5b885c48": "Aguardando um comando",
@@ -6799,13 +6426,6 @@
     ],
     "d"
   ],
-  "99176868269d7231": "Mais",
-  "768276567a03861e": "Concluir",
-  "9d8419ae066f8832": "Reordenar",
-  "a0e3354bdf2fe7d5": "Fixar",
-  "08a29ac62ed7b44d": "Desafixar",
-  "912fa18b4e5bb780": "Reabrir",
-  "1fd83569bffef27c": "Cancelar adiamento",
   "0311ad49db915a1c": "Repositórios",
   "ffb70d35dc17a8fa": "Escolher repositórios",
   "3b547051bce84063": "Nenhum repositório",
@@ -7131,21 +6751,6 @@
     ],
     " provedores…"
   ],
-  "c0c720add533e30c": "Atualizando…",
-  "8f1d27e2eb919df2": [
-    "Atualizando ",
-    [
-      "environment"
-    ],
-    "…"
-  ],
-  "08450a53b35a1bec": [
-    "Atualizando ",
-    [
-      "count"
-    ],
-    " ambientes…"
-  ],
   "e47bff1f4fec4e62": [
     "A operação de controle de versão '",
     [
@@ -7187,51 +6792,8 @@
     ],
     "..."
   ],
-  "710b4429b8e77959": "Você está offline",
-  "73ae933280f91012": "Sincronizando threads...",
-  "4b1d10bc052bf149": "Carregando threads...",
-  "b657e8b493467eb8": [
-    "Reconectando a ",
-    [
-      "environment"
-    ]
-  ],
-  "d4efac8239be04b7": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          "Reconectando ",
-          [
-            "count"
-          ],
-          " ambiente"
-        ],
-        "other": [
-          "Reconectando ",
-          [
-            "count"
-          ],
-          " ambientes"
-        ]
-      }
-    ]
-  ],
   "db330a304b3c7a17": "Não conectado",
-  "5bd53cc3c8ecec50": "Carregando ambientes",
-  "06a6837ef2355d03": "Verificando os ambientes salvos neste dispositivo.",
-  "476fd625ccf17b09": "Nenhum ambiente conectado",
-  "e5739bec88e46560": "Adicione um ambiente para carregar projetos e iniciar sessões de programação.",
   "b0a2aea74890dbd9": "Ambiente indisponível",
-  "a1b1ad7638c27b05": "O ambiente salvo está offline. Verifique a URL ou inicie o ambiente e tente novamente.",
-  "4232ec1946495fe2": "Carregando threads",
-  "45309e4e87cd56db": "Conectando ao ambiente",
-  "552e6bb504844616": "Carregando projetos e threads do ambiente salvo.",
-  "78ae0b1006dcefe8": "Nenhum projeto encontrado",
-  "f5fc4bc69775b43d": "O ambiente conectado não informou nenhum projeto.",
-  "2451a27fb2dd15e8": "Nenhuma thread ainda",
-  "7c2012f984145017": "Crie uma tarefa para iniciar um novo runtime de programação em um dos seus projetos conectados.",
   "693b52d94887fcc3": "É necessário acesso ao microfone para a entrada de voz. Permita o acesso nas configurações do navegador ou do sistema e tente novamente.",
   "32797e6594b78e39": "A transcrição de voz ainda está terminando. Tente novamente em instantes.",
   "e0296e22375fb2af": "A transcrição de voz não está disponível para este idioma.",
@@ -9387,37 +8949,6 @@
   "baeb1c0595509188": "Diretório ZIP64 não suportado.",
   "fd84b9005becf313": "Este diretório ZIP64 é grande demais ou está danificado.",
   "cc563f6e2a0129a4": "Este diretório ZIP está danificado.",
-  "0bb31efa69b62247": "Ver ambiente",
-  "f79fceddc0490be3": "Ler threads, status, checkpoints e configuração.",
-  "d4d523fadb7d9297": "Operar tarefas",
-  "380b52407948a23a": "Iniciar, atualizar e parar tarefas.",
-  "1a1d465c97518165": "Alterar configurações do ambiente",
-  "246548713fddbef9": "Editar preferências e atalhos de teclado do ambiente.",
-  "50313f4fcf8196cb": "Gerenciar provedores",
-  "500858aa642a94f8": "Configurar, instalar, entrar e atualizar provedores e fontes de uso.",
-  "e2a136edc524cf3a": "Manter o ambiente",
-  "2f203d694df1d443": "Atualizar o servidor e controlar os processos do ambiente.",
-  "3784848cc2c6116c": "Controlar pré-visualizações",
-  "51010804cdb18f40": "Abrir pré-visualizações no navegador e hospedar automação de navegador.",
-  "ea63f60d442e9f7b": "Ver diagnóstico e uso",
-  "3643c52a8a8c82e8": "Ler diagnóstico de processos, histórico de recursos e totais de uso.",
-  "3be8820e21d6191e": "Ver terminais",
-  "35a2947ad2c83f4d": "Ler a saída e o status dos terminais existentes.",
-  "de704e778acd2c95": "Usar terminais",
-  "ee4e0ab2332a0cc5": "Criar terminais e enviar entrada para shells em execução.",
-  "54c8274338c255ec": "Alterar o controle de versão",
-  "f66e29b8b0fff02b": "Fazer commit e push, gerenciar branches e repositórios e alterar pull requests.",
-  "1d97fd51ea7cfe62": "Ler arquivos",
-  "58d242340f308726": "Navegar pelos arquivos do host, pesquisar workspaces e inspecionar alterações locais.",
-  "96abb2b9f5588524": "Gravar arquivos",
-  "47767104cca3319b": "Editar arquivos do workspace e salvar planos no disco.",
-  "5986a583df122852": "Ver acesso",
-  "bff56e91e88129a9": "Inspecionar links de pareamento e clientes autorizados.",
-  "95379b7aea5e3958": "Gerenciar acesso",
-  "b8133cbddabf812f": "Emitir e revogar credenciais para outros clientes.",
-  "b71c623f6b725126": "Conecte-se a este ambiente para ver as permissões desta sessão.",
-  "e15223b5e89cdd51": "Este ambiente não aceitou sua sessão. Reconecte para tentar novamente.",
-  "599f8a0035749616": "Não foi possível verificar suas permissões. Tentando novamente automaticamente.",
   "1b394c980ee7868d": "Verificando permissões…",
   "25d6c1f546c3d157": "Modelo de documento",
   "b95a220c0339e4a2": "Modelo de apresentação",
@@ -10334,12 +9865,6 @@
       "time"
     ]
   ],
-  "8f8ba5038bf094fa": [
-    [
-      "count"
-    ],
-    "s"
-  ],
   "a97d902d2ae15d65": [
     [
       "count"
@@ -10381,14 +9906,6 @@
     "d"
   ],
   "72cd46bcad05b934": "atrás",
-  "3b920b9d4a91546f": "Expirado",
-  "8cdd7f00d12998d9": "Expira em instantes",
-  "6d29eb163aa86dc7": [
-    "Expira em ",
-    [
-      "duration"
-    ]
-  ],
   "33097b99f6ffff3b": "O arquivo não está disponível neste computador.",
   "5e082ee6394012c0": "Não foi possível arrastar o arquivo",
   "5a9071da109c45cb": "Esse arquivo de tema não é um JSON válido.",
@@ -11299,12 +10816,6 @@
   "bc426d9d8f686f71": "Nenhum turno concluído ainda.",
   "2c7dd1701c1e4878": "O provedor gravou o conteúdo do arquivo sem um diff.",
   "7af7238975f15a8f": "Carregando código...",
-  "ad68fc61081a248e": "VM na nuvem",
-  "4d1054ac404cc03d": "Linux/WSL",
-  "3dfb6a8ee0838fb4": "Desktop",
-  "b787aa9ced655c64": "Notebook",
-  "1dee05196915a0c0": "Mini PC",
-  "e72aa4c8d6e56a06": "Estação de trabalho",
   "02f954df6654aca8": "Fazendo pull das alterações mais recentes...",
   "d200c02e56cb9211": "Iniciando ação de controle de versão...",
   "ee305820609daa52": [
@@ -11709,7 +11220,6 @@
   "a9c009ddc444e832": "Dispensar",
   "83be7aade7ff6360": "Conectado",
   "ec21b232e0eacd4a": "Entrar",
-  "0e79b7a6508a6286": "Depois",
   "ba27e7c4e7a7e907": "Não foi possível abrir o arquivo de atalhos de teclado",
   "36c667ef3056f8c7": "Erro desconhecido ao abrir o arquivo.",
   "72a2da9567734e5e": [
@@ -11742,14 +11252,6 @@
         ]
       }
     ]
-  ],
-  "2a4f4579de5fe8cc": [
-    "Este ambiente é gerenciado por ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "."
   ],
   "d71a78d5a0b8045d": "Obter ajuda",
   "b9e49ec03efc8383": "Nenhuma thread ativa",
@@ -15883,8 +15385,6 @@
     " tokens"
   ],
   "5e304d3afa0b58f1": "Interrompido por um redirecionamento",
-  "a060187e70ab99ff": "Novo modelo",
-  "9c02cb24883723b8": "Novo",
   "6be60e9733a1cef6": "Remover dos favoritos",
   "3cd02de4e4cc8443": "Adicionar aos favoritos",
   "5c07d8f2e865bc06": "Indisponível",
@@ -15900,24 +15400,7 @@
       "provider"
     ]
   ],
-  "b89a621d9a9fe022": "Abrir a configuração do provedor",
   "d410bd202b803e05": "Favoritos",
-  "d7ed4bbe19b84933": [
-    "Modelo: ",
-    [
-      "name"
-    ]
-  ],
-  "2ca3de6595dfc9f1": [
-    [
-      "provider"
-    ],
-    " não está disponível nesta thread. Inicie uma nova thread para trocar de provedor."
-  ],
-  "23272f8283b03525": "Pesquisar modelos...",
-  "7c8d8879807f87f4": "Mostrar menos",
-  "31339673e5f0d894": "Mostrar mais",
-  "15d6b137becbec62": "Indisponível",
   "0b22b1c734847fe6": [
     [
       "count",
@@ -15938,63 +15421,7 @@
       }
     ]
   ],
-  "08434be2072a0dad": "Nenhum favorito ainda",
-  "a6979d1580d6e58e": "Pesquisando modelos do projeto...",
-  "1c0ea80db888744e": "Nenhum modelo encontrado",
-  "1b4fa45dbaca4b1d": "Configurações do provedor",
-  "573648d51e8407c4": [
-    [
-      "label"
-    ],
-    ": desativado nas configurações."
-  ],
-  "4133fd562fbb0859": [
-    [
-      "label"
-    ],
-    ": indisponível. ",
-    [
-      "message"
-    ]
-  ],
-  "bb351f81dd72771f": [
-    [
-      "label"
-    ],
-    ": limitado. ",
-    [
-      "message"
-    ]
-  ],
-  "6017236e639518e9": [
-    [
-      "label"
-    ],
-    ": não está pronto. ",
-    [
-      "message"
-    ]
-  ],
-  "cb675b95853cbb90": [
-    [
-      "label"
-    ],
-    ": indisponível."
-  ],
-  "81665d075454d4f3": [
-    [
-      "label"
-    ],
-    ": limitado."
-  ],
-  "c4c0a9a5a182aa6b": [
-    [
-      "label"
-    ],
-    ": não está pronto."
-  ],
   "c77fb2068a5a56ec": "Provedores",
-  "3b205a1c17c06fbd": "Favoritos",
   "d567966a45ff32be": "Trabalho de subagentes",
   "4740c38b2edd194d": "Somente leitura. Estes subagentes não aceitam mensagens.",
   "5a0125dd9241cdec": "Carregando…",
@@ -24079,7 +23506,6 @@
   "e638ba944fde98c2": "Trace",
   "5f6aaaac8ca19fe2": "Informe uma referência de segredo válida.",
   "e2308f51e089a1a7": "Opcional",
-  "3668294eefc55e68": "Sua sessão neste ambiente não pode alterar as configurações.",
   "cc0b642bad761dcd": "Em uso",
   "e2095f820dbc3072": [
     "via ",
@@ -25563,9 +24989,6 @@
   "5970e844f127f37f": "Remover runtime baixado",
   "b539d9ac22f1d10e": "Verificar status da configuração novamente",
   "47707c446d5d4f6b": "Pular por enquanto",
-  "add9fe899cdbb545": "Conecte-se a este ambiente para renomeá-lo.",
-  "d9b307729a2ddeaf": "Nome da máquina",
-  "7a5b4572ef7aeae7": "Renomear ambiente",
   "5316e9d9a5da0eb9": [
     [
       "value"
@@ -25871,8 +25294,6 @@
     }
   ],
   "e3f32bcf2e8f7f4e": "Bytes lógicos por operação",
-  "080160002915c666": "Exigir aprovação para novos dispositivos",
-  "73dd0f86f5363431": "O dispositivo precisa ser aprovado aqui antes de poder se conectar novamente.",
   "7c16da895b8f6c2a": "Atualizar",
   "b7ea7dfbb8ca647c": "Do",
   "eaa3e59bdbab5a0c": "Se",
@@ -26309,10 +25730,6 @@
     },
     " e serão removidas. Os segredos em si não são afetados."
   ],
-  "1c683ad0ce1116f0": "Permitido",
-  "a7074e485249126d": "Não concedido",
-  "32659cddbd37d220": "Estas permissões valem para sua rota ativa. Outras rotas podem ter permissões diferentes.",
-  "26fa470bd81ee396": "Estas permissões valem para a conexão atual deste cliente.",
   "1782dacf498be3dc": "Convenções do repositório",
   "06365705636b0fb8": "Conventional Commits",
   "f9f3f5a213e56730": "Nunca",
@@ -32051,8 +31468,6 @@
       "count"
     ]
   ],
-  "41c31c6ea26aba37": "Organizar",
-  "cdba86ce40c29852": "Transferir",
   "1957ad8996a70911": [
     "Na fila (#",
     [
@@ -32770,22 +32185,6 @@
   "42e2b67ea1be6339": "An agent investigates a Sparky problem and helps file an issue",
   "893dfe7031a79759": "It really helps Sparky grow.",
   "b95bba74b271cb91": "Enjoying Sparky?",
-  "45a59e16b8de2a82": [
-    "Skip the install if you already have ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "sparky"
-    },
-    ". If",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "sparky"
-    },
-    " is not found after installing, add the folder the installer names to your PATH."
-  ],
   "9cb6b778fa0d34bf": "Import",
   "62e94ffdc5308594": "Browser previews are only available in the Sparky desktop app.",
   "04f2b8234b5072bc": "Unable to initialize terminal",
@@ -33069,11 +32468,9 @@
   ],
   "b8e82bc529b6c135": "Leave blank to let Sparky spawn the server when needed.",
   "a94aaabaa4e7e851": "This environment does not support this setting. Update Sparky on it.",
-  "a07b3c1b4ce8ae15": "Update Sparky on this environment to rename it.",
   "1011b1bdc29d1c23": "Sparky process",
   "28bbe43bfbadc67f": "Sparky system footprint",
   "285db2fbba668119": "Native counters identify which process is reading or writing. These application-level counters identify known Sparky operations so process spikes can be correlated with specific persistence and logging paths.",
-  "bbd571c26736ef89": "Approval for new devices is off, so a revoked device signed in to your Sparky Connect account can connect again on its own.",
   "64df88a1ab2e8775": "This environment runs an older Sparky. Update it to schedule a one-time task, or pick another schedule.",
   "04be43d753e9950e": [
     "Update Sparky on ",
