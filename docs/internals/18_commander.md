@@ -30,6 +30,17 @@ When a user's message ends a run with no `commander_send` after it, `CommanderRe
 
 A press is a normal `message.dispatch` from the user: `text` is the label and `decisionAnswer` names the message. The server accepts it and marks the decision answered in one commit, and rejects a press on a decision that is not open. Two devices can therefore never both answer. `withMessageSenderNote` tells the model which message was answered. A client must not queue a press for later: an old "Merge" must not fire on reconnect.
 
+## Approval
+
+`pull_request_merge`, `sparky_project_delete` and `delete_scheduled_task` wait for the user when the Commander or a thread it started calls them (`CommanderApprovals.ts`). Other threads are not gated, and neither are calls from outside Sparky.
+
+- A `commander_send` may name `approves`: one button and the exact actions it covers (the PR URL with its head, a project id, or a schedule id). Pressing that button approves them. Other buttons approve nothing.
+- The user's own typed message approves a call that passes its id as `approvalMessageId`. The server checks it is a message the user typed in the Commander's chat, not cleared, and not followed by a no or withdrawal for that target.
+- An approval is spent once its call succeeds, so a failed call can be retried without asking again. A merge also needs `expectedHeadSha` to match the head the approval named.
+- A worker the Commander started is refused, unless a real user message in its own chat started its current run.
+
+Limit: a shell can still run `gh pr merge` or `rm`. Only the Commander's instructions cover that, and the server cannot see it.
+
 ## What clients receive
 
 The server filters, so older clients are covered too. For this thread it sends the thread, its runs, and the messages and items that pass `isCommanderChatMessage` and `isCommanderChatItem`. Every other record list is empty, and there are no text deltas. The filter applies to every way out: snapshots, bounded snapshots, history pages, live and replayed events, `getTurnItem`, command output, search, transcript and exports. The sidebar preview must come from a visible message.
