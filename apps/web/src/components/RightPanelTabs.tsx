@@ -224,7 +224,6 @@ const SURFACE_DISABLED_REASONS = {
   pullRequests: msg("This thread has no linked items."),
   device: msg("Devices are only available from a thread."),
   subagents: msg("This thread has no subagents yet."),
-  artifacts: msg("This thread has no artifacts yet."),
   sideChat: msg("Side chats start after the first message."),
 } as const;
 
@@ -252,7 +251,6 @@ const SURFACE_UNAVAILABLE_HINTS = {
   pullRequests: msg("No linked items available."),
   device: msg("Available from a thread."),
   subagents: msg("No subagents in this thread yet."),
-  artifacts: msg("No artifacts in this thread yet."),
   sideChat: msg("Available after the first message."),
 } as const;
 
@@ -469,7 +467,6 @@ function RightPanelEmptyState(props: {
             icon: Layers,
             shortcut: "R",
             available: true,
-            disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.artifacts),
             onClick: props.onAddArtifacts,
           },
         ]
@@ -1424,7 +1421,6 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
             icon: Layers,
             shortcut: "R",
             available: true,
-            disabledReason: messages(SURFACE_DISABLED_REASONS.artifacts),
             onClick: props.onAddArtifacts,
           },
         ]
