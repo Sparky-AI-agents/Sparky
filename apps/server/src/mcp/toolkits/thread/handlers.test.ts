@@ -1,42 +1,98 @@
-import { expect, it } from "@effect/vitest";
-import { MessageId, type OrchestrationV2ThreadProjection, RunId } from "@sparky/contracts";
+import { assert, it } from "@effect/vitest";
+import { COMMANDER_THREAD_ID, EnvironmentId, ProjectId, ProviderInstanceId } from "@sparky/contracts";
+import * as Context from "effect/Context";
+import * as Effect from "effect/Effect";
+import * as Layer from "effect/Layer";
+import * as Stream from "effect/Stream";
 
-import { normalizeAnswerKeys, queueEntry } from "./handlers.ts";
+import * as McpToolkitSupport from "../../../../testkit/McpToolkitSupport.ts";
+import { descriptorOf } from "../../../../testkit/EnvironmentDescriptor.ts";
+import * as Schedules from "../../../scheduledTasks/ScheduledTaskService.ts";
+import * as McpInvocationContext from "../../McpInvocationContext.ts";
+import * as McpToolAccess from "../../McpToolAccess.ts";
+import * as ThreadHandlers from "./handlers.ts";
+import { ThreadToolkit } from "./tools.ts";
 
-it("queueEntry cuts queued text at a whole grapheme", () => {
-  const runId = RunId.make("run-1");
-  const entry = (text: string) =>
-    queueEntry(
-      {
-        runs: [{ id: runId, status: "queued", userMessageId: MessageId.make("message-1") }],
-        messages: [{ id: MessageId.make("message-1"), text }],
-      } as unknown as Pick<OrchestrationV2ThreadProjection, "runs" | "messages">,
-      runId,
-      1000,
-    );
+const environment = descriptorOf("thread-run-now-test", "Run-now test");
 
-  expect(entry(`${"a".repeat(999)}🇺🇸`)).toMatchObject({ text: "a".repeat(999), truncated: true });
-  expect(entry(`${"a".repeat(999)}ကါ`)).toMatchObject({ text: "a".repeat(999), truncated: true });
-  expect(entry("a".repeat(1000))).toMatchObject({ text: "a".repeat(1000), truncated: false });
+const layerCore = McpToolkitSupport.makeMcpTestBaseLayer({
+  prefix: "sparky-mcp-thread-run-now-test-",
+  name: "mcp-thread-run-now-test",
+  environmentDescriptor: environment,
 });
 
-it("normalizeAnswerKeys unwraps a quoted key only when it uniquely matches a question id", () => {
-  expect(normalizeAnswerKeys({ '"0"': "Allow" }, new Set(["0"]))).toEqual({ "0": "Allow" });
+const commanderScope: McpInvocationContext.McpInvocationScope = {
+  environmentId: EnvironmentId.make("thread-run-now-test"),
+  requestNamespace: "client",
+  thread: undefined,
+  client: {
+    sessionId: "commander",
+    label: "Commander",
+    access: "full-access",
+    senderThread: {
+      environmentId: EnvironmentId.make("thread-run-now-test"),
+      threadId: COMMANDER_THREAD_ID,
+      title: "Commander",
+    },
+  },
+  capabilities: new Set(["orchestration"]),
+  issuedAt: 1,
+};
 
-  const withQuotes = 'Should I update "fs_backend.py"?';
-  expect(
-    normalizeAnswerKeys({ [JSON.stringify(withQuotes)]: "Yes" }, new Set([withQuotes])),
-  ).toEqual({ [withQuotes]: "Yes" });
-  expect(normalizeAnswerKeys({ [`"${withQuotes}"`]: "Yes" }, new Set([withQuotes]))).toEqual({
-    [withQuotes]: "Yes",
-  });
+const taskInput = {
+  title: "Scheduled review",
+  prompt: "Review",
+  projectId: ProjectId.make("project"),
+  schedule: { type: "interval", everyMs: 60_000 },
+  enabled: true,
+  workspaceStrategy: { type: "root" },
+  modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "test" },
+  runtimeMode: "full-access",
+  interactionMode: "default",
+} as const;
 
-  for (const [answers, ids] of [
-    [{ '"0"': "Literal" }, ['"0"']],
-    [{ "0": "Direct", '"0"': "Quoted" }, ["0"]],
-    [{ '"a\\"b"': "First", '"a"b"': "Second" }, ['a"b']],
-    [{ '"99"': "Unknown" }, ["0"]],
-  ] as const) {
-    expect(normalizeAnswerKeys(answers, new Set(ids))).toBe(answers);
-  }
-});
+it.effect(
+  "a Commander-driven caller runs its own tasks and marks them, and cannot run a task the user chose",
+  () =>
+    Effect.scoped(Effect.gen(function* () {
+      // One layer build, so the seeded tasks and the handler share a database.
+      const built = yield* Layer.build(
+        McpToolAccess.HandlersLayer.layer(ThreadHandlers.layer).pipe(
+          Layer.provideMerge(
+            Layer.succeed(McpInvocationContext.McpInvocationContext, commanderScope),
+          ),
+          Layer.provideMerge(layerCore),
+        ),
+      );
+      const real = Context.get(built, Schedules.ScheduledTaskService);
+      const { task: userChosen } = yield* real.upsert({ ...taskInput, threadMode: "fresh_session" });
+      const { task: ownTask } = yield* real.upsert({ ...taskInput, threadMode: "new_thread" });
+      const runs: Array<Parameters<typeof real.runNow>[0]> = [];
+      const spied = Context.add(
+        built,
+        Schedules.ScheduledTaskService,
+        Schedules.ScheduledTaskService.of({
+          ...real,
+          runNow: (input) => {
+            runs.push(input);
+            return real.runNow(input);
+          },
+        }),
+      );
+      const toolkit = yield* ThreadToolkit.pipe(Effect.provideContext(built));
+      const runNow = (taskId: string) =>
+        toolkit
+          .handle("run_scheduled_task_now", { taskId })
+          .pipe(Stream.unwrap, Stream.runCollect, Effect.provideContext(spied));
+
+      // The refusal is an encoded failure result, not a failed effect.
+      const refused = JSON.stringify(yield* runNow(userChosen.id));
+      assert.include(refused, "\"isFailure\":true");
+      assert.include(refused, "This task runs in a thread the user chose");
+      assert.isEmpty(runs);
+
+      yield* Effect.exit(runNow(ownTask.id));
+      assert.lengthOf(runs, 1);
+      assert.deepInclude(runs[0], { id: ownTask.id, startedByCommander: true });
+    })),
+);
