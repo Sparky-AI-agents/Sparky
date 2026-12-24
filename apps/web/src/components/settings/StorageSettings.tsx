@@ -908,9 +908,7 @@ function ThreadExportSection() {
   const countThreads = useAtomCommand(orchestrationEnvironment.threadExportCount);
   const exportZip = useAtomCommand(orchestrationEnvironment.threadsZipExport);
   if (environmentId === null) return null;
-  const exportAll = async () => {
-    if (pending) return;
-    setPending(true);
+  const exportThreads = async () => {
     try {
       const count = await countThreads({ environmentId, input: undefined });
       if (count._tag !== "Success") return;
@@ -935,9 +933,12 @@ function ThreadExportSection() {
       });
     } catch (error) {
       reportExportFailure(messages, error);
-    } finally {
-      setPending(false);
     }
+  };
+  const exportAll = () => {
+    if (pending) return;
+    setPending(true);
+    void exportThreads().finally(() => setPending(false));
   };
   return (
     <SettingsSection id="storage-export" title={gt`Export threads`}>
@@ -945,7 +946,7 @@ function ThreadExportSection() {
         title={gt`Export all threads`}
         description={gt`Save every thread as a Markdown file, in one zip.`}
         control={
-          <Button variant="outline" size="sm" disabled={pending} onClick={() => void exportAll()}>
+          <Button variant="outline" size="sm" disabled={pending} onClick={exportAll}>
             {pending ? gt`Exporting…` : gt`Export`}
           </Button>
         }
