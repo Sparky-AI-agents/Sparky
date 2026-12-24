@@ -47,7 +47,10 @@ import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import { withCommanderPromptContext } from "@sparky/provider-core/server/commanderContext";
+import {
+  commanderCompactionPrompt,
+  withCommanderPromptContext,
+} from "@sparky/provider-core/server/commanderContext";
 import * as ProviderHost from "@sparky/provider-core/server/ProviderHost";
 import {
   makeLatestPromptSampler,
@@ -336,6 +339,8 @@ interface ActivePiTurn {
   settleWhenIdle: boolean;
   /** Pi fails a cancelled compact's response too; that is a stop, not a turn failure. */
   compactionCancelled: boolean;
+  /** The Commander's rule and notes, sent again after a compaction while the turn runs. */
+  readonly commanderReminder: string | undefined;
   manualCompactInFlight: boolean;
   activeCompaction: PiCompactionState | null;
   activeProviderRetry: PiProviderRetryState | null;
@@ -2706,6 +2711,17 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
               ...(beforeTokenCount === undefined ? {} : { beforeTokenCount }),
               ...(afterTokenCount === undefined ? {} : { afterTokenCount }),
             });
+            if (turn.commanderReminder !== undefined && !turn.compactionCancelled) {
+              yield* sendPrompt({
+                providerTurnId: turn.providerTurn.id,
+                kind: "steer",
+                record: {
+                  type: "prompt",
+                  message: turn.commanderReminder,
+                  streamingBehavior: "steer",
+                },
+              });
+            }
             if (
               (turn.settleWhenIdle || !turn.sawAgentActivity) &&
               releasedPromptTurnId !== turn.providerTurn.id
@@ -4311,6 +4327,7 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
               settleWhenIdle: false,
               compactionCancelled: false,
               manualCompactInFlight: compactCommand !== null,
+              commanderReminder: commanderCompactionPrompt(turnInput.appThread),
               activeCompaction: null,
               activeProviderRetry: null,
               failure: null,

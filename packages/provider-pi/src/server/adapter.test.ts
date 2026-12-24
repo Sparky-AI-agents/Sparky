@@ -164,6 +164,7 @@ const afterEvents = (harness: AdapterHarness.AdapterHarness): EventPred => {
 
 interface OpenPiOptions {
   readonly fake?: FakePi;
+  readonly appThread?: AdapterHarness.OpenHarnessOptions["appThread"];
   readonly forkFake?: FakePi;
   readonly spawner?: ChildProcessSpawner.ChildProcessSpawner["Service"];
   readonly model?: string;
@@ -190,6 +191,7 @@ const openPiSession = Effect.fn("PiTest.openSession")(function* (options: OpenPi
   });
   const harness = yield* AdapterHarness.open(adapter, {
     threadId: THREAD_ID,
+    ...(options.appThread === undefined ? {} : { appThread: options.appThread }),
     providerSessionId: SESSION_ID,
     modelSelection: options.modelSelection ?? sel(options.model ?? "default"),
     runtimePolicy: { ...BASE_POLICY, ...options.runtimePolicy },
@@ -2658,6 +2660,39 @@ describe("PiAdapter", () => {
           { status: "failed", failure: error },
         );
       }),
+  );
+
+  piTest(
+    "gives a Commander its rule and notes on a turn, a steer and after a compaction",
+    Effect.gen(function* () {
+      const commander = AdapterHarness.commanderTurnOptions();
+      const { fake, thread } = yield* openPi({ appThread: commander.appThread });
+      const turn = yield* thread.startTurn("Plan the week", commander);
+      const first = yield* fake.takeRequest("prompt");
+      assert.include(String(first["message"]), "You are the Commander.");
+      assert.include(String(first["message"]), AdapterHarness.COMMANDER_NOTE);
+      yield* fake.emit(pi.agentStart);
+      fake.setStreaming(true);
+      yield* turn.steer("And Friday?", commander);
+      const steer = yield* fake.takeRequest("prompt");
+      assert.include(String(steer["message"]), "You are the Commander.");
+      // Pi compacted mid-turn: the running turn hears the rule and notes again.
+      yield* fake.emitAll(pi.compactStart(), pi.compactEnd());
+      const restored = yield* fake.takeRequest("prompt");
+      assert.include(String(restored["message"]), "You are the Commander.");
+      assert.include(String(restored["message"]), AdapterHarness.COMMANDER_NOTE);
+      assert.equal(restored["streamingBehavior"], "steer");
+    }),
+  );
+
+  piTest(
+    "sends a normal thread no Commander rule or notes",
+    Effect.gen(function* () {
+      const { fake, thread } = yield* openPi();
+      yield* thread.startTurn("Plan the week");
+      const first = yield* fake.takeRequest("prompt");
+      assert.notInclude(String(first["message"]), "Commander");
+    }),
   );
 
   piTest(
