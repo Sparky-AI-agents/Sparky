@@ -20,7 +20,7 @@ import {
   type SubagentWorkflowGroup,
 } from "./subagentRuntime.ts";
 import { selectLatestSubagentsByChildThread } from "./threadRelationships.ts";
-import { subagentRequest } from "./threadShell.ts";
+import { workerRequest } from "./threadShell.ts";
 import { resolveActiveThreadRun } from "./threadWorkflows.ts";
 import { mSource, msg, plural, part } from "gt-i18n";
 import type { M } from "gt-i18n";
@@ -229,7 +229,7 @@ export function normalizeSubagentStatus(
     : "idle";
 }
 
-function shellSubagentStatus(
+export function shellSubagentStatus(
   shell: Pick<OrchestrationV2ThreadShell, "activityRunStatus" | "status">,
 ): OrchestrationV2TurnItemStatus {
   return normalizeSubagentStatus(
@@ -370,6 +370,8 @@ export interface ThreadSubagentOverviewRow {
   readonly depth: number;
   readonly parentThreadId: ThreadId;
   readonly childThreadId: ThreadId | null;
+  /** Set for a worker on another environment that no projected subagent describes. */
+  readonly remoteChild?: NonNullable<Subagent["remoteChild"]>;
   readonly subagent: Subagent | null;
   readonly rawSubagent: Subagent | null;
   readonly childShell: OrchestrationV2ThreadShell | null;
@@ -466,10 +468,10 @@ function workerGroupId(
   worker: ThreadSubagentOverviewRow,
   subtree: ReadonlyArray<ThreadSubagentOverviewRow>,
 ): WorkerGroupId {
-  if (subtree.some(({ childShell }) => childShell !== null && subagentRequest(childShell))) {
+  if (subtree.some(({ childShell }) => childShell !== null && workerRequest(childShell))) {
     return "waiting";
   }
-  if (worker.subtreeActive) return "working";
+  if (worker.subtreeActive || subtree.some((row) => row.active)) return "working";
   if (worker.status === "failed") return "failed";
   return hasUnopenedResult(worker) ? "review" : "idle";
 }
