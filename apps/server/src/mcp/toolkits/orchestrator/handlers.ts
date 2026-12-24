@@ -171,7 +171,10 @@ const handlers = {
         target: input.scheduledTaskId,
         approvalMessageId: input.approvalMessageId,
       });
-      const deleted = yield* service.deleteScheduledTask(scope, Struct.omit(input, ["approvalMessageId"]));
+      const deleted = yield* service.deleteScheduledTask(
+        scope,
+        Struct.omit(input, ["approvalMessageId"]),
+      );
       yield* CommanderApprovals.spendApproval(approval);
       return deleted;
     }),

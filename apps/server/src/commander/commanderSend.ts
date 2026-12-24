@@ -27,7 +27,8 @@ import {
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 import { recordApproval } from "./CommanderApprovals.ts";
 
-const invalid = (message: string) => new OrchestratorMcpFailure({ code: "invalid_request", message });
+const invalid = (message: string) =>
+  new OrchestratorMcpFailure({ code: "invalid_request", message });
 
 /**
  * Copies one authored media file into the attachment store as a pending upload, then claims it for
