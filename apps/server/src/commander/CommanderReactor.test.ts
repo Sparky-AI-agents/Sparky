@@ -403,6 +403,34 @@ it.effect("nothing new means no wake; a pull request's first sync is its baselin
   }),
 );
 
+it.effect(
+  "checks that return to an earlier state wake the Commander again, under a new command",
+  () =>
+    Effect.gen(function* () {
+      const world = makeWorld();
+      const { handle, tick } = world.reactor();
+      // Each sync has its own time, as the server records it.
+      let sync = 0;
+      const synced = (checks: string) => {
+        const thread = prThread("t1", checks);
+        const snapshot = thread.pullRequests[0]!.snapshot as { syncedAt?: string };
+        snapshot.syncedAt = `2026-12-24T10:00:0${++sync}.000Z`;
+        return prEvent(thread);
+      };
+      yield* handle(synced("pending"));
+      yield* TestClock.adjust("5 seconds");
+      yield* tick;
+      for (const checks of ["passing", "pending", "passing"]) {
+        yield* handle(synced(checks));
+        yield* TestClock.adjust("3 seconds");
+        yield* tick;
+      }
+      const ids = wakes(world.sent).map((command) => command.commandId);
+      assert.lengthOf(ids, 3);
+      assert.lengthOf(new Set(ids), 3);
+    }),
+);
+
 it.effect("a restart keeps the last state told and replays nothing", () =>
   Effect.gen(function* () {
     const world = makeWorld();

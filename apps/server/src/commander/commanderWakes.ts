@@ -6,6 +6,8 @@ import type { ThreadId, ThreadPullRequestSnapshot } from "@sparky/contracts";
 export interface CommanderWakeItem {
   readonly key: string;
   readonly told: string;
+  /** Tells apart two wakes that say the same state, when it returns after another; not part of the dedupe. */
+  readonly revision?: string;
   /** A line of the wake-up, with every title and URL quoted as data. */
   readonly line: string;
 }
@@ -60,6 +62,7 @@ export const pullRequestWake = (input: {
 }): CommanderWakeItem => ({
   key: pullRequestWakeKey(input.key),
   told: pullRequestState(input.snapshot),
+  revision: input.snapshot.syncedAt,
   line: `- Pull request ${quoteData(input.url)} of thread ${input.threadId} ${quoteData(input.title)} is now ${input.snapshot.state}, checks ${input.snapshot.checksState ?? "unknown"}, review ${input.snapshot.reviewDecision ?? "none"}.`,
 });
 
@@ -81,7 +84,7 @@ const hex128 = (text: string): string =>
 export const commanderWakeId = (items: ReadonlyArray<CommanderWakeItem>): string =>
   hex128(
     items
-      .map((item) => `${item.key}\u0000${item.told}`)
+      .map((item) => `${item.key}\u0000${item.told}\u0000${item.revision ?? ""}`)
       .sort()
       .join("\u0001"),
   );
