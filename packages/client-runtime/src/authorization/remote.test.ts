@@ -6,10 +6,7 @@ import * as Schema from "effect/Schema";
 import * as TestClock from "effect/testing/TestClock";
 
 import { EnvironmentAuthInvalidError } from "@sparky/contracts";
-import {
-  bootstrapRemoteBearerSession,
-  issueRemoteWebSocketTicket,
-} from "./remote.ts";
+import { bootstrapRemoteBearerSession, issueRemoteWebSocketTicket } from "./remote.ts";
 import { fetchRemoteEnvironmentDescriptor } from "../environment/descriptor.ts";
 import * as RpcHttp from "../rpc/http.ts";
 

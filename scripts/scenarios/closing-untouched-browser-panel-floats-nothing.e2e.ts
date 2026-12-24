@@ -7,7 +7,11 @@ test(
   WEB,
   async ({ sparky, app, browser, screen }) => {
     const project = await sparky.project("demo");
-    const thread = await sparky.thread({ project, title: "Untouched browser", messages: ["first"] });
+    const thread = await sparky.thread({
+      project,
+      title: "Untouched browser",
+      messages: ["first"],
+    });
     await sparky.open(thread);
 
     await screen.getByRole("button", "Toggle right panel").tap();

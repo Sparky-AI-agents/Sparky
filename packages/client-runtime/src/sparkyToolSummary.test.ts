@@ -32,7 +32,10 @@ describe("summarizeSparkyToolCalls", () => {
   it("does not confuse a child's failure or wait timeout with failure of the orchestration call", () => {
     const failedChild = { taskId: "task-1", status: "failed", summary: "command not found" };
     expect(
-      summarizeSparkyToolCalls("delegate", [completed({}, failedChild), completed({}, failedChild)]),
+      summarizeSparkyToolCalls("delegate", [
+        completed({}, failedChild),
+        completed({}, failedChild),
+      ]),
     ).toEqual({
       label: "Delegated 1 task",
       failedCount: 0,

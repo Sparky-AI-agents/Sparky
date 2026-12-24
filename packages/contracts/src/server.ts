@@ -1525,4 +1525,3 @@ export const ServerStartupStatus = Schema.Struct({
   migration: Schema.NullOr(DatabaseMigrationProgress),
 });
 export type ServerStartupStatus = typeof ServerStartupStatus.Type;
-

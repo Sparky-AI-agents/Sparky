@@ -168,7 +168,11 @@ describe("openUrlInPreview from a link", () => {
       });
 
       if (entryPoint === "link") {
-        await openUrlInPreview({ openPreview, threadRef: sideChatRef, url: "https://sparky.invalid/" });
+        await openUrlInPreview({
+          openPreview,
+          threadRef: sideChatRef,
+          url: "https://sparky.invalid/",
+        });
       } else {
         await openFileInPreview({
           threadRef: sideChatRef,

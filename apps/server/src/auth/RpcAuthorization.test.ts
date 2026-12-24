@@ -32,10 +32,7 @@ import * as Stream from "effect/Stream";
 import * as RpcTest from "effect/rpc/RpcTest";
 
 import { projectCommandsForScopes } from "../ws.ts";
-import {
-  RPC_REQUIRED_SCOPES,
-  requiredScopeForRpcMethod,
-} from "./RpcAuthorization.ts";
+import { RPC_REQUIRED_SCOPES, requiredScopeForRpcMethod } from "./RpcAuthorization.ts";
 import * as RpcAuthorization from "./RpcAuthorization.ts";
 
 describe("RPC authorization scopes", () => {
@@ -283,49 +280,47 @@ describe("settings mutation authorization", () => {
     }),
   );
 
-  it.effect(
-    "does not let a settings grant manage providers or remove project MCP servers",
-    () =>
-      Effect.gen(function* () {
-        let handled = false;
-        const client = yield* RpcTest.makeClient(group).pipe(
-          Effect.provide(
-            Layer.mergeAll(
-              group.toLayerHandler(WS_METHODS.serverUpdateSettings, () =>
-                Effect.sync(() => {
-                  handled = true;
-                  return DEFAULT_SERVER_SETTINGS;
-                }),
-              ),
-              RpcAuthorization.layer([AuthSettingsWriteScope]),
+  it.effect("does not let a settings grant manage providers or remove project MCP servers", () =>
+    Effect.gen(function* () {
+      let handled = false;
+      const client = yield* RpcTest.makeClient(group).pipe(
+        Effect.provide(
+          Layer.mergeAll(
+            group.toLayerHandler(WS_METHODS.serverUpdateSettings, () =>
+              Effect.sync(() => {
+                handled = true;
+                return DEFAULT_SERVER_SETTINGS;
+              }),
             ),
+            RpcAuthorization.layer([AuthSettingsWriteScope]),
           ),
-        );
-        expect(
-          yield* client[WS_METHODS.serverUpdateSettings]({
-            patch: { autoUpdateProviders: true },
-          }).pipe(Effect.flip),
-        ).toMatchObject({ requiredPermission: AuthProvidersManageScope });
-        expect(
-          yield* client[WS_METHODS.serverUpdateSettings]({
-            patch: {},
-            providerInstanceMutation,
-          }).pipe(Effect.flip),
-        ).toMatchObject({ requiredPermission: AuthProvidersManageScope });
-        expect(
-          yield* client[WS_METHODS.serverUpdateSettings]({
-            patch: {
-              removeProjectMcpServer: { projectId: ProjectId.make("project"), name: "docs" },
-            },
-          }).pipe(Effect.flip),
-        ).toMatchObject({ requiredPermission: AuthProvidersManageScope });
-        expect(
-          yield* client[WS_METHODS.serverUpdateSettings]({
-            patch: { secretProviders: { [SecretProviderId.make("personal")]: null } },
-          }).pipe(Effect.flip),
-        ).toMatchObject({ requiredPermission: AuthProvidersManageScope });
-        expect(handled).toBe(false);
-      }),
+        ),
+      );
+      expect(
+        yield* client[WS_METHODS.serverUpdateSettings]({
+          patch: { autoUpdateProviders: true },
+        }).pipe(Effect.flip),
+      ).toMatchObject({ requiredPermission: AuthProvidersManageScope });
+      expect(
+        yield* client[WS_METHODS.serverUpdateSettings]({
+          patch: {},
+          providerInstanceMutation,
+        }).pipe(Effect.flip),
+      ).toMatchObject({ requiredPermission: AuthProvidersManageScope });
+      expect(
+        yield* client[WS_METHODS.serverUpdateSettings]({
+          patch: {
+            removeProjectMcpServer: { projectId: ProjectId.make("project"), name: "docs" },
+          },
+        }).pipe(Effect.flip),
+      ).toMatchObject({ requiredPermission: AuthProvidersManageScope });
+      expect(
+        yield* client[WS_METHODS.serverUpdateSettings]({
+          patch: { secretProviders: { [SecretProviderId.make("personal")]: null } },
+        }).pipe(Effect.flip),
+      ).toMatchObject({ requiredPermission: AuthProvidersManageScope });
+      expect(handled).toBe(false);
+    }),
   );
 
   it.effect("saving project scripts needs task operation as well as the settings grant", () =>

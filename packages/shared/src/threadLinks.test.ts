@@ -95,9 +95,9 @@ describe("thread links", () => {
     expect(relabelThreadLinks("[Old](sparky-thread://v1/t1)", local, () => undefined)).toBe(
       "[Old](sparky-thread://v1/t1)",
     );
-    expect(relabelThreadLinks("See <sparky-thread://v1/gone>", local, () => undefined, japanese)).toBe(
-      "See スレッドは利用できなくなりました",
-    );
+    expect(
+      relabelThreadLinks("See <sparky-thread://v1/gone>", local, () => undefined, japanese),
+    ).toBe("See スレッドは利用できなくなりました");
   });
 
   it("shows a title with square brackets as written", () => {
@@ -151,7 +151,10 @@ describe("thread links", () => {
       separated,
     );
     expect(labels).toEqual(["Label\u2028> > example"]);
-    for (const escaped of ["\\``<sparky-thread://v2/env-1/t1>`", "\\```<sparky-thread://v2/env-1/t1>``"]) {
+    for (const escaped of [
+      "\\``<sparky-thread://v2/env-1/t1>`",
+      "\\```<sparky-thread://v2/env-1/t1>``",
+    ]) {
       expect(threadLinkRefs(escaped, local)).toEqual([]);
     }
     const indented = "    <sparky-thread://v2/local/demo>\n\nSee <sparky-thread://v2/local/prose>";
@@ -165,9 +168,9 @@ describe("thread links", () => {
     expect(relabelThreadLinks(">     <sparky-thread://v2/local/demo>", local, () => "New")).toBe(
       ">     <sparky-thread://v2/local/demo>",
     );
-    expect(relabelThreadLinks("Intro\n    <sparky-thread://v2/local/prose>", local, () => "New")).toBe(
-      "Intro\n    [New](sparky-thread://v2/local/prose)",
-    );
+    expect(
+      relabelThreadLinks("Intro\n    <sparky-thread://v2/local/prose>", local, () => "New"),
+    ).toBe("Intro\n    [New](sparky-thread://v2/local/prose)");
     for (const eol of ["\n", "\r\n", "\r"]) {
       const unclosed = `Open \`tick${eol}${eol}See <sparky-thread://v2/local/t1> \``;
       expect(threadLinkRefs(unclosed, local)).toEqual([ref("local", "t1")]);
@@ -210,9 +213,9 @@ describe("thread links", () => {
         return match;
       });
     });
-    expect(threadLinkRefs("<sparky-thread://v2/local/t1> [a](sparky-thread://v2/there/t2)", local)).toEqual(
-      [ref("local", "t1"), ref("there", "t2")],
-    );
+    expect(
+      threadLinkRefs("<sparky-thread://v2/local/t1> [a](sparky-thread://v2/there/t2)", local),
+    ).toEqual([ref("local", "t1"), ref("there", "t2")]);
   });
 
   it("keeps a title's backslashes and markup characters as written", () => {
@@ -269,9 +272,9 @@ describe("thread links", () => {
     expect(relabelThreadLinks("[first\\\nsecond](sparky-thread://v2/there/t1)", local, title)).toBe(
       "[first second](sparky-thread://v2/there/t1)",
     );
-    expect(relabelThreadLinks("[![Logo](logo.png)](sparky-thread://v2/there/t1)", local, title)).toBe(
-      "[Logo](sparky-thread://v2/there/t1)",
-    );
+    expect(
+      relabelThreadLinks("[![Logo](logo.png)](sparky-thread://v2/there/t1)", local, title),
+    ).toBe("[Logo](sparky-thread://v2/there/t1)");
   });
 
   it("writes a titleless autolink that opens that exact thread", () => {
@@ -288,7 +291,9 @@ describe("hosted thread links", () => {
     const origins = ["https://sparky.example.com:8443"];
     const thread = { environmentId: "env-1", threadId: "thread-1", hosted: true };
     for (const path of ["/threads/env-1/thread-1", "/env-1/thread-1"]) {
-      expect(parseThreadLinkHref(`https://sparky.example.com:8443${path}`, origins)).toEqual(thread);
+      expect(parseThreadLinkHref(`https://sparky.example.com:8443${path}`, origins)).toEqual(
+        thread,
+      );
       expect(parseThreadLinkHref(`https://sparky.example.com:8443${path}`)).toBeNull();
       expect(parseThreadLinkHref(`https://sparky.example.com:9443${path}`, origins)).toBeNull();
       expect(parseThreadLinkHref(`https://sparky.example.com:8443${path}?x=1`, origins)).toBeNull();
@@ -301,7 +306,9 @@ describe("hosted thread links", () => {
   it("escapes every id character a sentence or path could claim, and reads it back", () => {
     const thread = ref("env.1", "thread:delegated/mcp%3A1.");
     const link = hostedThreadLink(thread);
-    expect(link).toBe("https://app.sparky.invalid/threads/env%2E1/thread%3Adelegated%2Fmcp%253A1%2E");
+    expect(link).toBe(
+      "https://app.sparky.invalid/threads/env%2E1/thread%3Adelegated%2Fmcp%253A1%2E",
+    );
     expect(parseThreadLinkHref(link)).toEqual({ ...thread, hosted: true });
     expect(hostedThreadLink(thread, "https://preview.sparky.invalid/")).toMatch(
       /^https:\/\/preview\.sparky\.invalid\/threads\//,
@@ -334,8 +341,12 @@ describe("hosted thread links", () => {
       hosted: true,
     });
     expect(parseThreadLinkHref("https://app.sparky.invalid/threads/local/task.")).toBeNull();
-    expect(parseThreadLinkHref("https://app.sparky.invalid/threads/env-1/thread-1?prompt=go")).toBeNull();
-    expect(parseThreadLinkHref("https://app.sparky.invalid/threads/env-1/thread-1/extra")).toBeNull();
+    expect(
+      parseThreadLinkHref("https://app.sparky.invalid/threads/env-1/thread-1?prompt=go"),
+    ).toBeNull();
+    expect(
+      parseThreadLinkHref("https://app.sparky.invalid/threads/env-1/thread-1/extra"),
+    ).toBeNull();
     expect(parseThreadLinkHref("https://app.sparky.invalid/threads/env-1")).toBeNull();
     expect(parseThreadLinkHref("https://app.sparky.invalid/env-1/thread-1")).toBeNull();
     expect(parseThreadLinkHref("https://evil.test/threads/env-1/thread-1")).toBeNull();
@@ -397,11 +408,11 @@ describe("hosted thread links", () => {
     expect(threadLinkRefs("https://app.sparky.invalid/threads/local/task.foo", local)).toEqual([
       ref("local", "task.foo"),
     ]);
-    expect(threadLinkRefs("|a|\n|-|\n|https://app.sparky.invalid/threads/local/t1|", local)).toEqual([
-      ref("local", "t1"),
-    ]);
-    expect(threadLinkRefs("https://app.sparky.invalid/threads/local/task.foo?prompt=go", local)).toEqual(
-      [],
-    );
+    expect(
+      threadLinkRefs("|a|\n|-|\n|https://app.sparky.invalid/threads/local/t1|", local),
+    ).toEqual([ref("local", "t1")]);
+    expect(
+      threadLinkRefs("https://app.sparky.invalid/threads/local/task.foo?prompt=go", local),
+    ).toEqual([]);
   });
 });

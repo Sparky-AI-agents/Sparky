@@ -144,7 +144,9 @@ it.layer(NodeServices.layer)("removeAntigravitySessionFiles", (it) => {
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const helperCwd = yield* fs.makeTempDirectoryScoped({ prefix: "sparky-agy-helper-" });
-      const attachmentsDir = yield* fs.makeTempDirectoryScoped({ prefix: "sparky-agy-attachments-" });
+      const attachmentsDir = yield* fs.makeTempDirectoryScoped({
+        prefix: "sparky-agy-attachments-",
+      });
       const fixture = yield* makeNativeSessionFixture({
         workspacePaths: [helperCwd, attachmentsDir],
       });
@@ -168,7 +170,9 @@ it.layer(NodeServices.layer)("antigravitySessionBelongsToOtherWorkspace", (it) =
       const fs = yield* FileSystem.FileSystem;
       const checkout = yield* fs.makeTempDirectoryScoped({ prefix: "sparky-agy-checkout-" });
       const worktree = yield* fs.makeTempDirectoryScoped({ prefix: "sparky-agy-worktree-" });
-      const attachmentsDir = yield* fs.makeTempDirectoryScoped({ prefix: "sparky-agy-attachments-" });
+      const attachmentsDir = yield* fs.makeTempDirectoryScoped({
+        prefix: "sparky-agy-attachments-",
+      });
       const fixture = yield* makeNativeSessionFixture({
         workspacePaths: [checkout, attachmentsDir],
       });

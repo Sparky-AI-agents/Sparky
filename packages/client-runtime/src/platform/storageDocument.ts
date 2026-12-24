@@ -153,7 +153,11 @@ export function registerConnectionInCatalog(
 
   return {
     ...next,
-    profiles: replaceCatalogValue(next.profiles, (value) => value.connectionId, registration.profile),
+    profiles: replaceCatalogValue(
+      next.profiles,
+      (value) => value.connectionId,
+      registration.profile,
+    ),
     credentials: replaceCatalogValue(next.credentials, (value) => value.connectionId, {
       connectionId: registration.target.connectionId,
       credential: registration.credential,

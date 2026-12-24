@@ -67,7 +67,10 @@ import {
   MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH,
   MAX_TOOL_OUTPUT_IMAGES,
 } from "@sparky/shared/toolOutput";
-import { resolveSparkyMcpToolId, type SparkyMcpToolId } from "@sparky/shared/sparkyMcpToolPresentation";
+import {
+  resolveSparkyMcpToolId,
+  type SparkyMcpToolId,
+} from "@sparky/shared/sparkyMcpToolPresentation";
 import * as McpProviderSessions from "@sparky/provider-core/server/McpProviderSessions";
 import {
   CODEX_DIRECT_ONLY_SPARKY_TOOL_SET,
@@ -1598,10 +1601,7 @@ const layerThemeToolkit = servedToolkitRegistration(ThemeToolkit, ThemeHandlers.
   Layer.provide(ThreadCommandExecutor.layer),
 );
 
-const layerProjectRegistration = servedToolkitRegistration(
-  ProjectToolkit,
-  ProjectHandlers.layer,
-);
+const layerProjectRegistration = servedToolkitRegistration(ProjectToolkit, ProjectHandlers.layer);
 
 // Reports may name any tool this server advertises, read when a report arrives.
 const layerFeedbackToolkit = servedToolkitRegistration(

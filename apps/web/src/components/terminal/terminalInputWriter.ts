@@ -1,8 +1,4 @@
-import {
-  chunkTerminalWrite,
-  terminalWritePhase,
-  type TerminalWriteInput,
-} from "@sparky/contracts";
+import { chunkTerminalWrite, terminalWritePhase, type TerminalWriteInput } from "@sparky/contracts";
 
 /**
  * Sends one chunk of terminal input; resolves false when it failed and the rest should drop.

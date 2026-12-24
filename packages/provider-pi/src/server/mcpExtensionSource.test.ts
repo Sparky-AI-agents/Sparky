@@ -580,8 +580,7 @@ describe("Pi tool discovery permissions", () => {
       assert.equal(confirmations.length, 4);
       bridge.setBridgeSourcePath("/user/extensions/replacement.ts");
       assert.equal(
-        (await hook({ toolName: "mcp__sparky__orchestrator_capabilities", input: {} }, ctx))
-          ?.block,
+        (await hook({ toolName: "mcp__sparky__orchestrator_capabilities", input: {} }, ctx))?.block,
         true,
       );
       assert.equal(
@@ -967,10 +966,9 @@ describe("Pi background compaction", () => {
         status = text;
       },
     };
-    await (commands.get(PI_SPARKY_COMPACTION_POINT_COMMAND) as (args: string, ctx: unknown) => unknown)(
-      "",
-      { ui },
-    );
+    await (
+      commands.get(PI_SPARKY_COMPACTION_POINT_COMMAND) as (args: string, ctx: unknown) => unknown
+    )("", { ui });
     await hand(prepared);
     handlers.get("model_select")!(
       { model: { provider: "openai", id: "small", contextWindow: 32_000 } },

@@ -601,7 +601,9 @@ it.layer(layerBaseSupport)("pull requests toolkit", (it) => {
         });
         expect(result).toEqual({
           linked: [{ host: "github.com", repository: "sparky-ai-agents/sparky", numbers: [2, 3] }],
-          alreadyLinked: [{ host: "github.com", repository: "sparky-ai-agents/sparky", numbers: [1] }],
+          alreadyLinked: [
+            { host: "github.com", repository: "sparky-ai-agents/sparky", numbers: [1] },
+          ],
           linkedCount: 3,
           invalidUrls: ["https://example.com/not-a-pr"],
         });
@@ -632,8 +634,18 @@ it.layer(layerBaseSupport)("pull requests toolkit", (it) => {
         });
         expect(result).toEqual({
           unlinked: [
-            { host: "github.com", repository: "sparky-ai-agents/sparky", state: "merged", numbers: [1] },
-            { host: "github.com", repository: "sparky-ai-agents/sparky", state: "closed", numbers: [3] },
+            {
+              host: "github.com",
+              repository: "sparky-ai-agents/sparky",
+              state: "merged",
+              numbers: [1],
+            },
+            {
+              host: "github.com",
+              repository: "sparky-ai-agents/sparky",
+              state: "closed",
+              numbers: [3],
+            },
           ],
           unlinkedCount: 2,
           remaining: 2,
@@ -1117,7 +1129,8 @@ it.layer(layerBaseSupport)("pull requests toolkit", (it) => {
                   entries: [],
                   errors: [],
                   truncated: input.cursors === undefined,
-                  nextCursors: input.cursors === undefined ? { "sparky-ai-agents/sparky": "page-2" } : {},
+                  nextCursors:
+                    input.cursors === undefined ? { "sparky-ai-agents/sparky": "page-2" } : {},
                 }),
               ),
           },

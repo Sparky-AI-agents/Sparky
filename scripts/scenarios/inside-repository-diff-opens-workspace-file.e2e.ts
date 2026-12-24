@@ -62,7 +62,11 @@ test(
         });
       }).pipe(Effect.provide(FetchHttpClient.layer)),
     );
-    const thread = await sparky.thread({ project, title: "Inspect API changes", messages: ["first"] });
+    const thread = await sparky.thread({
+      project,
+      title: "Inspect API changes",
+      messages: ["first"],
+    });
     await sparky.open(thread);
 
     await screen.getByRole("button", "Toggle right panel", { exact: true }).tap();

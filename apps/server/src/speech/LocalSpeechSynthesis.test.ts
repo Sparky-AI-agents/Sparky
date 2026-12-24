@@ -56,7 +56,9 @@ const withService = <A, E>(
             }),
           ),
         ),
-        Layer.provideMerge(ServerConfig.layerTest(process.cwd(), { prefix: "sparky-local-speech-" })),
+        Layer.provideMerge(
+          ServerConfig.layerTest(process.cwd(), { prefix: "sparky-local-speech-" }),
+        ),
         Layer.provide(NodeCrypto.layerSecureRandom),
         Layer.provideMerge(NodeServices.layer),
       ),

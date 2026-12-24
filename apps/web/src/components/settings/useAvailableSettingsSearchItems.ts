@@ -88,8 +88,7 @@ export function useAvailableSettingsSearchItems() {
     isElectron && canManageLocalBackend ? desktopWslStateAtom : null,
     useMessages(),
   );
-  const wslSettingsRowVisible =
-    isWslSettingsRowVisible({ state: desktopWsl.data ?? undefined });
+  const wslSettingsRowVisible = isWslSettingsRowVisible({ state: desktopWsl.data ?? undefined });
 
   return filterAvailableSettingsSearchItems({
     localEnvironmentDisabled,

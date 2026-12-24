@@ -12,13 +12,12 @@ export interface PreviewMiniPlayerSize {
   readonly height: number;
 }
 
-export type PreviewMiniPlayerSource =
-  | {
-      readonly kind: "browser";
-      readonly tabId: string;
-      /** A side chat's tab floating over the chat whose panel hosts that side chat. */
-      readonly threadId?: ThreadId;
-    };
+export type PreviewMiniPlayerSource = {
+  readonly kind: "browser";
+  readonly tabId: string;
+  /** A side chat's tab floating over the chat whose panel hosts that side chat. */
+  readonly threadId?: ThreadId;
+};
 
 export interface PreviewMiniPlayerState {
   readonly source: PreviewMiniPlayerSource;

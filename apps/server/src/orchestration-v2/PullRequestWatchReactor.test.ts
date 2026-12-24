@@ -417,7 +417,10 @@ it.layer(layerTest)("PullRequestWatchReactor", (it) => {
         repository: "Sparky-AI-agents/sparky",
         number: 7,
         watching: true,
-        link: { url: "https://github.com/Sparky-AI-agents/sparky/pull/7", source: "agent" as const },
+        link: {
+          url: "https://github.com/Sparky-AI-agents/sparky/pull/7",
+          source: "agent" as const,
+        },
       };
       const watched = Effect.map(
         orchestrator.getThreadShell(threadId),

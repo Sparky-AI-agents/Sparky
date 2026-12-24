@@ -300,7 +300,10 @@ describe("PullRequestWatchService", () => {
       Effect.gen(function* () {
         const freshMerged = yield* makeHarness({ readState: "merged" });
         expect(
-          yield* freshMerged.setWatching(true, { repository: "Sparky-AI-agents/sparky", number: 1 }),
+          yield* freshMerged.setWatching(true, {
+            repository: "Sparky-AI-agents/sparky",
+            number: 1,
+          }),
         ).toMatchObject({ number: 1, watching: false, wasWatching: false, state: "merged" });
         expect(yield* Ref.get(freshMerged.commands)).toEqual([]);
 

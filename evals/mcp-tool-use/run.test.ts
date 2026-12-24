@@ -670,7 +670,9 @@ it("shares failed device attempts across tools and launcher steps, resetting onl
     failed: true,
     input:
       tool === "Bash"
-        ? { command: "/home/user/.sparky/device/bin/agent-device snapshot -i --session sparky-eval" }
+        ? {
+            command: "/home/user/.sparky/device/bin/agent-device snapshot -i --session sparky-eval",
+          }
         : {},
   });
   const calls = [
@@ -911,7 +913,8 @@ it.effect("fleet case worlds survive decoding and reach the product-backed runne
       ].join(" ");
       const error = tools.sessionError(sample.shell, command) ?? "";
       assert.include(error, id === "OWN-01" ? "DEVICE_IN_USE" : "SESSION_NOT_FOUND");
-      if (id === "OWN-01") assert.equal(tools.owners[0]!.session, "sparky-a062c547ef0b6bf8ee839b67");
+      if (id === "OWN-01")
+        assert.equal(tools.owners[0]!.session, "sparky-a062c547ef0b6bf8ee839b67");
     }
   }).pipe(Effect.scoped, Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
 );

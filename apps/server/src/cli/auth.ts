@@ -1,8 +1,4 @@
-import {
-  AuthAccessWriteScope,
-  AuthSessionId,
-  AuthStandardClientScopes,
-} from "@sparky/contracts";
+import { AuthAccessWriteScope, AuthSessionId, AuthStandardClientScopes } from "@sparky/contracts";
 import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -13,10 +9,7 @@ import { Argument, Command, Flag, GlobalFlag } from "effect/cli";
 
 import * as EnvironmentAuth from "../auth/EnvironmentAuth.ts";
 
-import {
-  formatIssuedSession,
-  formatSessionList,
-} from "../cliAuthFormat.ts";
+import { formatIssuedSession, formatSessionList } from "../cliAuthFormat.ts";
 import * as ServerConfig from "../config.ts";
 import { authScopesFlag } from "./authScopes.ts";
 import {
@@ -144,9 +137,7 @@ const sessionRevokeCommand = Command.make("revoke", {
     Argument.withSchema(AuthSessionId),
   ),
 }).pipe(
-  Command.withDescription(
-    "Revoke an active session.",
-  ),
+  Command.withDescription("Revoke an active session."),
   Command.withHandler((flags) =>
     runWithEnvironmentAuth(flags, (environmentAuth) =>
       Effect.gen(function* () {

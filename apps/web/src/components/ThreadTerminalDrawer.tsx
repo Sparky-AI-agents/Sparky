@@ -165,10 +165,7 @@ function readDrawerLayout(column: HTMLElement | null): Omit<DrawerLayout, "compo
   };
 }
 
-function writeSystemMessage(
-  terminal: Pick<XtermTerminalSurface, "write">,
-  message: string,
-): void {
+function writeSystemMessage(terminal: Pick<XtermTerminalSurface, "write">, message: string): void {
   terminal.write(`\r\n[terminal] ${message}\r\n`);
 }
 

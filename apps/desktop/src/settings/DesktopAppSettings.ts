@@ -1,7 +1,4 @@
-import {
-  DesktopUpdateChannelSchema,
-  type DesktopUpdateChannel,
-} from "@sparky/contracts";
+import { DesktopUpdateChannelSchema, type DesktopUpdateChannel } from "@sparky/contracts";
 import { fromLenientJson } from "@sparky/shared/schemaJson";
 import { resolveSymlinkTarget } from "@sparky/shared/symlink";
 import * as Context from "effect/Context";

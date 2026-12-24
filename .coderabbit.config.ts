@@ -70,8 +70,7 @@ const DOC_RULES = [
   },
   {
     files: "docs/internals/16_performance-regressions.md",
-    applyTo:
-      "{apps/server/src/orchestration-v2,apps/server/integration}/**/*.{ts,tsx}",
+    applyTo: "{apps/server/src/orchestration-v2,apps/server/integration}/**/*.{ts,tsx}",
     instructions:
       "Hold wire payload and indexing changes to docs/internals/16_performance-regressions.md.",
   },

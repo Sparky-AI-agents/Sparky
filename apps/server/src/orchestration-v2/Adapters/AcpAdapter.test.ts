@@ -2803,7 +2803,10 @@ describe("AcpAdapter", () => {
           "completed",
           "Web search: sparky code",
           ["sparky code"],
-          [{ url: "https://sparky.invalid" }, { url: "https://github.com/Sparky-AI-agents/sparky" }],
+          [
+            { url: "https://sparky.invalid" },
+            { url: "https://github.com/Sparky-AI-agents/sparky" },
+          ],
         ],
         [
           "antigravity-web-search",

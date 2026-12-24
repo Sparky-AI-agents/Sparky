@@ -71,15 +71,13 @@ export function UpdateTrackSwitchDialog({
             )}
           </AlertDialogTitle>
           <AlertDialogDescription>
-            {phase.status === "confirm" ? (
-              gt`This app will follow the ${label} track for updates.`
-            ) : phase.status === "switching" ? (
-              gt`Switching…`
-            ) : phase.status === "switched" ? (
-              (phase.state.message ?? gt`The update track changed.`)
-            ) : (
-              phase.message
-            )}
+            {phase.status === "confirm"
+              ? gt`This app will follow the ${label} track for updates.`
+              : phase.status === "switching"
+                ? gt`Switching…`
+                : phase.status === "switched"
+                  ? (phase.state.message ?? gt`The update track changed.`)
+                  : phase.message}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

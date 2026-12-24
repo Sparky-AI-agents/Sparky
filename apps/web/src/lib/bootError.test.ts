@@ -16,7 +16,9 @@ const notOnPath = (launcherPath: string | null): DesktopCliCommandState => ({
 describe("resolveTriageCommand", () => {
   it("prefers sparky on PATH, then the desktop launcher", async () => {
     const onPath = { ...notOnPath("/home/me/.sparky/bin/sparky"), onPath: true };
-    await expect(resolveTriageCommand(desktopWith(async () => onPath))).resolves.toBe("sparky triage");
+    await expect(resolveTriageCommand(desktopWith(async () => onPath))).resolves.toBe(
+      "sparky triage",
+    );
     await expect(
       resolveTriageCommand(desktopWith(async () => notOnPath("/home/me/.sparky/bin/sparky"))),
     ).resolves.toBe("/home/me/.sparky/bin/sparky triage");

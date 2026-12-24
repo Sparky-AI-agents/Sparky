@@ -45,10 +45,7 @@ export const renderCliShim = (input: {
       "setlocal EnableExtensions DisableDelayedExpansion",
       // Ctrl-C skips codepage restoration, so switch to UTF-8 only for non-ASCII install paths.
       ...(utf8
-        ? [
-            `for /f "tokens=2 delims=:." %%c in ('chcp') do set "sparkypage=%%c"`,
-            "chcp 65001 >nul",
-          ]
+        ? [`for /f "tokens=2 delims=:." %%c in ('chcp') do set "sparkypage=%%c"`, "chcp 65001 >nul"]
         : []),
       `set "SPARKY_CLI_PATH=${cmdText(input.shimPath)}"`,
       `if not defined SPARKY_HOME set "SPARKY_HOME=${cmdText(input.sparkyHome)}"`,
@@ -204,9 +201,10 @@ export const install = Effect.gen(function* () {
     return Option.some(shimPath);
   }).pipe(
     Effect.catchCause((cause) =>
-      logWarning("could not install sparky launcher", { shimPath, cause: Cause.pretty(cause) }).pipe(
-        Effect.as(Option.none<string>()),
-      ),
+      logWarning("could not install sparky launcher", {
+        shimPath,
+        cause: Cause.pretty(cause),
+      }).pipe(Effect.as(Option.none<string>())),
     ),
     Effect.withSpan("desktop.cliShim.install"),
   );

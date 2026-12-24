@@ -1,8 +1,4 @@
-import type {
-  EnvironmentId,
-  VcsListRefsResult,
-  VcsRef as ContractVcsRef,
-} from "@sparky/contracts";
+import type { EnvironmentId, VcsListRefsResult, VcsRef as ContractVcsRef } from "@sparky/contracts";
 
 export interface VcsRefTarget {
   readonly environmentId: EnvironmentId | null;

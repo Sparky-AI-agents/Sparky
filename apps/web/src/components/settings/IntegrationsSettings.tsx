@@ -1484,4 +1484,3 @@ export function BrowserSettingsPanel() {
     </SettingsPageContainer>
   );
 }
-

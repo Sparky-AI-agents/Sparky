@@ -1,7 +1,11 @@
 import type { OrchestrationV2Run, OrchestrationV2TurnItem } from "@sparky/contracts";
 import * as DateTime from "effect/DateTime";
 
-import { FEEDBACK_TRACE_TURNS, type FeedbackTrace, resolveSparkyToolName } from "./FeedbackReport.ts";
+import {
+  FEEDBACK_TRACE_TURNS,
+  type FeedbackTrace,
+  resolveSparkyToolName,
+} from "./FeedbackReport.ts";
 import { scrubFeedbackText } from "./scrubFeedback.ts";
 
 const MAX_ENTRIES = 80;
@@ -119,7 +123,11 @@ export const buildFeedbackTrace = (input: {
       return {
         turn,
         type: "tool",
-        tool: toolName(item, input.sparkyTools, NAMES_BUILT_IN_TOOLS.has(input.driverOf(run) ?? "")),
+        tool: toolName(
+          item,
+          input.sparkyTools,
+          NAMES_BUILT_IN_TOOLS.has(input.driverOf(run) ?? ""),
+        ),
         outcome: outcome(item),
         ...(started !== null && completed !== null
           ? {

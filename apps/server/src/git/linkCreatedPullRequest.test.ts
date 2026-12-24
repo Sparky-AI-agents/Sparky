@@ -145,7 +145,10 @@ describe("linkCreatedPullRequest", () => {
       });
 
       const linked = (yield* orchestrator.getThreadShell(THREAD_ID))?.pullRequests ?? [];
-      expect(linked.map((pr) => pr.repository)).toEqual(["sparky-ai-agents/sparky", "platform/tracked"]);
+      expect(linked.map((pr) => pr.repository)).toEqual([
+        "sparky-ai-agents/sparky",
+        "platform/tracked",
+      ]);
       expect(linked[0]).toMatchObject({
         host: "github.com",
         repository: "sparky-ai-agents/sparky",

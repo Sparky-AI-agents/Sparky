@@ -11,7 +11,6 @@ Welcome to Sparky. This guide explains how Sparky works, what you need before st
 
 Sparky is an open-source control plane for coding agents. It gives the coding agents already installed on your computer (or server) one fast, unified interface across **desktop** and **web**.
 
-
 ### Core concepts
 
 - **Host (Environment) vs. Clients**: A Sparky **server** runs on the machine that holds your code and provider CLIs. Your desktop app and browser are **clients** of that server.

@@ -86,9 +86,12 @@ export const BackgroundGitWork = Context.Reference<boolean>("sparky/vcs/Backgrou
 });
 
 /** CheckpointStore admits one preparation at a time and its Git commands run serially. */
-export const CheckpointPreparation = Context.Reference<boolean>("sparky/vcs/CheckpointPreparation", {
-  defaultValue: () => false,
-});
+export const CheckpointPreparation = Context.Reference<boolean>(
+  "sparky/vcs/CheckpointPreparation",
+  {
+    defaultValue: () => false,
+  },
+);
 
 /** Shown to users when a Git command fails because another process holds the index lock. */
 export const GIT_INDEX_LOCKED_DETAIL =

@@ -2548,48 +2548,50 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
       }),
   );
 
-  it.effect.each(["html_preview", "mcp__acme__edit_document", "sparkyu-1a2b3c4d-github_search_issues"])(
-    "keeps MCP %s as a dynamic tool through its lifecycle",
-    (toolName) =>
-      Effect.gen(function* () {
-        const name = toolName === "html_preview" ? `sparky-web_${toolName}` : toolName;
-        const input = { html: "<p>Preview</p>" };
-        const { harness, thread } = yield* openResumed([
-          ...promptSeq(),
-          ...toolOk(
-            "call-wait",
-            name,
-            input,
-            [
-              { type: "text", text: "Reviewed" },
-              { type: "file", uri: "data:image/png;base64,iVBORw0KGgo=", mime: "image/png" },
-            ],
-            {},
-            true,
-          ),
-          execOk(),
-        ]);
-        yield* thread.turn("hi");
-        const items = harness
-          .eventsOf("turn_item.updated")
-          .flatMap((e) =>
-            e.turnItem.nativeItemRef?.nativeId?.endsWith("call-wait") ? [e.turnItem] : [],
-          );
-        assert.deepEqual(
-          items.map((i) => [i.type, i.status]),
+  it.effect.each([
+    "html_preview",
+    "mcp__acme__edit_document",
+    "sparkyu-1a2b3c4d-github_search_issues",
+  ])("keeps MCP %s as a dynamic tool through its lifecycle", (toolName) =>
+    Effect.gen(function* () {
+      const name = toolName === "html_preview" ? `sparky-web_${toolName}` : toolName;
+      const input = { html: "<p>Preview</p>" };
+      const { harness, thread } = yield* openResumed([
+        ...promptSeq(),
+        ...toolOk(
+          "call-wait",
+          name,
+          input,
           [
-            ["dynamic_tool", "running"],
-            ["dynamic_tool", "running"],
-            ["dynamic_tool", "completed"],
+            { type: "text", text: "Reviewed" },
+            { type: "file", uri: "data:image/png;base64,iVBORw0KGgo=", mime: "image/png" },
           ],
+          {},
+          true,
+        ),
+        execOk(),
+      ]);
+      yield* thread.turn("hi");
+      const items = harness
+        .eventsOf("turn_item.updated")
+        .flatMap((e) =>
+          e.turnItem.nativeItemRef?.nativeId?.endsWith("call-wait") ? [e.turnItem] : [],
         );
-        const last = items.at(-1);
-        assert.equal(last?.type === "dynamic_tool" ? last.toolName : null, name);
-        assert.deepEqual(last?.type === "dynamic_tool" ? last.input : null, input);
-        assert.deepEqual(toolOutputImages(last?.type === "dynamic_tool" ? last.output : null), [
-          { mimeType: "image/png", data: "iVBORw0KGgo=" },
-        ]);
-      }),
+      assert.deepEqual(
+        items.map((i) => [i.type, i.status]),
+        [
+          ["dynamic_tool", "running"],
+          ["dynamic_tool", "running"],
+          ["dynamic_tool", "completed"],
+        ],
+      );
+      const last = items.at(-1);
+      assert.equal(last?.type === "dynamic_tool" ? last.toolName : null, name);
+      assert.deepEqual(last?.type === "dynamic_tool" ? last.input : null, input);
+      assert.deepEqual(toolOutputImages(last?.type === "dynamic_tool" ? last.output : null), [
+        { mimeType: "image/png", data: "iVBORw0KGgo=" },
+      ]);
+    }),
   );
 
   it.effect.each(["completed", "error", "cancelled"] as const)(

@@ -382,7 +382,10 @@ export const buildWslRuntimeInstallScript = (
 // Two hours exceeds cold-install time while bounding orphan retention.
 const ORPHANED_RUNTIME_SCRATCH_MAX_AGE_MINUTES = 120;
 
-export const buildWslRuntimePruneScript = (runtimeId: string, sparkyHome: string | null): string => {
+export const buildWslRuntimePruneScript = (
+  runtimeId: string,
+  sparkyHome: string | null,
+): string => {
   const safeRuntimeId = sanitizeWslRuntimeId(runtimeId);
   return [
     "set -eu",
@@ -561,7 +564,8 @@ export const parseResolvedPath = (stdout: string): string | null => {
 };
 
 // Relative values are ignored: the runtime scripts and the server would resolve them from different cwds.
-const parseSparkyHome = (stdout: string): string | null => parseAbsolutePathField(stdout, "sparkyHome");
+const parseSparkyHome = (stdout: string): string | null =>
+  parseAbsolutePathField(stdout, "sparkyHome");
 
 const formatMissingToolsReason = (
   report: ToolchainReport,
@@ -1334,16 +1338,20 @@ export const layer = Layer.effect(
       windowsToWslPath,
       getUserHome,
       getDistroIp,
-      prepareRuntime: Effect.fn("desktop.wsl.prepareRuntime")(function (distro, archive, sparkyHome) {
-        return provideSpawner(
-          prepareWslRuntimeImpl(distro, archive, sparkyHome, windowsToWslPath).pipe(
-            Effect.provideService(FileSystem.FileSystem, fileSystem),
-          ),
-        );
-      }),
-      pruneRuntimes: Effect.fn("desktop.wsl.pruneRuntimes")(function (distro, runtimeId, sparkyHome) {
-        return provideSpawner(pruneWslRuntimesImpl(distro, runtimeId, sparkyHome));
-      }),
+      prepareRuntime: Effect.fn("desktop.wsl.prepareRuntime")(
+        function (distro, archive, sparkyHome) {
+          return provideSpawner(
+            prepareWslRuntimeImpl(distro, archive, sparkyHome, windowsToWslPath).pipe(
+              Effect.provideService(FileSystem.FileSystem, fileSystem),
+            ),
+          );
+        },
+      ),
+      pruneRuntimes: Effect.fn("desktop.wsl.pruneRuntimes")(
+        function (distro, runtimeId, sparkyHome) {
+          return provideSpawner(pruneWslRuntimesImpl(distro, runtimeId, sparkyHome));
+        },
+      ),
       probeRuntime: Effect.fn("desktop.wsl.probeRuntime")(function (distro) {
         return provideSpawner(probeWslRuntimeImpl(distro));
       }),

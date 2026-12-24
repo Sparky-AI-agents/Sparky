@@ -62,7 +62,11 @@ test(
   WEB,
   async ({ sparky, app, browser, screen }) => {
     const cwd = await sparky.project("demo", { "startup.mjs": PROBE });
-    const thread = await sparky.thread({ project: cwd, title: "Startup paste", messages: ["hello"] });
+    const thread = await sparky.thread({
+      project: cwd,
+      title: "Startup paste",
+      messages: ["hello"],
+    });
     const withFs = <A, E>(use: (fs: FileSystem.FileSystem) => Effect.Effect<A, E>) =>
       runPromise(Effect.flatMap(FileSystem.FileSystem, use));
     const read = (name: string) =>

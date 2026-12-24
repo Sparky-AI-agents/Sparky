@@ -307,7 +307,10 @@ it.effect.each([false, true])(
           request.url.endsWith("/pullrequests/42")
             ? {
                 ...bitbucketPullRequest,
-                source: { ...bitbucketPullRequest.source, repository: { full_name: "Sparky-AI-agents/sparky" } },
+                source: {
+                  ...bitbucketPullRequest.source,
+                  repository: { full_name: "Sparky-AI-agents/sparky" },
+                },
               }
             : repositoryJson,
         ),
@@ -434,7 +437,10 @@ it.effect("prefers an explicit repository and uses context when the repository i
       remoteName: "origin",
       remoteUrl: "alice+ci@bitbucket.org:another/context.git",
     };
-    for (const repository of ["Sparky-AI-agents/sparky", "https://bitbucket.org/Sparky-AI-agents/sparky.git"]) {
+    for (const repository of [
+      "Sparky-AI-agents/sparky",
+      "https://bitbucket.org/Sparky-AI-agents/sparky.git",
+    ]) {
       yield* bitbucket.getRepositoryCloneUrls({ cwd: "/repo", context, repository });
     }
     yield* bitbucket.getDefaultBranch({ cwd: "/repo", context });

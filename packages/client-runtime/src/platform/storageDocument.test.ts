@@ -9,10 +9,7 @@ import {
   BearerConnectionProfile,
   BearerConnectionRegistration,
 } from "../connection/catalog.ts";
-import {
-  BearerConnectionTarget,
-  PrimaryConnectionTarget,
-} from "../connection/model.ts";
+import { BearerConnectionTarget, PrimaryConnectionTarget } from "../connection/model.ts";
 import { makePullRequestRoutingPermissions } from "../connection/pullRequestRoutingPermissions.ts";
 import {
   ConnectionCatalogDocument,
@@ -122,5 +119,4 @@ describe("ConnectionCatalogDocument", () => {
       [],
     );
   });
-
 });

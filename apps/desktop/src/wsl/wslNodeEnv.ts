@@ -131,7 +131,9 @@ ensure_remote_node_path() {
 }
 `;
 
-export function buildWslNodeEnvScript(input?: { readonly nodeEngineRange?: string | null }): string {
+export function buildWslNodeEnvScript(input?: {
+  readonly nodeEngineRange?: string | null;
+}): string {
   return stripTrailingNewlines(
     applyScriptPlaceholders(WSL_NODE_ENV_SCRIPT, {
       SPARKY_NODE_ENGINE_RANGE: shellSingleQuote(input?.nodeEngineRange?.trim() || ""),

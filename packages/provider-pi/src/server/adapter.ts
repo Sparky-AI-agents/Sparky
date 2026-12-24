@@ -1028,7 +1028,10 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
           return yield* Effect.gen(function* () {
             // RPC responses bypass the pump. Reset after all earlier native notifications.
             if (
-              !(yield* Queue.offer(connection.events, { type: "sparky.extension_status_reset", reset }))
+              !(yield* Queue.offer(connection.events, {
+                type: "sparky.extension_status_reset",
+                reset,
+              }))
             )
               return yield* protocolError("Pi transport closed during status reset");
             yield* Deferred.await(reset.ready);
@@ -3446,7 +3449,9 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
           const model = liveModelOf(live);
           if (stateSessionFile(live) !== sessionFile || model === undefined) return;
           const liveSessionId = recordString(live, "sessionId");
-          const dir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "sparky-pi-suggestion-" });
+          const dir = yield* fileSystem.makeTempDirectoryScoped({
+            prefix: "sparky-pi-suggestion-",
+          });
           const copied = yield* snapshotSessionFile(sessionFile, dir);
           if (copied === null) return;
           const guard = path.join(dir, "suggestion-guard.ts");
@@ -3521,7 +3526,9 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
           let handed = false;
           const compactionsAtCopy = nativeCompactions;
           const helper = Effect.gen(function* () {
-            const dir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "sparky-pi-compaction-" });
+            const dir = yield* fileSystem.makeTempDirectoryScoped({
+              prefix: "sparky-pi-compaction-",
+            });
             const copied = yield* snapshotSessionFile(sessionFile, dir);
             if (copied === null) return null;
             const { bytes, end } = copied;
@@ -4056,7 +4063,10 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
         if (yield* backgroundCompactionEnabled) {
           if (continuation) return;
           // Each turn, so a setting turned on mid-session or a reloaded extension reports too.
-          yield* request({ type: "prompt", message: `/${PI_SPARKY_COMPACTION_POINT_COMMAND}` }).pipe(
+          yield* request({
+            type: "prompt",
+            message: `/${PI_SPARKY_COMPACTION_POINT_COMMAND}`,
+          }).pipe(
             Effect.tap(() => Effect.sync(() => (compactionPointReporting = true))),
             Effect.ignore,
           );
@@ -4065,7 +4075,10 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
         // Turned off since: nothing Sparky handed over may outlive the setting.
         yield* clearPreparedCompaction;
         if (!compactionPointReporting) return;
-        yield* request({ type: "prompt", message: `/${PI_SPARKY_COMPACTION_POINT_COMMAND} off` }).pipe(
+        yield* request({
+          type: "prompt",
+          message: `/${PI_SPARKY_COMPACTION_POINT_COMMAND} off`,
+        }).pipe(
           Effect.tap(() => Effect.sync(() => (compactionPointReporting = false))),
           Effect.ignore,
         );

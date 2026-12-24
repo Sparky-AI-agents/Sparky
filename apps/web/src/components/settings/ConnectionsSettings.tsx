@@ -68,7 +68,10 @@ export function LocalBackendSettings() {
   if (!desktopBridge) return null;
 
   const applyWslSettingChange = async (apply: () => Promise<DesktopWslState>) => {
-    if (primaryEnvironmentId === null || !readEnvironmentScope(primaryEnvironmentId, AuthEnvironmentMaintainScope))
+    if (
+      primaryEnvironmentId === null ||
+      !readEnvironmentScope(primaryEnvironmentId, AuthEnvironmentMaintainScope)
+    )
       return;
     setIsUpdatingWslBackend(true);
     setDesktopWslMutationError(null);
@@ -97,7 +100,8 @@ export function LocalBackendSettings() {
 
   const handleSelectWslMode = (value: string) => {
     if (!desktopWslState) return;
-    const defaultDistroName = desktopWslState.distros.find((distro) => distro.isDefault)?.name ?? null;
+    const defaultDistroName =
+      desktopWslState.distros.find((distro) => distro.isDefault)?.name ?? null;
     if (value === BACKEND_VALUE_WSL_OFF) {
       if (!desktopWslState.enabled && !desktopWslState.wslOnly) return;
       const wasWslOnly = desktopWslState.wslOnly;
@@ -159,7 +163,10 @@ export function LocalBackendSettings() {
 
   const wslRow = (() => {
     if (!desktopWslState) {
-      if (isWslSettingsRowVisible({ state: null, error: desktopWslError ?? null }) && canManageLocalBackend) {
+      if (
+        isWslSettingsRowVisible({ state: null, error: desktopWslError ?? null }) &&
+        canManageLocalBackend
+      ) {
         return (
           <SettingsRow
             {...searchableSetting("wsl-backend")}
@@ -175,13 +182,18 @@ export function LocalBackendSettings() {
       }
       return null;
     }
-    if (!isWslSettingsRowVisible({ state: desktopWslState, error: desktopWslError ?? null })) return null;
+    if (!isWslSettingsRowVisible({ state: desktopWslState, error: desktopWslError ?? null }))
+      return null;
     if (!desktopWslState.available) {
       return (
         <SettingsRow
           {...searchableSetting("wsl-backend")}
           description={gt`WSL is unavailable, so Windows is running instead. Turn WSL off to clear this preference.`}
-          status={desktopWslError ? <span className="block text-destructive">{desktopWslError}</span> : null}
+          status={
+            desktopWslError ? (
+              <span className="block text-destructive">{desktopWslError}</span>
+            ) : null
+          }
           control={
             <Button
               size="sm"
@@ -195,7 +207,8 @@ export function LocalBackendSettings() {
         />
       );
     }
-    const defaultDistroName = desktopWslState.distros.find((distro) => distro.isDefault)?.name ?? null;
+    const defaultDistroName =
+      desktopWslState.distros.find((distro) => distro.isDefault)?.name ?? null;
     const selectValue = !desktopWslState.enabled
       ? BACKEND_VALUE_WSL_OFF
       : (desktopWslState.distro ?? defaultDistroName ?? BACKEND_VALUE_DEFAULT_WSL);

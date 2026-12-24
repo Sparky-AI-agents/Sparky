@@ -123,7 +123,6 @@ const pullRequestView = {
   },
 };
 
-
 function setup() {
   vi.clearAllMocks();
   state.confirm.mockResolvedValue(true);
@@ -234,4 +233,3 @@ it("starts a webpage's browser thread on the backend of the thread on screen", a
   await vi.waitFor(() => expect(state.openScratchProject).toHaveBeenCalled());
   expect(state.openScratchProject).toHaveBeenCalledExactlyOnceWith("vps", expect.any(String));
 });
-

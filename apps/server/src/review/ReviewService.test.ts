@@ -146,7 +146,9 @@ describe("ReviewService", () => {
   it.effect("rejects diff preview cwd outside the configured workspace roots", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
-      const workspaceRoot = yield* fs.makeTempDirectoryScoped({ prefix: "sparky-review-workspace-" });
+      const workspaceRoot = yield* fs.makeTempDirectoryScoped({
+        prefix: "sparky-review-workspace-",
+      });
       const outsideRoot = yield* fs.makeTempDirectoryScoped({ prefix: "sparky-review-outside-" });
       const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "sparky-review-base-" });
       const detectCalls: Array<{ readonly cwd: string }> = [];
@@ -171,9 +173,13 @@ describe("ReviewService", () => {
     () =>
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
-        const workspaceRoot = yield* fs.makeTempDirectoryScoped({ prefix: "sparky-review-workspace-" });
+        const workspaceRoot = yield* fs.makeTempDirectoryScoped({
+          prefix: "sparky-review-workspace-",
+        });
         const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "sparky-review-base-" });
-        const previous = yield* fs.makeTempDirectoryScoped({ prefix: "sparky-review-old-worktrees-" });
+        const previous = yield* fs.makeTempDirectoryScoped({
+          prefix: "sparky-review-old-worktrees-",
+        });
         const outsideRoot = yield* fs.makeTempDirectoryScoped({ prefix: "sparky-review-outside-" });
 
         const result = yield* Effect.gen(function* () {
@@ -206,7 +212,9 @@ describe("ReviewService", () => {
   it.effect("allows registered project roots outside the server cwd", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
-      const workspaceRoot = yield* fs.makeTempDirectoryScoped({ prefix: "sparky-review-workspace-" });
+      const workspaceRoot = yield* fs.makeTempDirectoryScoped({
+        prefix: "sparky-review-workspace-",
+      });
       const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "sparky-review-base-" });
       const projectRoot = yield* fs.makeTempDirectoryScoped({ prefix: "sparky-review-project-" });
       const projectChild = `${projectRoot}/packages/app`;
@@ -240,7 +248,9 @@ describe("ReviewService", () => {
   it.effect("allows a project's tracked folders outside the project folder", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
-      const workspaceRoot = yield* fs.makeTempDirectoryScoped({ prefix: "sparky-review-workspace-" });
+      const workspaceRoot = yield* fs.makeTempDirectoryScoped({
+        prefix: "sparky-review-workspace-",
+      });
       const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "sparky-review-base-" });
       const projectRoot = yield* fs.makeTempDirectoryScoped({ prefix: "sparky-review-project-" });
       const outside = yield* fs.makeTempDirectoryScoped({ prefix: "sparky-review-tracked-" });
@@ -286,10 +296,14 @@ describe("ReviewService", () => {
   it.effect("allows the worktree a thread is bound to, and nothing else outside the project", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
-      const workspaceRoot = yield* fs.makeTempDirectoryScoped({ prefix: "sparky-review-workspace-" });
+      const workspaceRoot = yield* fs.makeTempDirectoryScoped({
+        prefix: "sparky-review-workspace-",
+      });
       const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "sparky-review-base-" });
       const project = yield* fs.makeTempDirectoryScoped({ prefix: "sparky-review-project-" });
-      const worktreesParent = yield* fs.makeTempDirectoryScoped({ prefix: "sparky-review-worktrees-" });
+      const worktreesParent = yield* fs.makeTempDirectoryScoped({
+        prefix: "sparky-review-worktrees-",
+      });
       const bound = `${worktreesParent}/bound`;
       const deleted = `${worktreesParent}/deleted`;
       const unbound = yield* fs.makeTempDirectoryScoped({ prefix: "sparky-review-unbound-" });

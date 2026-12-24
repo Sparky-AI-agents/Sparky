@@ -52,7 +52,5 @@ it("opens a server in the system browser on a modified click", async () => {
   shell.openExternal.mockClear();
   await using _screen = await render(panel("a"));
   await page.getByText("localhost:3000", { exact: true }).click({ modifiers: ["ControlOrMeta"] });
-  await vi.waitFor(() =>
-    expect(shell.openExternal).toHaveBeenCalledWith("http://localhost:3000"),
-  );
+  await vi.waitFor(() => expect(shell.openExternal).toHaveBeenCalledWith("http://localhost:3000"));
 });

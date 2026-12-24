@@ -38,7 +38,13 @@ test(
         const client = yield* rpcClient(SPARKY_HOME, app.baseUrl ?? "");
         previous = (yield* client["server.getSettings"]({})).workflowsEnabled;
         yield* client["server.updateSettings"]({ patch: { workflowsEnabled: true } });
-        yield* makeState(SPARKY_HOME).cli(["workflow", "start", "closed-tab-report", "--key", "one"]);
+        yield* makeState(SPARKY_HOME).cli([
+          "workflow",
+          "start",
+          "closed-tab-report",
+          "--key",
+          "one",
+        ]);
       }).pipe(Effect.scoped),
     );
 

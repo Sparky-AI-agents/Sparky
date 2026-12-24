@@ -143,8 +143,7 @@ try {
 }
 if (!name || !token || !/^[a-z0-9-]{1,64}$/.test(name) || token.length < 32)
   throw new Error("A valid developer name and credential token are required.");
-if (!endpoint)
-  throw new Error("No cache URL. Set SPARKY_CACHE_SETUP_URL or add .task-cache.json.");
+if (!endpoint) throw new Error("No cache URL. Set SPARKY_CACHE_SETUP_URL or add .task-cache.json.");
 const url = new URL(endpoint);
 if (
   (url.protocol !== "https:" &&

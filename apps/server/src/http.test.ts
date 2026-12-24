@@ -1403,7 +1403,9 @@ describe("asset conditional requests", () => {
         Effect.gen(function* () {
           const fs = yield* FileSystem.FileSystem;
           const path = yield* Path.Path;
-          const directory = yield* fs.makeTempDirectoryScoped({ prefix: "sparky-preview-head-gzip-" });
+          const directory = yield* fs.makeTempDirectoryScoped({
+            prefix: "sparky-preview-head-gzip-",
+          });
           const largeCss = "body{color:red;margin:0;padding:0;}\n".repeat(40);
           const smallCss = "body{color:red}";
           const largePng = new Uint8Array(1024).fill(0x41);

@@ -102,7 +102,9 @@ it("lists a subagent running in another environment without a link to open it", 
   await expect.element(details.getByRole("heading", { name: "Subagents" })).toBeVisible();
   await expect.element(details.getByText("Implement Anzen")).toBeVisible();
   await expect.element(details.getByText("Running")).toBeVisible();
-  await expect.element(details.getByRole("button", { name: /^Open subagent/ })).not.toBeInTheDocument();
+  await expect
+    .element(details.getByRole("button", { name: /^Open subagent/ }))
+    .not.toBeInTheDocument();
   await screen.getByRole("button", { name: "Hide", exact: true }).click();
   await expect.element(details).not.toBeInTheDocument();
 });

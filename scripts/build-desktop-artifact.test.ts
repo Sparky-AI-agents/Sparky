@@ -773,7 +773,10 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
       repository: "Sparky-AI-agents/sparky-private",
       eventName: "workflow_dispatch",
     } as const;
-    assert.equal(resolveWindowsPayloadFileLimit(preview), WINDOWS_PRIVATE_PREVIEW_PAYLOAD_FILE_LIMIT);
+    assert.equal(
+      resolveWindowsPayloadFileLimit(preview),
+      WINDOWS_PRIVATE_PREVIEW_PAYLOAD_FILE_LIMIT,
+    );
     for (const variant of [
       { arch: "arm64" },
       { signed: true },

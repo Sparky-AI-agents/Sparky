@@ -6,10 +6,7 @@ import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
 import * as EffectAcpSchema from "effect-acp/compat";
 import * as EffectAcpSchemaV1 from "effect-acp/schema-v1";
-import {
-  deriveToolActivityPresentation,
-  mergeToolActivityData,
-} from "@sparky/shared/toolActivity";
+import { deriveToolActivityPresentation, mergeToolActivityData } from "@sparky/shared/toolActivity";
 import { SPARKY_MCP_TOOL_NAMES } from "@sparky/shared/sparkyMcpToolPresentation";
 import {
   acpChangedPathsOfToolCall,
@@ -1180,7 +1177,10 @@ export function extractMcpToolCallIdentity(
       metaToolName.endsWith(`_${SPARKY_MCP_TOOL_CALL_PROXY}`) ||
       metaToolName.endsWith(`.${SPARKY_MCP_TOOL_CALL_PROXY}`)
     ) {
-      return unwrapSparkyToolCallProxy({ server: "sparky", tool: SPARKY_MCP_TOOL_CALL_PROXY }, rawInput);
+      return unwrapSparkyToolCallProxy(
+        { server: "sparky", tool: SPARKY_MCP_TOOL_CALL_PROXY },
+        rawInput,
+      );
     }
     for (const knownTool of SPARKY_MCP_TOOL_NAMES) {
       const boundary = metaToolName.length - knownTool.length - 1;
@@ -1249,9 +1249,13 @@ export function extractMcpToolCallIdentity(
     if (qualified?.[1] && qualified[2] && !SPARKY_MCP_SERVER.test(qualified[1]))
       return { server: qualified[1], tool: qualified[2] };
     const name = ANTIGRAVITY_TOOL_TITLE.exec(trimmed)?.groups?.name ?? trimmed;
-    const qualifiedMatch = SPARKY_MCP_TITLE_CALL.exec(name) ?? SPARKY_MCP_TITLE_SUFFIX_CALL.exec(name);
+    const qualifiedMatch =
+      SPARKY_MCP_TITLE_CALL.exec(name) ?? SPARKY_MCP_TITLE_SUFFIX_CALL.exec(name);
     if (qualifiedMatch?.groups?.tool === SPARKY_MCP_TOOL_CALL_PROXY) {
-      return unwrapSparkyToolCallProxy({ server: "sparky", tool: SPARKY_MCP_TOOL_CALL_PROXY }, rawInput);
+      return unwrapSparkyToolCallProxy(
+        { server: "sparky", tool: SPARKY_MCP_TOOL_CALL_PROXY },
+        rawInput,
+      );
     }
     // Bare first: many tools are named `sparky_<action>`, which also reads as a server prefix.
     for (const match of [SPARKY_MCP_BARE_TITLE_CALL.exec(name), qualifiedMatch]) {
@@ -1290,7 +1294,10 @@ function acpMcpFallbackCall(command: string): AcpMcpToolCallIdentity | undefined
     heredocEnd = SHELL_HEREDOC_START.exec(line)?.[1];
     for (const match of line.matchAll(ACP_MCP_FALLBACK_CALL)) {
       const tool = match[1];
-      if (tool === undefined || !(SPARKY_MCP_TOOL_NAMES.has(tool) || tool === SPARKY_MCP_TOOL_CALL_PROXY)) {
+      if (
+        tool === undefined ||
+        !(SPARKY_MCP_TOOL_NAMES.has(tool) || tool === SPARKY_MCP_TOOL_CALL_PROXY)
+      ) {
         continue;
       }
       // Arguments may span lines (multi-line JSON), end at the line (a following command), or come

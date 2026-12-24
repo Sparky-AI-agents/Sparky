@@ -552,7 +552,9 @@ describe("ProviderInstanceRegistry — multi-instance codex slice", () => {
           [claudeId]: {
             driver: ProviderDriverKind.make("claudeAgent"),
             enabled: true,
-            environment: [{ name: "SPARKY_CLAUDE_SETTINGS_UNSUPPORTED", value: "1", sensitive: false }],
+            environment: [
+              { name: "SPARKY_CLAUDE_SETTINGS_UNSUPPORTED", value: "1", sensitive: false },
+            ],
             config: makeClaudeConfig({
               enabled: true,
               binaryPath: fixtures.claudeBinaryPath,
@@ -867,7 +869,9 @@ describe("ProviderInstanceRegistry — multi-instance codex slice", () => {
           environment: [
             {
               name:
-                state === "signed-out" ? "SPARKY_CLAUDE_LOGIN_MARKER" : "SPARKY_CLAUDE_USAGE_FAILS_UNTIL",
+                state === "signed-out"
+                  ? "SPARKY_CLAUDE_LOGIN_MARKER"
+                  : "SPARKY_CLAUDE_USAGE_FAILS_UNTIL",
               value: recovered,
               sensitive: false,
             },
