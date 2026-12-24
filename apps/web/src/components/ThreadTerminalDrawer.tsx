@@ -10,9 +10,7 @@ import {
 } from "@sparky/client-runtime/state/runtime";
 import {
   INITIAL_TERMINAL_OUTPUT_CURSOR,
-  readTerminalOutputUpdate,
   type TerminalOutputCursor,
-  type TerminalOutputUpdate,
   type TerminalSessionState,
 } from "@sparky/client-runtime/state/terminal";
 import {
@@ -57,6 +55,7 @@ import { stackedThreadToast, toastManager } from "~/components/ui/toast";
 import { readTextFromClipboard, writeTextToClipboard } from "~/hooks/useCopyToClipboard";
 import { cn } from "~/lib/utils";
 import { type TerminalContextSelection } from "~/lib/terminalContext";
+import { synchronizeTerminalOutput, writeTerminalOutputUpdate } from "../terminal/terminalOutput";
 import {
   XtermTerminalSurface,
   type XtermTerminalSurfaceOptions,
@@ -172,17 +171,6 @@ function writeSystemMessage(
   terminal.write(`\r\n[terminal] ${message}\r\n`);
 }
 
-export function writeTerminalOutputUpdate(
-  terminal: Pick<XtermTerminalSurface, "resetAndWrite" | "write">,
-  update: TerminalOutputUpdate,
-): void {
-  if (update.type === "reset") {
-    terminal.resetAndWrite(update.data);
-  } else if (update.type === "append") {
-    terminal.write(update.data);
-  }
-}
-
 // Full-screen apps such as vim read their own modified arrows; shell motions would break them.
 export function terminalPromptNavigationData(
   terminal: Pick<XtermTerminalSurface, "isAlternateScreen">,
@@ -190,30 +178,6 @@ export function terminalPromptNavigationData(
   platform?: string,
 ): string | null {
   return terminal.isAlternateScreen() ? null : terminalNavigationShortcutData(event, platform);
-}
-
-// Avoid formatting unbounded scrollback selections on every output update.
-const MAX_COMPARED_SELECTION_CELLS = 3_000;
-
-export function synchronizeTerminalOutput(
-  terminal: Pick<
-    XtermTerminalSurface,
-    "resetAndWrite" | "write" | "getSelection" | "getSelectionCellCount" | "clearSelection"
-  >,
-  session: Pick<TerminalSessionState, "output" | "version">,
-  cursor: TerminalOutputCursor,
-): TerminalOutputCursor {
-  if (session.version === 0) return cursor;
-  const update = readTerminalOutputUpdate(session.output, cursor);
-  if (update.type === "none") return update.cursor;
-  const cells = terminal.getSelectionCellCount();
-  const compared = cells <= MAX_COMPARED_SELECTION_CELLS;
-  const selection = cells > 0 && compared ? terminal.getSelection() : "";
-  writeTerminalOutputUpdate(terminal, update);
-  if (!compared || (cells > 0 && terminal.getSelection() !== selection)) {
-    terminal.clearSelection({ source: "output" });
-  }
-  return update.cursor;
 }
 
 /** Writes what changed between two session notifications: new output, then the error, again after a reset. */
