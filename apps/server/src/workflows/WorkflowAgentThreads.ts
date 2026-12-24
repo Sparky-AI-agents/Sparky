@@ -342,7 +342,7 @@ const make = Effect.gen(function* () {
         };
       }
     }),
-    interrupt: Effect.fn("WorkflowAgentThreads.interrupt")(function* (target, options) {
+    interrupt: Effect.fn("WorkflowAgentThreads.interrupt")(function* (target, _options) {
       const thread = target.threadId;
       const threadId = ThreadId.make(thread);
       const shell = yield* threads

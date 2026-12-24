@@ -48,7 +48,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import {
-  AssetWorkspaceAssetNotFoundError,
   AuthPreviewOperateScope,
   type EditorId,
   type EnvironmentId,
@@ -77,7 +76,6 @@ import { InlineAudioPreview } from "./files/InlineAudioPreview";
 import { HostImageUrlContext } from "./chat/hostImageUrl";
 import * as Cause from "effect/Cause";
 import * as Option from "effect/Option";
-import * as Schema from "effect/Schema";
 import { AsyncResult, Atom } from "effect/reactivity";
 import React, {
   Suspense,
@@ -154,9 +152,9 @@ import {
 import { isElectron } from "../env";
 import { readLocalApi } from "../localApi";
 import { appAtomRegistry } from "../rpc/atomRegistry";
-import { hostEnvironmentIdAtom, primaryEnvironmentIdAtom } from "../state/primaryEnvironment";
+import { primaryEnvironmentIdAtom } from "../state/primaryEnvironment";
 import { cn } from "../lib/utils";
-import { useRemoteOpenResolution } from "../remoteOpen";
+import { resolveRemoteOpen } from "../remoteOpen";
 import { rightPanelHostRef, useRightPanelStore } from "../rightPanelStore";
 import { useDiffPanelStore } from "../diffPanelStore";
 import { repositoryFilePath } from "@sparky/client-runtime/state/thread-repositories";
@@ -257,8 +255,6 @@ import {
   nodeToPlainText,
 } from "./chat/MarkdownCodeBlock.logic";
 import { reportMarkdownActionFailure } from "./chat/markdownActionFailure";
-
-const isAssetNotFoundError = Schema.is(AssetWorkspaceAssetNotFoundError);
 
 interface ChatMarkdownProps {
   renderInsights?: boolean;
@@ -829,7 +825,7 @@ function useChatMarkdownState(
   const canOperateHost = useEnvironmentScope(environmentId, AuthOrchestrationOperateScope);
   const canOperatePreview = useEnvironmentScope(environmentId, AuthPreviewOperateScope);
   const isClientHost = useAtomValue(clientHostEnvironmentAtom(environmentId));
-  const remoteOpen = useRemoteOpenResolution(environmentId);
+  const remoteOpen = resolveRemoteOpen(environmentId);
   const downloadFile = useFileDownload(environmentId);
   const canUseShellActions =
     canOperateHost &&

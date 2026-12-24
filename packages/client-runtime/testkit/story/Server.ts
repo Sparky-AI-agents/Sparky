@@ -14,7 +14,6 @@ import {
   type ExecutionEnvironmentDescriptor,
   type ServerConfig,
   type ServerLifecycleStreamEvent as ServerLifecycleStreamEventType,
-  type ServerLifecycleStreamReadyEvent,
   type UsageSource,
 } from "@sparky/contracts";
 import { expect } from "@effect/vitest";
@@ -190,20 +189,6 @@ const resolveQueryAtom = <K extends ServerQueryKey>(
   }) => Atom.Atom<AsyncResult.AsyncResult<ServerQueryValue<K>, unknown>>;
   return factory({ environmentId, input });
 };
-
-const makeReadyEvent = (
-  descriptor: ExecutionEnvironmentDescriptor,
-  serverVersion: string,
-  at = "2026-09-01T00:00:00.000Z",
-): ServerLifecycleStreamReadyEvent => ({
-  version: 1,
-  sequence: 1,
-  type: "ready",
-  payload: {
-    at,
-    environment: { ...descriptor, serverVersion },
-  },
-});
 
 const bootAtomsImpl = Effect.fn("ServerStory.bootAtoms")(function* (
   state: ClientStoryState,

@@ -15,7 +15,7 @@ import {
 } from "~/components/preview/fileExplorerLabel";
 import { useEditorMenuIcons } from "./editorMenuIcons";
 import { readLocalApi } from "./localApi";
-import { useRemoteOpenResolution } from "./remoteOpen";
+import { resolveRemoteOpen } from "./remoteOpen";
 import { serverEnvironment } from "./state/server";
 import { useEnvironmentScope } from "./state/session";
 import { shellEnvironment } from "./state/shell";
@@ -110,7 +110,7 @@ export function useFileContextMenu(environmentId: EnvironmentId | null) {
   const configAtom = serverEnvironment.configValueAtom(environmentId);
   const resolve = useMessages();
 
-  const remoteOpen = useRemoteOpenResolution(environmentId);
+  const remoteOpen = resolveRemoteOpen(environmentId);
   const mode = environmentId !== null && remoteOpen.isResolved ? remoteOpen.state.mode : null;
   // Shell actions run on the server host, which is the viewer's machine only in local-exec.
   const canOperateHost = useEnvironmentScope(environmentId, AuthOrchestrationOperateScope);

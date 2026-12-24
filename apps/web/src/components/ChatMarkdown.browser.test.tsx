@@ -1,4 +1,4 @@
-import { DEFAULT_READ_ALOUD_SETTINGS, EnvironmentId, ThreadId } from "@sparky/contracts";
+import { EnvironmentId, ThreadId, DEFAULT_READ_ALOUD_SETTINGS } from "@sparky/contracts";
 import { splitMarkdown } from "@sparky/shared/markdownChunks";
 import { readAloudText } from "@sparky/shared/read-aloud";
 import { AsyncResult } from "effect/reactivity";
@@ -136,7 +136,7 @@ vi.mock(import("../state/entities"), async (original) => {
 });
 vi.mock(import("../remoteOpen"), async (original) => ({
   ...(await original()),
-  useRemoteOpenResolution: () => ({ state: { mode: "local-exec" }, isResolved: true }) as never,
+  resolveRemoteOpen: () => ({ state: { mode: "local-exec" }, isResolved: true }) as never,
 }));
 const { renderDiagram } = vi.hoisted(() => ({
   renderDiagram: vi.fn<(source: string) => Promise<string> | undefined>(),

@@ -11,7 +11,6 @@ import {
   type ScopedProjectRef,
 } from "@sparky/contracts";
 import { expect } from "@effect/vitest";
-import * as Cause from "effect/Cause";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -36,7 +35,6 @@ import type { FakeHost, FakeHostOptions, FakeSessionOverride } from "../FakeHost
 import { Client, Host, doStep, expectStep } from "./Actors.ts";
 import {
   awaitAtom,
-  awaitAtomSuccess,
   createStoryStore,
   makeAtomRuntime,
   type ClientStoryState,
