@@ -2,6 +2,7 @@ import { graphemeSegmenter } from "../../../utils/graphemePrefix.ts";
 
 import {
   type CommandId,
+  scheduledTaskThreadMode,
   type ProviderUserInputAnswers,
   type RuntimeRequestId,
   ThreadId,
@@ -25,7 +26,7 @@ import { topOfPinnedRunOrderKey } from "@sparky/shared/pinOrderKey";
 
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import {
-  refuseWhenCommanderDrives,
+  callerDrivenByCommander,
   requireApproval,
   spendApproval,
 } from "../../../commander/CommanderApprovals.ts";
@@ -198,16 +199,23 @@ const writesThread = <P extends { readonly threadId?: ThreadId | undefined }, A,
 export const layer = McpToolAccess.toLayer(ThreadToolkit, {
   run_scheduled_task_now: McpToolAccess.writesEnvironment((input) =>
     Effect.gen(function* () {
-      yield* refuseWhenCommanderDrives("run scheduled tasks");
+      const drives = yield* callerDrivenByCommander();
       const scheduler = yield* ScheduledTasks.ScheduledTaskService;
       const { tasks } = yield* scheduler.list().pipe(Effect.mapError(unavailable));
-      if (!tasks.some((task) => task.id === input.taskId))
+      const listed = tasks.find((task) => task.id === input.taskId);
+      if (drives && listed !== undefined && scheduledTaskThreadMode(listed) !== "new_thread") {
+        return yield* new OrchestratorMcpFailure({
+          code: "capability_denied",
+          message: "This task runs in a thread the user chose. Ask the user to run it.",
+        });
+      }
+      if (listed === undefined)
         return yield* new OrchestratorMcpFailure({
           code: "invalid_request",
           message: "The scheduled task was not found.",
         });
       const { task, threadId } = yield* scheduler
-        .runNow({ id: input.taskId })
+        .runNow({ id: input.taskId, ...(drives ? { startedByCommander: true as const } : {}) })
         .pipe(
           Effect.mapError(
             (error) =>

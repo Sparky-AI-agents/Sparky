@@ -39,7 +39,9 @@ These calls wait for the user when the Commander or a thread it drives makes the
 - A button approval covers the head it names. A merge with a different `expectedHeadSha` is refused.
 - An approval is spent once its call succeeds, so a failed call can be retried without asking again.
 - A thread is driven by the Commander when the Commander started it, when it is a subagent or fork of one, or when an agent the Commander started set its current turn running with no user message in it. A worker's own call is refused until the user approves it, unless a real user message started its current turn.
-- The Commander cannot schedule tasks, change them, run them now, start workflows or answer workflow questions. The user does that. Scheduled tasks the user created run as the user's standing instruction, and they are not gated.
+- A schedule the Commander creates or changes is stamped: every run it starts, in its own new thread, is the Commander's, and the stamp stays when the user later edits it. A Commander-driven call cannot change a schedule that runs in a thread the user chose, nor run one now. A run-now the Commander starts counts as its own, without stamping the task. A schedule the user created and nobody changed runs as the user's standing instruction, ungated.
+- The Commander cannot start workflows or answer workflow questions. The user does that.
+- Each message the user types in the Commander's chat carries its id in the prompt, as a note the server adds. That id is what a typed approval names. Text the Commander reads that already contains the note marker is rewritten.
 - Threads the Commander starts (`sparky_thread_launch`, `create_threads`) are marked as the Commander's. A thread the user took out of the group is not added again unless the user asks.
 
 Limit: a shell can still run `gh pr merge` or `rm`. Only the Commander's instructions cover that, and the server cannot see it.

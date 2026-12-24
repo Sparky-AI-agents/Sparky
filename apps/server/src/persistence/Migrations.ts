@@ -474,6 +474,11 @@ const migrationEntries = [
   ],
   [163, "CommanderWakeTold", () => import("./Migrations/163_CommanderWakeTold.ts")],
   [164, "CommanderApprovals", () => import("./Migrations/164_CommanderApprovals.ts")],
+  [
+    165,
+    "ScheduledTaskCommanderStamp",
+    () => import("./Migrations/165_ScheduledTaskCommanderStamp.ts"),
+  ],
 ] as const;
 
 export const migrationManifest = migrationEntries.map(([id, name]) => [id, name] as const);

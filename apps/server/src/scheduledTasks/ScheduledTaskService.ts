@@ -238,6 +238,7 @@ interface ScheduledTaskRow {
   readonly project_id: string;
   readonly thread_id: string | null;
   readonly thread_mode: string;
+  readonly started_by_commander: number;
   readonly send_mode: string;
   readonly workspace_strategy_json: string;
   readonly model_selection_json: string;
@@ -465,6 +466,7 @@ const decodeRow = Effect.fnUntraced(
       projectId: row.project_id,
       threadId: row.thread_id,
       threadMode: row.thread_mode,
+      ...(row.started_by_commander === 1 ? { startedByCommander: true as const } : {}),
       sendMode: row.send_mode,
       workspaceStrategy,
       modelSelection,
@@ -636,7 +638,8 @@ export const layer = Layer.effect(
         webhook_token,
         webhook_secret,
         consecutive_failures,
-        paused_reason
+        paused_reason,
+        started_by_commander
       FROM scheduled_tasks
       -- Not updated_at: toggles, runs and edits rewrite it, and clients render
       -- this order as-is, so rows would move under the pointer.
@@ -684,7 +687,8 @@ export const layer = Layer.effect(
         webhook_token,
         webhook_secret,
         consecutive_failures,
-        paused_reason
+        paused_reason,
+        started_by_commander
       FROM scheduled_tasks
       WHERE task_id = ${id}
     `.pipe(NodeSqliteClient.readOnly);
@@ -788,7 +792,8 @@ export const layer = Layer.effect(
           run_count,
           gate_script,
           webhook_token,
-          webhook_secret
+          webhook_secret,
+          started_by_commander
         )
         SELECT
           ${task.id},
@@ -815,7 +820,8 @@ export const layer = Layer.effect(
           ${task.runCount},
           ${task.gateScript ?? null},
           ${webhook.token},
-          ${webhook.secret}
+          ${webhook.secret},
+          ${task.startedByCommander === true ? 1 : 0}
         WHERE ${requireExisting ? 0 : 1} = 1
            OR EXISTS (SELECT 1 FROM scheduled_tasks WHERE task_id = ${task.id})
         ON CONFLICT (task_id)
@@ -839,6 +845,7 @@ export const layer = Layer.effect(
           runtime_mode = excluded.runtime_mode,
           interaction_mode = excluded.interaction_mode,
           gate_script = excluded.gate_script,
+          started_by_commander = MAX(scheduled_tasks.started_by_commander, excluded.started_by_commander),
           updated_at = excluded.updated_at,
           -- Keep a next_run_at that a finishing run moved during this save, unless
           -- another edit changed the schedule or enabled state meanwhile.
@@ -1368,6 +1375,7 @@ export const layer = Layer.effect(
         readonly dispatched: Ref.Ref<boolean>;
       },
       slot?: DateTime.DateTime,
+      drive?: boolean,
     ) {
       // Read before reserving: nothing between the reservation and its release may fail.
       const startedAt = yield* localNow;
@@ -1600,6 +1608,9 @@ export const layer = Layer.effect(
                       modelSelection: active.modelSelection,
                       runtimeMode: active.runtimeMode,
                       interactionMode: active.interactionMode,
+                      ...(active.startedByCommander === true || drive === true
+                        ? { startedByCommander: true as const }
+                        : {}),
                       workspaceStrategy,
                       initialMessage: {
                         messageId,
@@ -2219,6 +2230,9 @@ export const layer = Layer.effect(
         ...(existingTask?.lastRunInProgress === true ? { lastRunInProgress: true } : {}),
         runCount: existingTask?.runCount ?? 0,
         ...(gateScript == null ? {} : { gateScript }),
+        ...(input.startedByCommander === true || existingTask?.startedByCommander === true
+          ? { startedByCommander: true as const }
+          : {}),
       };
       yield* saveTask(
         task,
@@ -2374,7 +2388,13 @@ export const layer = Layer.effect(
           taskId: input.id,
         });
       }
-      return yield* runTask(task, "manual").pipe(
+      return yield* runTask(
+        task,
+        "manual",
+        undefined,
+        undefined,
+        input.startedByCommander === true,
+      ).pipe(
         Effect.mapError((cause) =>
           isScheduledTaskError(cause)
             ? cause

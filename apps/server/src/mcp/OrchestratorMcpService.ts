@@ -2687,12 +2687,20 @@ const make = Effect.gen(function* () {
   return OrchestratorMcpService.of({
     scheduleTask: Effect.fn("OrchestratorMcpService.scheduleTask")(function* (scope, input) {
       const { parent, limits } = yield* loadCaller(scope, ["runs"]);
+      const drives = yield* drivenByCommanderWith(threadManagement, scope);
+      if (drives && (input.bindToCurrentThread === true || input.freshSession === true)) {
+        return yield* failure(
+          "invalid_request",
+          "The Commander's scheduled tasks run in a new thread. Leave out bindToCurrentThread and freshSession.",
+        );
+      }
       const projectId = yield* resolveProjectTarget(parent, input.projectId);
       yield* assertLiveCallerForOtherProject(scope, parent, projectId);
       const project = yield* requireProject(projectId);
-      const bindToCurrentThread =
-        input.bindToCurrentThread ??
-        (parent !== undefined && parent.thread.projectId === projectId);
+      const bindToCurrentThread = drives
+        ? false
+        : (input.bindToCurrentThread ??
+          (parent !== undefined && parent.thread.projectId === projectId));
       if (bindToCurrentThread && (parent === undefined || parent.thread.projectId !== projectId)) {
         return yield* failure(
           "invalid_request",
@@ -2738,6 +2746,7 @@ const make = Effect.gen(function* () {
         ...(input.sendMode === undefined ? {} : { sendMode: input.sendMode }),
         createdBy: "agent",
         creationSource: "mcp",
+        ...(drives ? { startedByCommander: true as const } : {}),
         ...(commandId === undefined ? {} : { commandId }),
       };
       // A replayed key rewrites the task it created, which its user may since have raised or
@@ -2795,6 +2804,18 @@ const make = Effect.gen(function* () {
         const { parent, limits } = yield* loadCaller(scope, ["runs"]);
         const existing = yield* loadScheduledTask(input.scheduledTaskId, limits);
         yield* assertLiveCallerForOtherProject(scope, parent, existing.projectId);
+        const drives = yield* drivenByCommanderWith(threadManagement, scope);
+        if (
+          drives &&
+          (scheduledTaskThreadMode(existing) !== "new_thread" ||
+            input.bindToCurrentThread === true ||
+            input.freshSession === true)
+        ) {
+          return yield* failure(
+            "invalid_request",
+            "This task runs in a thread the user chose. Ask the user to change it, or to start a new task.",
+          );
+        }
         if (
           input.bindToCurrentThread === true &&
           (parent === undefined || parent.thread.projectId !== existing.projectId)
@@ -2832,6 +2853,7 @@ const make = Effect.gen(function* () {
         const upsertInput: ScheduledTaskUpsertInput = {
           id: existing.id,
           requireExisting: true,
+          ...(drives ? { startedByCommander: true as const } : {}),
           title: firstLineTitle(input.title) ?? existing.title,
           prompt: input.prompt ?? existing.prompt,
           enabled: input.enabled ?? existing.enabled,

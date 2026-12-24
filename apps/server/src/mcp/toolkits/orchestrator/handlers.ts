@@ -6,7 +6,6 @@ import * as Effect from "effect/Effect";
 
 import { readCaller } from "../../threadAccess.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
-import { refuseWhenCommanderDrives } from "../../../commander/CommanderApprovals.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
 import * as ToolFailures from "../../ToolFailures.ts";
 import * as OrchestratorMcpService from "../../OrchestratorMcpService.ts";
@@ -121,7 +120,6 @@ const handlers = {
               message: "A new scheduled task needs `prompt` and `schedule`.",
             });
           }
-          yield* refuseWhenCommanderDrives("schedule tasks");
           const scope = yield* McpInvocationContext.McpInvocationContext;
           const service = yield* OrchestratorMcpService.OrchestratorMcpService;
           return yield* service.scheduleTask(scope, { ...input, prompt, schedule });
@@ -142,7 +140,6 @@ const handlers = {
       }) =>
         Effect.gen(function* () {
           if (scheduledTaskId === undefined) return yield* Effect.die("unreachable");
-          yield* refuseWhenCommanderDrives("change scheduled tasks");
           const scope = yield* McpInvocationContext.McpInvocationContext;
           const service = yield* OrchestratorMcpService.OrchestratorMcpService;
           return yield* service.updateScheduledTask(scope, {
