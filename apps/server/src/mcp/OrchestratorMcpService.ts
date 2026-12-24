@@ -2910,6 +2910,13 @@ const make = Effect.gen(function* () {
     requestSecret: Effect.fn("OrchestratorMcpService.requestSecret")(function* (scope, input) {
       const { scope: threadScope, parent } = yield* loadThreadCaller(scope, "request_secret");
       const threadId = threadScope.thread.threadId;
+      // The Commander's chat shows no cards, so a card here would wait for an answer nobody can give.
+      if (isCommanderThread({ id: threadId })) {
+        return yield* failure(
+          "invalid_request",
+          "The Commander cannot ask for a secret: its chat shows no card. Ask in the thread that needs the secret.",
+        );
+      }
       const run = ThreadManagementService.latestActiveRun(parent);
       if (
         run === undefined ||

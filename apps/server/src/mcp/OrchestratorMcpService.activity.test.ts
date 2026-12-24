@@ -18,6 +18,7 @@ import {
   ThreadId,
   type ThreadPullRequestLink,
   TurnItemId,
+  COMMANDER_THREAD_ID,
 } from "@sparky/contracts";
 import {
   expandAssistantCitationsForProvider,
@@ -1199,6 +1200,38 @@ it.layer(layerBase)("OrchestratorMcpService activity", (it) => {
         expect(stopped.code).toBe("parent_not_active");
       }).pipe(Effect.provide(layer));
     }),
+  );
+
+  it.effect(
+    "the Commander cannot ask for a secret: its card would have no one to answer it",
+    () => {
+      const shell = makeShell({ threadId: COMMANDER_THREAD_ID, title: "Commander" });
+      const projection = makeProjection(shell, {
+        runs: [makeRun({ id: activeRunId, ordinal: 1, status: "running", rootNodeId: taskId })],
+      });
+      const layer = layerService({
+        getThreadRecords: (threadId) =>
+          threadId === COMMANDER_THREAD_ID
+            ? Effect.sync(() => projection)
+            : Effect.die(`unexpected thread ${threadId}`),
+        getThreadShell: (threadId) =>
+          Effect.succeed(threadId === COMMANDER_THREAD_ID ? shell : null),
+      });
+      return Effect.gen(function* () {
+        const service = yield* OrchestratorMcpService.OrchestratorMcpService;
+        const base = makeScope();
+        const scope = { ...base, thread: { ...base.thread, threadId: COMMANDER_THREAD_ID } };
+        const error = yield* service
+          .requestSecret(scope, {
+            label: "Pixel PIN",
+            reason: "Unlocks the test phone.",
+            clientRequestId: "pin-commander",
+          })
+          .pipe(Effect.flip);
+        expect(error.code).toBe("invalid_request");
+        expect(error.message).toContain("The Commander cannot ask for a secret");
+      }).pipe(Effect.provide(layer));
+    },
   );
 
   it.effect(
