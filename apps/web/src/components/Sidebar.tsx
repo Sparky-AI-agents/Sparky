@@ -266,9 +266,6 @@ import { onNavigationBlocked } from "../lib/navigationBlockers";
 import { restoreFocusOnThreadReenter } from "../lib/terminalFocus";
 import { SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
 import { SidebarProjectScopeMenu } from "./sidebar/SidebarProjectScopeMenu";
-import { SidebarScopeStrip } from "./sidebar/SidebarScopeStrip";
-import { deriveSidebarScopes, selectedSidebarScope } from "./sidebar/sidebarScopes";
-import { primaryEnvironmentIdAtom } from "../state/primaryEnvironment";
 import {
   composerDraftHasUserContent,
   DraftId,
@@ -1277,16 +1274,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         : [...projectScopeKeys, key],
     ),
   );
-  const primaryEnvironmentId = useAtomValue(primaryEnvironmentIdAtom);
-  const sidebarScopes = deriveSidebarScopes({
-    groups: scopeGroups,
-    threads,
-    delegatedUnderParent,
-    primaryEnvironmentId,
-    environmentLabel: (environmentId) => environmentLabelById.get(environmentId),
-    personalLabel: gt`Personal`,
-  });
-  const selectedScope = selectedSidebarScope(projectScopeKeys, sidebarScopes.scopes);
   // The widened scope outlives the reveal, so it is written back to the persisted
   // scope. Route changes arrive from history, links and the palette, and only this
   // component holds the project groups that decide a widening, so no single
@@ -4471,23 +4458,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           ) : null}
         </SidebarGroup>
       </SidebarContent>
-      {projectGroups.length > 0 ? (
-        <SidebarScopeStrip
-          scopes={sidebarScopes.scopes}
-          allCount={sidebarScopes.allCount}
-          selected={selectedScope}
-          snoozedCount={snoozedThreads.length}
-          snoozedExpanded={snoozedShelfExpanded}
-          onSelectScope={(environmentId) => {
-            const scope = sidebarScopes.scopes.find(
-              (candidate) => candidate.environmentId === environmentId,
-            );
-            setProjectScopeKeys(selectedScope === environmentId || !scope ? [] : scope.projectKeys);
-          }}
-          onSelectAll={() => setProjectScopeKeys([])}
-          onToggleSnoozed={toggleSnoozedShelf}
-        />
-      ) : null}
       <SidebarChromeFooter isElectron={isElectron} />
     </SidebarFolderDrop>
   );
