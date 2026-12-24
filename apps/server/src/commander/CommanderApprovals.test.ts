@@ -1,0 +1,331 @@
+import { assert, it } from "@effect/vitest";
+import {
+  COMMANDER_THREAD_ID,
+  type MessageId,
+  type OrchestrationV2ThreadProjection,
+  type ThreadId,
+} from "@sparky/contracts";
+import * as DateTime from "effect/DateTime";
+import * as Effect from "effect/Effect";
+import * as Layer from "effect/Layer";
+
+import * as McpInvocationContext from "../mcp/McpInvocationContext.ts";
+import * as SqlitePersistence from "../persistence/Sqlite.ts";
+import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
+import {
+  recordApproval,
+  requireApproval,
+  spendApproval,
+  type ApprovalKind,
+} from "./CommanderApprovals.ts";
+
+const PR = "https://github.com/acme/app/pull/7";
+const HEAD = "abc123";
+const T0 = DateTime.makeUnsafe("2026-12-24T10:00:00Z");
+const T1 = DateTime.makeUnsafe("2026-12-24T10:01:00Z");
+const T2 = DateTime.makeUnsafe("2026-12-24T10:02:00Z");
+
+type Fake = Record<string, unknown>;
+
+const userMessage = (id: string, createdAt: DateTime.Utc, extra: Fake = {}): Fake => ({
+  id,
+  role: "user",
+  createdBy: "user",
+  createdAt,
+  updatedAt: createdAt,
+  runId: null,
+  ...extra,
+});
+
+const question = (
+  id: string,
+  createdAt: DateTime.Utc,
+  buttons: ReadonlyArray<string>,
+  answered?: string,
+): Fake => ({
+  id,
+  role: "assistant",
+  createdBy: "agent",
+  sentToUser: true,
+  createdAt,
+  updatedAt: createdAt,
+  decision: {
+    buttons,
+    state: answered === undefined ? { status: "open" } : { status: "answered", button: answered },
+  },
+});
+
+/** A tiny fake of what the gate reads: the Commander's chat, the calling thread and the scope. */
+const harness = (input: {
+  readonly caller?: ThreadId;
+  readonly shells?: Record<string, Fake>;
+  readonly messages?: ReadonlyArray<Fake>;
+  readonly runs?: ReadonlyArray<Fake>;
+  readonly clearedAt?: string;
+}) => {
+  const projection = (threadId: ThreadId): OrchestrationV2ThreadProjection =>
+    ({
+      thread: { id: threadId, commanderChat: { clearedAt: input.clearedAt } },
+      runs: input.runs ?? [],
+      messages: input.messages ?? [],
+    }) as never;
+  const threads = {
+    getThreadShell: (threadId: ThreadId) =>
+      Effect.succeed(
+        (input.shells?.[threadId] ?? (threadId === COMMANDER_THREAD_ID ? {} : null)) as never,
+      ),
+    getThreadProjection: (threadId: ThreadId) => Effect.succeed(projection(threadId)),
+  } as never;
+  const scope = {
+    thread: input.caller === undefined ? undefined : { threadId: input.caller, subagent: false },
+    capabilities: new Set(["orchestration"]),
+    threadGroups: false,
+  } as never;
+  return Layer.mergeAll(
+    Layer.succeed(ThreadManagementService.ThreadManagementService, threads),
+    Layer.succeed(McpInvocationContext.McpInvocationContext, scope),
+    SqlitePersistence.layerMemory,
+  );
+};
+
+const worker = "worker-1" as ThreadId;
+const startedByCommander = {
+  [worker]: {
+    startedByCommander: true,
+    lineage: { parentThreadId: null, relationshipToParent: null },
+  },
+};
+
+const merge = (approvalMessageId?: MessageId, expectedHeadSha = HEAD) => ({
+  kind: "pull_request_merge" as ApprovalKind,
+  target: PR,
+  approvalMessageId,
+  expectedHeadSha,
+});
+
+/** Sends a question whose `approving` button covers a merge of PR, and returns its id. */
+const askMerge = (approving = "Merge") =>
+  recordApproval({
+    messageId: "q1" as MessageId,
+    approves: {
+      button: approving,
+      actions: [{ kind: "pull_request_merge", target: PR, headSha: HEAD }],
+    },
+  });
+
+const pressed = (answer: string, at: DateTime.Utc, on = "q1") => ({
+  id: `press-${answer}`,
+  role: "user",
+  createdBy: "user",
+  createdAt: at,
+  updatedAt: at,
+  text: answer,
+  decisionAnswer: { messageId: on, button: answer },
+});
+
+/** The question, answered with `answer` when given. */
+const withQuestion = (answer?: string, extra: ReadonlyArray<Fake> = []) => [
+  question("q1", T0, ["Merge", "Not now"], answer),
+  ...extra,
+];
+
+it.effect("a merge the user approves by button goes ahead once, and not again", () =>
+  Effect.gen(function* () {
+    yield* askMerge();
+    const spend = yield* requireApproval(merge());
+    assert.isDefined(spend);
+    yield* spendApproval(spend);
+    const again = yield* Effect.flip(requireApproval(merge()));
+    assert.include(again.message, "not approved");
+  }).pipe(
+    Effect.provide(
+      harness({
+        caller: COMMANDER_THREAD_ID,
+        messages: [...withQuestion("Merge"), pressed("Merge", T1)],
+      }),
+    ),
+  ),
+);
+
+it.effect("another button approves nothing", () =>
+  Effect.gen(function* () {
+    yield* askMerge();
+    const refused = yield* Effect.flip(requireApproval(merge()));
+    assert.include(refused.message, "not approved");
+  }).pipe(
+    Effect.provide(
+      harness({
+        caller: COMMANDER_THREAD_ID,
+        messages: [...withQuestion("Not now"), pressed("Not now", T1)],
+      }),
+    ),
+  ),
+);
+
+it.effect("a merge after new commits is refused until the user approves the new head", () =>
+  Effect.gen(function* () {
+    yield* askMerge();
+    const stale = yield* Effect.flip(requireApproval(merge(undefined, "def456")));
+    assert.include(stale.message, "new commits");
+  }).pipe(
+    Effect.provide(
+      harness({
+        caller: COMMANDER_THREAD_ID,
+        messages: [...withQuestion("Merge"), pressed("Merge", T1)],
+      }),
+    ),
+  ),
+);
+
+it.effect("a typed message approves its call, once", () =>
+  Effect.gen(function* () {
+    const spend = yield* requireApproval(merge("typed-1" as MessageId));
+    yield* spendApproval(spend);
+    const again = yield* Effect.flip(requireApproval(merge("typed-1" as MessageId)));
+    assert.include(again.message, "already used");
+  }).pipe(
+    Effect.provide(
+      harness({ caller: COMMANDER_THREAD_ID, messages: [userMessage("typed-1", T1)] }),
+    ),
+  ),
+);
+
+it.effect("a made-up message id, or one an agent wrote, approves nothing", () =>
+  Effect.gen(function* () {
+    const forged = yield* Effect.flip(requireApproval(merge("nope" as MessageId)));
+    assert.include(forged.message, "not a message the user typed");
+    const agent = yield* Effect.flip(requireApproval(merge("agent-1" as MessageId)));
+    assert.include(agent.message, "not a message the user typed");
+  }).pipe(
+    Effect.provide(
+      harness({
+        caller: COMMANDER_THREAD_ID,
+        messages: [userMessage("agent-1", T1, { createdBy: "agent" })],
+      }),
+    ),
+  ),
+);
+
+it.effect("a message from before the chat was cleared approves nothing", () =>
+  Effect.gen(function* () {
+    const refused = yield* Effect.flip(requireApproval(merge("old-1" as MessageId)));
+    assert.include(refused.message, "not a message the user typed");
+  }).pipe(
+    Effect.provide(
+      harness({
+        caller: COMMANDER_THREAD_ID,
+        clearedAt: "2026-12-24T10:00:30Z",
+        messages: [userMessage("old-1", T0)],
+      }),
+    ),
+  ),
+);
+
+it.effect("a later no on the question ends an earlier typed approval", () =>
+  Effect.gen(function* () {
+    yield* askMerge();
+    const refused = yield* Effect.flip(requireApproval(merge("typed-1" as MessageId)));
+    assert.include(refused.message, "said no");
+  }).pipe(
+    Effect.provide(
+      harness({
+        caller: COMMANDER_THREAD_ID,
+        messages: [...withQuestion("Merge"), userMessage("typed-1", T1), pressed("Not now", T2)],
+      }),
+    ),
+  ),
+);
+
+it.effect("a failed call does not use up its approval", () =>
+  Effect.gen(function* () {
+    yield* askMerge();
+    // The call fails before the spend, so the same approval is still there for the retry.
+    const first = yield* requireApproval(merge());
+    assert.isDefined(first);
+    const retry = yield* requireApproval(merge());
+    assert.deepEqual(retry, first);
+  }).pipe(
+    Effect.provide(
+      harness({
+        caller: COMMANDER_THREAD_ID,
+        messages: [...withQuestion("Merge"), pressed("Merge", T1)],
+      }),
+    ),
+  ),
+);
+
+it.effect("a worker the Commander started cannot approve its own merge", () =>
+  Effect.gen(function* () {
+    const refused = yield* Effect.flip(
+      requireApproval({ kind: "pull_request_merge", target: PR, expectedHeadSha: HEAD }),
+    );
+    assert.include(refused.message, "Report back");
+  }).pipe(
+    Effect.provide(
+      harness({
+        caller: worker,
+        shells: startedByCommander,
+        runs: [{ id: "run-1", status: "running" }],
+        messages: [],
+      }),
+    ),
+  ),
+);
+
+it.effect("a worker answering a real user's turn behaves as it does today", () =>
+  Effect.gen(function* () {
+    const spend = yield* requireApproval({ kind: "project_delete", target: "p1" });
+    assert.isUndefined(spend);
+  }).pipe(
+    Effect.provide(
+      harness({
+        caller: worker,
+        shells: startedByCommander,
+        runs: [{ id: "run-1", status: "running" }],
+        messages: [userMessage("u-1", T1, { runId: "run-1" })],
+      }),
+    ),
+  ),
+);
+
+it.effect("a worker's turn started by the Commander does not count as the user's", () =>
+  Effect.gen(function* () {
+    const refused = yield* Effect.flip(requireApproval({ kind: "project_delete", target: "p1" }));
+    assert.include(refused.message, "Report back");
+  }).pipe(
+    Effect.provide(
+      harness({
+        caller: worker,
+        shells: startedByCommander,
+        runs: [{ id: "run-1", status: "running" }],
+        messages: [userMessage("c-1", T1, { runId: "run-1", createdBy: "agent" })],
+      }),
+    ),
+  ),
+);
+
+it.effect("an ordinary thread is not gated", () =>
+  Effect.gen(function* () {
+    const spend = yield* requireApproval({ kind: "project_delete", target: "p1" });
+    assert.isUndefined(spend);
+  }).pipe(
+    Effect.provide(
+      harness({
+        caller: "plain-1" as ThreadId,
+        shells: {
+          "plain-1": {
+            startedByCommander: undefined,
+            lineage: { parentThreadId: null, relationshipToParent: null },
+          },
+        },
+      }),
+    ),
+  ),
+);
+
+it.effect("a call from outside Sparky is not gated", () =>
+  Effect.gen(function* () {
+    const spend = yield* requireApproval({ kind: "schedule_delete", target: "s1" });
+    assert.isUndefined(spend);
+  }).pipe(Effect.provide(harness({}))),
+);

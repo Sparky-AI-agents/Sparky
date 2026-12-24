@@ -3,13 +3,11 @@ import {
   type CommanderDecisionAnswer,
   MessageId,
   type OrchestrationV2ThreadProjection,
+  type OrchestrationV2ThreadShell,
   OrchestratorMcpFailure,
   type ThreadId,
 } from "@sparky/contracts";
-import {
-  type CommanderApprovedAction,
-  isCommanderChatMessage,
-} from "@sparky/shared/commanderChat";
+import { type CommanderApprovedAction, isCommanderChatMessage } from "@sparky/shared/commanderChat";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
@@ -19,12 +17,9 @@ import * as McpInvocationContext from "../mcp/McpInvocationContext.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 
 /**
- * Approval for the three tools that merge or permanently delete. The server enforces it for calls
- * from the Commander and from threads it started. A shell can still run `gh pr merge`; the rule
- * for that is in the Commander's instructions only.
- *
- * Two kinds of approval count. A button approves what its `commander_send` named, once the user
- * presses it. The user's own typed message approves whatever call names its id.
+ * Approval for the tools that merge or delete, enforced for the Commander and its threads. A shell can
+ * still run `gh pr merge`: only the Commander's instructions cover that. Buttons approve what their
+ * `commander_send` named once pressed; a typed message approves any call that names its id.
  */
 
 export type ApprovalKind = CommanderApprovedAction["kind"];
@@ -32,7 +27,8 @@ export type ApprovalKind = CommanderApprovedAction["kind"];
 /** The optional argument a gated tool takes: the user's message that approved the call. */
 export const ApprovalMessageIdField = Schema.optional(
   MessageId.annotate({
-    description: "The id of the user's message in the Commander's chat that approved this, if they typed it.",
+    description:
+      "The id of the user's message in the Commander's chat that approved this, if they typed it.",
   }),
 );
 
@@ -71,24 +67,29 @@ interface GrantRow {
   readonly head_sha: string | null;
 }
 
-const grantsFor = (kind: ApprovalKind, target: string) =>
-  Effect.gen(function* () {
-    const sql = yield* SqlClient.SqlClient;
-    return yield* sql<GrantRow>`
+const grantsFor = Effect.fn("CommanderApprovals.grantsFor")(function* (
+  kind: ApprovalKind,
+  target: string,
+) {
+  const sql = yield* SqlClient.SqlClient;
+  return yield* sql<GrantRow>`
       SELECT message_id, button, head_sha FROM commander_approval_grant
       WHERE kind = ${kind} AND target = ${target}
     `.pipe(Effect.mapError(storeFailure("Unable to read approvals")));
-  });
+});
 
-const spentFor = (source: string, kind: ApprovalKind, target: string) =>
-  Effect.gen(function* () {
-    const sql = yield* SqlClient.SqlClient;
-    const rows = yield* sql<{ readonly source: string }>`
+const spentFor = Effect.fn("CommanderApprovals.spentFor")(function* (
+  source: string,
+  kind: ApprovalKind,
+  target: string,
+) {
+  const sql = yield* SqlClient.SqlClient;
+  const rows = yield* sql<{ readonly source: string }>`
       SELECT source FROM commander_approval_spent
       WHERE source = ${source} AND kind = ${kind} AND target = ${target}
     `.pipe(Effect.mapError(storeFailure("Unable to read approvals")));
-    return rows.length > 0;
-  });
+  return rows.length > 0;
+});
 
 /** Records what a Commander message's approving button covers, once the message is sent. */
 export const recordApproval = Effect.fn("CommanderApprovals.record")(function* (input: {
@@ -137,24 +138,22 @@ const isRealUserTurn = (projection: OrchestrationV2ThreadProjection): boolean =>
 };
 
 /** A thread the Commander started, or a subagent under one. */
-const isCommanderControlled = (
+const isCommanderControlled = Effect.fn("CommanderApprovals.isCommanderControlled")(function* (
   threads: ThreadManagementService.ThreadManagementService["Service"],
   threadId: ThreadId,
-  depth = 0,
-): Effect.Effect<boolean, OrchestratorMcpFailure> =>
-  Effect.gen(function* () {
-    if (threadId === COMMANDER_THREAD_ID) return true;
-    if (depth > 5) return false;
-    const shell = yield* threads
-      .getThreadShell(threadId)
+) {
+  let current: ThreadId | null = threadId;
+  for (let depth = 0; current !== null && depth <= 5; depth += 1) {
+    if (current === COMMANDER_THREAD_ID) return true;
+    const shell: OrchestrationV2ThreadShell | null = yield* threads
+      .getThreadShell(current)
       .pipe(Effect.mapError(storeFailure("Unable to read the thread")));
-    if (shell === null) return false;
-    if (shell.startedByCommander === true) return true;
-    const parent = shell.lineage.parentThreadId;
-    return shell.lineage.relationshipToParent === "subagent" && parent !== null
-      ? yield* isCommanderControlled(threads, parent, depth + 1)
-      : false;
-  });
+    if (shell === null || shell.startedByCommander === true) return shell !== null;
+    current =
+      shell.lineage.relationshipToParent === "subagent" ? shell.lineage.parentThreadId : null;
+  }
+  return false;
+});
 
 /**
  * Decides whether a gated call may go ahead. Undefined means it may, with nothing to spend: an
