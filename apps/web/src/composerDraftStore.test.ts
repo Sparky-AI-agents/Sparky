@@ -62,6 +62,7 @@ import {
 import { createMemoryStorage } from "./lib/storage";
 
 import {
+  COMPOSER_DRAFT_IMAGE_STORAGE_PREFIX,
   COMPOSER_DRAFT_STORAGE_KEY,
   subscribeComposerDraftModelReconciliation,
   deriveEffectiveComposerModelState,
@@ -641,9 +642,23 @@ describe("composerDraftStore context persistence", () => {
       vi.resetModules();
       return (await import("./composerDraftStore")).useComposerDraftStore;
     };
-    const savedDraft = () =>
-      JSON.parse(sharedStorage.getItem(COMPOSER_DRAFT_STORAGE_KEY) as string).state
+    // The index stores image bytes under per-image keys; resolve them back to compare drafts.
+    const resolveSavedAttachments = (
+      attachments: ReadonlyArray<Record<string, unknown>>,
+    ): Array<Record<string, unknown>> =>
+      attachments.map((entry) => {
+        if (typeof entry.dataUrlKey !== "string") return entry;
+        const { dataUrlKey, ...rest } = entry;
+        return {
+          ...rest,
+          dataUrl: sharedStorage.getItem(`${COMPOSER_DRAFT_IMAGE_STORAGE_PREFIX}${dataUrlKey}`),
+        };
+      });
+    const savedDraft = () => {
+      const draft = JSON.parse(sharedStorage.getItem(COMPOSER_DRAFT_STORAGE_KEY) as string).state
         .draftsByThreadKey[scopedThreadKey(threadRef)];
+      return draft ? { ...draft, attachments: resolveSavedAttachments(draft.attachments) } : draft;
+    };
     const saveFirstImage = async (uploader: DraftActions) => {
       uploader.setPrompt(threadRef, "uploader draft");
       uploader.addImages(threadRef, hydrateImagesFromPersisted([image]));
@@ -779,9 +794,67 @@ describe("composerDraftStore context persistence", () => {
       window.dispatchEvent(new Event("beforeunload"));
       expect(draft()?.nonPersistedImageIds).toEqual([]);
       const saved = JSON.parse(sharedStorage.getItem(COMPOSER_DRAFT_STORAGE_KEY) as string);
-      expect(saved.state.draftsByThreadKey[scopedThreadKey(threadRef)]?.attachments).toEqual([
-        attachment,
-      ]);
+      const savedAttachment = saved.state.draftsByThreadKey[scopedThreadKey(threadRef)]
+        ?.attachments?.[0] as { dataUrlKey: string } & Record<string, unknown>;
+      expect(savedAttachment).toMatchObject({
+        id: attachment.id,
+        name: attachment.name,
+        mimeType: attachment.mimeType,
+        sizeBytes: attachment.sizeBytes,
+      });
+      expect(
+        sharedStorage.getItem(`${COMPOSER_DRAFT_IMAGE_STORAGE_PREFIX}${savedAttachment.dataUrlKey}`),
+      ).toBe(attachment.dataUrl);
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+      vi.resetModules();
+    }
+  });
+
+  // regression: unsent image drafts made every typing pause rewrite all image bytes
+  it("keeps image bytes out of the draft index, restores them on reload, and drops them with the last reference", async () => {
+    const sharedStorage = createMemoryStorage();
+    vi.stubGlobal("localStorage", sharedStorage);
+    vi.stubGlobal("window", new EventTarget());
+    vi.useFakeTimers();
+    vi.resetModules();
+    try {
+      const tab = await import("./composerDraftStore");
+      const store = tab.useComposerDraftStore.getState();
+      const imageRef = scopeThreadRef(TEST_ENVIRONMENT_ID, ThreadId.make("img-draft"));
+      const typingRef = scopeThreadRef(TEST_ENVIRONMENT_ID, ThreadId.make("typing-thread"));
+      const payload = `data:image/png;base64,${"A".repeat(4096)}`;
+      const attachment = {
+        id: "shot-1",
+        name: "shot.png",
+        mimeType: "image/png",
+        sizeBytes: 3072,
+        dataUrl: payload,
+      };
+
+      store.addImages(imageRef, tab.hydrateImagesFromPersisted([attachment]));
+      expect(await store.syncPersistedAttachments(imageRef, [attachment])).toBe(true);
+      const rawDrafts = sharedStorage.getItem(COMPOSER_DRAFT_STORAGE_KEY) as string;
+      expect(rawDrafts).not.toContain(payload);
+      const savedImage = JSON.parse(rawDrafts).state.draftsByThreadKey[scopedThreadKey(imageRef)];
+      const imageKey = `${COMPOSER_DRAFT_IMAGE_STORAGE_PREFIX}${savedImage.attachments[0].dataUrlKey}`;
+      expect(sharedStorage.getItem(imageKey)).toBe(payload);
+
+      const setSpy = vi.spyOn(sharedStorage, "setItem");
+      store.setPrompt(typingRef, "typing without touching images");
+      await vi.advanceTimersByTimeAsync(300);
+      expect(setSpy.mock.calls.map(([key]) => key)).toEqual([COMPOSER_DRAFT_STORAGE_KEY]);
+
+      vi.resetModules();
+      const reloaded = await import("./composerDraftStore");
+      expect(
+        reloaded.useComposerDraftStore.getState().getComposerDraft(imageRef)?.persistedAttachments,
+      ).toEqual([attachment]);
+
+      reloaded.useComposerDraftStore.getState().clearComposerContent(imageRef);
+      await vi.advanceTimersByTimeAsync(300);
+      expect(sharedStorage.getItem(imageKey)).toBeNull();
     } finally {
       vi.useRealTimers();
       vi.unstubAllGlobals();
