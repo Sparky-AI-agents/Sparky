@@ -53,6 +53,7 @@ import {
   FileDiff,
   Files,
   Globe2,
+  Layers,
   MessagesSquare,
   Plus,
   TerminalSquare,
@@ -180,6 +181,8 @@ export interface RightPanelTabsProps {
   onAddPullRequests: () => void;
   /** Absent where subagents are not offered (e.g. non-thread pages). */
   onAddSubagents?: (() => void) | undefined;
+  /** Absent where artifacts are not offered (e.g. non-thread pages). */
+  onAddArtifacts?: (() => void) | undefined;
   /** Absent where side chats are not offered. */
   onAddSideChat?: (() => void) | undefined;
   browserAvailable: boolean;
@@ -373,6 +376,8 @@ function RightPanelEmptyState(props: {
   onAddPullRequests: () => void;
   /** Absent where subagents are not offered. */
   onAddSubagents?: (() => void) | undefined;
+  /** Absent where artifacts are not offered. */
+  onAddArtifacts?: (() => void) | undefined;
   /** Absent where side chats are not offered. */
   onAddSideChat?: (() => void) | undefined;
   browserAvailable: boolean;
@@ -451,6 +456,18 @@ function RightPanelEmptyState(props: {
             available: props.subagentsAvailable,
             disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.subagents),
             onClick: props.onAddSubagents,
+          },
+        ]
+      : []),
+    ...(props.onAddArtifacts
+      ? [
+          {
+            label: msg("Artifacts"),
+            description: msg("Claude artifacts this thread published."),
+            icon: Layers,
+            shortcut: "R",
+            available: true,
+            onClick: props.onAddArtifacts,
           },
         ]
       : []),
@@ -668,6 +685,8 @@ function surfaceTitle(
       return resolve(msg("Linked items"));
     case "subagents":
       return resolve(msg("Subagents"));
+    case "artifacts":
+      return resolve(msg("Artifacts"));
     case "issue":
       // A git host numbers its issues; a tracker with keys of its own, such as Linear, names them.
       return /^\d+$/.test(surface.key) ? `#${surface.key}` : surface.key;
@@ -783,6 +802,8 @@ function SurfaceIcon({
           ) : null}
         </>
       );
+    case "artifacts":
+      return <Layers className="size-3 shrink-0" />;
     case "issue":
       return <IssueSurfaceIcon surface={surface} environmentId={environmentId} />;
     case "thread":
@@ -1390,6 +1411,17 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
             available: props.subagentsAvailable === true,
             disabledReason: messages(SURFACE_DISABLED_REASONS.subagents),
             onClick: props.onAddSubagents,
+          },
+        ]
+      : []),
+    ...(props.onAddArtifacts
+      ? [
+          {
+            label: msg("Artifacts"),
+            icon: Layers,
+            shortcut: "R",
+            available: true,
+            onClick: props.onAddArtifacts,
           },
         ]
       : []),

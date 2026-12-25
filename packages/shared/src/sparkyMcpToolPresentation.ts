@@ -440,6 +440,7 @@ const SPARKY_MCP_TOOL_DEFINITIONS = {
     "thread-organize",
   ),
   sparky_thread_group: tool(["Organize", "Organizing", "Organized", "a thread"], "thread-organize"),
+  remove_thread_artifact: tool(["Remove", "Removing", "Removed", "an artifact"], "thread-organize"),
   sparky_thread_update: tool(
     ["Update", "Updating", "Updated", "Sparky thread metadata"],
     "thread-update",

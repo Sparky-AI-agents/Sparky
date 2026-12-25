@@ -652,6 +652,20 @@ export const layer = McpToolAccess.toLayer(ThreadToolkit, {
       return { sequence: result.sequence };
     }),
   ),
+  remove_thread_artifact: writesThread((input) =>
+    Effect.gen(function* () {
+      const { threads, projection } = yield* readThread(input.threadId);
+      const result = yield* threads
+        .dispatch({
+          commandId: yield* newCommandId(),
+          threadId: projection.thread.id,
+          type: "thread.artifacts.update",
+          remove: [input.artifactId],
+        })
+        .pipe(Effect.mapError(dispatchFailure));
+      return { sequence: result.sequence };
+    }),
+  ),
   sparky_commander_notes: McpToolAccess.actsAsCaller((input) =>
     Effect.gen(function* () {
       const {

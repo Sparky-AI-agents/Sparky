@@ -1399,6 +1399,22 @@ export const unlinkThreadIssue = Effect.fn("EnvironmentCommands.unlinkThreadIssu
     commandId: yield* allocateCommandId(input),
   });
 });
+
+export interface RemoveThreadArtifactInput extends CommandMetadata {
+  readonly threadId: ThreadId;
+  readonly artifactId: string;
+}
+
+export const removeThreadArtifact = Effect.fn("EnvironmentCommands.removeThreadArtifact")(
+  function* (input: RemoveThreadArtifactInput) {
+    return yield* dispatch({
+      type: "thread.artifacts.update",
+      commandId: yield* allocateCommandId(input),
+      threadId: input.threadId,
+      remove: [input.artifactId],
+    });
+  },
+);
 export type WatchThreadPullRequestInput = Omit<
   Extract<OrchestrationV2Command, { type: "thread.pull-request.watch" }>,
   "type" | "commandId"
