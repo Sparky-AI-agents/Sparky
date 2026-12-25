@@ -195,18 +195,6 @@ function composerImageKeyOf(attachment: PersistedComposerImageAttachment): strin
   return key;
 }
 
-function isStoredImageAttachmentRef(
-  attachment: StoredComposerImageAttachment,
-): attachment is StoredComposerImageAttachmentRef {
-  return "dataUrlKey" in attachment;
-}
-
-function storedAttachmentKey(attachment: StoredComposerImageAttachment): string {
-  return isStoredImageAttachmentRef(attachment)
-    ? attachment.dataUrlKey
-    : composerImageKeyOf(attachment);
-}
-
 function readStoredImageDataUrl(dataUrlKey: string): string | null {
   try {
     const value = composerDraftBaseStorage.getItem(composerDraftImageStorageKey(dataUrlKey));
@@ -228,7 +216,7 @@ function removeStoredImageDataUrl(dataUrlKey: string): void {
 function resolveStoredImageAttachment(
   attachment: StoredComposerImageAttachment,
 ): PersistedComposerImageAttachment | null {
-  if (!isStoredImageAttachmentRef(attachment)) {
+  if (!("dataUrlKey" in attachment)) {
     return attachment.dataUrl.length > 0 ? attachment : null;
   }
   const dataUrl = readStoredImageDataUrl(attachment.dataUrlKey);
@@ -252,7 +240,7 @@ function collectStoredImageKeys(
   if (!state) return keys;
   for (const draft of Object.values(state.draftsByThreadKey)) {
     for (const attachment of draft.attachments) {
-      if (isStoredImageAttachmentRef(attachment)) keys.add(attachment.dataUrlKey);
+      if ("dataUrlKey" in attachment) keys.add(attachment.dataUrlKey);
     }
   }
   return keys;
@@ -265,7 +253,7 @@ function collectInlineAttachmentsByKey(
   if (!state) return byKey;
   for (const draft of Object.values(state.draftsByThreadKey)) {
     for (const attachment of draft.attachments) {
-      if (!isStoredImageAttachmentRef(attachment)) {
+      if (!("dataUrlKey" in attachment)) {
         byKey.set(composerImageKeyOf(attachment), attachment);
       }
     }
@@ -283,7 +271,7 @@ function externalizeComposerImages(
     draftsByThreadKey[threadKey] = {
       ...draft,
       attachments: draft.attachments.map((attachment) => {
-        if (isStoredImageAttachmentRef(attachment)) return attachment;
+        if ("dataUrlKey" in attachment) return attachment;
         const dataUrlKey = composerImageKeyOf(attachment);
         dataUrlsByKey.set(dataUrlKey, attachment.dataUrl);
         return {
@@ -339,7 +327,7 @@ function dropComposerImages(
     let changed = false;
     const attachments: StoredComposerImageAttachment[] = [];
     for (const attachment of draft.attachments) {
-      if (!isStoredImageAttachmentRef(attachment) || !failedKeys.has(attachment.dataUrlKey)) {
+      if (!("dataUrlKey" in attachment) || !failedKeys.has(attachment.dataUrlKey)) {
         attachments.push(attachment);
         continue;
       }
@@ -3110,7 +3098,7 @@ function confirmWrittenAttachments(written: PersistedComposerDraftStoreState): v
       const savedKeys = new Map(
         (written.draftsByThreadKey[threadKey]?.attachments ?? []).map((attachment) => [
           attachment.id,
-          storedAttachmentKey(attachment),
+          "dataUrlKey" in attachment ? attachment.dataUrlKey : composerImageKeyOf(attachment),
         ]),
       );
       const confirmedIds = new Set(
