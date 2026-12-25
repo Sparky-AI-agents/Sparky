@@ -25,6 +25,7 @@ import * as SqlError from "effect/sql/SqlError";
 import * as TestClock from "effect/testing/TestClock";
 
 import * as McpAppModelContext from "../mcpApps/McpAppModelContext.ts";
+import * as ProjectMemory from "../project/ProjectMemory.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
 import * as ServerSettings from "../serverSettings.ts";
@@ -79,6 +80,7 @@ function makeExecutorLayer(input: {
     ),
     ProviderTurnControlService.layer.pipe(
       Layer.provide(McpAppModelContext.layer.pipe(Layer.provide(layerDatabase))),
+      Layer.provide(ProjectMemory.layerEmpty),
       Layer.provide(baseRuntime),
     ),
     Layer.succeed(

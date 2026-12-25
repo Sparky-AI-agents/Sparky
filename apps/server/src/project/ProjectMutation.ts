@@ -52,6 +52,8 @@ export const projectMutationOperation = Effect.fn("projectMutationOperation")(fu
         ...(mutation.untrackFolders === undefined
           ? {}
           : { untrackFolders: mutation.untrackFolders }),
+        ...(mutation.coordinator === undefined ? {} : { coordinator: mutation.coordinator }),
+        ...(mutation.setWorker === undefined ? {} : { setWorker: mutation.setWorker }),
         ...(mutation.pinned === undefined ? {} : { pinned: mutation.pinned }),
         ...(mutation.archived === undefined ? {} : { archived: mutation.archived }),
       });

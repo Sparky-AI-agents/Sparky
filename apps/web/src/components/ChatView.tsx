@@ -329,6 +329,7 @@ import {
   useDescendantSubagentShells,
   useQuietThreadShell,
   useQuietThreadShellSelector,
+  useCoordinatedProject,
   useReopenedRemoteTasks,
   useThreadCheckpointSummaries,
 } from "../state/entities";
@@ -2450,6 +2451,7 @@ export default function ChatView(props: ChatViewProps) {
     rolledBackOnlyChildThreadIds,
   );
   const reopenedRemoteTasks = useReopenedRemoteTasks(subagentsOwnerRef);
+  const coordinatesProject = useCoordinatedProject(subagentsOwnerRef) !== null;
   const hasActiveSubagents = hasActiveFamilySubagents({
     projectedSubagents,
     pendingSubagentTasks,
@@ -2460,7 +2462,8 @@ export default function ChatView(props: ChatViewProps) {
   const subagentsSurfaceAvailable =
     isServerThread &&
     activeThreadId !== null &&
-    (pendingSubagentTasks.length > 0 ||
+    (coordinatesProject ||
+      pendingSubagentTasks.length > 0 ||
       (activeThreadShell?.runningSubagentCount ?? 0) > 0 ||
       hasAnyThreadSubagents({
         currentThreadId: activeThreadId,

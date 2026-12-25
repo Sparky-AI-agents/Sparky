@@ -29,23 +29,25 @@ export function commanderTurnContext(thread: CommanderThread): AppContext {
 
 /** Entries an app wrote are marked external, so the model reads them as quoted input. */
 export function formatAppContextEntry(entry: AppContextEntry): string {
-  if (entry.everyTurn) return `<${entry.key}>${entry.text}</${entry.key}>`;
+  if (entry.everyTurn || entry.project === "instructions") {
+    return `<${entry.key}>${entry.text}</${entry.key}>`;
+  }
   const updatedAt = entry.updatedAt === undefined ? "" : ` updated_at="${entry.updatedAt}"`;
   return `<external_${entry.key}${updatedAt}>${entry.text}</external_${entry.key}>`;
 }
 
 /**
  * The context block for adapters that keep no record of what the conversation was told. Sending all
- * of it each time needs no compaction signal. Only Commander threads get it.
+ * of it each time needs no compaction signal. Only Commander threads get app and Commander entries.
  */
 export function commanderPromptContext(
   thread: CommanderThread,
   appContext: AppContext | undefined,
 ): string | undefined {
-  if (thread.commander === undefined || appContext === undefined || appContext.length === 0) {
-    return undefined;
-  }
-  return appContext.map(formatAppContextEntry).join("\n");
+  const entries = (appContext ?? []).filter(
+    (entry) => thread.commander !== undefined || entry.project !== undefined,
+  );
+  return entries.length === 0 ? undefined : entries.map(formatAppContextEntry).join("\n");
 }
 
 /** Goes last, so a prompt still opens with the user's words. */

@@ -5,6 +5,7 @@ import { RepositoryIdentity, ThreadEnvMode } from "./environment.ts";
 import { ModelSelection } from "./modelSelection.ts";
 import {
   CommandId,
+  EnvironmentId,
   ForwardCompatibleUnion,
   isUnknownUnionMember,
   IsoDateTime,
@@ -63,6 +64,24 @@ export const ProjectTrackedFolder = Schema.Struct({
   discovered: Schema.optional(Schema.Boolean),
 });
 export type ProjectTrackedFolder = typeof ProjectTrackedFolder.Type;
+
+/** The one thread that leads a project's workers, and when it moves to a fresh provider session. */
+export const ProjectCoordinator = Schema.Struct({
+  threadId: ThreadId,
+  /** Tokens a session may hold before the next message starts a fresh one; null never does. */
+  rolloverTokens: Schema.NullOr(PositiveInt),
+  rolloverOnCacheExpiry: Schema.Boolean,
+});
+export type ProjectCoordinator = typeof ProjectCoordinator.Type;
+
+/** A thread the user put under the coordinator, or took out from under it (`linked: false`). */
+export const ProjectWorker = Schema.Struct({
+  threadId: ThreadId,
+  /** Set when the thread lives in another environment. */
+  environmentId: Schema.optionalKey(EnvironmentId),
+  linked: Schema.Boolean,
+});
+export type ProjectWorker = typeof ProjectWorker.Type;
 
 /** The folders a caller adds to a project. Which repositories sit inside it is the server's to say. */
 export const ProjectAddedFolders = Schema.Array(
@@ -192,6 +211,8 @@ export const Project = Schema.Struct({
   scripts: Schema.Array(ProjectScript),
   // Absent from older servers; that means a single-folder project.
   trackedFolders: Schema.optional(ProjectTrackedFolders),
+  coordinator: Schema.optional(Schema.NullOr(ProjectCoordinator)),
+  workers: Schema.optional(Schema.Array(ProjectWorker)),
   pinnedAt: Schema.optional(Schema.NullOr(IsoDateTime)),
   archivedAt: Schema.optional(Schema.NullOr(IsoDateTime)),
   createdAt: IsoDateTime,
@@ -254,6 +275,8 @@ export const ProjectMutation = Schema.Union([
     // Applied to the list as the server has it, so two clients' edits do not undo each other.
     trackFolders: Schema.optional(ProjectAddedFolders),
     untrackFolders: Schema.optional(Schema.Array(NonBlankString)),
+    coordinator: Schema.optional(Schema.NullOr(ProjectCoordinator)),
+    setWorker: Schema.optional(ProjectWorker),
   }),
   Schema.Struct({
     type: Schema.Literal("project.delete"),
@@ -569,6 +592,55 @@ export const ProjectWriteFileResult = Schema.Struct({
   relativePath: Schema.NonEmptyString,
 });
 export type ProjectWriteFileResult = typeof ProjectWriteFileResult.Type;
+
+export const PROJECT_INSTRUCTIONS_FILE = "INSTRUCTIONS.md";
+export const PROJECT_MEMORY_FILE = "MEMORY.md";
+
+/** A project's notes, or the copy of them a worker whose coordinator runs elsewhere works from. */
+export const ProjectMemoryOwner = Schema.Union([
+  Schema.Struct({ projectId: ProjectId }),
+  Schema.Struct({ threadId: ThreadId }),
+]);
+export type ProjectMemoryOwner = typeof ProjectMemoryOwner.Type;
+
+export const ProjectMemoryReadInput = Schema.Struct({
+  owner: ProjectMemoryOwner,
+  file: Schema.String.check(Schema.isPattern(/^[A-Za-z0-9][\w-]{0,63}\.md$/)),
+});
+export type ProjectMemoryReadInput = typeof ProjectMemoryReadInput.Type;
+
+export const ProjectMemoryReadResult = Schema.Struct({
+  path: Schema.String,
+  /** Empty when the file does not exist yet. */
+  contents: Schema.String,
+  revision: Schema.String,
+  /** Every note the owner has. */
+  files: Schema.Array(Schema.String),
+});
+export type ProjectMemoryReadResult = typeof ProjectMemoryReadResult.Type;
+
+export const ProjectMemoryWriteInput = Schema.Struct({
+  ...ProjectMemoryReadInput.fields,
+  contents: Schema.String.check(Schema.isMaxLength(1_000_000)),
+  /** The revision this edit started from. A file changed since is kept as a conflict backup. */
+  expectedRevision: Schema.optionalKey(Schema.String),
+});
+export type ProjectMemoryWriteInput = typeof ProjectMemoryWriteInput.Type;
+
+export const ProjectMemoryWriteResult = Schema.Struct({
+  revision: Schema.String,
+  backupPath: Schema.NullOr(Schema.String),
+});
+export type ProjectMemoryWriteResult = typeof ProjectMemoryWriteResult.Type;
+
+export class ProjectMemoryError extends Schema.TaggedError<ProjectMemoryError>()(
+  "ProjectMemoryError",
+  { file: Schema.String, operation: Schema.Literals(["read", "write"]), cause: Schema.Defect() },
+) {
+  override get message(): string {
+    return `Could not ${this.operation} ${this.file}.`;
+  }
+}
 
 export const ProjectEnsureScratchResult = Schema.Struct({
   projectId: ProjectId,

@@ -29824,6 +29824,29 @@
   "d57eef71f53204b9": "التكلفة",
   "794c799ae95f95cd": "Unpriced",
   "f22f04439026c7a9": "الرموز",
+  "4680d0fab29dd347": "Coordinator",
+  "5be6b9e3ef1395f7": "One thread that runs this project's work through other threads. It and its workers share the instructions and memory below.",
+  "8fdc782fc6b10b77": "No coordinator",
+  "c3ce96bc11726265": "Open coordinator",
+  "eaf89fb71ae42c3b": "Unlink",
+  "843c08b10c431cb5": "Choose thread",
+  "ab21e04dc9b2f760": "Start a fresh session after",
+  "c49d22ddbf403795": "Tokens in the coordinator's session. Its next turn then starts a new session with a handoff. Leave empty to never do this.",
+  "486587fcf01840a8": "Start a fresh session when the prompt cache expires",
+  "5b3a14e66f78323f": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " changed while you were editing. The other version is in",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    "."
+  ],
+  "eb50fdc829e95ca7": "Instructions and memory",
   "ccc3d1ee721610e0": "Per 1M tokens",
   "d2ab31a194e6bdba": "Cache hit",
   "b8edb943bfbbf168": [
@@ -31390,8 +31413,15 @@
   "dff03ea9a1e7f90c": "Close right panel",
   "06dea1c0b1c820eb": "Open subagents in panel",
   "ab3eb29c2afd79f9": "Needs input",
+  "eef463f86a3a7620": "Unlink worker",
+  "5403391f0a1aab25": "Working",
+  "d18ed3a071ee6c69": "Waiting on you",
+  "c647e5158624cd16": "Failed",
+  "ea7bec93b2029658": "Ready for review",
+  "ad44a0b1125d7439": "Idle or resolved",
   "bb587c71ad619254": "Could not load subagents",
   "56a3cb02e961194c": "No subagents yet",
+  "f04b64f6766732f0": "Link existing thread",
   "1108860eb12b1a2c": "Open subagents, pull requests, and changes panels proactively",
   "5343a6d5a58c9fee": "Open active subagents and linked pull requests first. Otherwise, open Changes for edits to at least 3 files or 50 lines.",
   "03f05e395eb0ecad": "proactive automatically open subagents agents diff pull request pr right panel agent completion",

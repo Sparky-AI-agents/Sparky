@@ -31161,6 +31161,36 @@
   "812a2837be6f89a7": "Ce fil n’a pas encore de sous-agents.",
   "af78759c2937cec5": "Aucun sous-agent dans ce fil pour le moment.",
   "9a471246c0b75e69": "Sous-agents",
+  "4680d0fab29dd347": "Coordinateur",
+  "5be6b9e3ef1395f7": "Un fil qui mène le travail de ce projet par l'intermédiaire d'autres fils. Lui et ses workers partagent les instructions et la mémoire ci-dessous.",
+  "8fdc782fc6b10b77": "Aucun coordinateur",
+  "c3ce96bc11726265": "Ouvrir le coordinateur",
+  "eaf89fb71ae42c3b": "Dissocier",
+  "843c08b10c431cb5": "Choisir un fil",
+  "ab21e04dc9b2f760": "Démarrer une nouvelle session après",
+  "c49d22ddbf403795": "Tokens dans la session du coordinateur. Son prochain tour démarre alors une nouvelle session avec une passation. Laisse vide pour ne jamais le faire.",
+  "486587fcf01840a8": "Démarrer une nouvelle session à l'expiration du cache de prompt",
+  "5b3a14e66f78323f": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " changed while you were editing. The other version is in",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    "."
+  ],
+  "eb50fdc829e95ca7": "Instructions et mémoire",
+  "f04b64f6766732f0": "Associer un fil existant",
+  "eef463f86a3a7620": "Dissocier le worker",
+  "5403391f0a1aab25": "En cours",
+  "d18ed3a071ee6c69": "En attente de toi",
+  "c647e5158624cd16": "En échec",
+  "ea7bec93b2029658": "Prêts pour la revue",
+  "ad44a0b1125d7439": "Inactifs ou résolus",
   "87c43dba480dd8e0": "Suivez et ouvrez les sous-agents en cours pour ce fil.",
   "37369a29116b293b": "Retour aux sous-agents",
   "8d085c9ed0273724": "Arrêter tout le flux de travail",
