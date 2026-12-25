@@ -233,32 +233,20 @@ function resolveStoredImageAttachment(
   return resolved;
 }
 
+function storedImageAttachments(
+  state: PersistedComposerDraftStoreState | null | undefined,
+): StoredComposerImageAttachment[] {
+  return Object.values(state?.draftsByThreadKey ?? {}).flatMap((draft) => draft.attachments);
+}
+
 function collectStoredImageKeys(
   state: PersistedComposerDraftStoreState | null | undefined,
 ): Set<string> {
-  const keys = new Set<string>();
-  if (!state) return keys;
-  for (const draft of Object.values(state.draftsByThreadKey)) {
-    for (const attachment of draft.attachments) {
-      if ("dataUrlKey" in attachment) keys.add(attachment.dataUrlKey);
-    }
-  }
-  return keys;
-}
-
-function collectInlineAttachmentsByKey(
-  state: PersistedComposerDraftStoreState | null | undefined,
-): Map<string, PersistedComposerImageAttachment> {
-  const byKey = new Map<string, PersistedComposerImageAttachment>();
-  if (!state) return byKey;
-  for (const draft of Object.values(state.draftsByThreadKey)) {
-    for (const attachment of draft.attachments) {
-      if (!("dataUrlKey" in attachment)) {
-        byKey.set(composerImageKeyOf(attachment), attachment);
-      }
-    }
-  }
-  return byKey;
+  return new Set(
+    storedImageAttachments(state).flatMap((attachment) =>
+      "dataUrlKey" in attachment ? attachment.dataUrlKey : [],
+    ),
+  );
 }
 
 /** Moves inline image bytes into the index as keys. `dataUrlsByKey` collects the bytes. */
@@ -454,13 +442,15 @@ function serializeComposerDraftState(value: StorageValue<ComposerPersistState>):
     dataUrlsByKey,
     newlyWrittenKeys,
   );
-  const legacyInlineByKey = collectInlineAttachmentsByKey(stored);
-  const finalMerged =
-    failedKeys.size > 0 ? dropComposerImages(merged, failedKeys, legacyInlineByKey) : merged;
+  const legacyInlineByKey = new Map(
+    storedImageAttachments(stored).flatMap((attachment) =>
+      "dataUrlKey" in attachment ? [] : [[composerImageKeyOf(attachment), attachment] as const],
+    ),
+  );
+  const finalMerged = dropComposerImages(merged, failedKeys, legacyInlineByKey);
   // Legacy fallbacks stay as refs in the baseline so the next save does not read them as edits.
   const droppedKeys = new Set([...failedKeys].filter((key) => !legacyInlineByKey.has(key)));
-  const finalLocal =
-    droppedKeys.size > 0 ? dropComposerImages(local, droppedKeys, new Map()) : local;
+  const finalLocal = dropComposerImages(local, droppedKeys, new Map());
   const previousKeys = collectStoredImageKeys(stored);
   for (const key of collectStoredImageKeys(composerDraftLastWrite?.merged)) previousKeys.add(key);
   const text = JSON.stringify({ state: finalMerged, version: value.version });
