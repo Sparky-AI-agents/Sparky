@@ -124,8 +124,6 @@ export function hydrateQueuedEditContext(input: {
   // A reply shows above the composer while its message is edited, not as a chip in the text.
   // Only the reply the text still points at: a removed or replaced one stays behind as a record.
   const reply = records.find(isResponseContextRecord) ?? null;
-  const threadContexts: ThreadContextRecord[] = [];
-  const environmentContexts: EnvironmentContextRecord[] = [];
   const terminalContexts: TerminalContextDraft[] = [];
   const reviewComments: ReviewCommentContext[] = [];
   const previewAnnotations: PreviewAnnotationPayload[] = [];
@@ -139,12 +137,6 @@ export function hydrateQueuedEditContext(input: {
   for (const candidate of records) {
     const record = asKnownContextRecord(candidate);
     switch (record?.kind) {
-      case "thread":
-        threadContexts.push(record);
-        break;
-      case "environment":
-        environmentContexts.push(record);
-        break;
       case "terminal": {
         const terminal = terminalContextDraftFromRecord(record, input.threadId);
         terminalContexts.push(terminal);
@@ -187,8 +179,12 @@ export function hydrateQueuedEditContext(input: {
   return {
     text,
     reply,
-    threadContexts,
-    environmentContexts,
+    threadContexts: records.filter(
+      (record): record is ThreadContextRecord => record.kind === "thread",
+    ),
+    environmentContexts: records.filter(
+      (record): record is EnvironmentContextRecord => record.kind === "environment",
+    ),
     terminalContexts,
     reviewComments,
     previewAnnotations,
