@@ -161,26 +161,26 @@ const make = Effect.gen(function* () {
     yield* applyToFamily(thread, change, `item:${event.payload.id}`, false);
   });
 
-  const start: ThreadArtifactReactor["Service"]["start"] = Effect.fn(
-    "ThreadArtifactReactor.start",
-  )(function* () {
-    yield* forkParked(
-      Stream.runForEach(engine.streamDomainEvents, (event) =>
-        handle(event).pipe(
+  const start: ThreadArtifactReactor["Service"]["start"] = Effect.fn("ThreadArtifactReactor.start")(
+    function* () {
+      yield* forkParked(
+        Stream.runForEach(engine.streamDomainEvents, (event) =>
+          handle(event).pipe(
+            Effect.catchCause((cause) =>
+              Effect.logWarning("recording a thread's artifacts failed", {
+                threadId: event.threadId,
+                cause,
+              }),
+            ),
+          ),
+        ).pipe(
           Effect.catchCause((cause) =>
-            Effect.logWarning("recording a thread's artifacts failed", {
-              threadId: event.threadId,
-              cause,
-            }),
+            Effect.logWarning("thread artifact event stream failed", { cause }),
           ),
         ),
-      ).pipe(
-        Effect.catchCause((cause) =>
-          Effect.logWarning("thread artifact event stream failed", { cause }),
-        ),
-      ),
-    );
-  });
+      );
+    },
+  );
 
   return { start } satisfies ThreadArtifactReactor["Service"];
 });
