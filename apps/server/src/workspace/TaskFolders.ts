@@ -506,16 +506,13 @@ const make = Effect.gen(function* () {
     );
   const worktreeLayout = (projectRoot: string) =>
     projectFile(projectRoot).pipe(Effect.map((config) => config?.worktreeLayout ?? null));
-  // The repositories a project declares by URL, at the paths they clone to inside the project.
-  const declaredRepositories = (projectRoot: string) =>
+  // The project's declaration of a repository to clone at `target`, which must lie inside it.
+  const declaredRepository = (projectRoot: string, target: string) =>
     projectFile(projectRoot).pipe(
       Effect.map((config) =>
-        (config?.repositories ?? []).flatMap((entry) => {
-          const target = path.resolve(projectRoot, entry.path);
-          return isWithinRoot(path, target, projectRoot) && target !== projectRoot
-            ? [{ path: target, url: entry.url }]
-            : [];
-        }),
+        isWithinRoot(path, target, projectRoot) && target !== projectRoot
+          ? config?.repositories?.find((entry) => path.resolve(projectRoot, entry.path) === target)
+          : undefined,
       ),
     );
   // Clones a declared repository that is not on disk yet. Only a thread that selects it gets here.
@@ -523,9 +520,7 @@ const make = Effect.gen(function* () {
     project: { readonly workspaceRoot: string },
     repositoryPath: string,
   ) {
-    const declared = (yield* declaredRepositories(path.resolve(project.workspaceRoot))).find(
-      (entry) => entry.path === repositoryPath,
-    );
+    const declared = yield* declaredRepository(path.resolve(project.workspaceRoot), repositoryPath);
     if (declared === undefined || (yield* exists(repositoryPath))) return false;
     yield* fileSystem
       .makeDirectory(path.dirname(repositoryPath), { recursive: true })
@@ -814,7 +809,7 @@ const make = Effect.gen(function* () {
         if (
           folder === undefined &&
           !(yield* exists(requestedPath)) &&
-          (yield* declaredRepositories(projectRoot)).some((entry) => entry.path === requestedPath)
+          (yield* declaredRepository(projectRoot, requestedPath))
         )
           continue;
         if (folder === undefined || !folder.git || folder.path === projectRoot) {
