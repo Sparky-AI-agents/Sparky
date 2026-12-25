@@ -10,9 +10,6 @@ import { FileSurfaceLoading } from "./fileSurfaceChrome";
 // three.js loads only once a model is on screen.
 const ModelViewer = lazy(() => import("./ModelViewer"));
 
-// Parsing runs on the main thread, so larger files load only when opened.
-const INLINE_MODEL_MAX_BYTES = 20 * 1024 * 1024;
-
 export function ModelPreview(props: {
   readonly src: string;
   readonly name: string;
@@ -91,9 +88,10 @@ export function InlineModelPreview(props: {
   readonly attachment: ChatFileAttachment;
 }) {
   const { attachment } = props;
+  // Parsing runs on the main thread, so larger files load only when opened.
   if (
     attachment.downloadable === false ||
-    attachment.sizeBytes > INLINE_MODEL_MAX_BYTES ||
+    attachment.sizeBytes > 20 * 1024 * 1024 ||
     modelPreviewFormat(attachment.name) === null
   )
     return null;
