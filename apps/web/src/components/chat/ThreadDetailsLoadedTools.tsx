@@ -1,6 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
 import type {
-  AgentToolsList,
   EnvironmentId,
   OrchestrationV2Subagent,
   ProviderInstanceId,
@@ -100,10 +99,6 @@ function ProviderRowIcon(props: {
   );
 }
 
-function isHttpServerSummary(summary: string) {
-  return /^https?:\/\//i.test(summary.trim());
-}
-
 export function ThreadDetailsLoadedTools(props: {
   readonly environmentId: EnvironmentId;
   readonly threadId: ThreadId;
@@ -121,33 +116,27 @@ export function ThreadDetailsLoadedTools(props: {
   const providerEntries = deriveProviderInstanceEntries(providers ?? EMPTY_SERVER_PROVIDERS);
   const [providerOpen, setProviderOpen] = useState<Readonly<Record<string, boolean>>>({});
   const [mcpOpen, setMcpOpen] = useState<boolean | null>(null);
-  const list: AgentToolsList | null = query.data ?? null;
-  const skills = list?.skills.filter((skill) => skill.enabled) ?? [];
-  const mcpServers = list?.mcpServers.filter((server) => server.enabled) ?? [];
+  const skills = (query.data?.skills ?? []).filter((skill) => skill.enabled);
+  const mcpServers = (query.data?.mcpServers ?? []).filter((server) => server.enabled);
   const skillProviderIds = [...new Set(skills.flatMap((skill) => skill.providers))];
   const usedProviderIds = resolveThreadUsedProviderIds(
     props.providerInstanceId,
     props.subagents ?? [],
   );
+  // Every visible id comes from a skill's providers, so each group has at least one skill.
   const visibleProviderIds =
     usedProviderIds.length > 0
       ? usedProviderIds.filter((id) => skillProviderIds.includes(id))
       : skillProviderIds;
-  const skillGroups = visibleProviderIds.flatMap((providerInstanceId) => {
-    const providerSkills = skills.filter((skill) => skill.providers.includes(providerInstanceId));
-    if (providerSkills.length === 0) return [];
-    const entry = providerEntries.find((candidate) => candidate.instanceId === providerInstanceId);
-    return [
-      {
-        providerInstanceId,
-        label: entry?.displayName ?? providerInstanceId,
-        skills: providerSkills,
-      },
-    ];
-  });
-  const showMcp = mcpServers.length > 0;
+  const skillGroups = visibleProviderIds.map((providerInstanceId) => ({
+    providerInstanceId,
+    label:
+      providerEntries.find((candidate) => candidate.instanceId === providerInstanceId)
+        ?.displayName ?? providerInstanceId,
+    skills: skills.filter((skill) => skill.providers.includes(providerInstanceId)),
+  }));
 
-  if (skillGroups.length === 0 && !showMcp) return null;
+  if (skillGroups.length === 0 && mcpServers.length === 0) return null;
 
   return (
     <ThreadDetailsSection
@@ -171,7 +160,6 @@ export function ThreadDetailsLoadedTools(props: {
             <CollapsibleTrigger
               render={<ThreadDetailsControl />}
               className="group/loaded-provider"
-              data-thread-details-loaded-provider={group.providerInstanceId}
             >
               <ProviderRowIcon instanceId={group.providerInstanceId} entries={providerEntries} />
               <span className="truncate">{group.label}</span>
@@ -198,7 +186,6 @@ export function ThreadDetailsLoadedTools(props: {
             <CollapsiblePanel>
               <ul
                 className="mx-px flex max-h-60 flex-col gap-0.5 overflow-y-auto overscroll-contain px-2.5 pt-0.5"
-                data-thread-details-loaded-skills
               >
                 {group.skills.map((skill) => (
                   <li
@@ -232,7 +219,7 @@ export function ThreadDetailsLoadedTools(props: {
             </CollapsiblePanel>
           </Collapsible>
         ))}
-        {showMcp ? (
+        {mcpServers.length > 0 ? (
           <Collapsible
             className="min-w-0"
             open={mcpOpen ?? mcpServers.length <= DEFAULT_OPEN_LIMIT}
@@ -262,7 +249,6 @@ export function ThreadDetailsLoadedTools(props: {
             <CollapsiblePanel>
               <ul
                 className="mx-px flex max-h-60 flex-col gap-0.5 overflow-y-auto overscroll-contain px-2.5 pt-0.5"
-                data-thread-details-loaded-mcp
               >
                 {mcpServers.map((server) => (
                   <li
@@ -271,7 +257,7 @@ export function ThreadDetailsLoadedTools(props: {
                   >
                     <McpServerIcon
                       icon={undefined}
-                      command={!isHttpServerSummary(server.summary)}
+                      command={!/^https?:\/\//i.test(server.summary.trim())}
                       className="size-3.5"
                     />
                     <span className="flex min-w-0 flex-1 flex-col">
