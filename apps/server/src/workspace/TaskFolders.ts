@@ -1735,10 +1735,9 @@ const make = Effect.gen(function* () {
         const repositoryPath = path.resolve(input.repositoryPath);
         const matching = (folders: ReadonlyArray<ProjectTrackedFolder>) =>
           folders.find((candidate) => path.resolve(candidate.path) === repositoryPath);
-        const listed = matching(yield* trackedFolders(project));
-        // A repository the project declares by URL is cloned the first time a thread selects it.
-        const cloned = listed === undefined && (yield* cloneDeclared(project, repositoryPath));
-        const folder = cloned ? matching(yield* trackedFolders(project)) : listed;
+        let folder = matching(yield* trackedFolders(project));
+        if (folder === undefined && (yield* cloneDeclared(project, repositoryPath)))
+          folder = matching(yield* trackedFolders(project));
         if (folder === undefined)
           return yield* refuse(`"${input.repositoryPath}" is not a tracked folder of the project.`);
         if (!(yield* isRepository(repositoryPath)))
