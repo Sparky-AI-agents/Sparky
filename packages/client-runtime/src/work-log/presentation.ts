@@ -601,15 +601,18 @@ export interface ViewedImage {
 export function workEntriesViewedImages(
   entries: ReadonlyArray<WorkLogPresentationEntry>,
 ): ViewedImage[] {
-  const images = new Map<string, ViewedImage>();
   const finishedPaths = new Set<string>();
   for (const entry of entries) {
     const image = workEntryViewedImage(entry);
-    if (image === null) continue;
-    finishedPaths.add(image.path);
-    images.set(image.key, image);
+    if (image !== null) finishedPaths.add(image.path);
   }
+  const images = new Map<string, ViewedImage>();
   for (const entry of entries) {
+    const image = workEntryViewedImage(entry);
+    if (image !== null) {
+      images.set(image.key, image);
+      continue;
+    }
     if (entry.toolLifecycleStatus !== "inProgress") continue;
     const path = viewedImagePathOf(entry);
     if (path === null || finishedPaths.has(path)) continue;
