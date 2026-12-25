@@ -179,10 +179,9 @@ import {
   readPastedPlainText,
   readPastedComposerClipboard,
 } from "./composerInlineTokenPaste";
-import { ComposerLinkExtension, composerLinkHrefAt } from "./composerLinks";
+import { ComposerLinkExtension, activatedComposerLinkHref } from "./composerLinks";
 import { reportMarkdownActionFailure } from "./chat/markdownActionFailure";
 import { useOpenInSystemBrowser } from "~/browser/useOpenInSystemBrowser";
-import { isTerminalLinkActivation } from "~/terminal-links";
 import { didComposerSelectionChangeVisibly } from "./composerSelection";
 import {
   captureComposerAttachmentInsertion,
@@ -1722,11 +1721,10 @@ function ComposerPromptEditorTiptapInner(
         attributes: editorAttributes,
         handleDOMEvents: {
           // Cmd/Ctrl-click opens a pasted link; the editor would otherwise move the caret onto it.
-          mousedown: (_view, event) =>
-            composerLinkHrefAt(event.target) !== null && isTerminalLinkActivation(event),
+          mousedown: (_view, event) => activatedComposerLinkHref(event) !== null,
           click: (_view, event) => {
-            const href = composerLinkHrefAt(event.target);
-            if (href === null || !isTerminalLinkActivation(event)) return false;
+            const href = activatedComposerLinkHref(event);
+            if (href === null) return false;
             event.preventDefault();
             openComposerLink(href);
             return true;

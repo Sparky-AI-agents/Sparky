@@ -4,14 +4,13 @@ import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 
-import { extractTerminalLinks } from "~/terminal-links";
+import { extractTerminalLinks, isTerminalLinkActivation } from "~/terminal-links";
 
 const LINK_ATTRIBUTE = "data-composer-link";
 const linkPluginKey = new PluginKey("composer-links");
 
 function linkFavicon(href: string): HTMLElement {
   const wrapper = document.createElement("span");
-  wrapper.contentEditable = "false";
   wrapper.setAttribute(LINK_ATTRIBUTE, href);
   wrapper.setAttribute("aria-hidden", "true");
   const src = faviconUrlForOrigin(href);
@@ -79,7 +78,7 @@ export const ComposerLinkExtension = Extension.create({
   },
 });
 
-export function composerLinkHrefAt(target: EventTarget | null): string | null {
-  if (!(target instanceof Element)) return null;
-  return target.closest(`[${LINK_ATTRIBUTE}]`)?.getAttribute(LINK_ATTRIBUTE) ?? null;
+export function activatedComposerLinkHref(event: MouseEvent): string | null {
+  if (!isTerminalLinkActivation(event) || !(event.target instanceof Element)) return null;
+  return event.target.closest(`[${LINK_ATTRIBUTE}]`)?.getAttribute(LINK_ATTRIBUTE) ?? null;
 }
