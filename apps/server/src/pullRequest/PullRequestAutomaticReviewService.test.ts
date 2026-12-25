@@ -79,27 +79,11 @@ const pullRequest = (
   ...overrides,
 });
 
-const listEntry = (detail: PullRequestDetail): PullRequestListEntry => ({
-  provider: detail.provider,
+// A list entry's reviewDecision cannot be null, unlike a detail's.
+const listEntry = ({ reviewDecision: _, ...detail }: PullRequestDetail): PullRequestListEntry => ({
+  ...detail,
   host: "github.com",
-  projectId,
-  projectTitle: detail.projectTitle,
-  repository: detail.repository,
-  number: detail.number,
-  title: detail.title,
-  url: detail.url,
-  author: detail.author,
-  headBranch: detail.headBranch,
-  baseBranch: detail.baseBranch,
-  state: detail.state,
-  isDraft: detail.isDraft,
-  mergeability: detail.mergeability,
-  additions: detail.additions,
-  deletions: detail.deletions,
-  createdAt: detail.createdAt,
-  updatedAt: detail.updatedAt,
   viewerReviewRequested: false,
-  labels: [],
 });
 
 it.effect("reviews each head once, only where it is on and never for a fork", () => {
