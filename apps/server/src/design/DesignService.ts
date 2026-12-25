@@ -1,15 +1,17 @@
 import {
-  Design,
+  type Design,
   DesignId,
   DesignLimitError,
   DesignNotFoundError,
   DesignPageId,
   DesignStorageError,
   DesignVariationId,
+  StoredDesign,
   type DesignError,
   type DesignListResult,
   type DesignPage,
   type DesignRefInput,
+  type DesignSetConnectorInput,
   type DesignSource,
   type DesignVariation,
   type DesignVariationInput,
@@ -30,12 +32,9 @@ import * as SqlError from "effect/sql/SqlError";
 
 import * as HtmlRender from "../htmlRender/HtmlRender.ts";
 
-/** The saved form. A later shape gets a new version and a decoder for this one. */
-const StoredDesign = Schema.fromJsonString(
-  Schema.Struct({ version: Schema.Literal(1), design: Design }),
-);
-const decodeStored = Schema.decodeUnknownEffect(StoredDesign);
-const encodeStored = Schema.encodeEffect(StoredDesign);
+const StoredDesignJson = Schema.fromJsonString(StoredDesign);
+const decodeStored = Schema.decodeUnknownEffect(StoredDesignJson);
+const encodeStored = Schema.encodeEffect(StoredDesignJson);
 
 const MAX_VARIATIONS = 100;
 const MAX_PAGE_BYTES = 4 * 1024 * 1024;
@@ -99,8 +98,9 @@ export class DesignService extends Context.Service<
     readonly duplicateVariation: (
       input: DesignVariationInput,
     ) => Effect.Effect<Design, DesignError>;
-    /** Deletes the page too when it was the last variation. */
+    /** Deletes its connectors, and the page too when it was the last variation. */
     readonly deleteVariation: (input: DesignVariationInput) => Effect.Effect<Design, DesignError>;
+    readonly setConnector: (input: DesignSetConnectorInput) => Effect.Effect<Design, DesignError>;
   }
 >()("sparky/design/DesignService") {}
 
@@ -146,7 +146,7 @@ const make = Effect.gen(function* () {
   });
 
   const save = Effect.fnUntraced(function* (design: Design) {
-    const document = yield* storage(encodeStored({ version: 1, design }));
+    const document = yield* storage(encodeStored({ version: 2, design }));
     yield* storage(sql`
       INSERT INTO designs (design_id, project_id, document_json)
       VALUES (${design.id}, ${design.projectId}, ${document})
@@ -253,6 +253,7 @@ const make = Effect.gen(function* () {
       revision: 1,
       updatedAt: yield* now,
       pages: [],
+      connectors: [],
     };
     yield* save(design);
     yield* PubSub.publish(changes, design.projectId);
@@ -413,7 +414,27 @@ const make = Effect.gen(function* () {
             variations.length > 0
               ? withPage(design, { ...page, variations })
               : design.pages.filter((entry) => entry.id !== page.id),
+          connectors: design.connectors.filter(
+            ({ from, to }) => from !== input.variationId && to !== input.variationId,
+          ),
         };
+      }),
+    );
+  });
+
+  const setConnector = Effect.fn("DesignService.setConnector")(function* ({
+    designId,
+    from,
+    to,
+    connected,
+  }: DesignSetConnectorInput) {
+    return yield* mutate(designId, (design) =>
+      Effect.gen(function* () {
+        const others = design.connectors.filter((entry) => entry.from !== from || entry.to !== to);
+        if (!connected) return { ...design, connectors: others };
+        yield* findVariation(design, from);
+        yield* findVariation(design, to);
+        return { ...design, connectors: [...others, { from, to }] };
       }),
     );
   });
@@ -432,6 +453,7 @@ const make = Effect.gen(function* () {
     delete: remove,
     duplicateVariation,
     deleteVariation,
+    setConnector,
   });
 });
 

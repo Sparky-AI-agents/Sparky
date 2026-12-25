@@ -442,6 +442,7 @@ import {
   DesignListInput,
   DesignListResult,
   DesignRefInput,
+  DesignSetConnectorInput,
   DesignSource,
   DesignSourceInput,
   DesignVariationInput,
@@ -639,6 +640,7 @@ export const WS_METHODS = {
   designsDelete: "designs.delete",
   designsDuplicateVariation: "designs.duplicateVariation",
   designsDeleteVariation: "designs.deleteVariation",
+  designsSetConnector: "designs.setConnector",
   scheduledTasksSubscribe: "scheduledTasks.subscribe",
   scheduledTasksUpsert: "scheduledTasks.upsert",
   scheduledTasksSetEnabled: "scheduledTasks.setEnabled",
@@ -2394,6 +2396,12 @@ const WsDesignsDeleteVariationRpc = Rpc.make(WS_METHODS.designsDeleteVariation, 
   error: Schema.Union([DesignError, EnvironmentAuthorizationError]),
 });
 
+const WsDesignsSetConnectorRpc = Rpc.make(WS_METHODS.designsSetConnector, {
+  payload: DesignSetConnectorInput,
+  success: Design,
+  error: Schema.Union([DesignError, EnvironmentAuthorizationError]),
+});
+
 const WsScheduledTasksSubscribeRpc = Rpc.make(WS_METHODS.scheduledTasksSubscribe, {
   payload: ScheduledTaskListInput,
   success: ScheduledTaskListResult,
@@ -2582,6 +2590,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsDesignsDeleteRpc,
   WsDesignsDuplicateVariationRpc,
   WsDesignsDeleteVariationRpc,
+  WsDesignsSetConnectorRpc,
   WsScheduledTasksSetEnabledRpc,
   WsScheduledTasksDeleteRpc,
   WsScheduledTasksRunNowRpc,

@@ -88,6 +88,7 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.designsDelete]: AuthOrchestrationOperateScope,
   [WS_METHODS.designsDuplicateVariation]: AuthOrchestrationOperateScope,
   [WS_METHODS.designsDeleteVariation]: AuthOrchestrationOperateScope,
+  [WS_METHODS.designsSetConnector]: AuthOrchestrationOperateScope,
   [WS_METHODS.scheduledTasksUpsert]: AuthOrchestrationOperateScope,
   [WS_METHODS.scheduledTasksSetEnabled]: AuthOrchestrationOperateScope,
   [WS_METHODS.scheduledTasksDelete]: AuthOrchestrationOperateScope,

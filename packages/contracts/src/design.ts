@@ -1,3 +1,4 @@
+import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
 import { IsoDateTime, ProjectId, TrimmedNonEmptyString } from "./baseSchemas.ts";
@@ -33,6 +34,10 @@ export const DesignPage = Schema.Struct({
 });
 export type DesignPage = typeof DesignPage.Type;
 
+/** An arrow on the canvas between two different variations. A pair has at most one each way. */
+export const DesignConnector = Schema.Struct({ from: DesignVariationId, to: DesignVariationId });
+export type DesignConnector = typeof DesignConnector.Type;
+
 /** A design without its HTML and CSS, which are read per variation. */
 export const Design = Schema.Struct({
   id: DesignId,
@@ -42,8 +47,12 @@ export const Design = Schema.Struct({
   revision: Schema.Int,
   updatedAt: IsoDateTime,
   pages: Schema.Array(DesignPage),
+  connectors: Schema.Array(DesignConnector).pipe(Schema.withDecodingDefault(Effect.succeed([]))),
 });
 export type Design = typeof Design.Type;
+
+/** The saved form. Version 1 had no connectors, and reads as a design with none. */
+export const StoredDesign = Schema.Struct({ version: Schema.Literals([1, 2]), design: Design });
 
 export const DesignSummary = Schema.Struct({
   id: DesignId,
@@ -74,6 +83,13 @@ export const DesignVariationInput = Schema.Struct({
   variationId: DesignVariationId,
 });
 export type DesignVariationInput = typeof DesignVariationInput.Type;
+export const DesignSetConnectorInput = Schema.Struct({
+  designId: DesignId,
+  ...DesignConnector.fields,
+  /** False removes the connector. */
+  connected: Schema.Boolean,
+}).check(Schema.makeFilter((input) => input.from !== input.to));
+export type DesignSetConnectorInput = typeof DesignSetConnectorInput.Type;
 export const DesignSourceInput = Schema.Struct({
   designId: DesignId,
   variationId: DesignVariationId,

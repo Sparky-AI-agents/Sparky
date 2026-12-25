@@ -117,6 +117,7 @@ const RPC_AGGREGATES = {
   [WS_METHODS.designsDelete]: "designs",
   [WS_METHODS.designsDuplicateVariation]: "designs",
   [WS_METHODS.designsDeleteVariation]: "designs",
+  [WS_METHODS.designsSetConnector]: "designs",
   [WS_METHODS.scheduledTasksSubscribe]: "scheduledTasks",
   [WS_METHODS.scheduledTasksUpsert]: "scheduledTasks",
   [WS_METHODS.scheduledTasksSetEnabled]: "scheduledTasks",

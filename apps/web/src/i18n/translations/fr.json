@@ -32575,6 +32575,16 @@
   "23b0544831d62747": "Supprimer la variante",
   "616043796b23ec0a": "Supprimer cette variante ?",
   "f13b9ab4dbe4abb3": "Commenter un élément",
+  "34d3f9eee725f2bc": [
+    "Connecteur de ",
+    [
+      "from"
+    ],
+    " vers ",
+    [
+      "to"
+    ]
+  ],
   "fad56c974d271bbf": "A travaillé sur un design",
   "8c86e88246d16ca6": "A tenté de travailler sur un design",
   "d63cce230145f551": [

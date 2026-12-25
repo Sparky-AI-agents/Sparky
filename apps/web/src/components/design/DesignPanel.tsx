@@ -28,9 +28,11 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "../ui/menu";
+import { PAGE_GAP, VARIATION_GAP } from "./connectorRoutes";
 import { copyDesignLink } from "./copyDesignLink";
 import { designAnnotation, frameName } from "./designAnnotation";
 import { DesignCanvas } from "./DesignCanvas";
+import { ConnectorHandle, DesignConnectors } from "./DesignConnectors";
 import { DesignFrame } from "./DesignFrame";
 import { useKept } from "./useKept";
 
@@ -153,49 +155,52 @@ function OpenDesign({
       }
     >
       {/* Room for the names above the frames, which keep their size on screen at any zoom. */}
-      <div className="flex flex-col gap-40">
-        {design.pages.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{gt`No pages yet.`}</p>
-        ) : null}
-        {design.pages.map((page) => (
-          <div key={page.id} className="flex items-start gap-16">
-            {page.variations.map((variation) => (
-              <div key={variation.id} className="relative">
-                <FrameName
-                  threadRef={threadRef}
-                  design={summary}
-                  page={page}
-                  variation={variation}
-                  canEdit={canEdit}
-                />
-                <DesignFrame
-                  environmentId={environmentId}
-                  designId={designId}
-                  variation={variation}
-                  onComment={
-                    canEdit
-                      ? (element, comment) =>
-                          useComposerDraftStore
-                            .getState()
-                            .addPreviewAnnotation(
-                              threadRef,
-                              designAnnotation({
+      <DesignConnectors environmentId={environmentId} design={design} canEdit={canEdit}>
+        <div className="flex flex-col" style={{ gap: PAGE_GAP }}>
+          {design.pages.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{gt`No pages yet.`}</p>
+          ) : null}
+          {design.pages.map((page) => (
+            <div key={page.id} className="flex items-start" style={{ gap: VARIATION_GAP }}>
+              {page.variations.map((variation) => (
+                <div key={variation.id} className="group/frame relative">
+                  <FrameName
+                    threadRef={threadRef}
+                    design={summary}
+                    page={page}
+                    variation={variation}
+                    canEdit={canEdit}
+                  />
+                  <DesignFrame
+                    environmentId={environmentId}
+                    designId={designId}
+                    variation={variation}
+                    onComment={
+                      canEdit
+                        ? (element, comment) =>
+                            useComposerDraftStore
+                              .getState()
+                              .addPreviewAnnotation(
                                 threadRef,
-                                designId,
-                                page,
-                                variation,
-                                element,
-                                comment,
-                              }),
-                            )
-                      : undefined
-                  }
-                />
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
+                                designAnnotation({
+                                  threadRef,
+                                  designId,
+                                  page,
+                                  variation,
+                                  element,
+                                  comment,
+                                }),
+                              )
+                        : undefined
+                    }
+                  />
+                  {canEdit ? <ConnectorHandle variationId={variation.id} /> : null}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </DesignConnectors>
     </DesignCanvas>
   );
 }

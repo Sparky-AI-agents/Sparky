@@ -3827,6 +3827,7 @@ const layerWsRpc = (
           [WS_METHODS.designsDelete]: (input) => designs.delete(input),
           [WS_METHODS.designsDuplicateVariation]: (input) => designs.duplicateVariation(input),
           [WS_METHODS.designsDeleteVariation]: (input) => designs.deleteVariation(input),
+          [WS_METHODS.designsSetConnector]: (input) => designs.setConnector(input),
           [WS_METHODS.scheduledTasksSubscribe]: (_input) =>
             scheduledTasks.subscribeList().pipe(Stream.map(withVisibleWebhookUrls)),
           [WS_METHODS.scheduledTasksUpsert]: (input) => scheduledTasks.upsert(input),

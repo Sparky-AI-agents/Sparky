@@ -32801,6 +32801,16 @@
   "23b0544831d62747": "Delete variation",
   "616043796b23ec0a": "Delete this variation?",
   "f13b9ab4dbe4abb3": "Comment on an element",
+  "34d3f9eee725f2bc": [
+    "Connector from ",
+    [
+      "from"
+    ],
+    " to ",
+    [
+      "to"
+    ]
+  ],
   "fad56c974d271bbf": "Worked on a design",
   "8c86e88246d16ca6": "Tried to work on a design",
   "d63cce230145f551": [

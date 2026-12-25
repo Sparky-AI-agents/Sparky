@@ -36,5 +36,9 @@ export function createDesignEnvironmentAtoms<R, ER>(
       label: "environment-data:designs:delete-variation",
       tag: WS_METHODS.designsDeleteVariation,
     }),
+    setConnector: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:designs:set-connector",
+      tag: WS_METHODS.designsSetConnector,
+    }),
   };
 }
