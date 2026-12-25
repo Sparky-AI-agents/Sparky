@@ -108,9 +108,8 @@ export function DesignFrame(props: {
 
   // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- listens for the sandboxed frame's replies while it is mounted
   useEffect(() => {
-    const listen = (event: MessageEvent) => receive(event);
-    window.addEventListener("message", listen);
-    return () => window.removeEventListener("message", listen);
+    window.addEventListener("message", receive);
+    return () => window.removeEventListener("message", receive);
   }, []);
 
   // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- asks the frame's document where the commented elements are each time it loads or the set changes
