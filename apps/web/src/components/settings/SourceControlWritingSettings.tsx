@@ -512,7 +512,7 @@ export function SourceControlWritingSettingsSection() {
       <SettingsRow
         serverScoped
         settingKeys={["autoFixOwnPullRequestComments"]}
-        mixed={mixedAutoFixOwnPullRequestComments}
+        mixed={mixedAutoFixComments}
         {...setting("auto-fix-own-pr-comments")}
         description={gt`Agents watch the pull requests they open. New review comments wake them to fix them until the pull request merges, then they report what changed.`}
         control={
