@@ -1,3 +1,4 @@
+import type { OrchestrationV2ThreadShell } from "@sparky/contracts";
 import * as DateTime from "effect/DateTime";
 
 import type {
@@ -10,6 +11,27 @@ import type {
   UpdateThreadMetadataInput,
 } from "../operations/commands.ts";
 import type { ThreadShellUpdate } from "./threadCommandQueue.ts";
+
+const appliedRows = new WeakMap<
+  object,
+  { readonly source: OrchestrationV2ThreadShell; readonly row: OrchestrationV2ThreadShell }
+>();
+
+/**
+ * `apply(source)`, or the row it gave last time for the same `update` and `source`.
+ * A change to one thread then keeps the other threads' rows as they are.
+ */
+export function applyOnce(
+  update: object,
+  source: OrchestrationV2ThreadShell,
+  apply: (source: OrchestrationV2ThreadShell) => OrchestrationV2ThreadShell,
+): OrchestrationV2ThreadShell {
+  const held = appliedRows.get(update);
+  if (held?.source === source) return held.row;
+  const row = apply(source);
+  appliedRows.set(update, { source, row });
+  return row;
+}
 
 /** What each thread command does to the thread's shell row, shown before the server answers. */
 

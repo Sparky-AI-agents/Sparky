@@ -68,6 +68,15 @@ type OutboxEntry = { readonly environmentId: EnvironmentId; readonly commandId: 
 const sameEntries = (a: ReadonlyArray<OutboxEntry>, b: ReadonlyArray<OutboxEntry>) =>
   a.length === b.length && a.every((entry, index) => entry.commandId === b[index]!.commandId);
 
+/** `stored` with the objects `current` already holds: storage decodes new ones on every read. */
+const reuseEntries = <Entry extends OutboxEntry>(
+  current: ReadonlyArray<Entry>,
+  stored: ReadonlyArray<Entry>,
+) => {
+  const held = new Map(current.map((entry) => [entry.commandId, entry]));
+  return stored.map((entry) => held.get(entry.commandId) ?? entry);
+};
+
 /** An outbox store mirrored in memory, for the atoms that show what it holds. */
 export const makeOutboxEntries = Effect.fnUntraced(function* <Entry extends OutboxEntry>(
   store: Pick<OutboxStore<Entry>, "update">,
@@ -79,7 +88,7 @@ export const makeOutboxEntries = Effect.fnUntraced(function* <Entry extends Outb
     store.update(change).pipe(
       Effect.tap((stored) =>
         SubscriptionRef.update(entries, (current) =>
-          sameEntries(current, stored) ? current : stored,
+          sameEntries(current, stored) ? current : reuseEntries(current, stored),
         ),
       ),
       order.withPermit,
@@ -124,7 +133,10 @@ export function applyQueuedTriages(
     ...snapshot,
     threads: snapshot.threads.map((thread) => {
       const entry = byThread.get(thread.id);
-      return entry === undefined ? thread : applyQueuedTriage(thread, entry.action, entry.queuedAt);
+      if (entry === undefined) return thread;
+      return ThreadShellUpdates.applyOnce(entry, thread, (row) =>
+        applyQueuedTriage(row, entry.action, entry.queuedAt),
+      );
     }),
   };
 }
