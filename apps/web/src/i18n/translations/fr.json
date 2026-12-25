@@ -32562,5 +32562,8 @@
   "03e4565c6f02a04e": "Afficher la valeur",
   "9b9a651da994c998": "Sécuriser la clé",
   "baa831cf3992c0ba": "Collez une clé ou un mot de passe ; l'agent reçoit un chemin de fichier, pas la valeur.",
-  "a31c2029934d1eb4": "Multi-model"
+  "a31c2029934d1eb4": "Multi-model",
+  "a522e5f87e642f0f": "Répartir un travail en vagues de fils parallèles",
+  "e25ff81a8204429d": "Essaim non démarré",
+  "50d7396068e3d8c9": "Écrivez le travail après /swarm, avec un seul modèle, dans un nouveau fil ou dans celui du Commander principal."
 }
