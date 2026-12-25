@@ -11900,6 +11900,7 @@
   "290697130e4e1406": "Återansluter",
   "63017a5a1c6eb4e8": "Offline",
   "6268469827bc3657": "Planen är klar",
+  "7eaf0deac52683be": "Until PR updates",
   "1afc6188772d29dd": "Kunde inte snooza tråden",
   "feb74aaaa671c005": "Den snooze-tiden har passerat. Välj en annan tid.",
   "9fc9c45ad6a9bd17": "Trådåtgärden är inte tillgänglig",
@@ -15420,6 +15421,7 @@
   "893bb44a7b9c9094": "Uppdatera",
   "9c1ae7fa9c9b2d0d": "Tidigare steg visas inte.",
   "19074843c7d134dc": "Ingen transkription än.",
+  "e701f969572bdfae": "Queued until reconnected",
   "fa0f26ad5ff3153c": "Öppna",
   "8460977d313fdaef": "Öppna filen i önskad redigerare",
   "c301d61dac5c8752": [
@@ -23775,6 +23777,7 @@
   "30d79ff11cedf981": "Tråd: Växla mellan läst och oläst",
   "f3d8f81de0f3f663": "Tråd: markera som klar",
   "81af34b9e2bb4ed7": "Tråd: fäst",
+  "7631250dc81c5da7": "Thread: Snooze",
   "8298dd9ebe225f36": "Tråd: generera om titel",
   "e1fd2948276c18e3": "Tråd: ångra",
   "a3bcedcc70a86ee9": "Användning: kostnad",
@@ -25548,6 +25551,8 @@
   "0f9749e966e8230f": "Oförändrad",
   "b0ffaf688e9721b9": "Delad hemlighet",
   "62d0df8d35434fb6": "Dagar att köra",
+  "6380de36dc2a9e92": "Months to run",
+  "cd5fc299073ee5c3": "Days of the month to run",
   "637537952d2b1f0a": [
     [
       "count",
@@ -25609,6 +25614,8 @@
   "b2c855fe7aff25cf": "Kör den",
   "aceef99b454c3fd2": "Kör kl.",
   "06c1387ed52a09c7": "på",
+  "b13423cf242b8776": "in",
+  "7e04ee264a882b67": "on days",
   "c252355a8f2e8f2d": "Kör var",
   "a64cd4ce499fb678": "Aktiverad",
   "a8fad08ceff4e04f": "Inaktiverade uppgifter sparas men körs inte.",
@@ -28675,6 +28682,37 @@
       "seconds"
     ],
     ":e s"
+  ],
+  "551860a680b56b1f": [
+    "on days ",
+    [
+      "dayNumbers"
+    ]
+  ],
+  "f598e7f6294c9e1e": [
+    "in ",
+    [
+      "monthNames"
+    ]
+  ],
+  "67d6245b26343710": [
+    "on days ",
+    [
+      "dayNumbers"
+    ],
+    " in ",
+    [
+      "monthNames"
+    ]
+  ],
+  "c410f4b79cda6e58": [
+    [
+      "label"
+    ],
+    " ",
+    [
+      "filter"
+    ]
   ],
   "6b3d4217064fa954": [
     "Dagligen kl. ",
