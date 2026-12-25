@@ -475,6 +475,40 @@ function resolveClaudeModelSettingsKey(
   return match;
 }
 
+// Default compaction window for models with a native 1M window, used when the user sets none.
+const CLAUDE_AUTO_COMPACT_WINDOW = 400_000;
+
+/**
+ * Launch `modelSettings` that give 1M models the default compaction window. Launch settings outrank
+ * settings files, so a model with a window in any of `sources` is left out, and so is every model
+ * when a top-level window is set, because that one applies to all of them.
+ */
+export function claudeAutoCompactModelSettings(
+  catalog: ClaudeModelCatalog,
+  sources: ReadonlyArray<{
+    readonly autoCompactWindow?: unknown;
+    readonly modelSettings?: unknown;
+  }>,
+): Readonly<Record<string, { readonly autoCompactWindow: number }>> {
+  if (sources.some((source) => typeof source.autoCompactWindow === "number")) return {};
+  const configured = new Set<string | undefined>();
+  for (const { modelSettings } of sources) {
+    if (typeof modelSettings !== "object" || modelSettings === null) continue;
+    for (const [key, settings] of Object.entries(modelSettings)) {
+      if (typeof settings?.autoCompactWindow !== "number") continue;
+      // For the window, unlike the effort cap, Claude Code also reads `claude-opus-5.6`.
+      configured.add(resolveClaudeModelSettingsKey(catalog, key.replaceAll(".", "-")));
+    }
+  }
+  return Object.fromEntries(
+    catalog.models.flatMap(({ model, runtime }) =>
+      runtime.fixedContextWindowTokens === 1_000_000 && !configured.has(model.slug)
+        ? [[model.slug, { autoCompactWindow: CLAUDE_AUTO_COMPACT_WINDOW }]]
+        : [],
+    ),
+  );
+}
+
 /** Keys `modelSettings` caps by canonical slug, keeping the lowest cap when several keys name one model. */
 function resolveClaudeModelMaxEffortLevels(
   catalog: ClaudeModelCatalog,

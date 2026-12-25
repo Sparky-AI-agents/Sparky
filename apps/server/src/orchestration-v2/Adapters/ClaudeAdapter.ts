@@ -240,6 +240,7 @@ import {
 } from "../../provider/Drivers/ClaudeHome.ts";
 import {
   BUNDLED_CLAUDE_MODEL_CATALOG,
+  claudeAutoCompactModelSettings,
   resolveClaudeCatalogContextWindowTokens,
   type ClaudeModelCatalog,
   getClaudeCatalogModelCapabilities,
@@ -4213,6 +4214,24 @@ function withThreadSkillSettings(
   };
 }
 
+function withModelSettings(
+  settings: ClaudeSdkSettings | undefined,
+  additions: Readonly<Record<string, { readonly autoCompactWindow: number }>>,
+): ClaudeSdkSettings | undefined {
+  const entries = Object.entries(additions);
+  if (entries.length === 0) return settings;
+  const current = (settings ?? {}) as { readonly modelSettings?: Record<string, object> };
+  return {
+    ...settings,
+    modelSettings: {
+      ...current.modelSettings,
+      ...Object.fromEntries(
+        entries.map(([model, added]) => [model, { ...current.modelSettings?.[model], ...added }]),
+      ),
+    },
+  } as ClaudeSdkSettings;
+}
+
 const ClaudePromptCacheTtl = Schema.Literals(["5m", "1h"]);
 const decodeClaudePromptCacheTtl = Schema.decodeUnknownOption(ClaudePromptCacheTtl);
 const decodeClaudeSubagentCacheSettings = Schema.decodeUnknownEffect(
@@ -6688,6 +6707,23 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
     if (typeof launchValue === "string") return claudeToolSearchOverride(launchValue);
     const { readEnv } = yield* readSettingsSnapshot(cwd, launchArgSettings);
     return claudeToolSearchOverride(readEnv("ENABLE_TOOL_SEARCH"));
+  });
+  // A launch-level per-model window outranks the settings files, so the default steps aside for
+  // the instance setting, any window in the files, and CLAUDE_AUTOCOMPACT_PCT_OVERRIDE.
+  const resolveAutoCompactModelSettings = Effect.fn(
+    "ClaudeAdapter.resolveAutoCompactModelSettings",
+  )(function* (
+    cwd: string | null,
+    launchArgSettings: ClaudeSdkSettings | undefined,
+    catalog: ClaudeModelCatalog,
+  ) {
+    if (adapterOptions.settings.autoCompactWindow !== "") return {};
+    const { contents, readEnv } = yield* readSettingsSnapshot(cwd, launchArgSettings);
+    if (readEnv("CLAUDE_AUTOCOMPACT_PCT_OVERRIDE") !== undefined) return {};
+    return claudeAutoCompactModelSettings(catalog, [
+      launchArgSettings ?? {},
+      ...contents.map((raw) => Option.getOrElse(decodeClaudeCompactSettings(raw), () => ({}))),
+    ]);
   });
   // Claude Code connects Chrome in SDK sessions only when asked at startup. With browser access on
   // and no explicit choice, offer CLAUDE_CODE_ENABLE_CFC=1 as a process default when the machine
@@ -15474,23 +15510,32 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
           }
 
           // Read before closing the live process so a bad path leaves it running.
-          const [appendSystemPromptFileText, toolSearchOverride, claudeInChrome] =
-            yield* Effect.all(
-              [
-                readClaudeAppendSystemPromptFile({
-                  settings: adapterOptions.settings,
-                  cwd: turnInput.runtimePolicy.cwd,
-                  fileSystem,
-                  path,
-                }),
-                resolveToolSearchOverride(turnInput.runtimePolicy.cwd, launchArgSettings),
-                resolveClaudeInChrome(
-                  mcpSession?.capabilities?.has("preview") === true,
-                  turnInput.runtimePolicy.cwd,
-                ),
-              ],
-              { concurrency: "unbounded" },
-            );
+          const [
+            appendSystemPromptFileText,
+            toolSearchOverride,
+            claudeInChrome,
+            autoCompactModelSettings,
+          ] = yield* Effect.all(
+            [
+              readClaudeAppendSystemPromptFile({
+                settings: adapterOptions.settings,
+                cwd: turnInput.runtimePolicy.cwd,
+                fileSystem,
+                path,
+              }),
+              resolveToolSearchOverride(turnInput.runtimePolicy.cwd, launchArgSettings),
+              resolveClaudeInChrome(
+                mcpSession?.capabilities?.has("preview") === true,
+                turnInput.runtimePolicy.cwd,
+              ),
+              resolveAutoCompactModelSettings(
+                turnInput.runtimePolicy.cwd,
+                launchArgSettings,
+                catalog,
+              ),
+            ],
+            { concurrency: "unbounded" },
+          );
           const closingExisting =
             existing !== null && (yield* Ref.get(queryContext)) === existing ? existing : null;
           const closedExistingNativeThreadId =
@@ -15526,11 +15571,14 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
             turnInput.nativeThreadHasTurns ?? turnInput.providerTurnOrdinal > 1;
           const shouldResume =
             resumeSessionAt !== undefined || openedWithResume || hasPersistedProviderTurn;
-          const sdkSettings = withThreadSkillSettings(
-            launchArgSettings === undefined
-              ? undefined
-              : claudeSdkLaunchArgSettings(launchArgSettings),
-            mcpOverrides.sdkSettings,
+          const sdkSettings = withModelSettings(
+            withThreadSkillSettings(
+              launchArgSettings === undefined
+                ? undefined
+                : claudeSdkLaunchArgSettings(launchArgSettings),
+              mcpOverrides.sdkSettings,
+            ),
+            autoCompactModelSettings,
           );
           const queryOptions = makeClaudeQueryOptions({
             agentFeedback: turnInput.agentFeedback ?? "off",
