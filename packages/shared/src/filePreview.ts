@@ -45,6 +45,7 @@ export type FilePreviewKind =
   | "font"
   | "archive"
   | "sqlite"
+  | "model"
   | "docx"
   | "xlsx"
   | "pptx"
@@ -71,6 +72,9 @@ export function filePreviewKind(
   if (office) return office;
   const binary = binaryPreviewKind(file);
   if (binary) return binary;
+  // Model files carry unreliable MIME types (Windows calls .stl a certificate store), so the
+  // extension decides.
+  if (modelPreviewFormat(name)) return "model";
   if (mime === "application/pdf") return "pdf";
   if (mime === "text/html") return "html";
   if (mime === "text/markdown" || mime === "text/x-markdown") return "markdown";
@@ -134,6 +138,15 @@ export function filePreviewKind(
   )
     return "text";
   return "unsupported";
+}
+
+const MODEL_PREVIEW_FORMATS = ["glb", "gltf", "obj", "stl", "fbx", "usdz", "ply"] as const;
+
+export type ModelPreviewFormat = (typeof MODEL_PREVIEW_FORMATS)[number];
+
+export function modelPreviewFormat(path: string): ModelPreviewFormat | null {
+  const literalPath = path.toLowerCase();
+  return MODEL_PREVIEW_FORMATS.find((format) => literalPath.endsWith(`.${format}`)) ?? null;
 }
 
 const BINARY_MIME_TYPES = new Map([
