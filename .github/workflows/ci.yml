@@ -112,6 +112,13 @@ jobs:
       - name: Check i18n catalogs
         run: vp run i18n:check
 
+      - name: PROBE generate catalogs
+        if: always()
+        run: |
+          vp run --filter @sparky/web i18n:generate || true
+          git status --short
+          git diff -- apps/web/src/i18n | head -c 60000
+
       # Format, lint and type errors in one pass, with the Effect diagnostics.
       - name: Check
         run: vpr check
