@@ -303,13 +303,11 @@ export const layer = Layer.effect(
     });
 
     const rememberedContext = Effect.fnUntraced(function* (thread: OrchestrationV2AppThread) {
-      if (!(yield* sparkyMemory.enabled)) return [];
+      if (!(yield* SparkyMemory.enabled)) return [];
       const row = yield* projects
         .get(thread.projectId)
         .pipe(Effect.orElseSucceed(() => Option.none()));
-      return yield* sparkyMemory.recall(
-        Option.match(row, { onNone: () => undefined, onSome: (project) => project.workspaceRoot }),
-      );
+      return yield* sparkyMemory.recall(Option.getOrUndefined(row)?.workspaceRoot);
     });
 
     const turnContext: ProjectMemory["Service"]["turnContext"] = Effect.fn(

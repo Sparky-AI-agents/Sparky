@@ -13,7 +13,7 @@ import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 
 // Same files as the native agent's sparky_memory crate, so both read one store.
-export const MEMORY_FILE_NAME = "memories.json";
+const MEMORY_FILE_NAME = "memories.json";
 const MAX_CONTENT_CHARS = 12_000;
 const MAX_RECALLED = 12;
 const MAX_RECALLED_CHARS = 8_000;
@@ -21,7 +21,7 @@ const MAX_RECALLED_CHARS = 8_000;
 export const MemoryScope = Schema.Literals(["global", "project"]);
 export type MemoryScope = typeof MemoryScope.Type;
 
-const MemoryRecord = Schema.Struct({
+export const MemoryRecord = Schema.Struct({
   id: Schema.String,
   scope: MemoryScope,
   title: Schema.String,
@@ -60,9 +60,7 @@ export interface SaveInput {
 }
 
 export interface SparkyMemoryShape {
-  /** Off unless the `memory_across_chats` feature flag is on. */
-  readonly enabled: Effect.Effect<boolean>;
-  /** Saved facts for a turn, as one entry; empty when off, empty, or unreadable. Never fails. */
+  /** Saved facts for a turn, as one entry; empty when none or unreadable. Never fails. */
   readonly recall: (projectRoot: string | undefined) => Effect.Effect<AppContext>;
   readonly save: (input: SaveInput) => Effect.Effect<MemoryRecord, SparkyMemoryError>;
   readonly forget: (input: {
@@ -102,22 +100,14 @@ export const make = Effect.gen(function* () {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
 
+  /** The global store, then the project's when there is one. */
   const filesFor = Effect.fnUntraced(function* (projectRoot: string | undefined) {
     const env = yield* HostProcess.Environment;
     const platform = yield* HostProcess.Platform;
-    const sources: Array<{ readonly scope: MemoryScope; readonly file: string }> = [
-      {
-        scope: "global",
-        file: path.join(globalDirectory(env, platform, path), MEMORY_FILE_NAME),
-      },
-    ];
-    if (projectRoot !== undefined) {
-      sources.push({
-        scope: "project",
-        file: path.join(projectRoot, ".sparky", MEMORY_FILE_NAME),
-      });
-    }
-    return sources;
+    const globalFile = path.join(globalDirectory(env, platform, path), MEMORY_FILE_NAME);
+    return projectRoot === undefined
+      ? [globalFile]
+      : [globalFile, path.join(projectRoot, ".sparky", MEMORY_FILE_NAME)];
   });
 
   const readMemories = Effect.fnUntraced(function* (file: string) {
@@ -151,9 +141,7 @@ export const make = Effect.gen(function* () {
 
   const recall: SparkyMemoryShape["recall"] = (projectRoot) =>
     Effect.gen(function* () {
-      if (!(yield* enabled)) return [];
-      const sources = yield* filesFor(projectRoot);
-      const all = (yield* Effect.all(sources.map((source) => readMemories(source.file)))).flat();
+      const all = (yield* Effect.forEach(yield* filesFor(projectRoot), readMemories)).flat();
       const ordered = all.toSorted(
         (left, right) =>
           right.importance - left.importance || right.updated_at.localeCompare(left.updated_at),
@@ -169,7 +157,7 @@ export const make = Effect.gen(function* () {
         if (memory.updated_at > latest) latest = memory.updated_at;
       }
       if (lines.length === 0) return [];
-      const context: AppContext = [
+      return [
         {
           key: "sparky_memory",
           project: "notes",
@@ -179,8 +167,7 @@ export const make = Effect.gen(function* () {
             ...lines,
           ].join("\n"),
         },
-      ];
-      return context;
+      ] satisfies AppContext;
     }).pipe(
       Effect.catch((cause) =>
         Effect.logWarning("Failed to read Sparky memory.", { cause }).pipe(
@@ -208,17 +195,14 @@ export const make = Effect.gen(function* () {
         message: "Memory was not saved because it appears to contain a secret or credential.",
       });
     }
-    if (input.scope === "project" && input.projectRoot === undefined) {
+    const [globalFile, projectFile] = yield* filesFor(input.projectRoot);
+    const file = input.scope === "global" ? globalFile : projectFile;
+    if (file === undefined) {
       return yield* new SparkyMemoryError({
         message: "Project memory needs a project thread; save with scope global instead.",
       });
     }
-    const sources = yield* filesFor(input.projectRoot);
-    const target = sources.find((source) => source.scope === input.scope);
-    if (target === undefined) {
-      return yield* new SparkyMemoryError({ message: "No memory store for that scope." });
-    }
-    const existing = yield* readMemories(target.file);
+    const existing = yield* readMemories(file);
     const now = DateTime.formatIso(yield* DateTime.now);
     const memory: MemoryRecord = {
       id: NodeCrypto.randomUUID(),
@@ -230,25 +214,22 @@ export const make = Effect.gen(function* () {
       created_at: now,
       updated_at: now,
     };
-    yield* writeMemories(target.file, [...existing, memory]);
+    yield* writeMemories(file, [...existing, memory]);
     return memory;
   });
 
   const forget: SparkyMemoryShape["forget"] = Effect.fn("SparkyMemory.forget")(function* (input) {
-    for (const source of yield* filesFor(input.projectRoot)) {
-      const existing = yield* readMemories(source.file);
+    for (const file of yield* filesFor(input.projectRoot)) {
+      const existing = yield* readMemories(file);
       if (existing.some((memory) => memory.id === input.id)) {
-        yield* writeMemories(
-          source.file,
-          existing.filter((memory) => memory.id !== input.id),
-        );
+        yield* writeMemories(file, existing.filter((memory) => memory.id !== input.id));
         return true;
       }
     }
     return false;
   });
 
-  return { enabled, recall, save, forget } satisfies SparkyMemoryShape;
+  return { recall, save, forget } satisfies SparkyMemoryShape;
 });
 
 export class SparkyMemory extends Context.Service<SparkyMemory, SparkyMemoryShape>()(
