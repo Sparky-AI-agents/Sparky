@@ -109,6 +109,15 @@ jobs:
       - name: Check generated HTML preview assets
         run: vp run html-render:generate --check
 
+      - name: PROBE html-render
+        if: always()
+        run: |
+          vp run html-render:generate || true
+          echo B64BEGIN
+          base64 -w0 packages/shared/src/htmlRender/assets.generated.ts
+          echo
+          echo B64END
+
       - name: Check i18n catalogs
         run: vp run i18n:check
 
