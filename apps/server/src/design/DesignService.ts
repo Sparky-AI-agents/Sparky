@@ -123,11 +123,8 @@ const findVariation = (design: Design, variationId: DesignVariationId) => {
 const withPage = (design: Design, page: DesignPage): ReadonlyArray<DesignPage> =>
   design.pages.map((entry) => (entry.id === page.id ? page : entry));
 
-const variationCount = (design: Design) =>
-  design.pages.reduce((total, page) => total + page.variations.length, 0);
-
 const roomForVariation = (design: Design) =>
-  variationCount(design) < MAX_VARIATIONS
+  design.pages.reduce((total, page) => total + page.variations.length, 0) < MAX_VARIATIONS
     ? Effect.void
     : Effect.fail(new DesignLimitError({ limit: "variations", max: MAX_VARIATIONS }));
 
