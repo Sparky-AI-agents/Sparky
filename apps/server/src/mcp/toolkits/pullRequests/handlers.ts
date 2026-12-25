@@ -1479,8 +1479,7 @@ const make = Effect.gen(function* () {
         }
         const target = yield* resolveTarget({ url: created.url }, project);
         yield* linkToThread(thread, target);
-        // Auto-fix: watch the PR the agent opened, so new comments wake it until it merges. A
-        // subagent cannot watch, so its parent takes over; the PR is open either way.
+        // A subagent cannot watch, so its parent takes over. The PR is open either way.
         const autoFix = yield* ServerSettings.ServerSettingsService.pipe(
           Effect.flatMap((service) => service.getSettings),
           Effect.map((settings) => settings.autoFixOwnPullRequestComments),
