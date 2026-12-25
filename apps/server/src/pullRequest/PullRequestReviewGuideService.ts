@@ -62,7 +62,6 @@ export class PullRequestReviewGuideService extends Context.Service<
 
 const keyString = (key: ThreadPullRequestKey) => `${key.host}/${key.repository}#${key.number}`;
 
-/** Clean: the guide raises no risk, and the change stays out of every excluded path. */
 const isCleanForApproval = (
   guide: PullRequestReviewGuide,
   changedFiles: ReadonlyArray<string>,
