@@ -116,6 +116,13 @@ jobs:
       - name: Check
         run: vpr check
 
+      - name: PROBE format
+        if: always()
+        run: |
+          vp fmt || vp check --fix || true
+          git status --short
+          git diff -- apps/server/src/orchestration-v2/ThreadArtifactReactor.ts | head -c 60000
+
   build:
     permissions:
       contents: read
