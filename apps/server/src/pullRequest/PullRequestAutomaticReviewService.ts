@@ -10,7 +10,6 @@ import {
 } from "@sparky/contracts";
 import { resolveProjectSettings } from "@sparky/shared/projectSettings";
 import { resolveNewThreadModelSelection } from "@sparky/shared/usageLimits";
-import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -22,6 +21,7 @@ import * as Stream from "effect/Stream";
 import * as Digest from "effect/crypto/Digest";
 import * as Hex from "effect/encoding/Hex";
 
+import { logFailure } from "../orchestration-v2/PullRequestWatchReactor.ts";
 import * as ThreadLaunch from "../orchestration-v2/ThreadLaunchService.ts";
 import * as ThreadManagement from "../orchestration-v2/ThreadManagementService.ts";
 import * as PullRequestAutomaticReviews from "../persistence/PullRequestAutomaticReviews.ts";
@@ -82,13 +82,6 @@ End with a short list of the findings for the user.`;
  */
 const isFromOwnRepository = (detail: PullRequestDetail) =>
   detail.headRepositoryNameWithOwner?.toLowerCase() === detail.repository.toLowerCase();
-
-const logFailure =
-  (message: string, fields: Record<string, unknown>) =>
-  <E>(cause: Cause.Cause<E>): Effect.Effect<void> =>
-    Cause.hasInterruptsOnly(cause)
-      ? Effect.interrupt
-      : Effect.logWarning(message, { ...fields, cause });
 
 const make = Effect.gen(function* () {
   const pullRequests = yield* PullRequestService.PullRequestService;
