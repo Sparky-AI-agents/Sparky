@@ -62,6 +62,20 @@ export class PullRequestReviewGuideService extends Context.Service<
 
 const keyString = (key: ThreadPullRequestKey) => `${key.host}/${key.repository}#${key.number}`;
 
+/** Clean: the guide raises no risk, and the change stays out of every excluded path. */
+const isCleanForApproval = (
+  guide: PullRequestReviewGuide,
+  changedFiles: ReadonlyArray<string>,
+  excludedPaths: ReadonlyArray<string>,
+) =>
+  guide.stops.every((stop) => stop.attention?.kind !== "risk") &&
+  !changedFiles.some((file) =>
+    excludedPaths.some((excluded) => {
+      const path = excluded.replace(/^\.\//, "").replace(/\/+$/, "");
+      return file === path || file.startsWith(`${path}/`);
+    }),
+  );
+
 const nowIso = Clock.currentTimeMillis.pipe(
   Effect.map((millis) => DateTime.formatIso(DateTime.makeUnsafe(millis))),
 );
@@ -454,11 +468,36 @@ const make = Effect.gen(function* () {
       modelSelection,
       ...normalizeReviewGuide(generated, change),
     };
-    yield* ownership.withPermits(1)(
+    const stored = yield* ownership.withPermits(1)(
       Effect.gen(function* () {
-        if (yield* owns) yield* guides.put(key, guide);
+        if (!(yield* owns)) return false;
+        yield* guides.put(key, guide);
+        return true;
       }),
     );
+    // A failed approval must not fail the guide: the run would then show as failed.
+    if (
+      stored &&
+      projectSettings.autoApproveCleanPullRequests &&
+      isCleanForApproval(guide, change.files, projectSettings.autoApproveExcludedPaths)
+    ) {
+      yield* pullRequests
+        .submitReview({
+          ...input,
+          verdict: "approve",
+          body: "",
+          comments: [],
+          expectedHeadSha: headSha,
+        })
+        .pipe(
+          Effect.catch((error) =>
+            Effect.logWarning("Auto-approve did not submit the review", {
+              key: keyString(key),
+              error: error._tag,
+            }),
+          ),
+        );
+    }
   });
 
   const failureDetail = (cause: Cause.Cause<unknown>): string => {
