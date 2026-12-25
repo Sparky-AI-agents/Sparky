@@ -31328,19 +31328,20 @@
   "ab21e04dc9b2f760": "Neue Sitzung starten nach",
   "c49d22ddbf403795": "Tokens in der Sitzung des Koordinators. Der nächste Turn startet dann eine neue Sitzung mit einer Übergabe. Leer lassen, um dies nie zu tun.",
   "486587fcf01840a8": "Neue Sitzung starten, wenn der Prompt-Cache abläuft",
-  "eb50fdc829e95ca7": "Anweisungen und Gedächtnis",
-  "32802ef1486b8381": [
+  "5b3a14e66f78323f": [
     {
       "i": 1,
       "v": "v"
     },
-    " wurde geändert, während du es bearbeitet hast. Die andere Version liegt in ",
+    " changed while you were editing. The other version is in",
+    " ",
     {
       "i": 2,
       "v": "v"
     },
     "."
   ],
+  "eb50fdc829e95ca7": "Anweisungen und Gedächtnis",
   "f04b64f6766732f0": "Vorhandenen Thread verknüpfen",
   "eef463f86a3a7620": "Worker-Verknüpfung aufheben",
   "5403391f0a1aab25": "In Arbeit",

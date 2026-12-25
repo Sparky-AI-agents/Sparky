@@ -37909,20 +37909,20 @@
   "ab21e04dc9b2f760": "Rozpocznij nową sesję po",
   "c49d22ddbf403795": "Tokeny w sesji koordynatora. Następna tura rozpoczyna wtedy nową sesję z przekazaniem kontekstu. Zostaw puste, aby nigdy tego nie robić.",
   "486587fcf01840a8": "Rozpocznij nową sesję, gdy wygaśnie pamięć podręczna promptu",
-  "eb50fdc829e95ca7": "Instrukcje i pamięć",
-  "32802ef1486b8381": [
-    "Plik ",
+  "5b3a14e66f78323f": [
     {
       "i": 1,
       "v": "v"
     },
-    " zmienił się podczas edycji. Druga wersja jest w ",
+    " changed while you were editing. The other version is in",
+    " ",
     {
       "i": 2,
       "v": "v"
     },
     "."
   ],
+  "eb50fdc829e95ca7": "Instrukcje i pamięć",
   "f04b64f6766732f0": "Połącz istniejący wątek",
   "eef463f86a3a7620": "Odłącz wątek roboczy",
   "5403391f0a1aab25": "W toku",

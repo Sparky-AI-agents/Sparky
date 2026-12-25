@@ -31327,19 +31327,20 @@
   "ab21e04dc9b2f760": "Iniciar uma nova sessão após",
   "c49d22ddbf403795": "Tokens na sessão do coordenador. O próximo turno inicia então uma nova sessão com uma passagem de contexto. Deixe vazio para nunca fazer isso.",
   "486587fcf01840a8": "Iniciar uma nova sessão quando o cache de prompt expirar",
-  "eb50fdc829e95ca7": "Instruções e memória",
-  "32802ef1486b8381": [
+  "5b3a14e66f78323f": [
     {
       "i": 1,
       "v": "v"
     },
-    " mudou enquanto você editava. A outra versão está em ",
+    " changed while you were editing. The other version is in",
+    " ",
     {
       "i": 2,
       "v": "v"
     },
     "."
   ],
+  "eb50fdc829e95ca7": "Instruções e memória",
   "f04b64f6766732f0": "Vincular thread existente",
   "eef463f86a3a7620": "Desvincular worker",
   "5403391f0a1aab25": "Trabalhando",

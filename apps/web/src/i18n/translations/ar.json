@@ -29833,12 +29833,13 @@
   "ab21e04dc9b2f760": "Start a fresh session after",
   "c49d22ddbf403795": "Tokens in the coordinator's session. Its next turn then starts a new session with a handoff. Leave empty to never do this.",
   "486587fcf01840a8": "Start a fresh session when the prompt cache expires",
-  "32802ef1486b8381": [
+  "5b3a14e66f78323f": [
     {
       "i": 1,
       "v": "v"
     },
-    " changed while you were editing. The other version is in ",
+    " changed while you were editing. The other version is in",
+    " ",
     {
       "i": 2,
       "v": "v"

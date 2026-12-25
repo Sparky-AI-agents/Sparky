@@ -31358,19 +31358,20 @@
   "ab21e04dc9b2f760": "Iniciar una sesión nueva tras",
   "c49d22ddbf403795": "Tokens en la sesión del coordinador. Su siguiente turno inicia entonces una sesión nueva con un traspaso. Déjalo vacío para no hacerlo nunca.",
   "486587fcf01840a8": "Iniciar una sesión nueva cuando caduque la caché de prompts",
-  "eb50fdc829e95ca7": "Instrucciones y memoria",
-  "32802ef1486b8381": [
+  "5b3a14e66f78323f": [
     {
       "i": 1,
       "v": "v"
     },
-    " cambió mientras lo editabas. La otra versión está en ",
+    " changed while you were editing. The other version is in",
+    " ",
     {
       "i": 2,
       "v": "v"
     },
     "."
   ],
+  "eb50fdc829e95ca7": "Instrucciones y memoria",
   "f04b64f6766732f0": "Vincular hilo existente",
   "eef463f86a3a7620": "Desvincular trabajador",
   "5403391f0a1aab25": "En curso",

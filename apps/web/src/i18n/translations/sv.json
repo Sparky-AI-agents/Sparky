@@ -31289,19 +31289,20 @@
   "ab21e04dc9b2f760": "Starta en ny session efter",
   "c49d22ddbf403795": "Token i koordinatorns session. Nästa tur startar då en ny session med en överlämning. Lämna tomt för att aldrig göra det.",
   "486587fcf01840a8": "Starta en ny session när promptcachen går ut",
-  "eb50fdc829e95ca7": "Instruktioner och minne",
-  "32802ef1486b8381": [
+  "5b3a14e66f78323f": [
     {
       "i": 1,
       "v": "v"
     },
-    " ändrades medan du redigerade. Den andra versionen finns i ",
+    " changed while you were editing. The other version is in",
+    " ",
     {
       "i": 2,
       "v": "v"
     },
     "."
   ],
+  "eb50fdc829e95ca7": "Instruktioner och minne",
   "f04b64f6766732f0": "Länka befintlig tråd",
   "eef463f86a3a7620": "Ta bort länk till arbetare",
   "5403391f0a1aab25": "Arbetar",
