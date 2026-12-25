@@ -2987,22 +2987,17 @@ export function makeClaudeQueryOptions(input: {
               ? {}
               : {
                   SessionStart: [
-                    ...(input.commander === undefined
-                      ? []
-                      : [
-                          {
-                            matcher: "compact",
-                            hooks: [commanderCompactionReminder(input.commander)],
-                          },
-                        ]),
-                    ...(input.activeSkills === undefined
-                      ? []
-                      : [
-                          {
-                            matcher: "compact",
-                            hooks: [activeSkillsCompactionReminder(input.activeSkills)],
-                          },
-                        ]),
+                    {
+                      matcher: "compact",
+                      hooks: [
+                        ...(input.commander === undefined
+                          ? []
+                          : [commanderCompactionReminder(input.commander)]),
+                        ...(input.activeSkills === undefined
+                          ? []
+                          : [activeSkillsCompactionReminder(input.activeSkills)]),
+                      ],
+                    },
                   ],
                 }),
             ...(input.onStop === undefined ? {} : { Stop: [{ hooks: [input.onStop] }] }),
@@ -6891,11 +6886,10 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
   // Skills each thread has used, across turns and query restarts, so a compaction can restate them.
   const activeSkillsByThread = new Map<string, Map<string, ClaudeSkillTarget>>();
   const activeSkillsOf = (providerThreadId: string) => {
-    const existing = activeSkillsByThread.get(providerThreadId);
-    if (existing !== undefined) return existing;
-    const created = new Map<string, ClaudeSkillTarget>();
-    activeSkillsByThread.set(providerThreadId, created);
-    return created;
+    const skills =
+      activeSkillsByThread.get(providerThreadId) ?? new Map<string, ClaudeSkillTarget>();
+    activeSkillsByThread.set(providerThreadId, skills);
+    return skills;
   };
 
   return ProviderAdapter.ProviderAdapter.of({
