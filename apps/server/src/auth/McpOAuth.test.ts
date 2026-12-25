@@ -8,13 +8,11 @@ import * as Layer from "effect/Layer";
 import * as Etag from "effect/http/Etag";
 import * as HttpPlatform from "effect/http/HttpPlatform";
 import * as HttpRouter from "effect/http/HttpRouter";
-import * as HttpServerRequest from "effect/http/HttpServerRequest";
 import * as HttpApi from "effect/http-api/HttpApi";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 import * as Schema from "effect/Schema";
 
 import * as ServerConfig from "../config.ts";
-import { makeDpopKey } from "./dpop.testkit.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as ServerHttp from "../http.ts";
 import * as ServerSettings from "../serverSettings.ts";
@@ -68,7 +66,6 @@ const makeLayerRoutes = (capture: (auth: EnvironmentAuth.EnvironmentAuth["Servic
 const encodeJson = Schema.encodeSync(Schema.fromJsonString(Schema.Unknown));
 const ORIGIN = "https://box.example.ts.net";
 const REDIRECT = "http://localhost/callback";
-const verifier = "a".repeat(43) + "-verifier-for-tests";
 const challenge = "DeB41nTVkPwpbbYecrnqtVq7VXLezustdHAK4SWt13c";
 
 const at = (path: string, init?: RequestInit) =>
@@ -76,11 +73,6 @@ const at = (path: string, init?: RequestInit) =>
     ...init,
     headers: { host: "box.example.ts.net", "x-forwarded-proto": "https", ...init?.headers },
   });
-const form = (body: Record<string, string>) => ({
-  method: "POST",
-  headers: { "content-type": "application/x-www-form-urlencoded" },
-  body: new URLSearchParams(body).toString(),
-});
 
 type Handler = (request: Request) => Effect.Effect<Response>;
 
@@ -124,20 +116,6 @@ const postJson = (path: string, body: unknown, credential?: string | Record<stri
     body: encodeJson(body),
   });
 
-const decide = (
-  handler: Handler,
-  authorization: Record<string, string>,
-  decision: Record<string, string>,
-  cookie?: string | Record<string, string>,
-) =>
-  handler(postJson("/oauth/mcp/decision", { authorization, decision }, cookie)).pipe(
-    Effect.flatMap((response) =>
-      json<{ redirectTo?: string; message?: string }>(response).pipe(
-        Effect.map((payload) => ({ status: response.status, ...payload })),
-      ),
-    ),
-  );
-
 const register = (handler: Handler, redirect = REDIRECT) =>
   handler(
     at("/oauth/mcp/register", {
@@ -150,12 +128,6 @@ const register = (handler: Handler, redirect = REDIRECT) =>
         token_endpoint_auth_method: "none",
       }),
     }),
-  );
-
-const registeredClientId = (handler: Handler) =>
-  register(handler).pipe(
-    Effect.flatMap((response) => json<{ client_id: string }>(response)),
-    Effect.map((body) => body.client_id),
   );
 
 const authorizeParams = (clientId: string, redirect = "http://localhost:51234/callback") => ({

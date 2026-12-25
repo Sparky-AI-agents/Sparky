@@ -28,8 +28,7 @@ export const de: Messages = {
     downloadForWindows: "Für Windows herunterladen",
     downloadForLinux: "Für Linux herunterladen",
     sourceLink: "Klau unseren Code (legal)",
-    screenshotAlt:
-      "Sparky führt Subagenten von Claude, Codex, Muse und Gemini in einem Thread aus",
+    screenshotAlt: "Sparky führt Subagenten von Claude, Codex, Muse und Gemini in einem Thread aus",
     endorsementsTitle: "Toleriert von über {users} Devs",
     endorsementsSub: "Ein paar haben sogar Nettes getwittert.",
     endorsementsLabel: "Stimmen von Entwicklern",

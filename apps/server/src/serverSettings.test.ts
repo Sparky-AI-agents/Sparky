@@ -535,6 +535,32 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
     }).pipe(Effect.provide(layerServerSettings())),
   );
 
+  it.effect("drops the removed Sparky provider's saved instance on load", () =>
+    Effect.gen(function* () {
+      const serverConfig = yield* ServerConfig.ServerConfig;
+      const fileSystem = yield* FileSystem.FileSystem;
+      const serverSettings = yield* ServerSettingsModule.ServerSettingsService;
+      yield* fileSystem.writeFileString(
+        serverConfig.settingsPath,
+        JSON.stringify({
+          providerInstances: {
+            sparkyAgent: {
+              driver: "acpRegistry",
+              displayName: "Sparky",
+              config: { source: "local", commandPath: "node", commandArgs: ["bridge.mjs"] },
+            },
+            codex: { driver: "codex", config: {} },
+          },
+        }),
+      );
+
+      const settings = yield* serverSettings.getSettings;
+
+      assert.isUndefined(settings.providerInstances[ProviderInstanceId.make("sparkyAgent")]);
+      assert.isDefined(settings.providerInstances[ProviderInstanceId.make("codex")]);
+    }).pipe(Effect.provide(layerServerSettings())),
+  );
+
   it.effect("reads settings secrets once per settings change", () => {
     let reads = 0;
     const layerSecret = Layer.effect(

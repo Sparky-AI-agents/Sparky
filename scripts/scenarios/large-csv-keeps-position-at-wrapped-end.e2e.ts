@@ -17,7 +17,10 @@ test(
   "A large CSV preview stays at the end of its wrapped rows when switching file tabs",
   WEB,
   async ({ sparky, app, browser, screen }) => {
-    const project = await sparky.project("demo", { "events.csv": csv, "notes.txt": "Review notes" });
+    const project = await sparky.project("demo", {
+      "events.csv": csv,
+      "notes.txt": "Review notes",
+    });
     const thread = await sparky.thread({ project, title: "Review events", messages: ["Start"] });
     await sparky.open(thread);
     await screen.getByRole("textbox", "Message Review events").waitFor();

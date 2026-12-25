@@ -121,6 +121,7 @@ import {
   scheduleFromDraft,
   scheduleLabel,
   scheduledTaskDefaultModel,
+  monthShortLabel,
   weekdayShortLabel,
   taskToDraft,
   unbindDraftFromThread,
@@ -172,6 +173,8 @@ import {
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 const WEEKDAY_ORDER = [1, 2, 3, 4, 5, 6, 0] as const;
+const MONTH_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+const DAY_OF_MONTH_NUMBERS = Array.from({ length: 31 }, (_, index) => index + 1);
 const WEEKDAY_SHORT = [
   msg({ context: "two-letter Sunday" })`Su`,
   msg({ context: "two-letter Monday" })`Mo`,
@@ -211,6 +214,8 @@ const EMPTY_DRAFT: DraftState = {
   runAt: "",
   savedRunAt: "",
   weekdays: new Set([1, 2, 3, 4, 5]),
+  daysOfMonth: new Set(),
+  months: new Set(),
   projectId: "",
   threadId: "",
   savedThreadId: "",
@@ -954,7 +959,7 @@ function ScheduledTaskRow({
   const remove = useAtomCommand(serverEnvironment.deleteScheduledTask, {
     label: "scheduled task delete",
   });
-  const act = async (action: "toggle" | "run" | "delete") => {
+  const act = async (action: "toggle" | "resume" | "run" | "delete") => {
     if (busy || !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope)) return;
     if (action === "delete") {
       const message = `${gt`Delete "${{ title: task.title }}"?`}\n${gt`This cannot be undone.`}`;
@@ -965,8 +970,11 @@ function ScheduledTaskRow({
     }
     setBusy(true);
     const result =
-      action === "toggle"
-        ? await toggle({ environmentId, input: { id: task.id, enabled: !task.enabled } })
+      action === "toggle" || action === "resume"
+        ? await toggle({
+            environmentId,
+            input: { id: task.id, enabled: action === "resume" || !task.enabled },
+          })
         : action === "run"
           ? await run({ environmentId, input: { id: task.id } })
           : await remove({ environmentId, input: { id: task.id } });
@@ -1021,11 +1029,24 @@ function ScheduledTaskRow({
           {task.threadId !== null && scheduledTaskThreadMode(task) !== "new_thread" ? (
             <ScheduledTaskThreadLink environmentId={environmentId} threadId={task.threadId} />
           ) : null}
+          {task.pausedReason !== undefined ? (
+            <span className="text-destructive">{task.pausedReason}</span>
+          ) : null}
           {task.lastRunError ? <span className="text-destructive">{task.lastRunError}</span> : null}
         </div>
       }
       control={
         <div className="flex items-center gap-2">
+          {task.pausedReason !== undefined ? (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busy || !canOperate}
+              onClick={() => void act("resume")}
+            >
+              <T>Resume</T>
+            </Button>
+          ) : null}
           <Switch
             checked={task.enabled}
             disabled={busy || !canOperate}
@@ -2507,6 +2528,47 @@ function ScheduledTaskEditorForm({
                       aria-label={weekdayShortLabel(day, locale)}
                     >
                       {messages(WEEKDAY_SHORT[day])}
+                    </Toggle>
+                  ))}
+                </ToggleGroup>
+                <span className="text-xs text-muted-foreground">
+                  <T context="before the month buttons, as in in Jan Jun">in</T>
+                </span>
+                <ToggleGroup
+                  multiple
+                  variant="outline"
+                  size="sm"
+                  aria-label={gt`Months to run`}
+                  value={[...draft.months].map(String)}
+                  onValueChange={(values) =>
+                    setDraft((current) => ({ ...current, months: new Set(values.map(Number)) }))
+                  }
+                >
+                  {MONTH_NUMBERS.map((month) => (
+                    <Toggle key={month} value={String(month)}>
+                      {monthShortLabel(month, locale)}
+                    </Toggle>
+                  ))}
+                </ToggleGroup>
+                <span className="text-xs text-muted-foreground">
+                  <T context="before the day-of-month buttons, as in on days 1 15">on days</T>
+                </span>
+                <ToggleGroup
+                  multiple
+                  variant="outline"
+                  size="sm"
+                  aria-label={gt`Days of the month to run`}
+                  value={[...draft.daysOfMonth].map(String)}
+                  onValueChange={(values) =>
+                    setDraft((current) => ({
+                      ...current,
+                      daysOfMonth: new Set(values.map(Number)),
+                    }))
+                  }
+                >
+                  {DAY_OF_MONTH_NUMBERS.map((day) => (
+                    <Toggle key={day} value={String(day)}>
+                      {day}
                     </Toggle>
                   ))}
                 </ToggleGroup>

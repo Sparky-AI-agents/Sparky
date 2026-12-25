@@ -68,8 +68,6 @@ export function ComposerControlsBar(props: {
   multipleModelsEnabled: boolean;
   multipleModelSelections: ChatComposerProps["multipleModelSelections"];
   onMultipleModelSelectionsChange: ChatComposerProps["onMultipleModelSelectionsChange"];
-  multipleModelMode: ChatComposerProps["multipleModelMode"];
-  onMultipleModelModeChange: ChatComposerProps["onMultipleModelModeChange"];
   selectedModelSelection: ModelSelection;
   onProviderModelSelect: ChatComposerProps["onProviderModelSelect"];
   activeThreadModelSelection: ChatComposerProps["activeThreadModelSelection"];
@@ -114,8 +112,6 @@ export function ComposerControlsBar(props: {
     multipleModelsEnabled,
     multipleModelSelections,
     onMultipleModelSelectionsChange,
-    multipleModelMode,
-    onMultipleModelModeChange,
     selectedModelSelection,
     onProviderModelSelect,
     activeThreadModelSelection,
@@ -185,7 +181,7 @@ export function ComposerControlsBar(props: {
       // The trigger grows away from this edge when its model or effort label changes.
       popupAlign={composerControlsCollapsed ? "start" : "end"}
       disabled={providerCatalogPending || isSendBusy}
-      multipleModelsEnabled={multipleModelsEnabled && multipleModelMode}
+      multipleModelsEnabled={multipleModelsEnabled}
       multipleModelSelections={multipleModelSelections}
       onMultipleModelSelectionsChange={onMultipleModelSelectionsChange}
       selectedModelSelection={selectedModelSelection}
@@ -220,18 +216,6 @@ export function ComposerControlsBar(props: {
           runtimeMode={compatibleRuntimeMode}
           runtimeModeOptions={compatibleRuntimeModeOptions}
           onRuntimeModeChange={handleRuntimeModeChange}
-          multipleModel={
-            multipleModelsEnabled
-              ? {
-                  enabled: multipleModelMode,
-                  onChange: (enabled) => {
-                    onMultipleModelModeChange(enabled);
-                    // Turning the mode off drops any extra checked models, so the send goes to one.
-                    if (!enabled) onMultipleModelSelectionsChange(null);
-                  },
-                }
-              : null
-          }
         />
       }
       open={modelPickerOpen}

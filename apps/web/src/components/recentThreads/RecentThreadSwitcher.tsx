@@ -10,7 +10,7 @@ import type {
   EnvironmentThreadShell,
 } from "@sparky/client-runtime/state/shell";
 import { threadSearchRecency } from "@sparky/client-runtime/state/thread-search";
-import { threadWokeAt } from "@sparky/client-runtime/state/thread-settled";
+import { threadRowTitle, threadWokeAt } from "@sparky/client-runtime/state/thread-settled";
 import { resolveThreadActivityTimestamp } from "@sparky/client-runtime/state/thread-sort";
 import { movedThreadCopyKeys } from "@sparky/client-runtime/state/threads";
 import type { EnvironmentMachineKind, ScopedThreadRef } from "@sparky/contracts";
@@ -370,8 +370,9 @@ function RecentThreadRow(props: {
     threadWokeAt(thread, { now: view.now }),
     gt,
   );
+  const rowTitle = threadRowTitle(thread);
   const spoken = [
-    thread.title,
+    rowTitle,
     project?.title,
     environmentLabel,
     topStatus?.label,
@@ -399,7 +400,7 @@ function RecentThreadRow(props: {
       {project ? <ProjectFavicon project={project} className="size-4 shrink-0" /> : null}
       <span aria-hidden="true" className="flex min-w-0 flex-1 flex-col">
         <span className="flex h-5 min-w-0 items-center gap-1.5">
-          <span className="min-w-0 flex-1 truncate font-medium">{thread.title}</span>
+          <span className="min-w-0 flex-1 truncate font-medium">{rowTitle}</span>
           <span className="flex shrink-0 items-center text-muted-foreground text-xs tabular-nums">
             {topStatus ? (
               <ThreadTopStatusLabel topStatus={topStatus} status={status} thread={thread} />

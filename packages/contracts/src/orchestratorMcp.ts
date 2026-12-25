@@ -2,11 +2,8 @@ import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as SchemaTransformation from "effect/SchemaTransformation";
 
-import { AuthMcpClientAccess } from "./auth.ts";
 import {
   ContextTransferId,
-  EnvironmentId,
-  GitRefName,
   IsoDateTime,
   MessageId,
   NodeId,
@@ -27,6 +24,7 @@ import {
   ScheduledTaskSchedule,
   ScheduledTaskUpsertSchedule,
 } from "./scheduledTask.ts";
+import { Commander, CommanderId } from "./commander.ts";
 import { ProviderInteractionMode, ProviderRequestKind, RuntimeMode } from "./providerPolicy.ts";
 import { PullRequestState } from "./pullRequest.ts";
 import {
@@ -79,7 +77,7 @@ const OrchestratorMcpSchedule = Schema.Union([
   OrchestratorMcpScheduleFromJsonString,
 ]).annotate({
   description:
-    "Trigger: {type:'interval',everyMs}, {type:'fixed_time',timeOfDay,weekdays?}, {type:'once',runAt}, or {type:'webhook'}.",
+    "Trigger: {type:'interval',everyMs}, {type:'fixed_time',timeOfDay,weekdays?,daysOfMonth?,months?}, {type:'once',runAt}, or {type:'webhook'}.",
 });
 
 const OrchestratorMcpTargetOptionsFromRecord = Schema.Record(
@@ -192,6 +190,12 @@ export const OrchestratorMcpDelegateTaskInput = Schema.Struct({
   ),
   title: Schema.optional(OrchestratorMcpTitle),
   role: Schema.optional(OrchestratorMcpTaskRole),
+  commander: Schema.optional(
+    TrimmedNonEmptyString.annotate({
+      description:
+        "Id of a Commander for the child to work as, such as 'programmer' or 'qa-tester'. Omit for a plain child.",
+    }),
+  ),
   isolation: Schema.optional(
     Schema.Literals(["shared", "worktree"]).annotate({
       description:
@@ -427,6 +431,14 @@ export const OrchestratorMcpThreadBackgroundTask = Schema.Struct({
 });
 export type OrchestratorMcpThreadBackgroundTask = typeof OrchestratorMcpThreadBackgroundTask.Type;
 
+/** The Commander a thread wears: enough to pick a peer, without its persona text. */
+export const OrchestratorMcpThreadCommander = Schema.Struct({
+  id: CommanderId,
+  name: Commander.fields.name,
+  role: Commander.fields.role,
+});
+export type OrchestratorMcpThreadCommander = typeof OrchestratorMcpThreadCommander.Type;
+
 export const OrchestratorMcpThreadListItem = Schema.Struct({
   threadId: ThreadId,
   projectId: ProjectId,
@@ -463,6 +475,8 @@ export const OrchestratorMcpThreadListItem = Schema.Struct({
   readOnly: OrchestratorMcpThreadReadOnly,
   /** The linked environment's thread that delegated this one; absent otherwise. */
   delegatedFrom: Schema.optional(OrchestrationV2DelegatedFrom),
+  /** The Commander this thread wears; absent for a plain thread. */
+  commander: Schema.optional(OrchestratorMcpThreadCommander),
   itemCount: NonNegativeInt,
   createdAt: IsoDateTime,
   updatedAt: IsoDateTime,
@@ -745,9 +759,6 @@ export const OrchestratorMcpProviderCapability = Schema.Struct({
 });
 export type OrchestratorMcpProviderCapability = typeof OrchestratorMcpProviderCapability.Type;
 
-
-
-
 export const OrchestratorMcpCapabilitiesResult = Schema.Struct({
   parentThreadId: Schema.NullOr(ThreadId),
   inheritedProviderInstanceId: Schema.NullOr(ProviderInstanceId),
@@ -827,6 +838,10 @@ export const OrchestratorMcpScheduledTask = Schema.Struct({
   webhookSignature: Schema.optional(Schema.Literals(["none", "set"])),
   blockedByPolicy: Schema.optional(Schema.String).annotate({
     description: "Present when an administrator's policy stops this task from running.",
+  }),
+  pausedReason: Schema.optional(Schema.String).annotate({
+    description:
+      "Present when repeated failed runs paused the task. Set `enabled=true` with `schedule_task` to resume it.",
   }),
 });
 export type OrchestratorMcpScheduledTask = typeof OrchestratorMcpScheduledTask.Type;
@@ -957,7 +972,6 @@ export const OrchestratorMcpRequestSecretResult = Schema.Union([
   }),
 ]);
 export type OrchestratorMcpRequestSecretResult = typeof OrchestratorMcpRequestSecretResult.Type;
-
 
 export const OrchestratorMcpDeleteScheduledTaskInput = Schema.Struct({
   scheduledTaskId: ScheduledTaskId,

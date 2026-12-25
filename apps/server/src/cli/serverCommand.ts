@@ -99,9 +99,7 @@ const { autoBootstrapProjectFromCwd: _, ...serveCommandFlags } = sharedServerCom
 
 export const serveCommand = Command.make("serve", serveCommandFlags).pipe(
   Command.withShortDescription("Run Sparky in this terminal, with no browser."),
-  Command.withDescription(
-    "Run Sparky in this terminal without opening a browser.",
-  ),
+  Command.withDescription("Run Sparky in this terminal without opening a browser."),
   Command.withHandler((flags) =>
     runServerCommand(
       { ...flags, autoBootstrapProjectFromCwd: Option.none() },

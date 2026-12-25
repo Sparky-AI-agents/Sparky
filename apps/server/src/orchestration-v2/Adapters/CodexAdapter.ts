@@ -12,6 +12,7 @@ import {
   revertCodexThreadAfterTurn,
   revertCodexThreadFromKnownTurns,
 } from "../../provider/CodexThreadRevert.ts";
+import { formatAppContextEntry } from "@sparky/provider-core/server/commanderContext";
 import { historyResponseItems } from "@sparky/provider-core/server/handoffBudget";
 import { makeProviderTextDeltaCoalescer } from "./ProviderTextDeltaCoalescer.ts";
 import {
@@ -50,6 +51,7 @@ import {
 import {
   type AgentFeedbackMode,
   codexMcpToolApprovalKey,
+  type Commander,
   CodexSettings,
   isOrchestrationV2WorkActive,
   type OrchestrationV2GoalCommand,
@@ -203,7 +205,10 @@ import {
 } from "@sparky/provider-core/server/subagentProjection";
 import * as IdAllocator from "@sparky/provider-core/server/IdAllocator";
 import * as ProviderAdapter from "@sparky/provider-core/server/ProviderAdapter";
-import { buildWorkspaceInstructions } from "@sparky/provider-core/server/runtimeInstructions";
+import {
+  buildCommanderInstructions,
+  buildWorkspaceInstructions,
+} from "@sparky/provider-core/server/runtimeInstructions";
 
 import {
   CODEX_DRIVER_KIND,
@@ -872,8 +877,17 @@ function codexRuntimeModeTurnDefaults(runtimeMode: RuntimeMode): {
 
 const codexTurnPermissions = Effect.fnUntraced(function* (
   runtimePolicy: ProviderAdapter.ProviderAdapterRuntimePolicy,
+  commander: Commander | undefined,
 ) {
   const runtimeModeDefaults = codexRuntimeModeTurnDefaults(runtimePolicy.runtimeMode);
+  // Full access's approval policy refuses every sandbox escalation and still lets MCP tools ask.
+  if (commander?.readOnly === true) {
+    return {
+      approvalPolicy: codexRuntimeModeTurnDefaults("full-access").approvalPolicy,
+      approvalsReviewer: runtimeModeDefaults.approvalsReviewer,
+      sandboxPolicy: { type: "readOnly" as const },
+    };
+  }
   const approvalPolicy =
     runtimePolicy.approvalPolicy === undefined
       ? runtimeModeDefaults.approvalPolicy
@@ -905,9 +919,12 @@ const codexTurnPermissions = Effect.fnUntraced(function* (
  */
 const codexLoadPermissions = Effect.fnUntraced(function* (
   runtimePolicy: ProviderAdapter.ProviderAdapterRuntimePolicy,
+  commander: Commander | undefined,
 ) {
-  const { approvalPolicy, approvalsReviewer, sandboxPolicy } =
-    yield* codexTurnPermissions(runtimePolicy);
+  const { approvalPolicy, approvalsReviewer, sandboxPolicy } = yield* codexTurnPermissions(
+    runtimePolicy,
+    commander,
+  );
   return {
     approvalsReviewer,
     // A null policy leaves the choice to Codex, on a turn and on a load alike.
@@ -979,6 +996,10 @@ export const buildCodexTurnStartParams = Effect.fn("CodexAdapter.buildCodexTurnS
     readonly homeWidgetsAvailable?: boolean;
     readonly subscriptionSharing?: boolean;
     readonly appContext?: ProviderAdapter.ProviderAdapterTurnInput["appContext"];
+    /** The thread's Commander; its persona is its own entry, as Codex truncates entries over 4,000 bytes. */
+    readonly commander?: Commander | undefined;
+    /** Tells one turn's `everyTurn` context from the last: Codex skips an entry that did not change. */
+    readonly runOrdinal?: number;
     /** Set only for a model that offers Cyber Access; custom models never do. */
     readonly cyberAccess?: { readonly defaultProgram: string | undefined } | undefined;
     /** The user's `model_reasoning_summary` from the Codex config, when set. */
@@ -986,6 +1007,7 @@ export const buildCodexTurnStartParams = Effect.fn("CodexAdapter.buildCodexTurnS
   }) {
     const { approvalPolicy, approvalsReviewer, sandboxPolicy } = yield* codexTurnPermissions(
       input.runtimePolicy,
+      input.commander,
     );
     const selectedEffort = codexReasoningEffort(input.models ?? [], input.modelSelection);
     const effort =
@@ -1007,7 +1029,15 @@ export const buildCodexTurnStartParams = Effect.fn("CodexAdapter.buildCodexTurnS
     const appContext = Object.fromEntries(
       (input.appContext ?? []).map((entry) => [
         entry.key,
-        { kind: "untrusted" as const, value: entry.text },
+        entry.everyTurn
+          ? {
+              kind: "application" as const,
+              value:
+                input.runOrdinal === undefined
+                  ? entry.text
+                  : `${entry.text} (turn ${input.runOrdinal})`,
+            }
+          : { kind: "untrusted" as const, value: entry.text },
       ]),
     );
     const sparkyContext =
@@ -1031,12 +1061,22 @@ export const buildCodexTurnStartParams = Effect.fn("CodexAdapter.buildCodexTurnS
       workspaceInstructions === ""
         ? undefined
         : { sparky_workspace: { kind: "application" as const, value: workspaceInstructions } };
+    const commanderContext =
+      input.commander === undefined
+        ? undefined
+        : {
+            sparky_commander: {
+              kind: "application" as const,
+              value: buildCommanderInstructions(input.commander),
+            },
+          };
     const additionalContext =
       sparkyContext === undefined &&
       workspaceContext === undefined &&
+      commanderContext === undefined &&
       Object.keys(appContext).length === 0
         ? undefined
-        : { ...sparkyContext, ...workspaceContext, ...appContext };
+        : { ...sparkyContext, ...workspaceContext, ...commanderContext, ...appContext };
     return yield* decodeCodexTurnStartParams({
       threadId: input.nativeThreadId,
       input: input.codexInput,
@@ -9061,6 +9101,8 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               modelSelection: turnInput.modelSelection,
               hasSparkyMcp: mcpSession !== undefined,
               agentFeedback: turnInput.agentFeedback ?? "off",
+              commander: turnInput.appThread.commander,
+              runOrdinal: turnInput.runOrdinal,
               browserToolsAvailable: mcpSession?.browserToolsAvailable ?? true,
               homeWidgetsAvailable: Option.exists(
                 yield* Effect.serviceOption(FeatureFlags.FeatureFlags),
@@ -9790,7 +9832,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 ...(threadInput.restartContinuationRunId === undefined ||
                 threadInput.runtimePolicy === undefined
                   ? {}
-                  : yield* codexLoadPermissions(threadInput.runtimePolicy)),
+                  : yield* codexLoadPermissions(threadInput.runtimePolicy, input.commander)),
               });
               // Codex resumes an active goal's turns right after the response; own them before it.
               const previousRoot = rootProviderThreads.get(nativeThreadId);
@@ -10041,7 +10083,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               // as quoted user input, the way restoreAdditionalContext resends them.
               const sentContext = (yield* Ref.get(additionalContextByThread)).get(threadId);
               const unsentNotes = (turnInput.appContext ?? []).filter(
-                (entry) => sentContext?.[entry.key]?.value !== entry.text,
+                (entry) => entry.everyTurn || sentContext?.[entry.key]?.value !== entry.text,
               );
               // Register before sending: Codex can record the steer before it answers the request.
               const clientUserMessageId = turnInput.message.messageId;
@@ -10063,7 +10105,9 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                   input: [
                     ...unsentNotes.map((entry) => ({
                       type: "text" as const,
-                      text: `<external_${entry.key}>${entry.text}</external_${entry.key}>`,
+                      text: entry.everyTurn
+                        ? formatAppContextEntry(entry)
+                        : `<external_${entry.key}>${entry.text}</external_${entry.key}>`,
                     })),
                     ...codexInput,
                   ],
@@ -10077,13 +10121,14 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                       : Effect.void,
                   ),
                 );
-              if (unsentNotes.length > 0) {
+              const recordedNotes = unsentNotes.filter((entry) => !entry.everyTurn);
+              if (recordedNotes.length > 0) {
                 yield* Ref.update(additionalContextByThread, (current) => {
                   const next = new Map(current);
                   next.set(threadId, {
                     ...current.get(threadId),
                     ...Object.fromEntries(
-                      unsentNotes.map((entry) => [
+                      recordedNotes.map((entry) => [
                         entry.key,
                         { kind: "untrusted" as const, value: entry.text },
                       ]),

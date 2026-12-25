@@ -1,180 +1,95 @@
 {
-  "eb8939d7f18bd058": "Sparky konnte nicht gestartet werden",
-  "eb7a98801da6a8d7": "Dieses Sparky-Home ist nicht verfügbar",
-  "a296e790f9a214aa": [
-    "Zu ",
-    [
-      "requestedApp"
-    ],
-    " wechseln?"
-  ],
+  "0ea5565e4dcb4f83": "Sparky failed to start",
+  "62a4af4e0cebb6b5": "This Sparky home is unavailable",
+  "a296e790f9a214aa": ["Zu ", ["requestedApp"], " wechseln?"],
   "0ce4afa127b42905": [
     "Beim Wechsel wird ",
-    [
-      "runningApp"
-    ],
+    ["runningApp"],
     " geschlossen. Befehle in lokalen Terminals werden beendet, und laufende Agenten können unterbrochen werden."
   ],
-  "ca6445ddae9080f7": [
-    "Zu ",
-    [
-      "requestedApp"
-    ],
-    " wechseln"
-  ],
-  "a1f25b9eb19f653d": [
-    "Wechsel zu ",
-    [
-      "requestedApp"
-    ],
-    " nicht möglich"
-  ],
+  "ca6445ddae9080f7": ["Zu ", ["requestedApp"], " wechseln"],
+  "a1f25b9eb19f653d": ["Wechsel zu ", ["requestedApp"], " nicht möglich"],
   "e596d72661bcd5cc": "Prüfe, ob die App noch installiert ist und du sie öffnen darfst.",
   "bc6141a0927f0417": [
     "Nach dieser Meldung wird ",
-    [
-      "runningApp"
-    ],
+    ["runningApp"],
     " geschlossen. Öffne ",
-    [
-      "requestedApp"
-    ],
+    ["requestedApp"],
     " selbst, um fortzufahren."
   ],
-  "64e0499bb84f2dbc": "Gib die Basis-URL eines laufenden Sparky-Entwicklungsservers auf diesem Gerät, im LAN oder im Tailnet ein.",
+  "b36434df66fc1112": "Enter the root URL of a running Sparky development server on this device, your LAN or your tailnet.",
   "be9c862bf6362cf6": "Gib den vollständigen Pfad zu einem Build-Ordner mit index.html ein.",
   "2fcf62b16083c240": "Die Frontend-Einstellung konnte nicht gespeichert werden",
   "e65bbe9fcd576a10": "OK",
   "0d4569fb5cff90e0": "Nach einer neueren Version wird gesucht…",
   "be924a534cb8ecc5": [
     "Version ",
-    [
-      "version"
-    ],
+    ["version"],
     " ist verfügbar. Sie enthält möglicherweise eine Korrektur."
   ],
-  "72dea87608e4858d": [
-    "Auf ",
-    [
-      "version"
-    ],
-    " aktualisieren"
-  ],
-  "6c20f0e321c37953": [
-    [
-      "version"
-    ],
-    " wird heruntergeladen."
-  ],
-  "c94fd55a1205c79a": [
-    [
-      "version"
-    ],
-    " wird heruntergeladen (",
-    [
-      "percent"
-    ],
-    " %)."
-  ],
+  "72dea87608e4858d": ["Auf ", ["version"], " aktualisieren"],
+  "6c20f0e321c37953": [["version"], " wird heruntergeladen."],
+  "c94fd55a1205c79a": [["version"], " wird heruntergeladen (", ["percent"], " %)."],
   "542df728e6d87def": "Auf der Releases-Seite findest du Updates.",
   "c53bda742e62e95f": "Releases öffnen",
-  "d9798df2bfdb7606": "Die verwaltete Richtlinie deiner Organisation hat den Start von Sparky verhindert. Sende die folgenden Details an deinen IT-Administrator.",
-  "1b72f23fba113a64": "Diese Version von Sparky unterstützt den Migrationsverlauf der Datenbank nicht. Verwende den Build, der zuletzt in die Datenbank geschrieben hat, oder installiere ein kompatibles Update.",
-  "c92718b6fe31d19d": "Sparky konnte nicht starten",
+  "8557b0abf609101d": "Your organization's managed policy stopped Sparky from starting. Send the details below to your IT administrator.",
   "2a1bb6d6e945a5e9": "Details kopieren",
   "36376190a4b2e0fa": "Beenden",
   "8ac85f6f6b935f15": "Der Server hat keine Ausgabe geschrieben.",
-  "4b99117c06a10209": [
+  "5f95b2023981be04": "This version of Sparky does not support the database’s migration history. Use the build that last wrote to the database or install a compatible update.",
+  "4b99117c06a10209": ["Version ", ["version"], ". Logs: ", ["logDir"]],
+  "b4e7120b74c20751": [
     "Version ",
-    [
-      "version"
-    ],
-    ". Logs: ",
-    [
-      "logDir"
-    ]
+    ["version"],
+    ". Sparky tries again in the background. Logs: ",
+    ["logDir"]
   ],
-  "c7854618856ecd2f": [
-    "Version ",
-    [
-      "version"
-    ],
-    ". Sparky versucht es im Hintergrund erneut. Logs: ",
-    [
-      "logDir"
-    ]
-  ],
+  "f55e9626527033da": "Sparky could not start",
   "4f12f349194f1c68": "Das WSL-Backend ist weiterhin nicht verfügbar",
-  "1f0546c43b56fda7": "Sparky verwendet für diesen Start das Windows-Backend und versucht es beim nächsten App-Start erneut mit WSL.",
+  "2587cc50f0ece2d7": "Sparky will use the Windows backend for this launch and retry WSL the next time the app starts.",
   "1d2cdba7f33a334f": "Das WSL-Backend konnte nicht starten",
-  "c3833e8fb4e7d79b": "Es wird auf das Windows-Backend ausgewichen, damit Sparky sich öffnen kann. Aktiviere das WSL-Backend unter Einstellungen > Freigabe & Zugriff wieder, sobald die WSL-Distribution repariert ist.",
-  "f2fcf18e12c0e62e": "Ein anderer Sparky-Server, etwa der Hintergrunddienst, verwendet dieses Datenverzeichnis, oder ein älterer Hintergrunddienst ist dafür eingerichtet. Stoppe diesen Server oder versuche `sparky update`. Wenn der ältere Launcher sich nicht aktualisieren kann, führe `sparky service uninstall` aus und installiere ihn optional mit `sparky service install` aus einer aktuellen CLI neu. Verwende `npx sparky@latest`, wenn `sparky` fehlt oder veraltet ist, und übergib jedem Befehl `--base-dir` mit dem Sparky-Home des Dienstes. Öffne Sparky dann erneut. Du kannst auch ein separates SPARKY_HOME setzen und mit dem laufenden Server koppeln.",
-  "f0c0472d40ded9c8": [
-    "Ein anderer Sparky-Server, etwa der Hintergrunddienst, verwendet dieses Datenverzeichnis, oder ein älterer Hintergrunddienst ist dafür eingerichtet. Stoppe diesen Server oder versuche `sparky update`. Wenn der ältere Launcher sich nicht aktualisieren kann, führe `sparky service uninstall` aus und installiere ihn optional mit `sparky service install` aus einer aktuellen CLI neu. Verwende `npx sparky@latest`, wenn `sparky` fehlt oder veraltet ist, und übergib jedem Befehl `",
-    [
-      "flag"
-    ],
-    "`. Öffne Sparky dann erneut. Du kannst auch ein separates SPARKY_HOME setzen und mit dem laufenden Server koppeln."
+  "d370a370a065e7e9": "Falling back to the Windows backend so Sparky can open. Re-enable the WSL backend from Settings > Sharing & access once the WSL distro is fixed.",
+  "5c7d12b60c598288": "Another Sparky server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `sparky update`. If the older launcher cannot update, run `sparky service uninstall` and optionally reinstall with `sparky service install` from a current CLI. Use `npx sparky@latest` if `sparky` is missing or outdated, and pass `--base-dir` with the service's Sparky home to each command. Then reopen Sparky. You can also set a separate SPARKY_HOME and pair with the running server.",
+  "a3cfb4473a44c375": [
+    "Another Sparky server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `sparky update`. If the older launcher cannot update, run `sparky service uninstall` and optionally reinstall with `sparky service install` from a current CLI. Use `npx sparky@latest` if `sparky` is missing or outdated, and pass `",
+    ["flag"],
+    "` to each command. Then reopen Sparky. You can also set a separate SPARKY_HOME and pair with the running server."
   ],
-  "da633553704329ef": [
-    "Der Sparky-Hintergrunddienst verwendet dieses Sparky-Home (PID ",
-    [
-      "pid"
-    ],
-    ", Port ",
-    [
-      "port"
-    ],
-    ", Version ",
-    [
-      "version"
-    ],
-    "). Stoppe ihn mit `",
-    [
-      "command"
-    ],
-    "` und öffne Sparky dann erneut. Du kannst auch ein separates SPARKY_HOME setzen und mit dem laufenden Server koppeln."
+  "c41bf2d617646875": [
+    "The Sparky background service is using this Sparky home (PID ",
+    ["pid"],
+    ", port ",
+    ["port"],
+    ", version ",
+    ["version"],
+    "). Stop it with `",
+    ["command"],
+    "` and reopen Sparky. You can also set a separate SPARKY_HOME and pair with the running server."
   ],
-  "8d2a42527fff502b": [
-    "Der Sparky-Hintergrunddienst verwendet dieses Sparky-Home (PID ",
-    [
-      "pid"
-    ],
-    ", Port ",
-    [
-      "port"
-    ],
-    "). Stoppe ihn mit `",
-    [
-      "command"
-    ],
-    "` und öffne Sparky dann erneut. Du kannst auch ein separates SPARKY_HOME setzen und mit dem laufenden Server koppeln."
+  "dfa7eddbe075c4bf": [
+    "The Sparky background service is using this Sparky home (PID ",
+    ["pid"],
+    ", port ",
+    ["port"],
+    "). Stop it with `",
+    ["command"],
+    "` and reopen Sparky. You can also set a separate SPARKY_HOME and pair with the running server."
   ],
-  "57a607f86f2e172e": [
-    "Ein anderer Sparky-Server (zum Beispiel `sparky serve` oder einer, der über SSH gestartet wurde) verwendet dieses Sparky-Home (PID ",
-    [
-      "pid"
-    ],
-    ", Port ",
-    [
-      "port"
-    ],
-    ", Version ",
-    [
-      "version"
-    ],
-    "). Wenn eine Sparky-App auf einem anderen Rechner ihn über SSH gestartet hat, startet diese App ihn neu: Entferne oder trenne dort diese SSH-Umgebung oder beende diese App. Stoppe dann den Server und öffne Sparky erneut. Du kannst auch ein separates SPARKY_HOME setzen und mit dem laufenden Server koppeln."
+  "bb685e1e1457f3be": [
+    "Another Sparky server (for example `sparky serve`) is using this Sparky home (PID ",
+    ["pid"],
+    ", port ",
+    ["port"],
+    ", version ",
+    ["version"],
+    "). Stop that server, then reopen Sparky. You can also set a separate SPARKY_HOME and pair with the running server."
   ],
-  "ced465c680b76749": [
-    "Ein anderer Sparky-Server (zum Beispiel `sparky serve` oder einer, der über SSH gestartet wurde) verwendet dieses Sparky-Home (PID ",
-    [
-      "pid"
-    ],
-    ", Port ",
-    [
-      "port"
-    ],
-    "). Wenn eine Sparky-App auf einem anderen Rechner ihn über SSH gestartet hat, startet diese App ihn neu: Entferne oder trenne dort diese SSH-Umgebung oder beende diese App. Stoppe dann den Server und öffne Sparky erneut. Du kannst auch ein separates SPARKY_HOME setzen und mit dem laufenden Server koppeln."
+  "bb8603c1cba3010c": [
+    "Another Sparky server (for example `sparky serve`) is using this Sparky home (PID ",
+    ["pid"],
+    ", port ",
+    ["port"],
+    "). Stop that server, then reopen Sparky. You can also set a separate SPARKY_HOME and pair with the running server."
   ],
   "8d0e24a49eef1cd1": "Prüfe den Entwicklungsserver und versuche es erneut.",
   "84da4a267b180590": "Baue die Web-App in diesen Ordner. Das Fenster lädt neu, sobald index.html erscheint.",
@@ -185,116 +100,40 @@
   "bec9cd92b8557fb9": "Bedienungshilfen einrichten",
   "b4083a48aa3b4572": "Festplattenvollzugriff einrichten",
   "399c67c8d01fcfa7": "Berechtigungshilfe schließen",
-  "66f4021184b218f3": "↑ Ziehe Sparky in die Liste oben",
-  "0ba0dfc92fae4ea6": "Ziehe Sparky in die Systemeinstellungen oder klicke, um es im Finder anzuzeigen",
+  "f5ebbdaa746383c4": "↑ Drag Sparky into the list above",
+  "3ed93988d2a9cdfd": "Drag Sparky to System Settings, or click to reveal in Finder",
   "8930286b4c6e67d8": "Keine vertrauenswürdige Stelle hat dieses Zertifikat ausgestellt.",
   "fafa28a9a0c86ad8": "Dieses Zertifikat gilt nicht für diese Adresse.",
   "534feb3050ddeb82": "Dieses Zertifikat ist abgelaufen oder noch nicht gültig.",
-  "b5c3a0e2519a5be0": [
-    [
-      "origin"
-    ],
-    " möchte deine Kamera und dein Mikrofon verwenden"
-  ],
-  "b1ae3d5ae4066f18": [
-    [
-      "origin"
-    ],
-    " möchte dein Mikrofon verwenden"
-  ],
-  "fae6dfa023d0a4a4": [
-    [
-      "origin"
-    ],
-    " möchte deine Kamera verwenden"
-  ],
-  "30a8ef3bc97aaaae": "macOS hat Sparky den Zugriff auf deine Kamera und dein Mikrofon verweigert",
-  "124158efd50f261b": "macOS hat Sparky den Zugriff auf dein Mikrofon verweigert",
-  "f000bce73720651f": "macOS hat Sparky den Zugriff auf deine Kamera verweigert",
+  "b5c3a0e2519a5be0": [["origin"], " möchte deine Kamera und dein Mikrofon verwenden"],
+  "b1ae3d5ae4066f18": [["origin"], " möchte dein Mikrofon verwenden"],
+  "fae6dfa023d0a4a4": [["origin"], " möchte deine Kamera verwenden"],
+  "1ad5e44c226c79f1": "macOS blocked Sparky from using your camera and microphone",
+  "4f0d708503aa7d3f": "macOS blocked Sparky from using your microphone",
+  "e8d5308abc673ed2": "macOS blocked Sparky from using your camera",
   "c345d00924a92be1": "Öffnen",
   "744985ab3a0d1e4e": "Abbrechen",
-  "7fbe6d61df6b59b8": [
-    "Diesen ",
-    [
-      "protocol"
-    ],
-    "-Link öffnen?"
-  ],
-  "e2bde7802b0fb8b2": [
-    "Eine Seite im Browser möchte eine andere Anwendung öffnen:\n\n",
-    [
-      "url"
-    ]
-  ],
+  "7fbe6d61df6b59b8": ["Diesen ", ["protocol"], "-Link öffnen?"],
+  "e2bde7802b0fb8b2": ["Eine Seite im Browser möchte eine andere Anwendung öffnen:\n\n", ["url"]],
   "c4e4ae0b8fe1b147": "Vertrauen und merken",
-  "1c99bdb4ea717497": [
-    [
-      "host"
-    ],
-    " hat ein nicht vertrauenswürdiges Zertifikat"
-  ],
-  "cf80c5ce72c27154": [
-    "Ausgestellt für: ",
-    [
-      "name"
-    ]
-  ],
-  "b6276c40af82225c": [
-    "Ausgestellt von: ",
-    [
-      "name"
-    ]
-  ],
-  "d6aea91e5a2a33c0": [
-    "Gültig: ",
-    [
-      "start"
-    ],
-    " – ",
-    [
-      "end"
-    ]
-  ],
-  "b6885e2f5a4dda1a": [
-    "Fingerabdruck: ",
-    [
-      "fingerprint"
-    ]
-  ],
+  "1c99bdb4ea717497": [["host"], " hat ein nicht vertrauenswürdiges Zertifikat"],
+  "cf80c5ce72c27154": ["Ausgestellt für: ", ["name"]],
+  "b6276c40af82225c": ["Ausgestellt von: ", ["name"]],
+  "d6aea91e5a2a33c0": ["Gültig: ", ["start"], " – ", ["end"]],
+  "b6885e2f5a4dda1a": ["Fingerabdruck: ", ["fingerprint"]],
   "adb80c5e0028772a": "Vertraue ihm nur, wenn du weißt, dass dieses Zertifikat zur Website gehört. Beim Löschen der Cookies dieses Browserprofils wird es vergessen.",
-  "08b5d738539b7463": [
-    "Dem Zertifikat für ",
-    [
-      "host"
-    ],
-    " konnte nicht vertraut werden"
-  ],
-  "ee00a5e4bf95c9bf": "Sparky konnte diese Genehmigung nicht speichern, daher bleibt die Seite blockiert. Prüfe, ob die Festplatte voll ist und ob ihr Datenordner beschreibbar ist, und versuche es dann erneut.",
+  "08b5d738539b7463": ["Dem Zertifikat für ", ["host"], " konnte nicht vertraut werden"],
+  "f17faae172ebc553": "Sparky could not save this approval, so the page stays blocked. Check that the disk is not full and its data folder is writable, then try again.",
   "68efd8afc5acda41": "Erlauben",
   "b99b41c2bbd45a69": "Blockieren",
-  "50f30c68d9047924": [
-    [
-      "origin"
-    ],
-    " möchte deinen Standort erfahren"
-  ],
-  "d2531b5fc19c58b3": [
-    [
-      "origin"
-    ],
-    " möchte in die Zwischenablage kopierte Texte und Bilder sehen"
-  ],
-  "3e5d36d1fd7f2bf4": "Erlaube Sparky unter Systemeinstellungen › Datenschutz & Sicherheit und starte Sparky dann neu.",
+  "50f30c68d9047924": [["origin"], " möchte deinen Standort erfahren"],
+  "d2531b5fc19c58b3": [["origin"], " möchte in die Zwischenablage kopierte Texte und Bilder sehen"],
+  "c6188f056940af84": "Allow Sparky in System Settings › Privacy & Security, then restart Sparky.",
   "3dc72d36f773ee32": "Verlassen",
   "21da1557b49dac2b": "Bleiben",
   "91e43e48467582a4": "Diese Seite verlassen?",
   "024cc23f99870bbd": "Deine Änderungen werden möglicherweise nicht gespeichert.",
-  "2605288cfd106cc8": [
-    "Vorschau · ",
-    [
-      "title"
-    ]
-  ],
+  "2605288cfd106cc8": ["Vorschau · ", ["title"]],
   "5fc83e63e028cfed": "Browservorschau",
   "9a977b37cce7d9ea": "Unbenannter Passkey",
   "8cfcc2b2943aae3e": "Passkey auswählen",
@@ -302,98 +141,44 @@
   "936b24e87270b744": "Nightly",
   "e0b83984bb26f730": "Stable",
   "401d077e95c45668": "Du bist auf dem neuesten Stand!",
-  "8fad8b3d58041567": [
-    "Sparky ",
-    [
-      "version"
-    ],
-    " ist derzeit die neueste verfügbare Version."
-  ],
+  "151c2ba6b7cae5b0": ["Sparky ", ["version"], " is currently the newest version available."],
   "bc180ba81f137d59": "Update verfügbar",
-  "a26766a65f6111e3": "Eine neue Version von Sparky ist verfügbar.",
-  "e63b9fa18a099b0c": [
-    "Sparky ",
-    [
-      "version"
-    ],
-    " ist verfügbar."
-  ],
-  "ea99dc48faea2f7d": [
-    "Du verwendest Sparky ",
-    [
-      "version"
-    ],
-    "."
-  ],
+  "85e45c24f993210b": "A new version of Sparky is available.",
+  "3088f44a8df52ebb": ["You're running Sparky ", ["version"], "."],
   "716c7a6c7bba40ad": "Herunterladen",
   "e821adbeb7085e2f": "Später",
   "6b1b0f96f8c91702": "Update wird heruntergeladen",
-  "c9d7dc5db1cde9e3": "Eine neue Version von Sparky wird bereits heruntergeladen.",
-  "5145d26d268fab9c": [
-    "Sparky ",
-    [
-      "version"
-    ],
-    " wird bereits heruntergeladen."
-  ],
+  "b06251a687144fb3": "A new version of Sparky is already downloading.",
+  "8d13f93c85adf1f0": ["Sparky ", ["version"], " is already downloading."],
   "e53efea34895f488": "Update bereit",
-  "5565c71b971fc3dd": "Eine neue Version von Sparky ist bereit zur Installation.",
-  "302750b9666e25e9": [
-    "Sparky ",
-    [
-      "version"
-    ],
-    " ist bereit zur Installation."
-  ],
-  "20e91b9d22c2f46f": "Sparky startet zur Installation neu. Laufende Aufgaben werden unterbrochen.",
+  "6763e39bb0c9d73a": "A new version of Sparky is ready to install.",
+  "87b463dfe9e84e18": ["Sparky ", ["version"], " is ready to install."],
+  "060949e58472d0b1": "Sparky will restart to install it. Any running tasks will be interrupted.",
   "2a756fa33474e953": "Neu starten",
   "ff98238d55935e08": "Suche nach Updates fehlgeschlagen",
   "fd5639b545281ae6": "Es konnte nicht nach Updates gesucht werden.",
   "e370358afa225f8f": [
     "Dieser ",
-    [
-      "build"
-    ],
+    ["build"],
     "-Build kann sich über den Kanal ",
-    [
-      "saved"
-    ],
+    ["saved"],
     " nicht selbst aktualisieren. Stelle den Update-Kanal wieder auf ",
-    [
-      "build"
-    ],
+    ["build"],
     " um oder nutze Review neben Update-Kanal, um den Wechsel zu ",
-    [
-      "saved"
-    ],
+    ["saved"],
     " erneut zu versuchen."
   ],
   "1f5f812f6dfbddce": "Ein unbekannter Fehler ist aufgetreten. Bitte versuche es später erneut.",
   "21f3082feec7a4a3": "Updates nicht verfügbar",
   "f50c240922fc42a6": "Automatische Updates sind derzeit nicht verfügbar.",
-  "461d2709ee66419a": [
-    "Über ",
-    [
-      "appName"
-    ]
-  ],
+  "461d2709ee66419a": ["Über ", ["appName"]],
   "7899be6b2ab267c9": "Nach Updates suchen...",
   "87111169e6f002e4": "Einstellungen...",
   "4a68edd86ac8138e": "Dienste",
-  "ea5807311cde5ccb": [
-    [
-      "appName"
-    ],
-    " ausblenden"
-  ],
+  "ea5807311cde5ccb": [["appName"], " ausblenden"],
   "ed6261c81e85b1be": "Andere ausblenden",
   "683ee862a8f20cb3": "Alle einblenden",
-  "3b81d07d6c446645": [
-    [
-      "appName"
-    ],
-    " beenden"
-  ],
+  "3b81d07d6c446645": [["appName"], " beenden"],
   "0d91c5bf1f88e860": "Datei",
   "3d4f5cfdfbc1ee83": "Entwicklertools schließen",
   "2fc9e196cf9b50a6": "Fenster schließen",
@@ -429,12 +214,12 @@
   "212f81a832f97856": "Alle nach vorne bringen",
   "b6cdad5a66a21f36": "Hilfe",
   "cfbdf75fdb0c8102": "Eigenes Frontend",
-  "a2177e063575e325": "Sparky lädt dieses Frontend beim Start. Über „Ansicht“ kannst du jederzeit zurückwechseln.",
+  "00acfc2798f7f9ec": "Sparky will load this frontend at startup. Switch back anytime from View.",
   "8186594f19285dea": "Entwicklungsserver-URL oder Build-Ordner",
   "d0e24bc088b596e9": "Durchsuchen…",
   "823f1de841139edb": "Verwende nur Code, dem du vertraust.",
   "bcc8af7701664bbc": "Dieses Frontend und künftige Änderungen können auf deine verbundenen Umgebungen zugreifen und Befehle mit deinen Berechtigungen ausführen.",
-  "913be9aaf7c9ef7c": "Nutzung auf eigene Gefahr. Die Haftung von Sparky ist beschränkt.",
+  "bab09d3035533047": "Use at your own risk. Sparky’ liability is limited.",
   "5b9857a9cd0e7a6f": "Nutzungsbedingungen",
   "da5fddb339325f89": "Anleitung für eigene Frontends",
   "cb27bf7770f47446": "Vertrauen und verwenden",
@@ -449,6 +234,7 @@
   "a99041bf11de0677": "Desktop-Konfiguration",
   "4188ef53a7b02ef1": "Bilder",
   "c38ec1ad5100c82e": "Manuelles Update erforderlich",
+  "38dc6283eb6add53": ["Sparky ", ["version"], " is available."],
   "50423d47fe8e463f": "Diese Kopie kann keine Updates installieren. Starte das AppImage direkt oder installiere unter Ubuntu oder Debian das .deb-Paket.",
   "9836bb67559ddebc": "Downloads öffnen"
 }

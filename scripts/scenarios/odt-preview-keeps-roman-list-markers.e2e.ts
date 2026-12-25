@@ -25,7 +25,11 @@ test(
       )
       .generateAsync({ type: "uint8array" });
     const project = await sparky.project("demo", { "procedure.odt": document });
-    const thread = await sparky.thread({ project, title: "Review the procedure", messages: ["Start"] });
+    const thread = await sparky.thread({
+      project,
+      title: "Review the procedure",
+      messages: ["Start"],
+    });
     await sparky.open(thread);
     await screen.getByText("fixture turn complete", { exact: false }).waitFor();
     await browser.keyboard.press("Control+p");

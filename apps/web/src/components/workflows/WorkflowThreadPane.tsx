@@ -24,7 +24,7 @@ function useOpenThreadPage(): (threadRef: ScopedThreadRef) => void {
  * person can read what the agent did and talk to it without leaving the run.
  */
 export default function WorkflowThreadPane({
-  viaEnvironmentId,
+  viaEnvironmentId: _viaEnvironmentId,
   threadRef,
 }: {
   /** The environment running the workflow. */

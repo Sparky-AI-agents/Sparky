@@ -22,6 +22,8 @@ import {
   PositiveInt,
   ProjectId,
   clampedPositiveInt,
+  CommanderNote,
+  CommanderNotes,
 } from "@sparky/contracts";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Schema from "effect/Schema";
@@ -92,6 +94,23 @@ const ThreadGroupTool = Tool.make("sparky_thread_group", {
   .annotate(Tool.Strict, true)
   .annotate(Tool.Destructive, true)
   .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenWhileThreadGroupsOff);
+
+// Its own thread's notes, sent to a Commander each turn. Only a Commander thread can keep them.
+const CommanderNotesTool = Tool.make("sparky_commander_notes", {
+  ...commandTool,
+  description:
+    "Keep notes for this Commander thread, and see them on every later turn. Use `add` only when the user asks you to remember something or gives a standing instruction, and never for something you only inferred. `edit` and `delete` take the id in brackets from your notes. A note is one short fact or instruction, at most 200 characters; keep at most 20. Returns the notes after the change.",
+  parameters: Schema.Struct({
+    action: Schema.Literals(["add", "edit", "delete"]),
+    id: Schema.optional(TrimmedNonEmptyString),
+    text: Schema.optional(CommanderNote.fields.text),
+  }),
+  success: Schema.Struct({ notes: CommanderNotes }),
+})
+  .annotate(Tool.Title, "Keep a Commander note")
+  .annotate(Tool.Strict, true)
+  .annotate(Tool.Destructive, true)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
 const queueEntry = Schema.Struct({
   queuedRunId: RunId,
@@ -172,10 +191,12 @@ const threadConfiguration = Schema.Struct({
 const ThreadConfigureTool = Tool.make("sparky_thread_configure", {
   ...commandTool,
   description:
-    "Read a thread's provider, model, and modes, or set its provider, model, and options with `modelSelection`. Omit `threadId` for this thread. Permission modes stay. Values from `orchestrator_capabilities`.",
+    "Read a thread's provider, model, and modes, or set its `modelSelection` (provider, model, options), `runtimeMode` or `interactionMode`. Omit `threadId` for this thread. Runtime and interaction modes change only the calling thread, and never above the modes it runs in. Values from `orchestrator_capabilities`.",
   parameters: Schema.Struct({
     threadId: Schema.optional(ThreadId),
     modelSelection: Schema.optional(OrchestratorMcpModelSelection),
+    runtimeMode: Schema.optional(RuntimeMode),
+    interactionMode: Schema.optional(ProviderInteractionMode),
   }),
   success: Schema.Union([threadConfiguration, OrchestrationV2DispatchCommandResult]),
   dependencies: [...commandTool.dependencies, ProviderRegistry.ProviderRegistry],
@@ -276,6 +297,7 @@ export const ThreadToolkit = Toolkit.make(
   ThreadTransferTool,
   ThreadOrganizeTool,
   ThreadGroupTool,
+  CommanderNotesTool,
   PendingRequestTool,
   QueueTool,
   SubmitOutputTool,

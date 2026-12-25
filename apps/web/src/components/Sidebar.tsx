@@ -30,6 +30,7 @@ import { restrictToFirstScrollableAncestor, restrictToVerticalAxis } from "@dnd-
 import {
   canSnooze,
   effectiveSnoozed,
+  isCommanderThread,
   threadWokeAt,
 } from "@sparky/client-runtime/state/thread-settled";
 import {
@@ -136,6 +137,7 @@ import {
   useMarkThreadVisited,
   useThreadActions,
 } from "../hooks/useThreadActions";
+import { useExportThreadMarkdown } from "../hooks/useExportThreadMarkdown";
 import { useHandleNewThread } from "../hooks/useHandleNewThread";
 import { useProjectPin } from "../hooks/useProjectGroupUpdate";
 import { useSidebarProjectGroups } from "../hooks/useSidebarProjectGroups";
@@ -230,7 +232,12 @@ import {
 import { SidebarPointerSensor } from "./Sidebar.pointer";
 import { createSidebarListMotion } from "./Sidebar.motion";
 import { createSidebarShiftGuard } from "./Sidebar.shiftGuard";
-import { pickSnoozePreset, resolveSnoozePresets, type SnoozePreset } from "./Sidebar.snooze";
+import {
+  pickSnoozePreset,
+  pullRequestSnoozePresets,
+  resolveSnoozePresets,
+  type SnoozePreset,
+} from "./Sidebar.snooze";
 import { deriveProviderEntriesByEnvironment } from "../providerInstances";
 import { useStableCallback } from "../hooks/useStableCallback";
 import {
@@ -779,12 +786,16 @@ function partitionSidebarThreads(input: SidebarThreadPartitionInput) {
             const grouped = optimisticDrop.group
               ? { ...projected, group: optimisticDrop.group.to }
               : projected;
+            const commander = isCommanderThread(thread);
             const section: SidebarSection =
               optimisticDrop.section === "pinned"
                 ? "pinned"
-                : optimisticDrop.section === "settled"
+                : optimisticDrop.section === "settled" && !commander
                   ? "settled"
-                  : workingShelfEnabled && !grouped.group && isThreadWorking(projected)
+                  : workingShelfEnabled &&
+                      !commander &&
+                      !grouped.group &&
+                      isThreadWorking(projected)
                     ? "working"
                     : "active";
             return {
@@ -1000,6 +1011,7 @@ function readRouteThreadKey(router: AnyRouter): string | null {
 export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReveal }) {
   const gt = useGT();
   const messages = useMessages();
+  const exportThreadMarkdown = useExportThreadMarkdown();
   const {
     projects,
     serverConfigs,
@@ -1873,6 +1885,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   ) => {
     void (async () => {
       const threadKey = scopedThreadKey(threadRef);
+      const shell = readThreadShell(threadRef);
+      if (shell && isCommanderThread(shell)) return;
       if (settlingThreadKeysRef.current.has(threadKey)) return;
       settlingThreadKeysRef.current.add(threadKey);
       const navigateAfterSettle = planForwardNavigation(threadKey, opts.coSettlingKeys);
@@ -2839,7 +2853,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   };
   const performSnooze = async (
     threadRef: ScopedThreadRef,
-    preset: Pick<SnoozePreset, "snoozedUntil">,
+    preset: Pick<SnoozePreset, "snoozedUntil" | "untilPullRequestUpdate">,
     opts: { coSnoozingKeys?: ReadonlySet<string> } = {},
   ) => {
     const threadKey = scopedThreadKey(threadRef);
@@ -2849,7 +2863,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     snoozingThreadKeysRef.current.add(threadKey);
     const navigateAfterSnooze = planForwardNavigation(threadKey, opts.coSnoozingKeys);
     if (navigateAfterSnooze) departRouteThread(threadKey);
-    const result = await snoozeThread(threadRef, preset.snoozedUntil);
+    const result = await snoozeThread(threadRef, preset.snoozedUntil, {
+      untilPullRequestUpdate: preset.untilPullRequestUpdate,
+    });
     snoozingThreadKeysRef.current.delete(threadKey);
     if (result._tag === "Failure") {
       stayOnRouteThread(threadKey);
@@ -2875,7 +2891,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const attemptSnooze = useStableCallback(
     (
       threadRef: ScopedThreadRef,
-      preset: Pick<SnoozePreset, "snoozedUntil">,
+      preset: Pick<SnoozePreset, "snoozedUntil" | "untilPullRequestUpdate">,
       opts: { coSnoozingKeys?: ReadonlySet<string> } = {},
     ) => {
       void (async () => {
@@ -2898,7 +2914,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
 
   const snoozeThreads = async (
     selectedThreads: readonly EnvironmentThreadShell[],
-    preset: Pick<SnoozePreset, "snoozedUntil">,
+    preset: Pick<SnoozePreset, "snoozedUntil" | "untilPullRequestUpdate">,
   ) => {
     if (!checkThreadOperations(selectedThreads, true, messages)) return;
     const coSnoozingKeys = new Set(selectedThreads.map(threadShellKey));
@@ -2954,7 +2970,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         return thread ? [thread] : [];
       });
       const settlingThreads = selectedThreads.filter(
-        (thread) => thread.settledOverride !== "settled",
+        (thread) => thread.settledOverride !== "settled" && !isCommanderThread(thread),
       );
       const canSnoozeSelection = selectedThreads.every(
         (thread) =>
@@ -3315,12 +3331,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         const isSettled = settledThreadKeysRef.current.has(threadKey);
         const isSnoozed = snoozedThreadKeysRef.current.has(threadKey);
         const isPinned = thread.pinnedAt != null;
-        const snoozePresets = resolveSnoozePresets(
-          new Date(),
-          timestampFormat,
-          thread.environmentId,
-          messages,
-        );
+        const snoozePresets = [
+          ...resolveSnoozePresets(new Date(), timestampFormat, thread.environmentId, messages),
+          ...pullRequestSnoozePresets(thread, new Date(), messages),
+        ];
         // The menu item the user reads decides the action, also when the pop-out closes meanwhile.
         const wasPoppedOut = isThreadPoppedOut(threadRef);
         const clicked = await settlePromise(() =>
@@ -3482,6 +3496,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             return;
           case "copy-thread-id":
             copyThreadIdToClipboard(thread.id, { threadId: thread.id });
+            return;
+          case "export-markdown":
+            void exportThreadMarkdown(threadRef);
             return;
           case "archive": {
             if (confirmThreadArchive) {
@@ -4051,8 +4068,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                 ? "unsettle"
                                 : "settle"
                           }
-                          settlementSupported={serverConfigs.has(thread.environmentId)}
-                          snoozeSupported={serverConfigs.has(thread.environmentId)}
+                          settlementSupported={
+                            serverConfigs.has(thread.environmentId) && !isCommanderThread(thread)
+                          }
+                          snoozeSupported={
+                            serverConfigs.has(thread.environmentId) && !isCommanderThread(thread)
+                          }
                           pinningSupported={serverConfigs.has(thread.environmentId)}
                           multiplePullRequestsSupported={serverConfigs.has(thread.environmentId)}
                           isPinned={thread.pinnedAt != null}

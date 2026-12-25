@@ -12,7 +12,6 @@ import { fromRunner } from "@sparky/provider-core/server/textGenerationOperation
 import * as FeatureFlags from "@sparky/shared/FeatureFlags";
 import { assert, it } from "@effect/vitest";
 import {
-  AuthAccessReadScope,
   AuthEnvironmentScope,
   AuthOrchestrationReadScope,
   AuthSettingsWriteScope,
@@ -48,9 +47,7 @@ import {
   ServerSettingsUpdateResult,
   applyServerProviderDeltas,
   applyServerSettingsWirePatch,
-  expandCompactServerConfig,
   expandProviderModelCapabilities,
-  type AuthAccessStreamEvent,
   type OrchestrationV2AppThread,
   type OrchestrationV2Checkpoint,
   type OrchestrationV2CheckpointScope,
@@ -66,6 +63,7 @@ import {
   type ServerProvider,
   UsageLimitSourceId,
   type UsageLimitSourceSnapshot,
+  expandCompactServerConfig,
 } from "@sparky/contracts";
 import {
   DEFAULT_RESOLVED_KEYBINDINGS,
@@ -80,7 +78,6 @@ import * as Cause from "effect/Cause";
 import * as Fiber from "effect/Fiber";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as Layer from "effect/Layer";
-import * as Option from "effect/Option";
 import * as PubSub from "effect/PubSub";
 import * as Queue from "effect/Queue";
 import * as Schema from "effect/Schema";
@@ -120,7 +117,6 @@ import * as RpcInstrumentation from "./observability/RpcInstrumentation.ts";
 import * as HostResources from "./resourceTelemetry/HostResources.ts";
 import * as SecretResolver from "./secrets/SecretResolver.ts";
 import { USAGE_LIMITS_COMMAND } from "@sparky/shared/usageLimits";
-import * as ServerSettings from "./serverSettings.ts";
 
 import { CodexProviderCapabilities } from "./orchestration-v2/Adapters/CodexAdapterSupport.ts";
 import * as CommandOutputHub from "./orchestration-v2/CommandOutputHub.ts";

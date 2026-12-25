@@ -5,7 +5,6 @@ import {
   connectionRoutes,
 } from "@sparky/client-runtime/connection";
 import type { EnvironmentMachineKind } from "@sparky/contracts";
-import * as Option from "effect/Option";
 import { mSource, msg, useMessages } from "gt-react";
 import type { ReactNode } from "react";
 
@@ -19,7 +18,7 @@ import { textDirection } from "~/textDirection";
 
 const SPARKY_CONNECT_NAME = "Sparky Connect";
 
-export function environmentTransportLabel(
+function environmentTransportLabel(
   environment: EnvironmentPresentation,
   activeTarget: ConnectionTarget | null = null,
   resolve: MessageResolver = mSource,
@@ -54,13 +53,6 @@ export function useEnvironmentTransportLabel(environment: EnvironmentPresentatio
     resolve,
   );
 }
-
-export function EnvironmentTransportLabel(props: {
-  readonly environment: EnvironmentPresentation;
-}) {
-  return useEnvironmentTransportLabel(props.environment);
-}
-
 export function EnvironmentRow({
   kind,
   label,

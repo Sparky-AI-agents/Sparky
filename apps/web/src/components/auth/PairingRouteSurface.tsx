@@ -1,8 +1,7 @@
 import { Alert, AlertDescription } from "../ui/alert";
 import type { AuthSessionState } from "@sparky/contracts";
-import { squashAtomCommandFailure } from "@sparky/client-runtime/state/runtime";
 import { errorDisplayMessage } from "@sparky/client-runtime/errors";
-import { type M, msg, T, useGT, useMessages, Var } from "gt-react";
+import { type M, msg, T, useGT, useMessages } from "gt-react";
 import React, { startTransition, useEffect, useEffectEvent, useRef, useState } from "react";
 
 import {

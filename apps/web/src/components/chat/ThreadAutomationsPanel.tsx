@@ -66,6 +66,8 @@ function taskScheduleLine(
         </>
       ) : task.enabled ? (
         ""
+      ) : task.pausedReason !== undefined ? (
+        ` · ${task.pausedReason}`
       ) : (
         <>
           {" · "}

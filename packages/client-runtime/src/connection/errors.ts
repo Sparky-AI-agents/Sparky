@@ -1,10 +1,7 @@
 import type { EnvironmentAuthInvalidError, EnvironmentId } from "@sparky/contracts";
 import { msg } from "gt-i18n";
 import type { RemoteEnvironmentAuthError } from "../authorization/remote.ts";
-import {
-  detailFromError,
-  translatableDetail,
-} from "../errors/translatable.ts";
+import { detailFromError, translatableDetail } from "../errors/translatable.ts";
 import {
   ConnectionBlockedError,
   type ConnectionAttemptError,
@@ -87,7 +84,9 @@ function mapEnvironmentAuthInvalidError(
   });
 }
 
-export function mapRemoteEnvironmentError(error: RemoteEnvironmentAuthError): ConnectionAttemptError {
+export function mapRemoteEnvironmentError(
+  error: RemoteEnvironmentAuthError,
+): ConnectionAttemptError {
   switch (error._tag) {
     case "EnvironmentAuthInvalidError":
       return mapEnvironmentAuthInvalidError(error);

@@ -73,6 +73,22 @@ export function hasQueuedTurnStart(
   );
 }
 
+/** Commander threads never settle, snooze, or wait in Working; they stay in the main list. */
+export function isCommanderThread(thread: { readonly commander?: object | null | undefined }) {
+  return thread.commander != null;
+}
+
+/**
+ * A Commander row is titled by its last message, so the list reads as the conversation. The stored
+ * title stays the rename default and shows until a message exists.
+ */
+export function threadRowTitle(thread: EnvironmentThreadShell): string {
+  const preview = isCommanderThread(thread)
+    ? thread.source.latestVisibleMessage?.text.replace(/\s+/g, " ").trim()
+    : undefined;
+  return preview ? preview : thread.title;
+}
+
 export interface ThreadSnoozeShell extends QueuedThreadShell {
   readonly source?: Pick<EnvironmentThreadShell["source"], "pendingRuntimeRequest">;
   readonly snoozedUntil?: string | null;
@@ -217,6 +233,8 @@ export interface SnoozePreset {
   readonly label: string;
   readonly whenLabel: string;
   readonly snoozedUntil: string;
+  /** Ends the snooze early when the linked pull request updates; `snoozedUntil` is the cap. */
+  readonly untilPullRequestUpdate?: true;
 }
 
 export interface SnoozePresetOptions {

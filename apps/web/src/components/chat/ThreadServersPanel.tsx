@@ -3,7 +3,6 @@ import { thrownErrorMessage } from "@sparky/client-runtime/errors";
 import { scopeThreadRef } from "@sparky/client-runtime/environment";
 import {
   AuthPreviewOperateScope,
-  AuthTerminalOperateScope,
   type DiscoveredLocalServer,
   type EnvironmentId,
   type ThreadId,
@@ -12,16 +11,12 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@sparky/client-runtime/state/runtime";
-import { isLoopbackHost } from "@sparky/shared/preview";
 import { useMessages, T, useGT, Var } from "gt-react";
 
-import { CableIcon, GlobeIcon, SquareIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
+import { GlobeIcon, SquareIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 import { type MouseEvent, useState } from "react";
 
-import {
-  resolveExternalServerUrl,
-  tunnelsEnvironmentLoopback,
-} from "../../browser/browserTargetResolver";
+import { resolveExternalServerUrl } from "../../browser/browserTargetResolver";
 import { readLocalApi } from "../../localApi";
 import { cn, isMacPlatform } from "../../lib/utils";
 import { useThreadDiscoveredPorts } from "../../portDiscoveryState";

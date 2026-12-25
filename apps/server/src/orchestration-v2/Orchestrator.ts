@@ -140,7 +140,6 @@ import * as Path from "effect/Path";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
-import * as Result from "effect/Result";
 import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
@@ -761,6 +760,8 @@ function commandThreadId(command: OrchestrationV2ServerCommand): ThreadId {
     case "thread.tag.set":
     case "thread.group.set":
     case "thread.tool-overrides.set":
+    case "thread.commander-notes.set":
+    case "thread.commander-chat.clear":
     case "thread.visit":
     case "thread.mark-unread":
     case "thread.metadata.update":
@@ -997,6 +998,19 @@ function isLiveRun(run: OrchestrationV2Run): boolean {
 
 function hasLiveRun(projection: Pick<OrchestrationV2ThreadProjection, "runs">): boolean {
   return projection.runs.some(isLiveRun);
+}
+
+// syncedAt and updatedAt move on every sync or comment, so only these fields count as an update.
+function pullRequestSnoozeWakes(
+  previous: ThreadPullRequestLink | undefined,
+  next: ThreadPullRequestLink,
+): boolean {
+  const before = previous?.snapshot;
+  const after = next.snapshot;
+  if (!before || !after) return false;
+  return (
+    ["state", "isDraft", "reviewDecision", "checksState", "mergeability", "rebaseRequired"] as const
+  ).some((field) => (before[field] ?? null) !== (after[field] ?? null));
 }
 
 function withPullRequestWatch(
@@ -4690,6 +4704,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       branch: command.branch,
       worktreePath: command.worktreePath,
       ...(command.toolOverrides === undefined ? {} : { toolOverrides: command.toolOverrides }),
+      ...(command.commander === undefined ? {} : { commander: command.commander }),
       ...(group === undefined ? {} : { group }),
       activeProviderThreadId: null,
       pullRequests: [],
@@ -4960,6 +4975,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           | "thread.tag.set"
           | "thread.group.set"
           | "thread.tool-overrides.set"
+          | "thread.commander-notes.set"
           | "thread.active.reorder"
           | "thread.mark-unread"
           | "thread.metadata.update"
@@ -5521,6 +5537,13 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       }
     }
 
+    if (command.type === "thread.commander-notes.set" && thread.commander === undefined) {
+      return yield* new OrchestratorDispatchError({
+        commandId: command.commandId,
+        commandType: command.type,
+        cause: "Only a thread that wears a Commander keeps notes.",
+      });
+    }
     const now = yield* DateTime.now;
     if (toolOverridesChanged) {
       const projection = yield* loadProjectionForCommand(command, ["runs", "runtimeRequests"], {
@@ -5611,6 +5634,16 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           commandId: command.commandId,
           commandType: command.type,
           cause: `Thread ${command.threadId} ${blocker} and cannot be snoozed.`,
+        });
+      }
+      if (
+        command.untilPullRequestUpdate === true &&
+        visibleThreadPullRequests(threadPullRequestsOf(thread)).length === 0
+      ) {
+        return yield* new OrchestratorDispatchError({
+          commandId: command.commandId,
+          commandType: command.type,
+          cause: `Thread ${command.threadId} has no pull request to wait on.`,
         });
       }
       snoozedUntil = parsedSnoozedUntil.value;
@@ -5743,6 +5776,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           return {
             ...thread,
             snoozedUntil,
+            snoozedUntilPullRequestUpdate: command.untilPullRequestUpdate === true,
             limitRecovery: thread.limitRecovery ? { ...thread.limitRecovery, snooze: false } : null,
             snoozedAt: now,
             updatedAt: now,
@@ -5812,6 +5846,8 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         }
         case "thread.tool-overrides.set":
           return { ...thread, toolOverrides: command.toolOverrides };
+        case "thread.commander-notes.set":
+          return { ...thread, commanderNotes: command.notes };
         case "thread.group.set":
           return groupSnoozedUntil === null
             ? { ...thread, group: command.group }
@@ -5819,6 +5855,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
                 ...thread,
                 group: command.group,
                 snoozedUntil: groupSnoozedUntil,
+                snoozedUntilPullRequestUpdate: false,
                 limitRecovery: thread.limitRecovery
                   ? { ...thread.limitRecovery, snooze: false }
                   : null,
@@ -5883,6 +5920,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
             Date.parse(limitRecovery.resetAt) > DateTime.toEpochMillis(now)
               ? {
                   snoozedUntil: DateTime.makeUnsafe(limitRecovery.resetAt),
+                  snoozedUntilPullRequestUpdate: false,
                   // Recovery updates acknowledge the same stopped run; their timestamps must not trigger fresh failure wakes.
                   snoozedAt: now,
                 }
@@ -6344,6 +6382,35 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         occurredAt: now,
         payload: link,
       });
+      if (
+        command.type === "thread.pull-request-link.sync" &&
+        thread.snoozedUntilPullRequestUpdate === true &&
+        thread.snoozedUntil != null &&
+        pullRequestSnoozeWakes(
+          threadPullRequestsOf(thread).find((candidate) =>
+            threadPullRequestKeysEqual(candidate, link),
+          ),
+          link,
+        )
+      ) {
+        yield* emit(
+          events,
+          command,
+        )({
+          type: "thread.unsnoozed",
+          threadId: command.threadId,
+          providerInstanceId: updatedThread.providerInstanceId,
+          occurredAt: now,
+          payload: {
+            ...updatedThread,
+            snoozedUntil: null,
+            snoozedAt: null,
+            snoozedUntilPullRequestUpdate: false,
+            lastSnoozeWakeAt: now,
+            updatedAt: now,
+          },
+        });
+      }
       return;
     }
     const eventType = (() => {
@@ -6377,6 +6444,8 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           return "thread.tags-updated" as const;
         case "thread.tool-overrides.set":
           return "thread.tool-overrides-updated" as const;
+        case "thread.commander-notes.set":
+          return "thread.commander-notes-updated" as const;
         case "thread.mark-unread":
           return "thread.marked-unread" as const;
         case "thread.workspace.move":
@@ -11201,6 +11270,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         }),
         runtimeMode: command.runtimeMode,
         interactionMode: command.interactionMode,
+        ...(command.commander === undefined ? {} : { commander: command.commander }),
         ...(command.workspaceStrategy === undefined ? {} : { branch: null, worktreePath: null }),
       };
       const task: OrchestrationV2Subagent = {
@@ -18097,11 +18167,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         yield* dispatchThreadCreate(command, events);
         const initialMessage = threadCreateInitialMessage(command);
         if (initialMessage !== undefined) {
-          cancelUnsettledEffects = yield* dispatchMessage(
-            initialMessage,
-            events,
-            effects,
-          );
+          cancelUnsettledEffects = yield* dispatchMessage(initialMessage, events, effects);
         }
         break;
       }
@@ -18355,6 +18421,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       case "thread.tag.set":
       case "thread.group.set":
       case "thread.tool-overrides.set":
+      case "thread.commander-notes.set":
       case "thread.mark-unread":
       case "thread.pull-request.link":
       case "thread.pull-request.unlink":

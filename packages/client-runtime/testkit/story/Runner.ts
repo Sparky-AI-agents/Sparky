@@ -205,7 +205,6 @@ const runStory = Effect.fn("ClientStory.run")(function* (
     storage,
   });
 
-
   const hosts = new Map<EnvironmentId, FakeHost>();
   const hostByOrigin = new Map<string, FakeHost>();
 
@@ -239,9 +238,7 @@ const runStory = Effect.fn("ClientStory.run")(function* (
         return candidate.handleFetch(url, init ?? {});
       }
     }
-    return Promise.reject(
-      new Error(`ClientStory: no FakeHost registered for ${rawUrl}`),
-    );
+    return Promise.reject(new Error(`ClientStory: no FakeHost registered for ${rawUrl}`));
   };
 
   const webSocketConstructor: Socket.WebSocketConstructor["Service"] = (url, wsOptions) => {

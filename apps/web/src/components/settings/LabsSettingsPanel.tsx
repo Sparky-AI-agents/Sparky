@@ -1,8 +1,5 @@
 import { msg } from "gt-react";
-import {
-  backgroundCompactionDescription,
-  managedCapabilityDenial,
-} from "@sparky/client-runtime/contract-labels";
+import { backgroundCompactionDescription } from "@sparky/client-runtime/contract-labels";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { FlaskConicalIcon } from "lucide-react";
 import { useState } from "react";
@@ -37,8 +34,7 @@ import {
   useScopedSettingsMixed,
   useUpdateScopedSettings,
 } from "./useScopedSettings";
-import { useOptionalSettingsScope, useSettingsScope } from "./SettingsScopeContext";
-import { firstManagedDenial, usePrimaryManagedPolicy } from "~/state/managedPolicy";
+import { useSettingsScope } from "./SettingsScopeContext";
 import { threadPopoutsSupported } from "~/threadPopoutStore";
 
 /** Features still settling in. */

@@ -32,7 +32,7 @@ vi.mock("./editorMenuIcons", () => ({ useEditorMenuIcons: () => new Map() }));
 vi.mock("./state/use-atom-command", () => ({ useAtomCommand: () => state.openInEditor }));
 vi.mock(import("./remoteOpen"), async (original) => ({
   ...(await original()),
-  useRemoteOpenResolution: () => state.remoteOpen,
+  resolveRemoteOpen: () => state.remoteOpen,
   useRemoteCapableEditors: () => ["vscode"],
   openRemoteEditorUrl: state.openRemoteEditorUrl,
 }));

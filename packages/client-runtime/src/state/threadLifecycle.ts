@@ -1,12 +1,19 @@
-import type { EnvironmentId, OrchestrationV2ShellSnapshot, ThreadId } from "@sparky/contracts";
+import type {
+  CommandId,
+  EnvironmentId,
+  OrchestrationV2ShellSnapshot,
+  ThreadId,
+} from "@sparky/contracts";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
-import { AsyncResult, Atom } from "effect/reactivity";
+import { AsyncResult, Atom, type AtomRegistry } from "effect/reactivity";
 
 import type {
   PendingThreadTriage,
   PendingThreadTriages,
 } from "../platform/threadTriageOutboxStore.ts";
+import type { QueuedThreadMessages } from "../platform/threadMessageOutboxStore.ts";
+import type { StartThreadTurnInput } from "../operations/commands.ts";
 import { isBranchPullRequestLinkedElsewhere } from "../threadPullRequests.ts";
 import { type AtomCommand, provideAtomRuntime } from "./runtime.ts";
 import {
@@ -22,6 +29,7 @@ type Target<Input> = { readonly environmentId: EnvironmentId; readonly input: In
 
 const EMPTY_PENDING: ReadonlyArray<PendingThreadUpdate> = [];
 const EMPTY_QUEUED: PendingThreadTriages = [];
+const EMPTY_QUEUED_MESSAGES: QueuedThreadMessages = [];
 
 type Threads = OrchestrationV2ShellSnapshot["threads"];
 const releasedThreads = new WeakMap<Threads, Threads>();
@@ -69,6 +77,9 @@ export function createOptimisticThreadLifecycle<R, E>(
   // Reading it keeps the device's queued changes syncing while the environment is live.
   const queuedAtom = Atom.family((environmentId: EnvironmentId) =>
     streamAtom((queue) => queue.queued(environmentId), EMPTY_QUEUED),
+  );
+  const queuedMessagesAtom = Atom.family((environmentId: EnvironmentId) =>
+    streamAtom((queue) => queue.queuedMessages(environmentId), EMPTY_QUEUED_MESSAGES),
   );
 
   const snapshotAtom = Atom.family((environmentId: EnvironmentId) =>
@@ -149,12 +160,33 @@ export function createOptimisticThreadLifecycle<R, E>(
   ) =>
     through(command, (queue, target, sent) => queue.cancelQueued(threadOf(target), cancels, sent));
 
+  const queueMessageWhenOffline = <A, CE>(
+    command: AtomCommand<Target<StartThreadTurnInput>, A, CE>,
+  ) =>
+    through(command, (queue, target, sent) =>
+      queue.queueMessageWhenOffline(threadOf(target), target.input, sent),
+    );
+
+  const cancelQueuedMessage = {
+    label: "environment-data:commands:thread:cancel-queued-message",
+    run: (
+      registry: AtomRegistry.AtomRegistry,
+      target: Target<{ readonly threadId: ThreadId; readonly commandId: CommandId }>,
+    ) =>
+      ThreadCommandQueue.use((queue) =>
+        queue.cancelQueuedMessage(threadOf(target), target.input.commandId),
+      ).pipe(provideAtomRuntime(registry, runtime)),
+  };
+
   return {
     snapshotAtom,
     pendingThreadIdsAtom,
     pendingSyncAtom,
+    queuedMessagesAtom,
     wrap,
     queueWhenOffline,
+    queueMessageWhenOffline,
+    cancelQueuedMessage,
     cancelQueued,
   };
 }

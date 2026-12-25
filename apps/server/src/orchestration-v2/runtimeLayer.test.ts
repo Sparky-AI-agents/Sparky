@@ -641,7 +641,6 @@ it.layer(layerProjectDeletionTest)("project deletion during thread commands", (i
       }),
   );
 
-
   it.effect.each(["no fork", "a live fork"] as const)(
     "a queued edit's cleanup keeps a file earlier history still shows, with %s",
     (fork) =>
@@ -2382,7 +2381,6 @@ it.layer(layerTest)("OrchestrationV2LayerLive", (it) => {
     }),
   );
 
-
   it.effect("sends an idle thread's async answer and its files to the selected provider", () =>
     Effect.gen(function* () {
       const orchestrator = yield* Orchestrator.OrchestratorV2;
@@ -2993,7 +2991,10 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
       assert.instanceOf(staleWorkspaceUpdate, Orchestrator.OrchestratorDispatchError);
       const projectionAfterStaleWorkspaceUpdate = yield* orchestrator.getThreadProjection(threadId);
       assert.equal(projectionAfterStaleWorkspaceUpdate.thread.branch, "feature/v2");
-      assert.equal(projectionAfterStaleWorkspaceUpdate.thread.worktreePath, "/tmp/sparky-v2-worktree");
+      assert.equal(
+        projectionAfterStaleWorkspaceUpdate.thread.worktreePath,
+        "/tmp/sparky-v2-worktree",
+      );
       const pullRequestSnapshot = yield* orchestrator.getShellSnapshot();
       const pullRequest = {
         projectId,
@@ -4803,7 +4804,9 @@ it.layer(layerScratchPromotionTest)("turning a No project thread into a project"
       const orchestrator = yield* Orchestrator.OrchestratorV2;
       const tasks = yield* ScheduledTaskService.ScheduledTaskService;
       const fileSystem = yield* FileSystem.FileSystem;
-      const destination = yield* fileSystem.makeTempDirectoryScoped({ prefix: "sparky-thread-move-" });
+      const destination = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "sparky-thread-move-",
+      });
       const newProjectId = ProjectId.make("move-thread-destination");
       yield* projects.create({
         commandId: CommandId.make("move-thread-project"),
@@ -4867,7 +4870,9 @@ it.layer(layerScratchPromotionTest)("turning a No project thread into a project"
       const eventSink = yield* EventSink.EventSinkV2;
       const outbox = yield* EffectOutbox.EffectOutboxV2;
       const fileSystem = yield* FileSystem.FileSystem;
-      const missing = yield* fileSystem.makeTempDirectoryScoped({ prefix: "sparky-repair-missing-" });
+      const missing = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "sparky-repair-missing-",
+      });
       const replacement = yield* fileSystem.makeTempDirectoryScoped({
         prefix: "sparky-repair-replacement-",
       });
@@ -5213,7 +5218,10 @@ it.layer(Layer.fresh(layerSharedApplicationDataPlaneTest))("PR link events", (it
           ...key,
           number,
           watching: true,
-          link: { url: `https://github.com/Sparky-AI-agents/sparky/pull/${number}`, source: "agent" },
+          link: {
+            url: `https://github.com/Sparky-AI-agents/sparky/pull/${number}`,
+            source: "agent",
+          },
         });
       }
       yield* orchestrator.dispatch({

@@ -1,0 +1,80 @@
+# Commander
+
+There is one Commander. It is an ordinary thread that runs work through other threads, and its user sees only what it sends them. The contracts are in [`commander.ts`](../../packages/contracts/src/commander.ts), and the rules server and clients share are in [`commanderChat.ts`](../../packages/shared/src/commanderChat.ts).
+
+## Identity
+
+The Commander is the thread whose id is `COMMANDER_THREAD_ID`, the same in every environment. A fixed id makes creating it idempotent and leaves no pointer to lose. It lives in the "No project" project, because a thread needs one.
+
+- Its **name** is the thread title and its **model** is the thread's `modelSelection`, so rename and model change use the existing commands. Create it with `titleRenamed: true`, or title generation renames it.
+- Its **picture** is `commanderChat.avatar`: a shipped picture or an uploaded attachment. Set it with `commanderAvatar` on `thread.metadata.update`. The server must claim an upload, or the 24-hour cleanup of pending uploads deletes it.
+- `thread.commander-chat.clear` stops the turn, withdraws open decisions, sets `clearedAt` and starts the next turn with fresh context. It emits `thread.metadata-updated`. Cleared messages are hidden, not erased from the database.
+- The server refuses to archive, delete, fork, move, settle or snooze it, and refuses to delete the project it lives in.
+
+## Messages
+
+`send_to_user` stays the only tool. From the Commander it takes `CommanderSendInput`: text, media paths, buttons, and `withdraw`. Other threads keep today's input, description and transcript row, so list the wider schema only to the Commander's thread, and refuse the extra fields from any other.
+
+A send from the Commander also writes an assistant message with `sentToUser: true`. The tool result is not enough for three reasons: a button changes after the call ends, the "last text" fallback has no tool call, and providers report tool results differently. The fallback marks the turn's last assistant text the same way. Images and videos are copied into the attachment store and go in `attachments`, so they outlive the worktree they came from. The result returns the message id, which `withdraw` takes.
+
+Buttons are a `decision` on that message:
+
+| State                   | Set when                                                                       | Shows                              |
+| ----------------------- | ------------------------------------------------------------------------------ | ---------------------------------- |
+| `open`                  | It is sent.                                                                    | Buttons. Disabled while offline.   |
+| `answered`              | A press is accepted.                                                           | The pressed one marked, all inert. |
+| `outdated`, `replied`   | The user types a message while the decision is the newest message in the chat. | Inert, "You replied".              |
+| `outdated`, `withdrawn` | The Commander withdraws it, or the chat is cleared.                            | Inert, "No longer needed".         |
+
+A press is a normal `message.dispatch` from the user: `text` is the label and `decisionAnswer` names the message. The server accepts it and marks the decision answered in one commit, and rejects a press on a decision that is not open. Two devices can therefore never both answer. `withMessageSenderNote` tells the model which message was answered. A client must not queue a press for later: an old "Merge" must not fire on reconnect.
+
+## What clients receive
+
+The server filters, so older clients are covered too. For this thread it sends the thread, its runs, and the messages and items that pass `isCommanderChatMessage` and `isCommanderChatItem`. Every other record list is empty, and there are no text deltas. The filter applies to every way out: snapshots, bounded snapshots, history pages, live and replayed events, `getTurnItem`, command output, search, transcript and exports. The sidebar preview must come from a visible message.
+
+Hiding has a cost: nobody can answer a card or an approval there. The Commander runs with full access where policy allows, and the server declines any request its provider raises, with a note to use `send_to_user`. Tools that show a card, such as `request_secret`, are refused. A worker asks instead, and the Commander links to that thread.
+
+Status needs no new channel. `resolveCommanderPresence` derives it from thread shells and the provider list, which clients already hold:
+
+- **Typing dots**: its own turn is running.
+- **"Swarming"**: it is running, or a thread with `startedByCommander` is. The server sets that flag on threads the Commander starts, passes it over links, and never takes it from a client or copies it to a fork.
+- **Notice**: usage limit, signed out, provider unavailable, or failed.
+
+The model list offers providers with `supportsSparkyTools: true`, which the server sets from the adapter's `supportsMcpTools`.
+
+## Several environments
+
+A server cannot know which other environments its user has, so each one creates a Commander, and `commanderHome` picks the user's.
+
+1. `resolveCommanderHome` gives the one to show. A stored choice wins, the latest first. Otherwise it is the one the user wrote to last, then the primary environment, then the oldest. Hide the others everywhere, including search and the command palette.
+2. Once a client knows two, it stores the result as `commanderHome` on that environment and on each other one whose Commander has never been used. It never turns off a used one by itself. The user does that by choosing in the Commander's settings, which writes the choice to every connected environment.
+3. An environment whose `commanderHome` names another stands down (`commanderStandsDown`): its Commander never wakes by itself. Without this, a hidden Commander would keep spending and answering permission requests.
+4. If the home is not connected, the chat says which machine it lives on and offers to use this one. That starts with the other Commander's own chat. History does not move.
+
+The Commander reaches other environments through environment links, as any agent does. An environment that a client is connected to but that is not linked to the home is out of its reach.
+
+## Upgrade
+
+The Commander's thread is the marker. If it exists at startup, the upgrade is done. Otherwise the server archives every thread that has `commander`, then creates the Commander last. A crash in between runs it again, and each archive uses a command id derived from its thread id, so its receipt makes a repeat do nothing. If a thread refuses to be archived, log it and go on. A thread the user unarchives later stays unarchived. The old `commanders` settings are dropped when their schema goes.
+
+## Until it ships
+
+The last thread to merge deletes this section.
+
+| Owner    | Files                                                                                                                              |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Adapters | `apps/server/src/orchestration-v2/Adapters`, `packages/provider-*`. Decides how instructions and per-turn reminders are delivered. |
+| Server   | The rest of `apps/server`, and `evals`. Decides what those instructions say, wake-ups, filtering, upgrade.                         |
+| UI       | `apps/web`, `packages/client-runtime`, translations, `docs/user/commanders.md`.                                                    |
+| Shared   | `packages/contracts`, `packages/shared`. Frozen: a change goes through the Commander thread, so both sides hear of it.             |
+
+Merge this first, then adapters, server, UI, and last the removal of the old contracts. The server goes before the UI because the UI is empty without the thread. The server thread changes what `buildCommanderInstructions` says only after the adapters merge, because they are editing that file.
+
+Delete, each owner in its own files:
+
+- **Server:** `resolveCommander` and `ThreadLaunchCommanderNotFoundError` in `ThreadLaunchService`; the `commander` arguments, result fields and `delegate_task` refusal in `mcp/`; the peer-send rule in `threadAccess.ts`; `commander` in `Orchestrator`, `ProjectionStore` and `ws.ts`. Old threads must still open, so stop reading `commander`, but leave it in stored rows, which the upgrade query needs.
+- **Adapters, after they merge:** `readOnly` tool denial in `ClaudeAdapter`, and the `Commander` parameter of `buildCommanderInstructions`.
+- **UI:** `commanderSettings.ts`, `commanderSetup.logic.ts`, `CommanderSetupTranscript`, `useCommanderSetupChat`, `CommanderEditorDialog`, the persona list in `CommandersSettingsPanel`, "New thread as" in `CommandPalette`, `/commander` in the composer, and `commanderId` in `operations/commands.ts`. `isCommanderThread` in `threadSettled.ts` becomes the one in `commanderChat.ts`.
+- **Shared, last:** in `commander.ts`, `Commander`, `CommanderId` and the role and instruction limits; `commander` on the thread, shell, patch, `thread.create` and `delegated_task.request`; `commanderId` on launch; `commanders` in settings and project overrides; and all of `commanders.ts` except `commanderNotesContext`.
+
+Notes (`commanderNotes`) stay: they are the Commander's memory across compactions and clears. Their check changes from "wears a Commander" to `isCommanderThread`.

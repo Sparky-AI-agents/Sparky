@@ -44,6 +44,16 @@ const ScheduledTaskFixedTimeSchedule = Schema.Struct({
       description: "Default: every day.",
     }),
   ),
+  daysOfMonth: Schema.optional(
+    Schema.Array(Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 31 }))).annotate({
+      description: "Default: every day of the month. A month without that day skips it.",
+    }),
+  ),
+  months: Schema.optional(
+    Schema.Array(Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 12 }))).annotate({
+      description: "1 is January. Default: every month.",
+    }),
+  ),
 });
 
 const ISO_WITH_OFFSET =
@@ -297,6 +307,8 @@ export const ScheduledTask = Schema.Struct({
   webhook: Schema.optional(ScheduledTaskWebhookEndpoint),
   /** Why the task cannot run regardless of `enabled`, such as a managed policy refusing webhooks. */
   blockedByPolicy: Schema.optionalKey(Schema.String),
+  /** Set when repeated failed runs paused the task. Clears on resume, or when it is edited to run. */
+  pausedReason: Schema.optionalKey(Schema.String),
 });
 export type ScheduledTask = typeof ScheduledTask.Type;
 

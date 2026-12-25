@@ -385,7 +385,6 @@ describe("rightPanelStore", () => {
     );
   });
 
-
   it("opens a side chat or subagent once per thread, and never the panel's own thread", () => {
     const store = useRightPanelStore.getState();
     const child = ThreadId.make("child");

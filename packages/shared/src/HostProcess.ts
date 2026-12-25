@@ -16,12 +16,9 @@ export const Architecture = Context.Reference<NodeJS.Architecture>(
   },
 );
 
-export const KernelRelease = Context.Reference<string>(
-  "@sparky/shared/HostProcess/KernelRelease",
-  {
-    defaultValue: () => NodeOS.release(),
-  },
-);
+export const KernelRelease = Context.Reference<string>("@sparky/shared/HostProcess/KernelRelease", {
+  defaultValue: () => NodeOS.release(),
+});
 
 // Both defaults need the same process report. A failed read can be transient.
 let cachedGlibcVersionRuntime: string | undefined;
@@ -45,12 +42,9 @@ function readGlibcVersionRuntime(): string | undefined {
   }
 }
 
-export const LinuxLibc = Context.Reference<"gnu" | "musl">(
-  "@sparky/shared/HostProcess/LinuxLibc",
-  {
-    defaultValue: () => (readGlibcVersionRuntime() === undefined ? "musl" : "gnu"),
-  },
-);
+export const LinuxLibc = Context.Reference<"gnu" | "musl">("@sparky/shared/HostProcess/LinuxLibc", {
+  defaultValue: () => (readGlibcVersionRuntime() === undefined ? "musl" : "gnu"),
+});
 
 /** The running glibc, such as `2.39`; undefined off glibc. */
 export const GlibcVersion = Context.Reference<string | undefined>(
@@ -64,22 +58,9 @@ export const Hostname = Context.Reference<string>("@sparky/shared/HostProcess/Ho
   defaultValue: () => NodeOS.hostname(),
 });
 
-export const Username = Context.Reference<string | null>("@sparky/shared/HostProcess/Username", {
-  defaultValue: () => {
-    try {
-      return NodeOS.userInfo().username.trim() || null;
-    } catch {
-      return null;
-    }
-  },
+export const HomeDirectory = Context.Reference<string>("@sparky/shared/HostProcess/HomeDirectory", {
+  defaultValue: () => NodeOS.homedir(),
 });
-
-export const HomeDirectory = Context.Reference<string>(
-  "@sparky/shared/HostProcess/HomeDirectory",
-  {
-    defaultValue: () => NodeOS.homedir(),
-  },
-);
 
 export const Environment = Context.Reference<NodeJS.ProcessEnv>(
   "@sparky/shared/HostProcess/Environment",
@@ -146,27 +127,6 @@ export const Addresses = Context.Reference<Effect.Effect<ReadonlySet<string>>>(
       );
       return new Set([...interfaces, ...resolved]);
     }),
-  },
-);
-
-/**
- * Addresses on interfaces with no link-layer address: VPN and other tunnels
- * (macOS utun, WireGuard, tun), which no LAN peer reaches.
- */
-export const TunnelAddresses = Context.Reference<Effect.Effect<ReadonlySet<string>>>(
-  "@sparky/shared/HostProcess/TunnelAddresses",
-  {
-    defaultValue: () =>
-      Effect.sync(
-        () =>
-          new Set(
-            Object.values(NodeOS.networkInterfaces())
-              .flat()
-              .flatMap((entry) =>
-                entry && entry.mac === "00:00:00:00:00:00" ? [entry.address] : [],
-              ),
-          ),
-      ),
   },
 );
 

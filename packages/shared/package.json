@@ -5,10 +5,6 @@
   "exports": {
     "./directoryEntries": "./src/directoryEntries.ts",
     "./read-aloud": "./src/readAloud.ts",
-    "./formatBytes": {
-      "types": "./src/formatBytes.ts",
-      "import": "./src/formatBytes.ts"
-    },
     "./messageTimestamp": {
       "types": "./src/messageTimestamp.ts",
       "import": "./src/messageTimestamp.ts"
@@ -16,10 +12,6 @@
     "./markdownFileIcon": {
       "types": "./src/markdownFileIcon.ts",
       "import": "./src/markdownFileIcon.ts"
-    },
-    "./png": {
-      "types": "./src/png.ts",
-      "import": "./src/png.ts"
     },
     "./pullRequestAnchor": {
       "types": "./src/pullRequestAnchor.ts",
@@ -29,10 +21,6 @@
     "./changedFileKind": {
       "types": "./src/changedFileKind.ts",
       "import": "./src/changedFileKind.ts"
-    },
-    "./authScopeOptions": {
-      "types": "./src/authScopeOptions.ts",
-      "import": "./src/authScopeOptions.ts"
     },
     "./orchestrationV2ThreadError": {
       "types": "./src/orchestrationV2ThreadError.ts",
@@ -218,6 +206,14 @@
       "types": "./src/serverSettings.ts",
       "import": "./src/serverSettings.ts"
     },
+    "./commanders": {
+      "types": "./src/commanders.ts",
+      "import": "./src/commanders.ts"
+    },
+    "./commanderChat": {
+      "types": "./src/commanderChat.ts",
+      "import": "./src/commanderChat.ts"
+    },
     "./agentTools": {
       "types": "./src/agentTools.ts",
       "import": "./src/agentTools.ts"
@@ -277,10 +273,6 @@
     "./searchRanking": {
       "types": "./src/searchRanking.ts",
       "import": "./src/searchRanking.ts"
-    },
-    "./qrCode": {
-      "types": "./src/qrCode.ts",
-      "import": "./src/qrCode.ts"
     },
     "./cliArgs": {
       "types": "./src/cliArgs.ts",
@@ -721,10 +713,6 @@
     "./assistantInsights": {
       "types": "./src/assistantInsights.ts",
       "import": "./src/assistantInsights.ts"
-    },
-    "./hostRequest": {
-      "types": "./src/hostRequest.ts",
-      "import": "./src/hostRequest.ts"
     },
     "./turnFoldReplies": {
       "types": "./src/turnFoldReplies.ts",

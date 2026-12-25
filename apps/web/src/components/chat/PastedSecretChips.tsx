@@ -20,7 +20,15 @@ export type PastedKey = {
   readonly name: string;
   readonly value: string;
   readonly text: string;
+  /** Typed into the composer's secret row rather than pasted, so its name and value are still blank or editable. */
+  readonly typed?: true;
 };
+
+const SECRET_NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
+
+/** A typed row needs a valid name and a value before it can be secured. */
+export const isSecurableKey = (key: PastedKey) =>
+  !key.typed || (SECRET_NAME_PATTERN.test(key.name) && key.value.trim().length > 0);
 
 interface PastedSecretChipsProps {
   readonly items: readonly PastedKey[];
@@ -29,7 +37,9 @@ interface PastedSecretChipsProps {
   readonly onRemove: (id: number) => void;
   readonly onPlain: (id: number) => void;
   readonly onRename: (id: number, name: string) => void;
+  readonly onValue: (id: number, value: string) => void;
   readonly onReplace: (id: number) => void;
+  readonly onSecure: () => void;
 }
 
 export function PastedSecretChips(props: PastedSecretChipsProps) {
@@ -37,6 +47,7 @@ export function PastedSecretChips(props: PastedSecretChipsProps) {
   return (
     <div className="flex flex-wrap gap-1.5">
       {props.items.map((item) => {
+        if (item.typed) return <SecretEntryRow key={item.id} {...props} item={item} />;
         const duplicate = seen.has(item.name);
         seen.add(item.name);
         const Icon = duplicate ? TriangleAlertIcon : KeyRoundIcon;
@@ -72,6 +83,68 @@ export function PastedSecretChips(props: PastedSecretChipsProps) {
   );
 }
 
+function SecretEntryRow(props: PastedSecretChipsProps & { item: PastedKey }) {
+  const { item, busy } = props;
+  const gt = useGT();
+  const [revealed, setRevealed] = useState(false);
+  return (
+    <div className="flex w-full flex-wrap items-center gap-1.5">
+      <Input
+        size="compact"
+        font="mono"
+        aria-label={gt`Secret name`}
+        placeholder={gt`NAME, e.g. STAGING_DB_PASSWORD`}
+        autoComplete="off"
+        spellCheck={false}
+        value={item.name}
+        disabled={busy}
+        className="w-56 max-w-full"
+        onChange={(event) => props.onRename(item.id, event.currentTarget.value)}
+      />
+      <Input
+        size="compact"
+        font="mono"
+        type={revealed ? "text" : "password"}
+        aria-label={gt`Secret value`}
+        placeholder={gt`Paste the key or password`}
+        autoComplete="new-password"
+        spellCheck={false}
+        value={item.value}
+        disabled={busy}
+        className="min-w-48 flex-1"
+        onChange={(event) => props.onValue(item.id, event.currentTarget.value)}
+      />
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-xs"
+        aria-label={revealed ? gt`Hide value` : gt`Show value`}
+        aria-pressed={revealed}
+        onClick={() => setRevealed(!revealed)}
+      >
+        {revealed ? <EyeOffIcon aria-hidden /> : <EyeIcon aria-hidden />}
+      </Button>
+      <Button
+        type="button"
+        size="xs"
+        disabled={busy || !isSecurableKey(item)}
+        onClick={props.onSecure}
+      >
+        <T>Secure key</T>
+      </Button>
+      <Button
+        type="button"
+        size="xs"
+        variant="ghost-destructive"
+        disabled={busy}
+        onClick={() => props.onRemove(item.id)}
+      >
+        <T>Remove</T>
+      </Button>
+    </div>
+  );
+}
+
 function KeyDetails(props: PastedSecretChipsProps & { item: PastedKey; duplicate: boolean }) {
   const { item, duplicate, busy } = props;
   const gt = useGT();
@@ -81,7 +154,7 @@ function KeyDetails(props: PastedSecretChipsProps & { item: PastedKey; duplicate
   const [name, setName] = useState(item.name);
   const canRename =
     name !== item.name &&
-    /^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(name) &&
+    SECRET_NAME_PATTERN.test(name) &&
     !detectPastedSecret(name) &&
     !props.savedNames.includes(name) &&
     !props.items.some((key) => key.name === name);

@@ -163,9 +163,7 @@ export interface RightPanelTabsProps {
   onCloseSurface: (surface: RightPanelSurface) => void;
   onCloseSelectedSurfaces: (surfaces: readonly RightPanelSurface[]) => void;
   /** Moves a subagent, side chat or linked thread tab to the main screen. */
-  onOpenInMainView?: (
-    surface: Extract<RightPanelSurface, { kind: "thread" }>,
-  ) => void;
+  onOpenInMainView?: (surface: Extract<RightPanelSurface, { kind: "thread" }>) => void;
   onCloseOtherSurfaces: (surface: RightPanelSurface) => void;
   onCloseSurfacesToRight: (surface: RightPanelSurface) => void;
   onCloseAllSurfaces: () => void;
@@ -1215,13 +1213,7 @@ function RightPanelTab(
               </span>
             </button>
           }
-          label={
-            sideChatTitle === null ? (
-              title
-            ) : (
-              <div dir={textDirection(title)}>{title}</div>
-            )
-          }
+          label={sideChatTitle === null ? title : <div dir={textDirection(title)}>{title}</div>}
         />
       )}
     </>
@@ -1977,4 +1969,3 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
     </PreviewPanelShell>
   );
 }
-

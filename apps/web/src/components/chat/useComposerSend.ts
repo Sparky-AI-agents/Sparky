@@ -1,3 +1,4 @@
+import { useAtomValue } from "@effect/atom-react";
 import * as Equal from "effect/Equal";
 import { type M, useMessages, msg } from "gt-react";
 import { thrownErrorMessage } from "@sparky/client-runtime/errors";
@@ -111,7 +112,9 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { startComposerTurn, threadEnvironment } from "../../state/threads";
 import { vcsEnvironment } from "../../state/vcs";
 import { runMobileComposerTransition } from "./draftHeroTransition";
-import { useClientSettingsHydrated } from "../../hooks/useSettings";
+import { useClientSettingsHydrated, useEnvironmentSettings } from "../../hooks/useSettings";
+import { commandersForProject } from "../../commanderSettings";
+import { findCommander } from "@sparky/shared/commanders";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { environmentPresentations } from "../../state/presentation";
 import {
@@ -418,6 +421,9 @@ export function useComposerSend(input: ComposerSendInput) {
   const startThreadTurn = useOrchestrationCommand(startComposerTurn, {
     reportFailure: false,
   });
+  const environmentQueuedMessages = useAtomValue(
+    threadEnvironment.queuedMessagesAtom(environmentId),
+  );
   const uploadThreadFeedback = useOrchestrationCommand(threadEnvironment.uploadFeedback, {
     reportFailure: false,
   });
@@ -427,6 +433,7 @@ export function useComposerSend(input: ComposerSendInput) {
   const refreshLocalStatus = useAtomCommand(vcsEnvironment.refreshLocalStatusForPicker, {
     reportFailure: false,
   });
+  const environmentSettings = useEnvironmentSettings(environmentId);
   const setComposerDraftPrompt = useComposerDraftStore((store) => store.setPrompt);
   const clearComposerDraftContent = useComposerDraftStore((store) => store.clearComposerContent);
   const sendToMultipleModels = useMultipleModelSend({
@@ -525,6 +532,20 @@ export function useComposerSend(input: ComposerSendInput) {
         }),
       );
     };
+    // Offline, or while earlier messages still wait on the device, a plain message to an existing
+    // thread is kept on the device and sent in order instead of refused.
+    const holdsOnDevice =
+      (activeEnvironmentUnavailable || environmentQueuedMessages.length > 0) &&
+      !!activeThread &&
+      !isLocalDraftThread &&
+      !directAnnotation &&
+      !sideChatCommand &&
+      !answeringQuestion &&
+      !queuedRunEdit.isEditing &&
+      (sendCtx?.images.length ?? 0) === 0 &&
+      (sendCtx?.files.length ?? 0) === 0 &&
+      dispatchMode !== "steer" &&
+      dispatchMode !== "restart";
     if (
       !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope) ||
       !activeThread ||
@@ -577,7 +598,7 @@ export function useComposerSend(input: ComposerSendInput) {
       });
       return;
     }
-    if (activeEnvironmentUnavailable) {
+    if (activeEnvironmentUnavailable && !holdsOnDevice) {
       const toastSlot = environmentUnavailableSendToastSlotRef.current;
       environmentUnavailableSendToastSlotRef.current =
         (toastSlot + 1) % ENVIRONMENT_UNAVAILABLE_SEND_TOAST_TRAIL_SIZE;
@@ -1538,7 +1559,10 @@ export function useComposerSend(input: ComposerSendInput) {
     } else {
       optimisticBlobPreviews.release(optimisticMessage);
     }
-    setOptimisticUserMessages((existing) => [...existing, optimisticMessage]);
+    // A message kept on the device shows in the queue above the composer instead.
+    if (!holdsOnDevice) {
+      setOptimisticUserMessages((existing) => [...existing, optimisticMessage]);
+    }
     setThreadError(threadIdForSend, null);
     if (expiredTerminalContextCount > 0) {
       const toastCopy = buildExpiredTerminalContextToastCopy(
@@ -1634,6 +1658,14 @@ export function useComposerSend(input: ComposerSendInput) {
     let turnStartSucceeded = false;
     if (failure === null && turnAttachmentsResult._tag === "Success") {
       const sendGroup = draftSendGroup(draftThread?.group, environmentId);
+      // A Commander deleted since the draft picked it starts a plain thread, not a rejected launch.
+      const launchCommander =
+        draftThread?.commanderId === undefined
+          ? undefined
+          : findCommander(
+              commandersForProject(environmentSettings, draftThread.projectId),
+              draftThread.commanderId,
+            );
       const bootstrap =
         isLocalDraftThread || prepareWorktree
           ? {
@@ -1709,6 +1741,7 @@ export function useComposerSend(input: ComposerSendInput) {
           interactionMode: DEFAULT_INTERACTION_MODE,
           dispatchMode: turnDispatchMode,
           ...(freshArm === undefined ? {} : { freshContext: true }),
+          ...(bootstrap && launchCommander ? { commanderId: launchCommander.id } : {}),
           ...(bootstrap ? { bootstrap } : {}),
           createdAt: messageCreatedAt,
         },

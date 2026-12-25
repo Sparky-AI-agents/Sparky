@@ -9,7 +9,11 @@ test(
   async ({ sparky, app, browser, screen }) => {
     const project = await sparky.project("demo");
     const first = await sparky.thread({ project, title: "First work", messages: ["First start"] });
-    const second = await sparky.thread({ project, title: "Second work", messages: ["Second start"] });
+    const second = await sparky.thread({
+      project,
+      title: "Second work",
+      messages: ["Second start"],
+    });
 
     await sparky.open(first);
     await screen.getByText("First start", { exact: true }).waitFor({ timeout: 30_000 });

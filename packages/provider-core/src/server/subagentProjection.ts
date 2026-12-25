@@ -66,10 +66,12 @@ export function makeSubagentChildThread(input: {
 }): OrchestrationV2AppThread {
   // The remote parent delegated the parent thread, not its subagents.
   // Nor does a subagent take part in its parent's move, or join its group.
+  // A Commander's persona and read-only limit are its own: a helper wears one only when named.
   const {
     delegatedFrom: _delegatedFrom,
     handoff: _handoff,
     group: _group,
+    commander: _commander,
     ...inherited
   } = input.parentThread;
   return {
@@ -200,7 +202,7 @@ function reportsRequestedModel(requestedModel: string, executedModel: string): b
 }
 
 /** A delegated result, led by a note when the provider reported running another model than requested. */
-export function withExecutedModelNote(
+function withExecutedModelNote(
   result: string,
   requestedModel: string,
   executedModel: string | null | undefined,

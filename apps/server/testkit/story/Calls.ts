@@ -16,14 +16,14 @@ import { StepFailed } from "./Report.ts";
 
 type Matcher<T> = T extends string
   ? T | RegExp
-  : T extends ReadonlyArray<unknown>
-    ? T
+  : T extends ReadonlyArray<infer Item>
+    ? ReadonlyArray<Matcher<Item>>
     : T extends object
-      ? { readonly [K in keyof T]?: Matcher<T[K]> }
+      ? { readonly [K in keyof T]?: Matcher<T[K]> | undefined }
       : T;
 
 export type CallMatcher<Name extends ProviderOpName> = Matcher<
-  Omit<CallView<Name>, "raw" | "instanceId" | "driver">
+  Omit<CallView<Name>, "instanceId" | "driver">
 >;
 
 export type CallOutcome<Name extends ProviderOpName> = (

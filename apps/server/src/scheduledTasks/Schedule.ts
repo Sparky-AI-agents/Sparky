@@ -3,6 +3,7 @@ import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 
 const MINUTE_MS = 60_000;
+const MAX_FIXED_TIME_SEARCH_DAYS = 8 * 366;
 
 export function parseTimeOfDay(value: string): { hour: number; minute: number } | null {
   const match = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(value.trim());
@@ -40,11 +41,11 @@ export function nextScheduledRunAt(
 
   const time = parseTimeOfDay(schedule.timeOfDay);
   if (time === null) return null;
-  const weekdays =
-    schedule.weekdays && schedule.weekdays.length > 0 ? new Set(schedule.weekdays) : null;
-  const fromWeekday = DateTime.toParts(from).weekDay;
-  for (let offset = -1; offset <= 7; offset += 1) {
-    if (weekdays !== null && !weekdays.has((fromWeekday + offset + 7) % 7)) continue;
+  const weekdays = new Set(schedule.weekdays);
+  const daysOfMonth = new Set(schedule.daysOfMonth);
+  const months = new Set(schedule.months);
+  // Leap days can be eight years apart, so a month and day filter may need that far to match.
+  for (let offset = -1; offset <= MAX_FIXED_TIME_SEARCH_DAYS; offset += 1) {
     // Set day and time together so the zone resolves once, for the final wall time: an
     // intermediate time in a DST gap could shift the weekday, and keeping the offset of
     // `from` would pick the repeated fall-back hour twice.
@@ -53,14 +54,19 @@ export function nextScheduledRunAt(
       date.setUTCHours(time.hour, time.minute, 0, 0);
     });
     if (DateTime.toEpochMillis(candidate) <= DateTime.toEpochMillis(from)) continue;
+    const parts = DateTime.toParts(candidate);
+    if (weekdays.size > 0 && !weekdays.has(parts.weekDay)) continue;
+    if (daysOfMonth.size > 0 && !daysOfMonth.has(parts.day)) continue;
+    if (months.size > 0 && !months.has(parts.month)) continue;
     return candidate;
   }
   return null;
 }
 
-function weekdayKey(weekdays: ReadonlyArray<number> | undefined): string {
-  const unique = [...new Set(weekdays ?? [])].toSorted((x, y) => x - y);
-  if (unique.length === 0 || unique.length === 7) return "daily";
+/** Empty, or every value in the range, both mean the filter is off. */
+function filterKey(values: ReadonlyArray<number> | undefined, rangeSize: number): string {
+  const unique = [...new Set(values ?? [])].toSorted((x, y) => x - y);
+  if (unique.length === 0 || unique.length === rangeSize) return "any";
   return unique.join(",");
 }
 
@@ -81,7 +87,9 @@ export function isSameSchedule(a: ScheduledTaskSchedule, b: ScheduledTaskSchedul
     bTime !== null &&
     aTime.hour === bTime.hour &&
     aTime.minute === bTime.minute &&
-    weekdayKey(a.weekdays) === weekdayKey(b.weekdays)
+    filterKey(a.weekdays, 7) === filterKey(b.weekdays, 7) &&
+    filterKey(a.daysOfMonth, 31) === filterKey(b.daysOfMonth, 31) &&
+    filterKey(a.months, 12) === filterKey(b.months, 12)
   );
 }
 

@@ -8,7 +8,6 @@ import {
   matchComposerProjectItems,
   matchComposerThreadItems,
 } from "@sparky/client-runtime/composerThreadItems";
-import { useAtomValue } from "@effect/atom-react";
 import { useState } from "react";
 import type {
   EnvironmentId,
@@ -62,6 +61,7 @@ const COMPOSER_PULL_REQUEST_LIST_LIMIT = 99;
 const COMPOSER_PULL_REQUEST_RESULT_LIMIT = 12;
 // React Compiler will not cache `items` around inline gt`` calls, which re-rendered every row per keypress.
 const MODEL_COMMAND_DESCRIPTION = msg("Switch response model for this thread");
+const COMMANDER_COMMAND_DESCRIPTION = msg("Create a Commander");
 const SIDE_COMMAND_DESCRIPTION = msg("Ask a side question in a new side chat");
 const BTW_COMMAND_DESCRIPTION = msg("Same as /side");
 const CLEAR_COMMAND_DESCRIPTION = msg("Start a fresh session; earlier messages stay visible");
@@ -89,6 +89,7 @@ export function useComposerMenuItems({
   showSkillsInSlashMenu,
   workspaceSkillsScanning,
   questionAttachmentTarget,
+  secretEntryAvailable,
   modelMentions,
 }: {
   readonly composerTrigger: ComposerTrigger | null;
@@ -110,6 +111,8 @@ export function useComposerMenuItems({
   readonly showSkillsInSlashMenu: boolean;
   readonly workspaceSkillsScanning: boolean;
   readonly questionAttachmentTarget: DraftId | null;
+  /** Whether the server can keep a pasted or typed secret out of chat. */
+  readonly secretEntryAvailable: boolean;
   readonly modelMentions: {
     readonly instanceEntries: ReadonlyArray<ProviderInstanceEntry>;
     readonly modelOptionsByInstance: ReadonlyMap<ProviderInstanceId, ReadonlyArray<ModelEsque>>;
@@ -221,7 +224,21 @@ export function useComposerMenuItems({
   const items = ((): ComposerCommandItem[] => {
     if (!composerTrigger) return [];
     if (composerTrigger.kind === "path") {
+      const secretQuery = composerTrigger.query.trim().toLowerCase();
+      const secretEntryMatches =
+        secretQuery === "" ||
+        ["secret", "password", "key"].some((word) => word.includes(secretQuery));
       return [
+        ...(secretEntryAvailable && secretEntryMatches
+          ? [
+              {
+                id: "secret:entry",
+                type: "secret" as const,
+                label: gt`Secret`,
+                description: gt`Paste any key or password; the agent gets a file path, not the value.`,
+              },
+            ]
+          : []),
         ...matchComposerThreadItems(
           {
             shells: environmentThreadShells,
@@ -280,6 +297,13 @@ export function useComposerMenuItems({
           command: "model",
           label: "/model",
           description: messages(MODEL_COMMAND_DESCRIPTION),
+        },
+        {
+          id: "slash:commander",
+          type: "slash-command",
+          command: "commander",
+          label: "/commander",
+          description: messages(COMMANDER_COMMAND_DESCRIPTION),
         },
         ...(sideChatAvailable
           ? ([

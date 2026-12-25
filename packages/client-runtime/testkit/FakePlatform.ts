@@ -226,16 +226,11 @@ export const makeInMemoryStorage = (): InMemoryStorage => {
               const prevRoutes = targetsByEnv.get(environmentId) ?? [];
               const keptIds = new Set(
                 routes.flatMap((route) =>
-                  route._tag === "BearerConnectionTarget"
-                    ? [route.connectionId]
-                    : [],
+                  route._tag === "BearerConnectionTarget" ? [route.connectionId] : [],
                 ),
               );
               for (const prev of prevRoutes) {
-                if (
-                  prev._tag === "BearerConnectionTarget" &&
-                  !keptIds.has(prev.connectionId)
-                ) {
+                if (prev._tag === "BearerConnectionTarget" && !keptIds.has(prev.connectionId)) {
                   profiles.delete(prev.connectionId);
                   credentials.delete(prev.connectionId);
                 }
@@ -261,16 +256,11 @@ export const makeInMemoryStorage = (): InMemoryStorage => {
               const prevRoutes = targetsByEnv.get(environmentId) ?? [];
               const keptIds = new Set(
                 routes.flatMap((route) =>
-                  route._tag === "BearerConnectionTarget"
-                    ? [route.connectionId]
-                    : [],
+                  route._tag === "BearerConnectionTarget" ? [route.connectionId] : [],
                 ),
               );
               for (const prev of prevRoutes) {
-                if (
-                  prev._tag === "BearerConnectionTarget" &&
-                  !keptIds.has(prev.connectionId)
-                ) {
+                if (prev._tag === "BearerConnectionTarget" && !keptIds.has(prev.connectionId)) {
                   profiles.delete(prev.connectionId);
                   credentials.delete(prev.connectionId);
                 }

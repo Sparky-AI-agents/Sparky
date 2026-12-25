@@ -88,10 +88,10 @@ describe("orchestration V2 wire projection", () => {
     expect(item.summary).toBe("PRIVATE_HANDOFF_TRANSCRIPT");
   });
 
-  it("keeps transcript bodies out of shell rows", () => {
+  const shellBudgetProjection = (commander: object | undefined, text: string) => {
     const now = DateTime.makeUnsafe("2026-08-13T00:00:00.000Z");
     const threadId = ThreadId.make("thread-shell-budget");
-    const projection = {
+    return {
       thread: {
         createdBy: "user",
         creationSource: "web",
@@ -117,6 +117,7 @@ describe("orchestration V2 wire projection", () => {
         settledOverride: null,
         settledAt: null,
         deletedAt: null,
+        ...(commander === undefined ? {} : { commander }),
       },
       runs: [],
       attempts: [],
@@ -125,7 +126,7 @@ describe("orchestration V2 wire projection", () => {
         {
           id: MessageId.make("message-shell-budget"),
           role: "assistant",
-          text: "x".repeat(1_000_000),
+          text,
           updatedAt: now,
         },
       ],
@@ -136,10 +137,24 @@ describe("orchestration V2 wire projection", () => {
       plans: [],
       updatedAt: now,
     } as unknown as OrchestrationV2ThreadProjection;
+  };
 
-    const shell = threadShellFromProjection(projection);
+  it("keeps transcript bodies out of shell rows", () => {
+    const shell = threadShellFromProjection(
+      shellBudgetProjection(undefined, "x".repeat(1_000_000)),
+    );
 
     expect(shell.latestVisibleMessage).toBeNull();
+    expect(JSON.stringify(shell).length).toBeLessThan(2_000);
+  });
+
+  it("previews a commander's last message in its shell row, cut short", () => {
+    const shell = threadShellFromProjection(
+      shellBudgetProjection({ name: "Lead" }, "y".repeat(1_000)),
+    );
+
+    expect(shell.latestVisibleMessage?.text).toBe("y".repeat(200));
+    expect(shell.latestVisibleMessage?.role).toBe("assistant");
     expect(JSON.stringify(shell).length).toBeLessThan(2_000);
   });
 
@@ -227,7 +242,10 @@ describe("orchestration V2 wire projection", () => {
       },
     };
     expect(projectTurnItemForDetail(appItem)).toMatchObject({
-      output: { sparkyMcpApp, result: { content: [text, { type: "image", mimeType: "image/png" }] } },
+      output: {
+        sparkyMcpApp,
+        result: { content: [text, { type: "image", mimeType: "image/png" }] },
+      },
     });
     const largeOutput = projectTurnItemForDetail(appItem);
     expect(

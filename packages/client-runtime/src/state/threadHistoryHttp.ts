@@ -1,7 +1,6 @@
 import type { ThreadId } from "@sparky/contracts";
 import { restoreHistoryPageBodies } from "@sparky/shared/orchestrationV2DedupedBodies";
 import * as Effect from "effect/Effect";
-import * as Option from "effect/Option";
 
 import type { PreparedConnection } from "../connection/model.ts";
 import {

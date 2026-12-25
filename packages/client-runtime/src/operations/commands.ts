@@ -4,6 +4,7 @@ import { remapComposerContextAttachments } from "@sparky/shared/composerContextR
 import {
   type ThreadLinkedPullRequest,
   CommandId,
+  CommanderId,
   CheckpointId,
   CheckpointScopeId,
   ORCHESTRATION_V2_WS_METHODS,
@@ -27,6 +28,7 @@ import {
   type RunId,
   type RuntimeMode,
   type RuntimeRequestId,
+  type CommanderNote,
   type ThreadGroup,
   type ThreadId,
   type ThreadToolOverrides,
@@ -140,6 +142,7 @@ export interface ReorderActiveThreadInput extends ThreadCommandInput {
 
 export interface SnoozeThreadInput extends ThreadCommandInput {
   readonly snoozedUntil: string;
+  readonly untilPullRequestUpdate?: boolean;
 }
 
 export interface UnsnoozeThreadInput extends ThreadCommandInput {
@@ -172,6 +175,10 @@ export interface SetThreadRuntimeModeInput extends ThreadCommandInput {
 
 export interface SetThreadInteractionModeInput extends ThreadCommandInput {
   readonly interactionMode: ProviderInteractionMode;
+}
+
+export interface SetThreadCommanderNotesInput extends ThreadCommandInput {
+  readonly notes: ReadonlyArray<CommanderNote>;
 }
 
 export interface SetThreadToolOverridesInput extends ThreadCommandInput {
@@ -230,6 +237,8 @@ export interface StartThreadTurnInput extends ThreadCommandInput {
   };
   readonly modelSelection?: ModelSelection;
   readonly titleSeed?: string;
+  /** Starts a new thread as this Commander. Ignored for an existing thread. */
+  readonly commanderId?: CommanderId;
   readonly runtimeMode: RuntimeMode;
   readonly interactionMode: ProviderInteractionMode;
   readonly bootstrap?: StartThreadBootstrap;
@@ -592,12 +601,7 @@ export const createThread = Effect.fn("EnvironmentCommands.createThread")(functi
 });
 
 function simpleThreadCommand(
-  type:
-    | "thread.archive"
-    | "thread.unarchive"
-    | "thread.settle"
-    | "thread.pin"
-    | "thread.unpin",
+  type: "thread.archive" | "thread.unarchive" | "thread.settle" | "thread.pin" | "thread.unpin",
   input: ThreadCommandInput,
 ) {
   return allocateCommandId(input).pipe(
@@ -711,6 +715,7 @@ export const snoozeThread = Effect.fn("EnvironmentCommands.snoozeThread")(functi
     commandId: yield* allocateCommandId(input),
     threadId: input.threadId,
     snoozedUntil: input.snoozedUntil,
+    ...(input.untilPullRequestUpdate === true ? { untilPullRequestUpdate: true } : {}),
   });
 });
 
@@ -820,6 +825,17 @@ export const setThreadToolOverrides = Effect.fn("EnvironmentCommands.setThreadTo
   },
 );
 
+export const setThreadCommanderNotes = Effect.fn("EnvironmentCommands.setThreadCommanderNotes")(
+  function* (input: SetThreadCommanderNotesInput) {
+    return yield* dispatch({
+      type: "thread.commander-notes.set",
+      commandId: yield* allocateCommandId(input),
+      threadId: input.threadId,
+      notes: input.notes,
+    });
+  },
+);
+
 export const setThreadGroup = Effect.fn("EnvironmentCommands.setThreadGroup")(function* (
   input: SetThreadGroupInput,
 ) {
@@ -902,6 +918,7 @@ export const startThreadTurn = Effect.fn("EnvironmentCommands.startThreadTurn")(
       modelSelection: input.modelSelection ?? thread.modelSelection,
       runtimeMode: input.runtimeMode,
       interactionMode: input.interactionMode,
+      ...(input.commanderId === undefined ? {} : { commanderId: input.commanderId }),
       workspaceStrategy,
       ...(bootstrap?.group === undefined ? {} : { group: bootstrap.group }),
       initialMessage: {

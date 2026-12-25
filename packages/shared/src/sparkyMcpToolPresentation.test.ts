@@ -42,7 +42,9 @@ describe("resolveSparkyMcpSummaryAction", () => {
     expect(resolveSparkyMcpSummaryAction("sparky_thread_transfer", { action: "status" })).toBe(
       "thread-transfers",
     );
-    expect(resolveSparkyMcpSummaryAction("sparky_thread_configure", {})).toBe("thread-configuration");
+    expect(resolveSparkyMcpSummaryAction("sparky_thread_configure", {})).toBe(
+      "thread-configuration",
+    );
     expect(resolveSparkyMcpSummaryAction("schedule_task", { scheduledTaskId: "task-1" })).toBe(
       "schedule-update",
     );

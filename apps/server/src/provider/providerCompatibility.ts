@@ -77,7 +77,8 @@ export function resolveProviderCompatibility(
   sparkyCodeVersion = packageJson.version,
 ): ServerProviderCompatibilityAdvisory | undefined {
   const policy = policies?.find(
-    (entry) => entry.driver === driver && satisfiesSemverRange(sparkyCodeVersion, entry.sparkyCodeRange),
+    (entry) =>
+      entry.driver === driver && satisfiesSemverRange(sparkyCodeVersion, entry.sparkyCodeRange),
   );
   if (!policy) return undefined;
   const unprefixed = version?.replace(/^v/, "");

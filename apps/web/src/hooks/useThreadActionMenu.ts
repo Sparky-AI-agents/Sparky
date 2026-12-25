@@ -4,6 +4,7 @@ import {
   ungrouped,
   useSetThreadGroups,
 } from "../components/ThreadGroupDialog";
+import { openCommanderNotesDialog } from "../components/CommanderNotesDialog";
 import { thrownErrorMessage } from "@sparky/client-runtime/errors";
 import { scopeProjectRef } from "@sparky/client-runtime/environment";
 import { requestCustomSnooze } from "../components/customSnoozeDialogStore";
@@ -13,7 +14,11 @@ import {
   settlePromise,
   squashAtomCommandFailure,
 } from "@sparky/client-runtime/state/runtime";
-import { canSnooze, effectiveSnoozed } from "@sparky/client-runtime/state/thread-settled";
+import {
+  canSnooze,
+  effectiveSnoozed,
+  isCommanderThread,
+} from "@sparky/client-runtime/state/thread-settled";
 import {
   AuthOrchestrationOperateScope,
   type ScopedThreadRef,
@@ -23,7 +28,11 @@ import {
 import { useRouter } from "@tanstack/react-router";
 import { type M, useMessages, msg } from "gt-react";
 
-import { pickSnoozePreset, resolveSnoozePresets } from "../components/Sidebar.snooze";
+import {
+  pickSnoozePreset,
+  pullRequestSnoozePresets,
+  resolveSnoozePresets,
+} from "../components/Sidebar.snooze";
 import {
   buildThreadActionMenuItems,
   canMarkLatestRunUnread,
@@ -61,6 +70,7 @@ import {
 import { buildPhysicalToLogicalProjectKeyMap } from "../sidebarProjectGrouping";
 import { threadRuntimeCanArchive } from "@sparky/client-runtime/state/models";
 import { useCopyToClipboard } from "./useCopyToClipboard";
+import { useExportThreadMarkdown } from "./useExportThreadMarkdown";
 import { useNewThreadHandler } from "./useHandleNewThread";
 import { useClientSettings } from "./useSettings";
 import { canTurnThreadIntoProject, useThreadActions } from "./useThreadActions";
@@ -87,6 +97,7 @@ export function useThreadActionMenu(input: {
   const m = useMessages();
   const { threadRef, projectCwd, onStartRename, onFind, shortcutLabel } = input;
   const router = useRouter();
+  const exportThreadMarkdown = useExportThreadMarkdown();
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const projectGroupingSettings = useClientSettings(selectProjectGroupingSettings);
   const {
@@ -133,15 +144,20 @@ export function useThreadActionMenu(input: {
     if (!thread) return null;
     const now = new Date();
     const configLoaded = readEnvironmentServerConfigLoaded(threadRef.environmentId);
+    const commander = isCommanderThread(thread);
     const supports = {
-      settlement: configLoaded,
-      autoSettleOptOut: readEnvironmentSupportsAutoSettleOptOut(threadRef.environmentId),
-      snooze: configLoaded,
+      settlement: configLoaded && !commander,
+      autoSettleOptOut:
+        !commander && readEnvironmentSupportsAutoSettleOptOut(threadRef.environmentId),
+      snooze: configLoaded && !commander,
       pinning: configLoaded,
       titleRegeneration: configLoaded,
     };
     const isRegeneratingTitle = thread.titleRegeneration != null;
-    const snoozePresets = resolveSnoozePresets(now, timestampFormat, threadRef.environmentId, m);
+    const snoozePresets = [
+      ...resolveSnoozePresets(now, timestampFormat, threadRef.environmentId, m),
+      ...pullRequestSnoozePresets(thread, now, m),
+    ];
     const groups = joinableGroups([thread]);
     // The menu item the user reads decides the action, also when the pop-out closes meanwhile.
     const wasPoppedOut = isThreadPoppedOut(threadRef);
@@ -166,6 +182,7 @@ export function useThreadActionMenu(input: {
         hasCompletedRun: canMarkLatestRunUnread(thread.latestRun, thread.source),
         supports,
         snoozePresets,
+        isCommander: commander,
         canMoveWorkspace:
           thread.lineage.relationshipToParent !== "subagent" &&
           readCanMoveThreadWorkspace(threadRef.environmentId),
@@ -202,7 +219,9 @@ export function useThreadActionMenu(input: {
                 m,
               );
         if (!preset || snoozeAndAdvance(threadRef, preset)) return;
-        const result = await snoozeThread(threadRef, preset.snoozedUntil);
+        const result = await snoozeThread(threadRef, preset.snoozedUntil, {
+          untilPullRequestUpdate: preset.untilPullRequestUpdate,
+        });
         if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
           failureToast(m(msg("Failed to snooze thread")), squashAtomCommandFailure(result), m);
         }
@@ -226,6 +245,9 @@ export function useThreadActionMenu(input: {
       switch (action) {
         case "group":
           openThreadGroupDialog({ kind: "add", threads: [thread] });
+          return;
+        case "commander-notes":
+          openCommanderNotesDialog(threadRef);
           return;
         case "ungroup":
           void setThreadGroups(ungrouped([thread]));
@@ -375,6 +397,9 @@ export function useThreadActionMenu(input: {
           return;
         case "copy-thread-id":
           copyThreadIdToClipboard(thread.id, { threadId: thread.id });
+          return;
+        case "export-markdown":
+          void exportThreadMarkdown(threadRef);
           return;
         case "archive": {
           if (confirmThreadArchive) {

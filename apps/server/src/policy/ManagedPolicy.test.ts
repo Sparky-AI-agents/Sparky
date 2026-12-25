@@ -4,11 +4,7 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 
-import {
-  DEFAULT_SERVER_SETTINGS,
-  ProviderDriverKind,
-  ProviderInstanceId,
-} from "@sparky/contracts";
+import { DEFAULT_SERVER_SETTINGS, ProviderDriverKind, ProviderInstanceId } from "@sparky/contracts";
 import * as HostProcess from "@sparky/shared/HostProcess";
 
 import { BUILT_IN_DRIVERS } from "../provider/builtInDrivers.ts";
@@ -43,8 +39,6 @@ it.layer(NodeServices.layer)("ManagedPolicy.load", (it) => {
           settings: {
             "storageCleanup.logsAfterDays": { value: 30, locked: true },
             defaultRuntimeMode: { value: "approval-required", locked: false },
-            // Removed since; locked off, it carries over as the limit.
-            linkedEnvironmentsEnabled: { value: false, locked: true },
           },
         }),
       );
@@ -52,7 +46,6 @@ it.layer(NodeServices.layer)("ManagedPolicy.load", (it) => {
         organization: "Example Corp",
         supportUrl: "https://it.example/sparky",
         lockedSettings: ["storageCleanup.logsAfterDays"],
-        limits: { linkedEnvironments: false },
       });
     }),
   );

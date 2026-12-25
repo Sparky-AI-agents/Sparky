@@ -48,7 +48,8 @@ vi.mock("../components/ThreadGroupDialog", () => ({
   ungrouped: vi.fn(),
   useSetThreadGroups: () => vi.fn(),
 }));
-vi.mock("react", () => ({
+vi.mock("react", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react")>()),
   useCallback: (callback: unknown) => callback,
   useMemo: (factory: () => unknown) => factory(),
 }));
@@ -124,6 +125,7 @@ vi.mock("../components/Sidebar.snooze", () => ({
   ],
   pickSnoozePreset: (presets: ReadonlyArray<{ readonly id: string }>, id: string) =>
     presets.find((preset) => preset.id === id),
+  pullRequestSnoozePresets: () => [],
   snoozeWakeDescription: () => "later",
 }));
 vi.mock("./useCopyToClipboard", () => ({
@@ -131,6 +133,9 @@ vi.mock("./useCopyToClipboard", () => ({
 }));
 vi.mock("./useHandleNewThread", () => ({
   useNewThreadHandler: () => async () => recordEffect("draft"),
+}));
+vi.mock("./useExportThreadMarkdown", () => ({
+  useExportThreadMarkdown: () => async () => recordEffect("export-markdown"),
 }));
 vi.mock("./useSettings", () => ({
   useClientSettings: (select: (settings: unknown) => unknown) =>

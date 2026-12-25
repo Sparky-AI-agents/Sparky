@@ -573,9 +573,6 @@ const resolvePrimaryStartConfig = Effect.fn("desktop.backendConfiguration.resolv
         ...backendChildEnvPatch(),
         ELECTRON_RUN_AS_NODE: "1",
         SPARKY_DESKTOP_SHELL_DISCOVERY_PENDING: "1",
-        SPARKY_BUNDLED_AGENT_BRIDGE: environment.isPackaged
-          ? environment.path.join(environment.resourcesPath, "sparky-agent", "provider.mjs")
-          : environment.path.join(environment.rootDir, "native", "sparky-agent", "desktop", "provider.mjs"),
         SPARKY_CLI_PATH: Option.getOrUndefined(input.cliPath),
         [DESKTOP_HOST_SCOPE_ENV]: input.hostScope,
       },

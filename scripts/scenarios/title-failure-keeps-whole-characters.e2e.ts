@@ -25,7 +25,9 @@ test(
         return {
           fakeCodex: path.join(SPARKY_HOME, "bin/fake-codex"),
           settingsPath: path.join(SPARKY_HOME, "userdata/settings.json"),
-          originalSettings: yield* fs.readFileString(path.join(SPARKY_HOME, "userdata/settings.json")),
+          originalSettings: yield* fs.readFileString(
+            path.join(SPARKY_HOME, "userdata/settings.json"),
+          ),
         };
       }),
     );

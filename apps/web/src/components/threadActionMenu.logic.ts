@@ -26,11 +26,13 @@ export type ThreadActionMenuId =
   | "mark-unread"
   | "organize"
   | "move-workspace"
+  | "commander-notes"
   | "copy"
   | "copy-path"
   | "copy-branch"
   | "copy-thread"
   | "copy-thread-id"
+  | "export-markdown"
   | "archive"
   | "delete";
 
@@ -131,6 +133,7 @@ export interface ThreadActionMenuState {
   };
   readonly snoozePresets: ReadonlyArray<SnoozePreset>;
   readonly canMoveWorkspace?: boolean;
+  readonly isCommander?: boolean;
   /** A No project thread with its own folder, on a server that can promote it. */
   readonly canTurnIntoProject?: boolean;
   /** Only for the open thread's menu: elsewhere these shortcuts would act on another thread. */
@@ -167,6 +170,7 @@ export function threadActionRequiresOperate(action: ThreadActionMenuId): boolean
     "copy-branch",
     "copy-thread",
     "copy-thread-id",
+    "export-markdown",
   ].includes(action);
 }
 
@@ -249,6 +253,8 @@ export const THREAD_ACTION_SHORTCUTS: Partial<Record<ThreadActionMenuId, Keybind
   unsettle: "thread.settle",
   pin: "thread.pin",
   unpin: "thread.pin",
+  snooze: "thread.snooze",
+  unsnooze: "thread.snooze",
   "regenerate-title": "thread.regenerateTitle",
 };
 
@@ -304,6 +310,12 @@ function copyChildren(
       label: resolve(msg({ context: "copy the file path" })`Path`),
       icon: "folder",
       separatorBefore: !branch,
+    },
+    {
+      id: "export-markdown",
+      label: resolve(msg("Export as Markdown")),
+      icon: "download",
+      separatorBefore: true,
     },
   ];
 }
@@ -611,6 +623,15 @@ export function buildThreadActionMenuItems(
             label: resolve(msg("Turn into project")),
             icon: "folder-plus",
             disabled: state.isRunning,
+          },
+        ]
+      : []),
+    ...(state.isCommander
+      ? [
+          {
+            id: "commander-notes" as const,
+            label: resolve(msg("Commander notes…")),
+            icon: "message-square",
           },
         ]
       : []),

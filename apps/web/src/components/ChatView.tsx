@@ -153,7 +153,7 @@ import { projectScriptCwd, resolveProjectScripts } from "@sparky/shared/projectS
 import { resolveProjectSettings } from "@sparky/shared/projectSettings";
 import { orchestrationV2WorktreePending } from "@sparky/shared/orchestrationV2ThreadError";
 import { resolveTerminalSessionLabel } from "@sparky/shared/terminalLabelsCopy";
-import { useAtom, useAtomValue } from "@effect/atom-react";
+import { useAtomValue } from "@effect/atom-react";
 import {
   type CSSProperties,
   type MouseEvent as ReactMouseEvent,
@@ -339,6 +339,8 @@ import {
   type ComposerPromptHistory,
 } from "./chat/composerPromptHistory";
 import { DraftHeroHeadline } from "./chat/DraftHeroHeadline";
+import { CommanderSetupTranscript } from "./chat/CommanderSetupTranscript";
+import { useCommanderSetupChat } from "./chat/useCommanderSetupChat";
 import { ExpandedImageDialogHost, openExpandedImagePreview } from "./chat/ExpandedImageDialog";
 import { pendingDraftWork } from "./chat/pendingDraftWork";
 import {
@@ -359,10 +361,12 @@ import { ProviderSubagentBar } from "./chat/ProviderSubagentBar";
 import { getTriggerDisplayModelName } from "./chat/providerIconUtils";
 import { resolveScrollToEndClearance } from "./composerFooterLayout";
 import { ChatHeader } from "./chat/ChatHeader";
+import { commandersForProject } from "../commanderSettings";
+import { findCommander } from "@sparky/shared/commanders";
 import { useSideChat } from "./chat/useSideChat";
 import { sideThreadComposer, sideThreadKindOf } from "@sparky/client-runtime/side-thread";
 import { useOpenSurfaceInMainView } from "../hooks/useOpenSurfaceInMainView";
-import { useRemoteOpenState } from "~/remoteOpen";
+import { resolveRemoteOpenState } from "~/remoteOpen";
 import { shouldShowOpenInPicker } from "./chat/OpenInPicker.logic";
 import { useOpenFavoriteEditorShortcut } from "./chat/OpenInPickerShortcut";
 import {
@@ -392,6 +396,7 @@ import {
   isThreadErrorBannerDismissedForSession,
   shouldShowThreadErrorBanner,
 } from "./chat/ThreadErrorBanner";
+import { OfflineQueuedMessages } from "./chat/OfflineQueuedMessages";
 import { QueuedRunsControl, type QueuedRunsControlHandle } from "./chat/QueuedRunsControl";
 import { useThreadLinkedPullRequest } from "./pullRequest/useThreadLinkedPullRequest";
 import { useProactivePanels } from "../hooks/useProactivePanels";
@@ -461,11 +466,7 @@ import {
 } from "./chat/useSystemComposerBanners";
 import { useDraftHeroLayoutTransition } from "./chat/useDraftHeroLayoutTransition";
 import { useLocalDispatchState } from "./chat/useLocalDispatchState";
-import {
-  draftFanoutSelectionsAtom,
-  draftMultiModelModeAtom,
-  draftSendState,
-} from "./chat/chatViewSend";
+import { draftFanoutSelectionsAtom, draftSendState } from "./chat/chatViewSend";
 import {
   isCompactCommandMessage,
   type LocalThreadErrorEntry,
@@ -956,9 +957,6 @@ export default function ChatView(props: ChatViewProps) {
     );
   };
   const setMultipleModelSelectionsStable = useStableCallback(setMultipleModelSelections);
-  const [multipleModelMode, setMultipleModelMode] = useAtom(
-    draftMultiModelModeAtom(routeThreadKey),
-  );
   const feedbackUploadsInFlightRef = useRef(new Set<string>());
 
   const terminalUiState = useTerminalUiStateStore((state) =>
@@ -1035,6 +1033,13 @@ export default function ChatView(props: ChatViewProps) {
       })
     : null;
   const draftFallback = draftModelResolution?.fallback ? draftModelResolution : null;
+  const draftCommander =
+    draftThread?.commanderId === undefined
+      ? null
+      : (findCommander(
+          commandersForProject(settings, draftThread.projectId),
+          draftThread.commanderId,
+        ) ?? null);
   const localDraftThread = draftThread
     ? buildLocalDraftThread(
         threadId,
@@ -1042,6 +1047,7 @@ export default function ChatView(props: ChatViewProps) {
         (draftFallback ? draftFallback.selection : draftDefaultModelSelection) ??
           NO_PROVIDER_MODEL_SELECTION,
         messages,
+        draftCommander,
       )
     : undefined;
   const isServerThread = serverThread !== null;
@@ -1415,6 +1421,12 @@ export default function ChatView(props: ChatViewProps) {
       ? scopeProjectRef(activeThreadEnvironmentId, activeThreadProjectId)
       : null;
   const activeProject = useProject(activeProjectRef);
+  const commanderSetup = useCommanderSetupChat({
+    environmentId,
+    draftTarget: composerDraftTarget,
+    projectRef: activeProjectRef,
+    settings,
+  });
   const canMoveWorkspace = useAtomValue(canMoveThreadWorkspaceAtom(environmentId));
   const workspacePath = activeThread?.worktreePath ?? activeProject?.workspaceRoot;
   const missingPath = missingWorkspacePath(serverRuntime?.lastError);
@@ -1539,7 +1551,12 @@ export default function ChatView(props: ChatViewProps) {
     activeProjectIsScratch && draftId !== null,
   );
   const hasMultipleEnvironments = logicalProjectEnvironments.length > 1;
-  const canAutoBalanceEnvironments = hasMultipleEnvironments && !activeProjectIsScratch;
+  // Group and Commander drafts were opened for a particular machine.
+  const canAutoBalanceEnvironments =
+    hasMultipleEnvironments &&
+    !activeProjectIsScratch &&
+    !draftThread?.group &&
+    !draftThread?.commanderId;
   const activeEnvironmentOption =
     logicalProjectEnvironments.find(
       (environment) => environment.environmentId === activeThread?.environmentId,
@@ -1638,15 +1655,9 @@ export default function ChatView(props: ChatViewProps) {
     hasMultipleEnvironments && !machineLocked && draftId !== null && !draftThread?.promotedTo;
 
   const loadBalancingSettings = useClientSettings((settings) => ({
-    loadBalancingEnabled: settings.loadBalancingEnabled,
     loadBalancingWeights: settings.loadBalancingWeights,
   }));
-  const canAutoBalanceDraft = Boolean(
-    draftId &&
-    !machineLocked &&
-    canAutoBalanceEnvironments &&
-    loadBalancingSettings.loadBalancingEnabled,
-  );
+  const canAutoBalanceDraft = Boolean(draftId && !machineLocked && canAutoBalanceEnvironments);
   const composerHasAttachments = useComposerDraftStore((store) => {
     if (!canAutoBalanceDraft) return false;
     const draft = store.getComposerDraft(composerDraftTarget);
@@ -2005,7 +2016,8 @@ export default function ChatView(props: ChatViewProps) {
     activeThreadKey !== null && dockedDraftHeroThreadKey === activeThreadKey;
   const isDraftHeroState = resolveDraftHeroState({
     isLocalDraftThread,
-    hasTimelineEntries: draftTimelineEntries.length > 0,
+    // An open /commander chat is the conversation, so the draft hero steps aside for it.
+    hasTimelineEntries: draftTimelineEntries.length > 0 || commanderSetup.setup !== null,
     isWorking,
     draftHeroDockRequested,
     backgroundSubmissionPending,
@@ -2087,7 +2099,7 @@ export default function ChatView(props: ChatViewProps) {
   const availableEditors =
     environmentById.get(openInEnvironmentId)?.serverConfig?.availableEditors ?? [];
   const hostEnvironmentId = useAtomValue(hostEnvironmentIdAtom);
-  const remoteOpenState = useRemoteOpenState(openInEnvironmentId);
+  const remoteOpenState = resolveRemoteOpenState(openInEnvironmentId);
   const showOpenInPicker = shouldShowOpenInPicker({
     activeProjectName: activeProject?.title,
     activeThreadEnvironmentId: openInEnvironmentId,
@@ -2202,6 +2214,7 @@ export default function ChatView(props: ChatViewProps) {
       isDraftHeroState,
       persistInActiveThreads: settings.persistComposerContextStrip,
       hasActiveProject: activeProject !== null && !showProviderSubagentBar,
+      isScratchProject: activeProjectIsScratch,
       isGitRepo,
       showEnvironmentIndicator: showComposerEnvironmentIndicator,
     });
@@ -3833,6 +3846,12 @@ export default function ChatView(props: ChatViewProps) {
     ]
       .filter((part) => part !== null)
       .join(" · ") || null;
+  // A cancelled queued message goes back to the composer, ahead of any text already typed there.
+  const restoreQueuedMessage = (text: string) => {
+    const store = useComposerDraftStore.getState();
+    const current = store.getComposerDraft(composerDraftTarget)?.prompt ?? "";
+    store.setPrompt(composerDraftTarget, current.trim() === "" ? text : `${text}\n\n${current}`);
+  };
   // The end of the timeline holds the thread's present and next turns: what it is doing now,
   // its lifecycle status, guest messages awaiting you, then your queued messages.
   const timelineFooter =
@@ -3844,6 +3863,13 @@ export default function ChatView(props: ChatViewProps) {
         <ThreadNow key={routeThreadKey} attention={attentionNow} work={workNow} goal={goalNow} />
         {threadStatusLine}
         {hasQueuedTurns ? queuedRunsControl : null}
+        {isServerThread && activeThread ? (
+          <OfflineQueuedMessages
+            environmentId={activeThread.environmentId}
+            threadId={activeThread.id}
+            onRestore={restoreQueuedMessage}
+          />
+        ) : null}
         {missingWorkspace !== null && activeThreadRef !== null ? (
           <MissingWorkspaceWarning
             thread={activeThreadRef}
@@ -4079,6 +4105,7 @@ export default function ChatView(props: ChatViewProps) {
               activeThreadId={activeThread.id}
               isServerThread={isServerThread}
               activeThreadTitle={activeThread.title}
+              activeThreadCommander={activeThread.commander ?? null}
               activeThreadLinkOrigin={
                 activeThreadShell?.linkOrigin == null
                   ? null
@@ -4205,7 +4232,31 @@ export default function ChatView(props: ChatViewProps) {
                     : {})}
                   {...(onOpenWorktreeSetupTerminal ? { onOpenWorktreeSetupTerminal } : {})}
                   isPreparingWorktree={isPreparingWorktree}
-                  footer={timelineFooter}
+                  footer={
+                    commanderSetup.setup === null ? (
+                      timelineFooter
+                    ) : (
+                      <>
+                        {timelineFooter}
+                        <CommanderSetupTranscript
+                          setup={commanderSetup.setup}
+                          canStartThread={commanderSetup.canStartThread}
+                          onPickPicture={(text) => {
+                            commanderSetup.answer(text);
+                            composerRef.current?.focusAtEnd();
+                          }}
+                          onStartThread={() => {
+                            commanderSetup.startThreadAs();
+                            composerRef.current?.focusAtEnd();
+                          }}
+                          onRestart={() => {
+                            commanderSetup.start();
+                            composerRef.current?.focusAtEnd();
+                          }}
+                        />
+                      </>
+                    )
+                  }
                   footerStatus={
                     shownThreadSyncPhase === null ? null : (
                       <ThreadSyncStatus phase={shownThreadSyncPhase} />
@@ -4368,8 +4419,6 @@ export default function ChatView(props: ChatViewProps) {
                                     .requiredWorktreeBootstrap === true
                                 }
                                 onMultipleModelSelectionsChange={setMultipleModelSelectionsStable}
-                                multipleModelMode={multipleModelMode}
-                                onMultipleModelModeChange={setMultipleModelMode}
                                 composerRef={composerRef}
                                 composerDraftTarget={composerDraftTarget}
                                 environmentId={environmentId}
@@ -4462,6 +4511,8 @@ export default function ChatView(props: ChatViewProps) {
                                 compactDisabled={compactDisabled}
                                 resolvedTheme={resolvedTheme}
                                 settings={settings}
+                                commanderSetup={commanderSetup}
+                                draftCommanderName={draftCommander?.name ?? null}
                                 keybindings={keybindings}
                                 getShortcutContext={getShortcutContextStable}
                                 terminalOpen={Boolean(terminalUiState.terminalOpen)}
@@ -4569,12 +4620,7 @@ export default function ChatView(props: ChatViewProps) {
                                     : {})}
                                   autoEnvironmentLabel={autoEnvironmentLabel}
                                   onAutoEnvironment={
-                                    draftId &&
-                                    !machineLocked &&
-                                    canAutoBalanceEnvironments &&
-                                    loadBalancingSettings.loadBalancingEnabled
-                                      ? onAutoEnvironmentStable
-                                      : undefined
+                                    canAutoBalanceDraft ? onAutoEnvironmentStable : undefined
                                   }
                                   availableEnvironments={logicalProjectEnvironments}
                                 />
@@ -4654,14 +4700,7 @@ export default function ChatView(props: ChatViewProps) {
                   machineLocked={machineLocked}
                   availableEnvironments={logicalProjectEnvironments}
                   autoEnvironmentLabel={autoEnvironmentLabel}
-                  onAutoEnvironment={
-                    draftId &&
-                    !machineLocked &&
-                    canAutoBalanceEnvironments &&
-                    loadBalancingSettings.loadBalancingEnabled
-                      ? onAutoEnvironmentStable
-                      : undefined
-                  }
+                  onAutoEnvironment={canAutoBalanceDraft ? onAutoEnvironmentStable : undefined}
                   {...(canChangeEnvironment
                     ? { onEnvironmentChange: onEnvironmentChangeStable }
                     : {})}

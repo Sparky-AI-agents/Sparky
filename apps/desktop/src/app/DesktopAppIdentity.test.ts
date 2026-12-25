@@ -60,6 +60,8 @@ const layerElectronApp = (calls: ElectronAppCalls) =>
     setAppUserModelId: () => Effect.void,
     getAppMetrics: Effect.succeed([]),
     setAsDefaultProtocolClient: () => Effect.succeed(true),
+    getLoginItemSettings: () => Effect.die("not used by this test"),
+    setLoginItemSettings: () => Effect.void,
     setDesktopName: () => Effect.void,
     setDockIcon: (iconPath) =>
       Effect.sync(() => {

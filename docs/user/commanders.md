@@ -1,0 +1,48 @@
+# Commanders
+
+A Commander is a named persona with a picture. You can start a thread as one, and the lead Commander can hand work to helpers that wear their own pictures.
+
+## Start a thread as a Commander
+
+- **In a new thread's composer**, type `/commander`. A short chat appears in the conversation: the guide asks for a name, then for a picture. Type the picture's number (1 to 16) or click it. The picture only sets how the Commander looks: next, describe its job in a sentence or two, then say whether it should be read-only. When the Commander is ready, choose **Start a thread as** its name to open a new thread with it, or **Create another**. Type `cancel` or press **Escape** to stop at any point. Nothing from this chat goes to the model.
+- **From the command palette**, run **New thread as** and the Commander's name.
+
+The thread keeps the Commander you picked, and its picture shows in the sidebar and the thread header. The thread keeps its own copy of the Commander, so editing or deleting the Commander later does not change that thread.
+
+## The built-in Commanders
+
+Sparky ships sixteen Commanders. The **Commander** is the lead. The other fifteen are helpers: Planner, Architect, UI Designer, Programmer, Debugger, Code Reviewer, QA Tester, Security Engineer, Database Engineer, DevOps Engineer, Mobile Developer, Data Analyst, Technical Writer, Support Agent and Researcher.
+
+You can start a thread as any of them.
+
+## What the lead does
+
+The lead Commander plans the work and delegates it. It splits a request into tasks and hands each one to a helper with `delegate_task`, naming the Commander that fits. Each helper runs as its own thread with that Commander's picture. The lead checks what comes back against your goal and tells you the outcome.
+
+The lead is read-only: it does not edit files or run commands itself, so the helpers do the building.
+
+## Your own Commanders
+
+Open **Settings → Commanders** to see the built-ins and your own.
+
+- **Scope.** With **All projects** selected, you edit the environment's list, which every project on that environment sees. With a project selected, you edit that project's list.
+- **Overriding.** A Commander with the same id as another replaces it in that scope. A project's Commander with the same id as one in the environment list replaces it for that project. Overriding a built-in works the same way, and **Reset** puts the built-in back.
+- **Create and edit.** Give each Commander a name, a one-line role, one of the sixteen pictures and its instructions. Read-only is on for any Commander that should plan and delegate without editing.
+- **Delete.** Deleting a Commander removes it from the list. Threads that already wear it keep their copy.
+
+## Commanders messaging each other
+
+A Commander thread can message another Commander's thread in the same environment, including one in another project. The message starts an idle thread's turn, or joins a busy one. It cannot restart another Commander or cut off its turn. Messages between Commanders stay out of the receiving thread's transcript. The agent there still reads them, and they stay in the event history for audit. Delegated work keeps its own rules.
+
+## Read-only
+
+A read-only Commander is not allowed to change files or run commands itself.
+
+- **Claude, Cursor, Muse Code, OpenCode and Pi:** Sparky blocks the editing and shell tools, so the Commander cannot use them even if asked.
+- **Codex:** Commands run in Codex's read-only sandbox. The Commander can look around with them but cannot change files.
+- **Antigravity, Kiro, fx and other ACP agents:** Sparky only tells the agent to stay read-only. The agent follows that instruction, but Sparky cannot block its tools.
+
+## Related
+
+- [Subagents and delegation](./subagents.md)
+- [Permission modes](./permission-modes.md)

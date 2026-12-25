@@ -1,4 +1,4 @@
-import type { AgentFeedbackMode } from "@sparky/contracts";
+import type { AgentFeedbackMode, Commander } from "@sparky/contracts";
 
 import type { ProviderAdapterRuntimePolicy } from "./ProviderAdapter.ts";
 
@@ -15,6 +15,23 @@ Link each PR you create, take over, or push to: link_pull_request, or link_pull_
 If available, call link_issue for each issue you take on or file, even via CLI; skip issues you only read.
 </pull_request_linking>`;
 
+/**
+ * What a thread wears as a Commander. Every adapter sends it; Pi's goes through Sparky's extension.
+ * Claude, Codex, Cursor, Muse, OpenCode and Pi also enforce read-only. ACP has no way to take an
+ * agent's tools away, so agents behind the ACP adapter have only the line below.
+ */
+export function buildCommanderInstructions(commander: Commander): string {
+  return [
+    "<commander_persona>",
+    `You are working as ${toSingleLine(commander.name)}: ${toSingleLine(commander.role)}.`,
+    commander.instructions,
+    ...(commander.readOnly
+      ? ["This thread is read-only. Do not edit files or run commands that change anything."]
+      : []),
+    "</commander_persona>",
+  ].join("\n");
+}
+
 /** Omit model and effort when the harness manages them dynamically. */
 export function buildRuntimeInstructions(runtime: {
   readonly harness: string;
@@ -26,6 +43,8 @@ export function buildRuntimeInstructions(runtime: {
   readonly pullRequestLinking?: boolean;
   /** Adds the folder list of a multi-folder thread. */
   readonly runtimePolicy?: Pick<ProviderAdapterRuntimePolicy, "cwd" | "workspace"> | undefined;
+  /** The thread's Commander, when it wears one. Codex sends its own entry instead. */
+  readonly commander?: Commander | undefined;
 }): string {
   const harness = toSingleLine(runtime.harness);
   const model = toSingleLine(runtime.model ?? "");
@@ -44,7 +63,11 @@ export function buildRuntimeInstructions(runtime: {
     runtime.pullRequestLinking === false
       ? runtimeInfo
       : `${runtimeInfo}\n\n${PULL_REQUEST_LINKING_INSTRUCTIONS}`;
-  return [linked + feedback, ...(workspace === "" ? [] : [workspace])].join("\n\n");
+  return [
+    linked + feedback,
+    ...(workspace === "" ? [] : [workspace]),
+    ...(runtime.commander === undefined ? [] : [buildCommanderInstructions(runtime.commander)]),
+  ].join("\n\n");
 }
 
 function toSingleLine(value: string): string {

@@ -137,6 +137,22 @@ const normalizeProviderInstances = (settings: ServerSettings): ServerSettings =>
   };
 };
 
+// The Sparky provider was removed. Its saved instance is dropped on load, so it is never offered
+// or launched again; threads that used it keep the id and report the removal.
+const REMOVED_PROVIDER_INSTANCE_IDS: ReadonlySet<string> = new Set(["sparkyAgent"]);
+function withoutRemovedProviderInstances(settings: ServerSettings): ServerSettings {
+  const removed = Object.keys(settings.providerInstances).filter((id) =>
+    REMOVED_PROVIDER_INSTANCE_IDS.has(id),
+  );
+  if (removed.length === 0) return settings;
+  return {
+    ...settings,
+    providerInstances: Object.fromEntries(
+      Object.entries(settings.providerInstances).filter(([id]) => !removed.includes(id)),
+    ),
+  };
+}
+
 // Older builds named these providers "Cursor" and "Grok". The flag is saved with the next write,
 // so the rename happens once and users can pick those names again.
 function migrateProviderDisplayNames(settings: ServerSettings): ServerSettings {
@@ -501,21 +517,6 @@ export const readServerSettingsFromDisk = Effect.gen(function* () {
   );
 }).pipe(Effect.withSpan("ServerSettings.readServerSettingsFromDisk"));
 
-/** Why the server rejects the settings file on disk and runs on defaults, if it does. */
-export const readServerSettingsFileFailure = Effect.gen(function* () {
-  const { settingsPath } = yield* ServerConfig.ServerConfig;
-  const fs = yield* FileSystem.FileSystem;
-  const { settings: managed } = yield* ManagedPolicy.ManagedPolicy;
-  const raw = yield* fs.readFileString(settingsPath).pipe(Effect.option);
-  if (Option.isNone(raw)) return Option.none<{ settingsPath: string; reason: string }>();
-  const { failure } = decodeSettingsFile(raw.value, managed);
-  if (failure === undefined) return Option.none();
-  const squashed = Cause.squash(failure);
-  return Option.some({
-    settingsPath,
-    reason: squashed instanceof Error ? squashed.message : String(squashed),
-  });
-}).pipe(Effect.withSpan("ServerSettings.readServerSettingsFileFailure"));
 const LegacyProviderSettingsJson = fromLenientJson(
   Schema.Struct({
     providers: Schema.optionalKey(Schema.Record(Schema.String, Schema.Unknown)),
@@ -1148,11 +1149,13 @@ const make = Effect.gen(function* () {
             ),
           );
 
-    const loaded = migrateProviderDisplayNames(
-      normalizeProviderInstances(
-        legacyProviders === undefined
-          ? settings
-          : migrateLegacyProviderSettings(settings, legacyProviders, yield* readProviderHistory),
+    const loaded = withoutRemovedProviderInstances(
+      migrateProviderDisplayNames(
+        normalizeProviderInstances(
+          legacyProviders === undefined
+            ? settings
+            : migrateLegacyProviderSettings(settings, legacyProviders, yield* readProviderHistory),
+        ),
       ),
     );
     const folded = settingsFileTrusted

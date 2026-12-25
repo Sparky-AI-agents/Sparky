@@ -1,4 +1,4 @@
-import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon, GaugeIcon, SettingsIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { T, useGT } from "gt-react";
 import { memo } from "react";
@@ -188,8 +188,19 @@ function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
 
 function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
   return (
-    <span className={cn("inline-flex min-w-0 items-center gap-2 text-sm font-semibold tracking-tight", onBackdrop && "text-white")}>
-      <img src="/icon-192x192.png" alt="" width={22} height={22} className="size-[22px] shrink-0 dark:invert" />
+    <span
+      className={cn(
+        "inline-flex min-w-0 items-center gap-2 text-sm font-semibold tracking-tight",
+        onBackdrop && "text-white",
+      )}
+    >
+      <img
+        src="/icon-192x192.png"
+        alt=""
+        width={28}
+        height={28}
+        className="size-7 shrink-0 dark:invert"
+      />
       <span>Sparky</span>
     </span>
   );
@@ -307,11 +318,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
             />
           ) : null}
           {!hiddenEntries.includes("usage") ? (
-            <SidebarUtilityItem
-              icon={<ChartNoAxesColumnIcon />}
-              label={gt`Usage`}
-              onClick={handleUsageClick}
-            />
+            <SidebarUtilityItem icon={<GaugeIcon />} label={gt`Usage`} onClick={handleUsageClick} />
           ) : null}
         </>
       )}

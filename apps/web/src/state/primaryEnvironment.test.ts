@@ -1,7 +1,5 @@
 import { isClientHostEnvironment } from "./clientHostEnvironment";
-import {
-  PrimaryConnectionTarget,
-} from "@sparky/client-runtime/connection";
+import { PrimaryConnectionTarget } from "@sparky/client-runtime/connection";
 import { EnvironmentId } from "@sparky/contracts";
 import { Atom, AtomRegistry } from "effect/reactivity";
 import { describe, expect, it } from "vite-plus/test";

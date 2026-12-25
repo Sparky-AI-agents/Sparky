@@ -16,7 +16,6 @@ import * as McpProviderSessions from "@sparky/provider-core/server/McpProviderSe
 import * as ProviderContinuationRequests from "@sparky/provider-core/server/ProviderContinuationRequests";
 import * as TestSourceControlHost from "@sparky/source-control-testing/TestSourceControlHost";
 import * as DateTime from "effect/DateTime";
-import * as Deferred from "effect/Deferred";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -383,6 +382,7 @@ const layerStartupDependencies = (options: {
         isNonGitProject: () => Effect.succeed(false),
         childWorktreeRepositories: () => Effect.undefined,
         resolveClientWorkspaceStrategy: () => Effect.succeed({ type: "root" }),
+        resolveCommander: () => Effect.die("bootstrap launches no Commander"),
         retryPreparation: () =>
           Effect.fail(
             new ThreadManagement.ThreadManagementProviderInstanceDisabledError({

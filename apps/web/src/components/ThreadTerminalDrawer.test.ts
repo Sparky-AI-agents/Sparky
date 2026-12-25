@@ -7,7 +7,7 @@ import {
   nextTerminalAttachSeedState,
 } from "@sparky/client-runtime/state/terminal";
 
-import { synchronizeTerminalOutput } from "./ThreadTerminalDrawer";
+import { synchronizeTerminalOutput } from "../terminal/terminalOutput";
 
 it("retains visible output and selection until a replacement subscription receives its snapshot", () => {
   const terminal = {

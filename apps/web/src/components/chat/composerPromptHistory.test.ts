@@ -35,7 +35,9 @@ describe("recallableComposerPrompt", () => {
     const code = '    if ready:\n        print("go")';
     expect(recallableComposerPrompt(code)).toBe(code);
     expect(recallableComposerPrompt(`Ultrathink:\n${code}`)).toBe(code);
-    expect(recallableComposerPrompt(`![image](sparky-context://v1/image/img-1)\n${code}`)).toBe(code);
+    expect(recallableComposerPrompt(`![image](sparky-context://v1/image/img-1)\n${code}`)).toBe(
+      code,
+    );
   });
 
   it("strips only real trailing review comments", () => {

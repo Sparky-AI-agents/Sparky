@@ -906,7 +906,9 @@ const make = Effect.fn("makeHostResources")(function* () {
     );
 
   const discoverSubprocessMounts = Effect.fn("HostResources.discoverMounts")(function* () {
-    const resolvedDirs = yield* Effect.forEach(sparkyDiskDirs, resolveStorageDir, { concurrency: 1 });
+    const resolvedDirs = yield* Effect.forEach(sparkyDiskDirs, resolveStorageDir, {
+      concurrency: 1,
+    });
     if (platform === "darwin") {
       const output = yield* spawner
         .string(ChildProcess.make("/sbin/mount", [], { stdin: "ignore", stderr: "ignore" }))
@@ -959,7 +961,9 @@ const make = Effect.fn("makeHostResources")(function* () {
   const discoverMounts = Effect.gen(function* () {
     if (platform === "linux") {
       // Read Linux mountinfo fresh so unmounted drives disappear immediately instead of probing their parent.
-      const resolvedDirs = yield* Effect.forEach(sparkyDiskDirs, resolveStorageDir, { concurrency: 1 });
+      const resolvedDirs = yield* Effect.forEach(sparkyDiskDirs, resolveStorageDir, {
+        concurrency: 1,
+      });
       return parseLinuxMounts(yield* readFile("/proc/self/mountinfo"), resolvedDirs);
     }
     // Await from a scope-owned fiber: the sample deadline would otherwise interrupt the lookup, so a
@@ -974,7 +978,9 @@ const make = Effect.fn("makeHostResources")(function* () {
       concurrency: MAX_IN_FLIGHT_PRIMARY_PROBES,
     });
     const disk = pickWorstDiskSpace(previous, primaryStats);
-    const statsByPath = new Map(sparkyDiskDirs.map((dir, index) => [dir, primaryStats[index] ?? null]));
+    const statsByPath = new Map(
+      sparkyDiskDirs.map((dir, index) => [dir, primaryStats[index] ?? null]),
+    );
     let mounts: ReadonlyArray<DiscoveredMount> = [];
     // Reserve primary slots strictly for `sparkyDiskDirs`; run all optional discovery and mount probes
     // (Sparky-first) under one shared deadline so slow drives never starve pressure checks or the 5 s RPC.
@@ -1013,7 +1019,8 @@ const make = Effect.fn("makeHostResources")(function* () {
       });
     }
     disks.sort((left, right) => {
-      const sparkyDelta = Number(right.isSparkyStorage === true) - Number(left.isSparkyStorage === true);
+      const sparkyDelta =
+        Number(right.isSparkyStorage === true) - Number(left.isSparkyStorage === true);
       if (sparkyDelta !== 0) return sparkyDelta;
       if (right.totalBytes !== left.totalBytes) return right.totalBytes - left.totalBytes;
       return left.mount.localeCompare(right.mount);

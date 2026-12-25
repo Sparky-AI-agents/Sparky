@@ -139,21 +139,7 @@ interface WebhookOrigin {
   readonly relayHookBaseUrl: string | null;
 }
 
-const ENDPOINT_KEY = /^[0-9a-f]{16}$/;
-
-export function relayHookBaseUrl(input: {
-  readonly relayUrl: string;
-  readonly tunnelName: string | undefined;
-}): string | null {
-  const endpointKey = input.tunnelName?.split("-").at(-1);
-  const relayUrl = input.relayUrl.replace(/\/+$/, "");
-  if (relayUrl === "" || endpointKey === undefined || !ENDPOINT_KEY.test(endpointKey)) {
-    return null;
-  }
-  return `${relayUrl}/v1/hooks/${endpointKey}`;
-}
-
-export class ScheduledTaskWebhookOrigin extends Context.Reference<Effect.Effect<WebhookOrigin>>(
+class ScheduledTaskWebhookOrigin extends Context.Reference<Effect.Effect<WebhookOrigin>>(
   "sparky/scheduledTasks/ScheduledTaskWebhookOrigin",
   {
     defaultValue: () => Effect.succeed({ relayHookBaseUrl: null }),
@@ -271,6 +257,8 @@ interface ScheduledTaskRow {
   readonly gate_script: string | null;
   readonly webhook_token: string | null;
   readonly webhook_secret: string | null;
+  readonly consecutive_failures: number;
+  readonly paused_reason: string | null;
 }
 
 interface WebhookDeliveryRow {
@@ -353,6 +341,9 @@ function iso(value: DateTime.DateTime): string {
 }
 
 const RUN_OUTCOME_WAIT_MS = 24 * 60 * 60 * 1_000;
+/** Failed runs in a row that pause a task. Fixed on purpose: there is no setting for it. */
+const PAUSE_AFTER_FAILED_RUNS = 3;
+const PAUSED_BY_FAILURES_REASON = `Paused after ${PAUSE_AFTER_FAILED_RUNS} failed runs in a row.`;
 const HELD_OCCURRENCE_ERROR =
   "A previous occurrence is held in the thread queue. Resume or remove it to run this task again.";
 const UNSUCCESSFUL_RUN_ERRORS = {
@@ -492,6 +483,7 @@ const decodeRow = Effect.fnUntraced(
       runCount: row.run_count,
       ...(row.gate_script === null ? {} : { gateScript: row.gate_script }),
       ...(webhook === undefined ? {} : { webhook }),
+      ...(row.paused_reason === null ? {} : { pausedReason: row.paused_reason }),
     });
   },
   (effect, row, _origin?) =>
@@ -642,7 +634,9 @@ export const layer = Layer.effect(
         run_count,
         gate_script,
         webhook_token,
-        webhook_secret
+        webhook_secret,
+        consecutive_failures,
+        paused_reason
       FROM scheduled_tasks
       -- Not updated_at: toggles, runs and edits rewrite it, and clients render
       -- this order as-is, so rows would move under the pointer.
@@ -688,7 +682,9 @@ export const layer = Layer.effect(
         run_count,
         gate_script,
         webhook_token,
-        webhook_secret
+        webhook_secret,
+        consecutive_failures,
+        paused_reason
       FROM scheduled_tasks
       WHERE task_id = ${id}
     `.pipe(NodeSqliteClient.readOnly);
@@ -865,6 +861,12 @@ export const layer = Layer.effect(
           webhook_secret = CASE
             WHEN ${webhook.secretChanged ? 1 : 0} = 1 THEN excluded.webhook_secret
             ELSE scheduled_tasks.webhook_secret
+          END,
+          -- Saving a task to run again ends a pause from failures, as resuming does.
+          paused_reason = CASE WHEN excluded.enabled = 1 THEN NULL ELSE scheduled_tasks.paused_reason END,
+          consecutive_failures = CASE
+            WHEN excluded.enabled = 1 AND scheduled_tasks.enabled = 0 THEN 0
+            ELSE scheduled_tasks.consecutive_failures
           END
         RETURNING task_id
       `.pipe(
@@ -923,6 +925,8 @@ export const layer = Layer.effect(
       readonly queued: boolean;
       readonly startedAtIso: string;
       readonly disable: boolean;
+      readonly consecutiveFailures: number;
+      readonly pausedReason: string | null;
       readonly pendingOutcome: {
         readonly threadId: ThreadId;
         readonly messageId: MessageId;
@@ -938,6 +942,8 @@ export const layer = Layer.effect(
             last_run_queued = ${input.queued ? 1 : 0},
             pending_outcome_thread_id = ${input.pendingOutcome?.threadId ?? null},
             pending_outcome_message_id = ${input.pendingOutcome?.messageId ?? null},
+            consecutive_failures = ${input.consecutiveFailures},
+            paused_reason = ${input.pausedReason},
             run_count = run_count + 1
         WHERE task_id = ${input.id}
           AND last_run_status = 'running'
@@ -969,7 +975,11 @@ export const layer = Layer.effect(
           UPDATE scheduled_tasks
           SET last_run_status = 'failed',
               last_run_error = ${message},
-              next_run_at = ${nextRunAfterRun({ ...source, lastRunAt: startedAtIso }, now, keepCadence ? source.nextRunAt : null)},
+              next_run_at = CASE WHEN consecutive_failures + 1 >= ${PAUSE_AFTER_FAILED_RUNS} THEN NULL
+                ELSE ${nextRunAfterRun({ ...source, lastRunAt: startedAtIso }, now, keepCadence ? source.nextRunAt : null)} END,
+              enabled = CASE WHEN consecutive_failures + 1 >= ${PAUSE_AFTER_FAILED_RUNS} THEN 0 ELSE enabled END,
+              paused_reason = CASE WHEN consecutive_failures + 1 >= ${PAUSE_AFTER_FAILED_RUNS} THEN ${PAUSED_BY_FAILURES_REASON} ELSE paused_reason END,
+              consecutive_failures = consecutive_failures + 1,
               updated_at = ${iso(now)},
               run_count = run_count + CASE WHEN EXISTS (
                 SELECT 1 FROM scheduled_task_webhook_pending
@@ -1227,6 +1237,11 @@ export const layer = Layer.effect(
         if (run.status === "completed" && !undelivered) {
           const cleared = yield* clearHeldWarning;
           const unqueued = yield* markQueued(false);
+          yield* sql`
+            UPDATE scheduled_tasks SET consecutive_failures = 0
+            WHERE task_id = ${taskId} AND last_run_at = ${startedAtIso}
+              AND pending_outcome_message_id = ${messageId} AND consecutive_failures != 0
+          `;
           const removed = yield* sql`
             DELETE FROM scheduled_tasks
             WHERE task_id = ${taskId} AND last_run_at = ${startedAtIso}
@@ -1255,7 +1270,11 @@ export const layer = Layer.effect(
         // Clears Queued in the same write, so no read sees the run as succeeded meanwhile.
         const updated = yield* sql`
           UPDATE scheduled_tasks
-          SET last_run_status = 'failed', last_run_error = ${error}, last_run_queued = 0
+          SET last_run_status = 'failed', last_run_error = ${error}, last_run_queued = 0,
+              next_run_at = CASE WHEN consecutive_failures + 1 >= ${PAUSE_AFTER_FAILED_RUNS} THEN NULL ELSE next_run_at END,
+              enabled = CASE WHEN consecutive_failures + 1 >= ${PAUSE_AFTER_FAILED_RUNS} THEN 0 ELSE enabled END,
+              paused_reason = CASE WHEN consecutive_failures + 1 >= ${PAUSE_AFTER_FAILED_RUNS} THEN ${PAUSED_BY_FAILURES_REASON} ELSE paused_reason END,
+              consecutive_failures = consecutive_failures + 1
           WHERE task_id = ${taskId} AND last_run_at = ${startedAtIso}
             AND pending_outcome_message_id = ${messageId}
             AND (last_run_status = 'succeeded'
@@ -1628,23 +1647,30 @@ export const layer = Layer.effect(
           const scheduleSource = current ?? task;
           // A save that pointed the task at another thread mid-run is not refused by this move.
           const movedOff = moved && scheduleSource.threadId === active.threadId;
+          // A success does not reset the streak yet: its turn may still fail, and that is
+          // recorded when the turn ends (see recordRunOutcome).
+          const consecutiveFailures = (row?.consecutive_failures ?? 0) + (runSucceeded ? 0 : 1);
+          const pausing = !runSucceeded && consecutiveFailures >= PAUSE_AFTER_FAILED_RUNS;
+          const pausedReason = pausing ? PAUSED_BY_FAILURES_REASON : (row?.paused_reason ?? null);
           const completed: ScheduledTask = {
             ...scheduleSource,
-            enabled: scheduleSource.enabled && !movedOff,
+            enabled: scheduleSource.enabled && !movedOff && !pausing,
             updatedAt: iso(completedAt),
             lastRunAt: startedAtIso,
-            nextRunAt: movedOff
-              ? null
-              : nextRunAfterRun(
-                  { ...scheduleSource, lastRunAt: startedAtIso },
-                  completedAt,
-                  trigger === "scheduled" ? scheduleSource.nextRunAt : null,
-                ),
+            nextRunAt:
+              movedOff || pausing
+                ? null
+                : nextRunAfterRun(
+                    { ...scheduleSource, lastRunAt: startedAtIso },
+                    completedAt,
+                    trigger === "scheduled" ? scheduleSource.nextRunAt : null,
+                  ),
             lastRunStatus,
             lastRunError,
             lastRunQueued,
             lastRunInProgress: threadId !== null,
             runCount: scheduleSource.runCount + 1,
+            ...(pausedReason === null ? {} : { pausedReason }),
           };
           if (current === null) return { recorded: completed, written: false };
           // startedAtIso in the guard ensures this writes only to the row this
@@ -1658,7 +1684,9 @@ export const layer = Layer.effect(
             error: lastRunError,
             queued: lastRunQueued,
             startedAtIso,
-            disable: movedOff,
+            disable: movedOff || pausing,
+            consecutiveFailures,
+            pausedReason,
             pendingOutcome: threadId === null ? null : { threadId, messageId },
           });
           let written = false;
@@ -2232,11 +2260,14 @@ export const layer = Layer.effect(
       const next = nextRunAt({ enabled: input.enabled, schedule: existing.schedule }, now);
       // RETURNING so a task deleted between the load and this UPDATE is a
       // visible not-found error, not a false success.
+      // Enabling is how a paused task resumes, so it also starts the failure streak over.
       const updated = yield* sql<{ task_id: string }>`
           UPDATE scheduled_tasks
           SET enabled = ${input.enabled ? 1 : 0},
               next_run_at = ${next},
-              updated_at = ${iso(now)}
+              updated_at = ${iso(now)},
+              paused_reason = NULL,
+              consecutive_failures = CASE WHEN ${input.enabled ? 1 : 0} = 1 THEN 0 ELSE consecutive_failures END
           WHERE task_id = ${input.id}
           RETURNING task_id
         `.pipe(
@@ -2248,9 +2279,7 @@ export const layer = Layer.effect(
         return yield* taskError("Schedule task not found.", { taskId: input.id });
       }
       yield* notifyChanged;
-      return {
-        task: { ...existing, enabled: input.enabled, nextRunAt: next, updatedAt: iso(now) },
-      };
+      return { task: yield* loadTask(input.id) };
     });
 
     const forgetWebhookTask = (id: ScheduledTaskId) =>

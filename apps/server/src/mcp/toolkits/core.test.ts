@@ -595,7 +595,11 @@ it.effect(
             Effect.provideService(McpSchema.McpServerClient, client),
           );
 
-      const untargeted = yield* call("sparky_thread_organize", { action: "pin" }, clientScope("auto"));
+      const untargeted = yield* call(
+        "sparky_thread_organize",
+        { action: "pin" },
+        clientScope("auto"),
+      );
       expect(declaredFailure(untargeted)).toMatchObject({ code: "target_required" });
 
       const pinned = yield* call(
@@ -755,6 +759,73 @@ it.effect("only a full-access client may change a thread's own agent mode", () =
     ),
   );
 });
+
+it.effect(
+  "a thread changes its own model and modes when asked, but not above its own modes",
+  () => {
+    const otherThreadId = ThreadId.make("mcp-core-other-thread");
+    const dispatched: Array<string> = [];
+    return Effect.gen(function* () {
+      const server = yield* McpServer.McpServer;
+      const configure = (args: Record<string, unknown>) =>
+        server
+          .callTool({ name: "sparky_thread_configure", arguments: args })
+          .pipe(
+            Effect.provideService(McpInvocationContext.McpInvocationContext, scope),
+            Effect.provideService(McpSchema.McpServerClient, client),
+          );
+
+      const lowered = yield* configure({
+        modelSelection: { instanceId: "codex", model: "gpt-5" },
+        runtimeMode: "approval-required",
+        interactionMode: "plan",
+      });
+      expect(lowered.isError).toBe(false);
+      expect(dispatched).toEqual([
+        "thread.model-selection.set",
+        "thread.runtime-mode.set",
+        "thread.interaction-mode.set",
+      ]);
+
+      const raised = yield* configure({ runtimeMode: "full-access" });
+      expect(declaredFailure(raised)).toMatchObject({ code: "runtime_mode_escalation_denied" });
+      const planToDefault = yield* configure({ interactionMode: "default" });
+      expect(declaredFailure(planToDefault)).toMatchObject({
+        code: "interaction_mode_escalation_denied",
+      });
+
+      const otherThread = yield* configure({
+        threadId: otherThreadId,
+        runtimeMode: "approval-required",
+      });
+      expect(declaredFailure(otherThread)).toMatchObject({ code: "capability_denied" });
+      expect(dispatched).toHaveLength(3);
+    }).pipe(
+      Effect.provide(
+        layerThreadServer({
+          seedThreads: [
+            McpToolAccessTestkit.liveThreadShell(threadId, {
+              runtimeMode: "approval-required",
+              interactionMode: "plan",
+            }),
+            McpToolAccessTestkit.liveThreadShell(otherThreadId, {
+              runtimeMode: "approval-required",
+              interactionMode: "plan",
+              activeRunId: RunId.make("mcp-core-other-run"),
+            }),
+          ],
+          wrapThreads: () => ({
+            dispatch: (command) =>
+              Effect.sync(() => {
+                dispatched.push(command.type);
+                return { sequence: 7, storedEvents: [] };
+              }),
+          }),
+        }),
+      ),
+    );
+  },
+);
 
 it.effect("hides act-as-caller tools from a client caller", () =>
   Effect.gen(function* () {

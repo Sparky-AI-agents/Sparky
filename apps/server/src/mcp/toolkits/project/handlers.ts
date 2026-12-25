@@ -245,15 +245,13 @@ const NOTICE_WAIT_MS = 24 * 60 * 60 * 1000;
  * any error drops it. Stable ids make a launch retry's second notice a replay.
  */
 const notifyWhenLaunchEnds = Effect.fn("mcp.notifyWhenLaunchEnds")(
-  function* (
-    launched: {
-      readonly callerId: ThreadId;
-      readonly threadId: ThreadId;
-      readonly projectId: ProjectId;
-      readonly runId: RunId;
-      readonly link: string | undefined;
-    },
-  ) {
+  function* (launched: {
+    readonly callerId: ThreadId;
+    readonly threadId: ThreadId;
+    readonly projectId: ProjectId;
+    readonly runId: RunId;
+    readonly link: string | undefined;
+  }) {
     const { threads } = yield* loadCaller();
     const wait = { threadId: launched.threadId, runId: launched.runId };
     const status = yield* threads
@@ -592,6 +590,18 @@ const launchesThread = McpToolAccess.startsThreads(
           )?.supportedRuntimeModes,
         });
       }
+      // A retry replays the launch it accepted, which already holds its Commander.
+      const commanderId = input.commander;
+      const commander =
+        commanderId === undefined || replaying
+          ? undefined
+          : yield* ThreadLaunch.ThreadLaunchService.pipe(
+              Effect.flatMap((launches) => launches.resolveCommander({ projectId, commanderId })),
+              Effect.mapError(
+                (error) =>
+                  new OrchestratorMcpFailure({ code: "invalid_request", message: error.message }),
+              ),
+            );
       const result = yield* ThreadMessageIntake.launchThread({
         commandId,
         threadId,
@@ -602,6 +612,7 @@ const launchesThread = McpToolAccess.startsThreads(
         modelSelection,
         runtimeMode: startedRuntimeMode,
         interactionMode,
+        ...(commander === undefined ? {} : { commander }),
         // A worker gets its caller's tools as they are now; later changes stay with the caller.
         ...(caller?.toolOverrides === undefined ? {} : { toolOverrides: caller.toolOverrides }),
         workspaceStrategy: strategy ?? { type: "root" },

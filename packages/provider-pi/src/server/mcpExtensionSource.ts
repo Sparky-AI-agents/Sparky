@@ -17,6 +17,8 @@ export const SPARKY_MCP_BEARER_ENV = "SPARKY_MCP_BEARER_TOKEN";
 export const SPARKY_PI_RUNTIME_MODE_ENV = "SPARKY_PI_RUNTIME_MODE";
 export const SPARKY_PI_MCP_EXTENSION_PATH_ENV = "SPARKY_PI_MCP_EXTENSION_PATH";
 export const PI_SPARKY_SERVICE_TIER_COMMAND = "sparky-service-tier";
+/** Takes base64 JSON: the Commander's instructions and whether the thread is read-only. */
+export const PI_SPARKY_COMMANDER_COMMAND = "sparky-commander";
 export const PI_SPARKY_PREPARED_COMPACTION_COMMAND = "sparky-prepared-compaction";
 // Pi reports no compaction settings over RPC, so the extension reports its model's compaction
 // point as this status whenever a turn starts or the model changes.
@@ -117,6 +119,7 @@ const ORCHESTRATION_INSTRUCTIONS = ${JSON.stringify(SPARKY_CODE_ORCHESTRATION_IN
 const DELEGATE_ONLY_INSTRUCTIONS = ${JSON.stringify(sparkyCodeOrchestrationSections(false).join("\n\n"))};
 const PULL_REQUEST_LINKING_INSTRUCTIONS = ${JSON.stringify(PULL_REQUEST_LINKING_INSTRUCTIONS)};
 const SERVICE_TIER_COMMAND = ${JSON.stringify(PI_SPARKY_SERVICE_TIER_COMMAND)};
+const COMMANDER_COMMAND = ${JSON.stringify(PI_SPARKY_COMMANDER_COMMAND)};
 const PREPARED_COMPACTION_COMMAND = ${JSON.stringify(PI_SPARKY_PREPARED_COMPACTION_COMMAND)};
 const COMPACTION_POINT_STATUS = ${JSON.stringify(PI_SPARKY_COMPACTION_POINT_STATUS)};
 const COMPACTION_POINT_COMMAND = ${JSON.stringify(PI_SPARKY_COMPACTION_POINT_COMMAND)};
@@ -127,6 +130,8 @@ const PI_SKILL_TRAILING_PUNCTUATION = new Set(${JSON.stringify([...SKILL_TRAILIN
 const PI_CURRENCY_NAME_PATTERN = /^[0-9][0-9_]*(?:[kKmMbBtT]|[eE][0-9]+)?$/;
 const PROTOCOL = "2025-06-18";
 const READ_ONLY_TOOLS = new Set(["read", "grep", "find", "ls"]);
+// "subagent" too: its child runs its own tools without this extension's checks.
+const READ_ONLY_COMMANDER_BLOCKED_TOOLS = new Set(["edit", "write", "bash", "subagent"]);
 const FILE_CHANGE_TOOLS = new Set(${JSON.stringify(PI_FILE_CHANGE_TOOLS)});
 
 type RuntimeMode = "approval-required" | "auto-accept-edits" | "auto" | "full-access";
@@ -414,6 +419,30 @@ function createMcpClient(endpoint: string, token: string) {
 }
 
 export default async function sparkyMcpExtension(pi: ExtensionAPI) {
+  // Sent before each turn of a Commander thread. The system prompt outlives compaction.
+  let commander: { readonly instructions: string; readonly readOnly: boolean } | undefined;
+  pi.registerCommand(COMMANDER_COMMAND, {
+    description: "Give this thread its Sparky Commander",
+    handler: async (args) => {
+      commander = JSON.parse(Buffer.from(args.trim(), "base64").toString("utf8"));
+    },
+  });
+  const addInstructions = (event, section: string, instructions: string) => {
+    const sections = event.systemPromptOptions?.sections;
+    if (sections && typeof sections === "object" && event.systemPromptOptions?.forceSystemPrompt === undefined) {
+      // A full prompt override bypasses Pi's later section rendering.
+      sections[section] = instructions;
+      return undefined;
+    }
+    return { systemPrompt: event.systemPrompt + "\\n\\n" + instructions };
+  };
+  pi.on("before_agent_start", (event) =>
+    commander === undefined ? undefined : addInstructions(event, "sparky_commander", commander.instructions));
+  pi.on("tool_call", (event) => {
+    if (commander?.readOnly !== true || !READ_ONLY_COMMANDER_BLOCKED_TOOLS.has(event.toolName)) return undefined;
+    return { block: true, reason: \`This thread is read-only, so \${event.toolName} is blocked.\` };
+  });
+
   // RPC has no trust prompt, so Pi skips an untrusted folder's protected resources. Session
   // replacement reruns this factory without project_trust, and Sparky drops notices outside a turn,
   // so check each session's first turn. An explicit --no-approve is deliberate and stays quiet.
@@ -874,13 +903,7 @@ export default async function sparkyMcpExtension(pi: ExtensionAPI) {
     reconcileDiscovery(ctx);
     const orchestration = pi.getActiveTools().includes("subagent") ? ORCHESTRATION_INSTRUCTIONS : DELEGATE_ONLY_INSTRUCTIONS;
     const instructions = orchestration + "\\n\\n" + PULL_REQUEST_LINKING_INSTRUCTIONS + (env(BROWSER_TOOLS_ENV) === "1" ? "\\n\\n" + BROWSER_INSTRUCTIONS : "");
-    const sections = event.systemPromptOptions?.sections;
-    if (sections && typeof sections === "object" && event.systemPromptOptions?.forceSystemPrompt === undefined) {
-      // A full prompt override bypasses Pi's later section rendering.
-      sections.sparky_orchestration = instructions;
-      return undefined;
-    }
-    return { systemPrompt: event.systemPrompt + "\\n\\n" + instructions };
+    return addInstructions(event, "sparky_orchestration", instructions);
   });
 }
 `;

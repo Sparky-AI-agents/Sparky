@@ -9,9 +9,13 @@ import {
   type RunId,
   OrchestratorMcpFailure,
   type OrchestrationV2Command,
+  isRuntimeModeAbove,
+  COMMANDER_NOTES_MAX_COUNT,
+  type CommanderNote,
 } from "@sparky/contracts";
 import { INDEFINITE_SNOOZE_UNTIL } from "@sparky/contracts/settings";
 import * as Effect from "effect/Effect";
+import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { modelSelectionCommandType } from "@sparky/shared/model";
@@ -26,7 +30,11 @@ import {
   readThread,
   unavailable,
 } from "../../threadAccess.ts";
-import { providerOptionDescriptors, refuseAgentModePick } from "../../delegatedTaskModes.ts";
+import {
+  interactionModeRank,
+  providerOptionDescriptors,
+  refuseAgentModePick,
+} from "../../delegatedTaskModes.ts";
 import { firstLineTitle } from "../../firstLineTitle.ts";
 import * as ProviderRegistry from "../../../provider/ProviderRegistry.ts";
 import type * as ThreadManagement from "../../../orchestration-v2/ThreadManagementService.ts";
@@ -309,7 +317,10 @@ export const layer = McpToolAccess.toLayer(ThreadToolkit, {
     ),
   ),
   sparky_thread_configure: McpToolAccess.either(
-    (input) => input.modelSelection === undefined,
+    (input) =>
+      input.modelSelection === undefined &&
+      input.runtimeMode === undefined &&
+      input.interactionMode === undefined,
     McpToolAccess.reads((input) =>
       Effect.gen(function* () {
         const {
@@ -325,28 +336,88 @@ export const layer = McpToolAccess.toLayer(ThreadToolkit, {
     ),
     writesThread((input) =>
       Effect.gen(function* () {
-        const modelSelection = yield* required(input.modelSelection, "modelSelection");
         const {
           threads,
           projection: { thread },
         } = yield* readThread(input.threadId);
-        const providers = yield* (yield* ProviderRegistry.ProviderRegistry).getProviders;
-        yield* refuseAgentModePick({
-          callerRuntimeMode: (yield* readCaller()).limits.runtimeMode,
-          picked: modelSelection.options,
-          descriptors: providerOptionDescriptors(
-            providers.find((provider) => provider.instanceId === modelSelection.instanceId),
-          ),
-          held:
-            thread.modelSelection.instanceId === modelSelection.instanceId
-              ? thread.modelSelection.options
-              : undefined,
-        });
-        const type = modelSelectionCommandType(thread.providerInstanceId, modelSelection);
-        const result = yield* threads
-          .dispatch({ type, threadId: thread.id, commandId: yield* newCommandId(), modelSelection })
-          .pipe(Effect.mapError(dispatchFailure));
-        return { sequence: result.sequence };
+        const caller = yield* readCaller();
+        if (input.runtimeMode !== undefined || input.interactionMode !== undefined) {
+          // A thread may change its own modes when asked, but never to one above the modes it runs in.
+          if (caller.scope.thread?.threadId !== thread.id) {
+            return yield* new OrchestratorMcpFailure({
+              code: "capability_denied",
+              message: `Only the calling thread's own runtime and interaction modes can change here. Thread "${thread.id}" must change its own modes from its settings.`,
+            });
+          }
+          if (
+            input.runtimeMode !== undefined &&
+            isRuntimeModeAbove(input.runtimeMode, caller.limits.runtimeMode)
+          ) {
+            return yield* new OrchestratorMcpFailure({
+              code: "runtime_mode_escalation_denied",
+              message: `This thread runs in ${caller.limits.runtimeMode}, so it cannot raise its own runtime mode to ${input.runtimeMode}. Its user can change it in the thread's settings.`,
+            });
+          }
+          if (
+            input.interactionMode !== undefined &&
+            interactionModeRank(input.interactionMode) >
+              interactionModeRank(caller.limits.interactionMode)
+          ) {
+            return yield* new OrchestratorMcpFailure({
+              code: "interaction_mode_escalation_denied",
+              message: `This thread runs in ${caller.limits.interactionMode} mode, so it cannot switch itself to ${input.interactionMode}. Its user can change it in the thread's settings.`,
+            });
+          }
+        }
+        const modelSelection = input.modelSelection;
+        let sequence: number | undefined;
+        if (modelSelection !== undefined) {
+          const providers = yield* (yield* ProviderRegistry.ProviderRegistry).getProviders;
+          yield* refuseAgentModePick({
+            callerRuntimeMode: caller.limits.runtimeMode,
+            picked: modelSelection.options,
+            descriptors: providerOptionDescriptors(
+              providers.find((provider) => provider.instanceId === modelSelection.instanceId),
+            ),
+            held:
+              thread.modelSelection.instanceId === modelSelection.instanceId
+                ? thread.modelSelection.options
+                : undefined,
+          });
+          const type = modelSelectionCommandType(thread.providerInstanceId, modelSelection);
+          const result = yield* threads
+            .dispatch({
+              type,
+              threadId: thread.id,
+              commandId: yield* newCommandId(),
+              modelSelection,
+            })
+            .pipe(Effect.mapError(dispatchFailure));
+          sequence = result.sequence;
+        }
+        if (input.runtimeMode !== undefined) {
+          const result = yield* threads
+            .dispatch({
+              type: "thread.runtime-mode.set",
+              threadId: thread.id,
+              commandId: yield* newCommandId(),
+              runtimeMode: input.runtimeMode,
+            })
+            .pipe(Effect.mapError(dispatchFailure));
+          sequence = result.sequence;
+        }
+        if (input.interactionMode !== undefined) {
+          const result = yield* threads
+            .dispatch({
+              type: "thread.interaction-mode.set",
+              threadId: thread.id,
+              commandId: yield* newCommandId(),
+              interactionMode: input.interactionMode,
+            })
+            .pipe(Effect.mapError(dispatchFailure));
+          sequence = result.sequence;
+        }
+        return { sequence: sequence ?? 0 };
       }),
     ),
   ),
@@ -579,6 +650,57 @@ export const layer = McpToolAccess.toLayer(ThreadToolkit, {
         )
         .pipe(Effect.mapError(dispatchFailure));
       return { sequence: result.sequence };
+    }),
+  ),
+  sparky_commander_notes: McpToolAccess.actsAsCaller((input) =>
+    Effect.gen(function* () {
+      const {
+        threads,
+        projection: { thread },
+      } = yield* readThread();
+      if (thread.commander === undefined) {
+        return yield* new OrchestratorMcpFailure({
+          code: "invalid_request",
+          message: "Only a Commander thread keeps notes. This thread wears no Commander.",
+        });
+      }
+      const current: ReadonlyArray<CommanderNote> = thread.commanderNotes ?? [];
+      let notes: ReadonlyArray<CommanderNote>;
+      if (input.action === "add") {
+        const text = yield* required(input.text, "text");
+        if (current.length >= COMMANDER_NOTES_MAX_COUNT) {
+          return yield* new OrchestratorMcpFailure({
+            code: "invalid_request",
+            message: `Keep at most ${COMMANDER_NOTES_MAX_COUNT} notes. Delete one before adding another.`,
+          });
+        }
+        const random = yield* SecureRandom.SecureRandom;
+        const id = (yield* random.uuidV4()).slice(0, 8);
+        notes = [...current, { id, text }];
+      } else {
+        const id = yield* required(input.id, "id");
+        if (!current.some((note) => note.id === id)) {
+          return yield* new OrchestratorMcpFailure({
+            code: "invalid_request",
+            message: `No note with id "${id}" on this thread.`,
+          });
+        }
+        if (input.action === "delete") {
+          notes = current.filter((note) => note.id !== id);
+        } else {
+          const text = yield* required(input.text, "text");
+          notes = current.map((note) => (note.id === id ? { id, text } : note));
+        }
+      }
+      yield* threads
+        .dispatch({
+          commandId: yield* newCommandId(),
+          threadId: thread.id,
+          type: "thread.commander-notes.set",
+          notes,
+        })
+        .pipe(Effect.mapError(dispatchFailure));
+      return { notes };
     }),
   ),
 });

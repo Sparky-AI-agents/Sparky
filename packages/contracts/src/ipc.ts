@@ -357,6 +357,20 @@ export const DesktopCliCommandStateSchema = Schema.Struct({
 });
 export type DesktopCliCommandState = typeof DesktopCliCommandStateSchema.Type;
 
+/** The OS login item for Sparky. `supported` is false where there is none, such as Linux. */
+export const DesktopLaunchAtLoginStateSchema = Schema.Struct({
+  supported: Schema.Boolean,
+  openAtLogin: Schema.Boolean,
+  startsMinimized: Schema.Boolean,
+});
+export type DesktopLaunchAtLoginState = typeof DesktopLaunchAtLoginStateSchema.Type;
+
+export const DesktopLaunchAtLoginSetInputSchema = Schema.Struct({
+  openAtLogin: Schema.Boolean,
+  startsMinimized: Schema.Boolean,
+});
+export type DesktopLaunchAtLoginSetInput = typeof DesktopLaunchAtLoginSetInputSchema.Type;
+
 export interface DesktopUpdateActionResult {
   accepted: boolean;
   completed: boolean;
@@ -439,6 +453,14 @@ export const PickFolderOptionsSchema = Schema.Struct({
   initialPath: Schema.optionalKey(Schema.NullOr(Schema.String)),
   targetEnvironmentId: Schema.optionalKey(Schema.String),
 });
+
+/** `contents` is text, or base64 when `encoding` says so. */
+export const DesktopSaveFileInputSchema = Schema.Struct({
+  fileName: Schema.String,
+  contents: Schema.String,
+  encoding: Schema.Literals(["utf8", "base64"]),
+});
+export type DesktopSaveFileInput = typeof DesktopSaveFileInputSchema.Type;
 
 /** Oversized files have empty text so the main process never loads their contents. */
 export interface PickedThemeFile {
@@ -1054,6 +1076,8 @@ export interface DesktopBridge {
   setWslDistro: (distro: string | null) => Promise<DesktopWslState>;
   setWslOnly: (enabled: boolean) => Promise<DesktopWslState>;
   pickFolder: (options?: PickFolderOptions) => Promise<string | null>;
+  /** Resolves false when the user cancels the save dialog. */
+  saveFile: (input: DesktopSaveFileInput) => Promise<boolean>;
   /** Maps a Windows path to the one a local backend (`primary` or `wsl:…`) sees; null when it cannot. */
   toLocalBackendPath: (backendId: string, windowsPath: string) => Promise<string | null>;
   pickProjectFavicon: (initialPath?: string) => Promise<string | null>;
@@ -1105,6 +1129,10 @@ export interface DesktopBridge {
     install: () => Promise<DesktopCliCommandState>;
     uninstall: () => Promise<DesktopCliCommandState>;
     addToPath: () => Promise<DesktopCliCommandState>;
+  };
+  launchAtLogin: {
+    getState: () => Promise<DesktopLaunchAtLoginState>;
+    set: (input: DesktopLaunchAtLoginSetInput) => Promise<DesktopLaunchAtLoginState>;
   };
   webLinks: {
     setReady: (ready: boolean) => Promise<void>;

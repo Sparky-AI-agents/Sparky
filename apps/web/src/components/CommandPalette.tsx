@@ -66,7 +66,6 @@ import {
   ArrowLeftIcon,
   BotIcon,
   BugIcon,
-  ChartNoAxesColumnIcon,
   CheckIcon,
   ChevronRightIcon,
   CornerLeftUpIcon,
@@ -74,6 +73,7 @@ import {
   FolderGit2Icon,
   FolderIcon,
   FolderPlusIcon,
+  GaugeIcon,
   MessageSquareDashedIcon,
   LinkIcon,
   MessageSquareIcon,
@@ -85,7 +85,6 @@ import {
   PinOffIcon,
   SquarePenIcon,
   TextSearchIcon,
-  UserPlusIcon,
   WorkflowIcon,
 } from "lucide-react";
 import { openThreadFind } from "./chat/threadFindStore";
@@ -124,7 +123,9 @@ import {
   copyPromptLink,
   promptLinkRepositoryOf,
 } from "./promptLinks/copyPromptLink";
-import { updateClientSettings, useClientSettings } from "../hooks/useSettings";
+import { updateClientSettings, useClientSettings, usePrimarySettings } from "../hooks/useSettings";
+import { commandersForProject } from "../commanderSettings";
+import { CommanderAvatar } from "./CommanderAvatar";
 import { useStableCallback } from "../hooks/useStableCallback";
 import { readLocalApi } from "../localApi";
 import { desktopLocalBackendId } from "../connection/desktopLocal";
@@ -570,6 +571,7 @@ function OpenCommandPaletteDialog(props: {
   });
   const desktopLocalBootstraps = useDesktopLocalBootstraps();
   const primaryEnvironmentId = usePrimaryEnvironmentId();
+  const primarySettings = usePrimarySettings();
   const settingsSearchItems = useCommandPaletteSettingsItems(deferredQuery.trim().length > 0);
   const { activeDraftThread, activeThread, defaultProjectRef, handleNewThread } =
     useHandleNewThread();
@@ -1570,6 +1572,35 @@ function OpenCommandPaletteDialog(props: {
           });
         },
       });
+      // Commanders resolve from the primary environment's settings, so only its project gets them.
+      const commanderProjectRef = resolveThreadActionProjectRef({
+        activeDraftThread,
+        activeThread: activeThread ?? undefined,
+        defaultProjectRef,
+        handleNewThread,
+      });
+      if (commanderProjectRef && commanderProjectRef.environmentId === primaryEnvironmentId) {
+        for (const commander of commandersForProject(
+          primarySettings,
+          commanderProjectRef.projectId,
+        )) {
+          actionItems.push({
+            kind: "action",
+            value: `action:new-thread-as:${commander.id}`,
+            searchTerms: ["new thread", "commander", "chat", commander.name, commander.role],
+            title: gt`New thread as ${{ name: commander.name }}`,
+            icon: <CommanderAvatar picture={commander.picture} name={commander.name} size={16} />,
+            run: async () => {
+              const started = await openProjectNewThread(commanderProjectRef);
+              if (started) {
+                useComposerDraftStore
+                  .getState()
+                  .setDraftThreadContext(started.draftId, { commanderId: commander.id });
+              }
+            },
+          });
+        }
+      }
     }
 
     actionItems.push({
@@ -1673,7 +1704,6 @@ function OpenCommandPaletteDialog(props: {
       },
     });
   }
-
 
   const promptLinkTarget = paletteRouteTarget
     ? paletteRouteTarget.kind === "server"
@@ -2016,7 +2046,7 @@ function OpenCommandPaletteDialog(props: {
     value: "action:usage",
     searchTerms: ["usage", "use", "tokens", "cost", "spend", "limits", "stats", "analytics"],
     title: gt`Open usage`,
-    icon: <ChartNoAxesColumnIcon className={ITEM_ICON_CLASS} />,
+    icon: <GaugeIcon className={ITEM_ICON_CLASS} />,
     shortcutCommand: "usage.open",
     run: async () => {
       await navigate({ to: "/usage" });
@@ -2131,10 +2161,10 @@ function OpenCommandPaletteDialog(props: {
                 },
               ]
             : currentView?.groups[0]?.value === "themes"
-                ? changeThemeItem.groups
-                : currentView?.groups[0]?.value === "appearance"
-                  ? changeAppearanceItem.groups
-                  : (currentView?.groups ?? rootGroups);
+              ? changeThemeItem.groups
+              : currentView?.groups[0]?.value === "appearance"
+                ? changeAppearanceItem.groups
+                : (currentView?.groups ?? rootGroups);
 
   const isLinkedThreadSearch =
     linkedThreadSearch?.linkedThreads !== undefined && deferredQuery === linkedThreadSearch.query;

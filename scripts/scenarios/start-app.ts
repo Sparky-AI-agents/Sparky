@@ -195,7 +195,6 @@ const startApp = Effect.fn("startApp")(function* (input: {
     );
     return yield* Effect.raceAll([server.exitCode, web.exitCode, boundElsewhere]);
   }
-
 });
 
 const command = Command.make(

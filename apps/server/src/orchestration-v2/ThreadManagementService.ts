@@ -270,6 +270,10 @@ export class ThreadTranscriptTooLargeError extends Schema.TaggedError<ThreadTran
   }
 }
 
+export type ThreadTranscriptError =
+  | Orchestrator.OrchestratorV2Error
+  | ThreadTranscriptTooLargeError;
+
 export class ThreadManagementRunNotFoundError extends Schema.TaggedError<ThreadManagementRunNotFoundError>()(
   "ThreadManagementRunNotFoundError",
   {
@@ -636,7 +640,7 @@ export const ACTIVE_RUN_STATUSES = [
   "waiting",
 ] as const satisfies ReadonlyArray<OrchestrationV2Run["status"]>;
 
-export function isActiveRun(run: OrchestrationV2Run): boolean {
+function isActiveRun(run: OrchestrationV2Run): boolean {
   return (ACTIVE_RUN_STATUSES as ReadonlyArray<OrchestrationV2Run["status"]>).includes(run.status);
 }
 

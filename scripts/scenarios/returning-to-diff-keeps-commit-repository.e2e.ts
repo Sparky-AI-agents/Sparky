@@ -69,7 +69,11 @@ test(
         });
       }).pipe(Effect.provide(FetchHttpClient.layer)),
     );
-    const thread = await sparky.thread({ project, title: "Inspect API history", messages: ["first"] });
+    const thread = await sparky.thread({
+      project,
+      title: "Inspect API history",
+      messages: ["first"],
+    });
 
     await sparky.open(thread);
 

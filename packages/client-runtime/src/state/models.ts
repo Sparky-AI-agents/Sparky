@@ -248,6 +248,8 @@ export interface EnvironmentThreadShell {
   readonly activeOrderKey: string | null;
   readonly activeOrderAt?: string | null;
   readonly group?: OrchestrationV2ThreadShell["group"];
+  readonly commander?: OrchestrationV2ThreadShell["commander"];
+  readonly commanderNotes?: OrchestrationV2ThreadShell["commanderNotes"];
   readonly pullRequests: ReadonlyArray<import("@sparky/contracts").ThreadPullRequestLink>;
   readonly linkedPullRequest?: ThreadLinkedPullRequest | null;
   readonly branchPullRequest?: ThreadLinkedPullRequest | null;
@@ -437,6 +439,8 @@ export function presentThreadShell(
       ? {}
       : { activeOrderAt: nullableIso(thread.activeOrderAt) }),
     ...(thread.group ? { group: thread.group } : {}),
+    ...(thread.commander ? { commander: thread.commander } : {}),
+    ...(thread.commanderNotes ? { commanderNotes: thread.commanderNotes } : {}),
     ...(thread.lastVisitedAt === undefined
       ? {}
       : { lastVisitedAt: nullableIso(thread.lastVisitedAt) }),

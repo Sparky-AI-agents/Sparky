@@ -4,7 +4,7 @@ Sparky sends lightweight product usage events to keep the app reliable and fast.
 
 ## Product usage events
 
-The server sends usage events to `ingest.sparky.invalid` under a hashed random install ID. Events contain provider, catalog model name (non-catalog models report as custom), reasoning effort, permission mode, turn/request outcome, duration, release channel, and token counts.
+Usage events are off unless an operator sets `SPARKY_TELEMETRY_KEY` and `SPARKY_TELEMETRY_HOST`; there is no built-in destination. When enabled, the server sends them to that host under a hashed random install ID. Events contain provider, catalog model name (non-catalog models report as custom), reasoning effort, permission mode, turn/request outcome, duration, release channel, and token counts.
 
 ## Disable telemetry
 

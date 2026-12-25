@@ -155,6 +155,7 @@ import {
   taskPrompt,
 } from "./delegatedTaskModes.ts";
 import {
+  assertPeerSendMode,
   assertSendableThread,
   DEFAULT_WAIT_TIMEOUT_MS,
   MAX_WAIT_TIMEOUT_MS,
@@ -353,6 +354,7 @@ function scheduledTaskSummary(task: ScheduledTask, mayRun: boolean): Orchestrato
       ? {}
       : { webhookSignature: task.webhook.hasSecret ? "set" : "none" }),
     ...(task.blockedByPolicy === undefined ? {} : { blockedByPolicy: task.blockedByPolicy }),
+    ...(task.pausedReason === undefined ? {} : { pausedReason: task.pausedReason }),
   };
 }
 
@@ -1141,6 +1143,15 @@ function listItemFromShell(
     relationshipToParent: shell.lineage.relationshipToParent,
     ...orchestratorMcpThreadReadOnly(shell),
     ...(shell.delegatedFrom == null ? {} : { delegatedFrom: shell.delegatedFrom }),
+    ...(shell.commander === undefined
+      ? {}
+      : {
+          commander: {
+            id: shell.commander.id,
+            name: shell.commander.name,
+            role: shell.commander.role,
+          },
+        }),
     itemCount: shell.visibleItemCount,
     createdAt: DateTime.formatIso(shell.createdAt),
     updatedAt: DateTime.formatIso(shell.updatedAt),
@@ -2155,9 +2166,7 @@ const make = Effect.gen(function* () {
       omitSettledSubagents: true,
     });
     const open = subagents.filter(
-      (task) =>
-        task.origin === "app_owned" &&
-        task.childThreadId !== null,
+      (task) => task.origin === "app_owned" && task.childThreadId !== null,
     );
     const listed = open
       .slice(0, MAX_LISTED_TASKS)
@@ -3233,6 +3242,13 @@ const make = Effect.gen(function* () {
     delegateTask: Effect.fn("OrchestratorMcpService.delegateTask")(function* (callerScope, input) {
       const title = firstLineTitle(input.title);
       const { scope, parent } = yield* loadThreadCaller(callerScope, "delegate_task");
+      // A Commander starts its helpers as threads on every provider, never as subagents.
+      if (parent.thread.commander !== undefined) {
+        return yield* failure(
+          "invalid_request",
+          "A Commander starts its helpers as threads. Use sparky_thread_launch with its commander argument and notifyOnCompletion, not delegate_task.",
+        );
+      }
       if (
         input.target?.projectId !== undefined &&
         input.target.projectId !== parent.thread.projectId
@@ -3280,6 +3296,16 @@ const make = Effect.gen(function* () {
         parent.thread.interactionMode,
         input.interactionMode,
       );
+      // A retry of an accepted delegation replays its receipt, so a Commander deleted since needs no check.
+      const commander =
+        input.commander === undefined || isRetryOfAcceptedDelegation
+          ? undefined
+          : yield* threadLaunch
+              .resolveCommander({
+                projectId: parent.thread.projectId,
+                commanderId: input.commander,
+              })
+              .pipe(Effect.mapError((error) => failure("invalid_request", error.message)));
       let workspaceStrategy: OrchestrationV2ThreadLaunchWorkspaceStrategy | undefined;
       const childRepositories = Effect.fn("OrchestratorMcpService.childRepositories")(function* () {
         const repositories = yield* threadLaunch
@@ -3379,6 +3405,7 @@ const make = Effect.gen(function* () {
               modelSelection: target.modelSelection,
               runtimeMode,
               interactionMode,
+              ...(commander === undefined ? {} : { commander }),
               ...(workspaceStrategy === undefined ? {} : { workspaceStrategy }),
               // Async delegations wake the parent on every child terminal; wait
               // delegations deliver through the blocking tool call until `awaitTask`
@@ -4116,6 +4143,7 @@ const make = Effect.gen(function* () {
       yield* assertSendableThread(target.thread, parent?.thread.id);
 
       const mode = input.mode ?? "auto";
+      yield* assertPeerSendMode(parent?.thread, target.thread, mode);
       const key = yield* requestKey(input.clientRequestId);
       const messageId = stableOperationMessageId({
         scope,

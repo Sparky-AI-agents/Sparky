@@ -17,7 +17,10 @@ export function sparkyToolSentence(labels: ReadonlyArray<string>): SparkyToolSen
   return SPARKY_TOOL_SENTENCES.get(labels.join("\n"));
 }
 
-const SPARKY_TOOL_SENTENCES: ReadonlyMap<string, SparkyToolSentence> = new Map<string, SparkyToolSentence>([
+const SPARKY_TOOL_SENTENCES: ReadonlyMap<string, SparkyToolSentence> = new Map<
+  string,
+  SparkyToolSentence
+>([
   [
     "Link\nLinking\nLinked\na pull request",
     {

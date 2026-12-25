@@ -234,9 +234,9 @@ export const layerRealGit = isolateMemoMap(
 
 // Real TaskFolders over an empty isolated SQLite store: no project tracks folders unless created.
 export const layerNoTaskFolders = isolateMemoMap(
-  Layer.unwrap(Effect.sync(() => makeIsolatedSupport("sparky-task-folders-").layerTaskFolders)).pipe(
-    Layer.orDie,
-  ),
+  Layer.unwrap(
+    Effect.sync(() => makeIsolatedSupport("sparky-task-folders-").layerTaskFolders),
+  ).pipe(Layer.orDie),
 );
 
 export const layer = Layer.mergeAll(

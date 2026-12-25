@@ -47,6 +47,7 @@ import {
   setThreadRuntimeMode,
   setThreadGroup,
   setThreadToolOverrides,
+  setThreadCommanderNotes,
   pinThread,
   reorderPinnedThread,
   reorderActiveThread,
@@ -274,6 +275,7 @@ export function createThreadEnvironmentAtoms<R, E>(
     setRuntimeMode: threadCommand("set-runtime-mode", setThreadRuntimeMode),
     setInteractionMode: threadCommand("set-interaction-mode", setThreadInteractionMode),
     setToolOverrides: threadCommand("set-tool-overrides", setThreadToolOverrides),
+    setCommanderNotes: threadCommand("set-commander-notes", setThreadCommanderNotes),
     startTurn: threadCommand("start-turn", startThreadTurn),
     interruptTurn: threadCommand("interrupt-turn", interruptTurn),
     respondToApproval: threadCommand("respond-to-approval", respondToThreadApproval),
@@ -399,6 +401,12 @@ export function createThreadEnvironmentAtoms<R, E>(
     snapshotAtom: optimistic.snapshotAtom,
     pendingThreadIdsAtom: optimistic.pendingThreadIdsAtom,
     pendingSyncAtom: optimistic.pendingSyncAtom,
+    queuedMessagesAtom: optimistic.queuedMessagesAtom,
+    cancelQueuedMessage: optimistic.cancelQueuedMessage,
+    // A message sent while the environment is unreachable is kept on the device and sent in order.
+    sendMessage: optimistic.queueMessageWhenOffline(
+      threadCommand("send-message", startThreadTurn),
+    ),
     // Queued inside the optimistic update, so it stays shown until the queued entry replaces it.
     settle: optimistic.wrap(
       optimistic.queueWhenOffline(commands.settle, () => ({ type: "settle" as const })),
@@ -412,6 +420,7 @@ export function createThreadEnvironmentAtoms<R, E>(
       optimistic.queueWhenOffline(commands.snooze, (input) => ({
         type: "snooze" as const,
         snoozedUntil: input.snoozedUntil,
+        ...(input.untilPullRequestUpdate === true ? { untilPullRequestUpdate: true } : {}),
       })),
       ThreadShellUpdates.snooze,
     ),

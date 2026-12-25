@@ -22,9 +22,10 @@ export interface PreviewStreamAccess {
 
 // Only connections that send no credentials resolve here; the ticketed path was removed with
 // the device hub, so an authenticated connection has no preview stream access.
-const resolvePreviewStreamAccess = (
-  prepared: { readonly httpBaseUrl: string; readonly httpAuthorization: unknown },
-): PreviewStreamAccess | null => {
+const resolvePreviewStreamAccess = (prepared: {
+  readonly httpBaseUrl: string;
+  readonly httpAuthorization: unknown;
+}): PreviewStreamAccess | null => {
   if (prepared.httpAuthorization !== null) return null;
   const httpBase = environmentEndpointUrl(prepared.httpBaseUrl, PREVIEW_STREAM_BASE_PATH);
   return { httpBase, wsBase: httpBase.replace(/^http/, "ws"), query: {}, credentials: true };

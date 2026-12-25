@@ -815,7 +815,10 @@ it.layer(NodeServices.layer)("AgentSessionScanner", (it) => {
           { path: plain, git: null, threadCount: 1 },
           {
             path: repo,
-            git: { remoteKey: "github.com/Sparky-AI-agents/sparky", repository: "Sparky-AI-agents/sparky" },
+            git: {
+              remoteKey: "github.com/sparky-ai-agents/sparky",
+              repository: "Sparky-AI-agents/sparky",
+            },
             threadCount: 2,
           },
         ]);

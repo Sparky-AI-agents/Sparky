@@ -256,18 +256,13 @@ describe("localKeepAliveEnvironmentIds", () => {
 
   it("keeps the derived atom reference stable across remote catalog changes", () => {
     const registry = AtomRegistry.make();
-    const catalogAtom = Atom.make(catalogState([primaryEntry(LOCAL)])).pipe(
-      Atom.keepAlive,
-    );
+    const catalogAtom = Atom.make(catalogState([primaryEntry(LOCAL)])).pipe(Atom.keepAlive);
     const localIdsAtom = createLocalKeepAliveEnvironmentIdsAtom(catalogAtom);
 
     const first = registry.get(localIdsAtom);
     expect(first).toEqual([LOCAL]);
 
-    registry.set(
-      catalogAtom,
-      catalogState([primaryEntry(LOCAL)]),
-    );
+    registry.set(catalogAtom, catalogState([primaryEntry(LOCAL)]));
     expect(registry.get(localIdsAtom)).toBe(first);
 
     registry.set(
