@@ -3912,10 +3912,24 @@ const make = Effect.gen(function* () {
         input.statuses === undefined || input.statuses.length === 0
           ? null
           : new Set(input.statuses);
+      let ownTaskIds: ReadonlyMap<ThreadId, NodeId> | undefined;
+      if (input.delegatedByMe === true) {
+        const { thread } = yield* requireThreadScope(scope, "delegatedByMe");
+        const { subagents } = yield* loadThreadRecords(thread.threadId, ["subagents"]);
+        // Records are oldest first, so a follow-up's taskId replaces the finished one.
+        ownTaskIds = new Map(
+          subagents.flatMap((task) =>
+            task.origin === "app_owned" && task.childThreadId !== null
+              ? [[task.childThreadId, task.id] as const]
+              : [],
+          ),
+        );
+      }
       const projectThreads = yield* threadManagement
         .listProjectThreads({
           projectId: projectId ?? undefined,
-          includeSubagents: input.includeSubagents !== false,
+          // Delegates are subagent threads.
+          includeSubagents: ownTaskIds !== undefined || input.includeSubagents !== false,
           // The index can rule out inactive threads. Shells still determine the exact status.
           liveCandidatesOnly:
             statuses !== null &&
@@ -3925,6 +3939,7 @@ const make = Effect.gen(function* () {
       const nowMs = yield* Clock.currentTimeMillis;
       const titleContains = input.titleContains?.normalize("NFC").toLocaleLowerCase();
       const candidates = projectThreads
+        .filter((thread) => ownTaskIds === undefined || ownTaskIds.has(thread.id))
         .filter(
           (thread) =>
             input.settled === undefined || threadSettlement(thread).settled === input.settled,
@@ -3975,7 +3990,10 @@ const make = Effect.gen(function* () {
         counted = page;
       }
       const currentThreadId = parent?.thread.id ?? null;
-      const rows = page.map((shell) => listItemFromShell(scope, shell, nowMs));
+      const rows = page.map((shell) => ({
+        ...listItemFromShell(scope, shell, nowMs),
+        ...(ownTaskIds === undefined ? {} : { taskId: ownTaskIds.get(shell.id) }),
+      }));
       const kept = threadListRowsWithinBudget({ projectId, currentThreadId, total }, rows);
       // A page cut short for size resumes at the first thread left out.
       const leftOut = page.at(kept);

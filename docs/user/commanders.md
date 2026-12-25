@@ -19,6 +19,8 @@ You can start a thread as any of them.
 
 The lead Commander plans the work and delegates it. It splits a request into tasks and hands each one to a helper with `delegate_task`, naming the Commander that fits. Each helper runs as its own thread with that Commander's picture. The lead checks what comes back against your goal and tells you the outcome.
 
+Open the **Subagents** panel in a Commander's thread to see its workers grouped by status: **Working**, **Waiting on you**, **Failed**, **Ready for review**, and **Idle or resolved**. Click a worker to open its thread. A finished worker stays under **Ready for review** until you open it.
+
 The lead is read-only: it does not edit files or run commands itself, so the helpers do the building.
 
 ## Your own Commanders

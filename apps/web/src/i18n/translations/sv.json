@@ -15914,6 +15914,8 @@
   ],
   "67571d84e5950239": "Återställer...",
   "8dc01c69f37e07bb": "Återställ gren",
+  "282d39d8884dd477": "No artifacts yet.",
+  "3f2050409b242e71": "Remove from Artifacts",
   "b2ca78e944d7f42b": "Kunde inte uppdatera automatiseringen",
   "31e1de387cb2bfdf": "Kunde inte köra automatiseringen",
   "78807d2cfb173b59": "Automatiseringar",
@@ -31277,10 +31279,43 @@
   "d5955ff43dc976f4": "Fristående trådfönster",
   "0419a86dcbff1088": "beta popout lossa flytande fristående tråd fönster",
   "1157f537c401b4c1": "Visa subagenter",
+  "b4704d6b7091bd90": "Show artifacts",
   "812a2837be6f89a7": "Den här tråden har inga subagenter ännu.",
   "af78759c2937cec5": "Inga subagenter i den här tråden ännu.",
   "9a471246c0b75e69": "Subagenter",
+  "4680d0fab29dd347": "Koordinator",
+  "5be6b9e3ef1395f7": "En tråd som driver projektets arbete genom andra trådar. Den och dess arbetare delar instruktionerna och minnet nedan.",
+  "8fdc782fc6b10b77": "Ingen koordinator",
+  "c3ce96bc11726265": "Öppna koordinatorn",
+  "eaf89fb71ae42c3b": "Ta bort länk",
+  "843c08b10c431cb5": "Välj tråd",
+  "ab21e04dc9b2f760": "Starta en ny session efter",
+  "c49d22ddbf403795": "Token i koordinatorns session. Nästa tur startar då en ny session med en överlämning. Lämna tomt för att aldrig göra det.",
+  "486587fcf01840a8": "Starta en ny session när promptcachen går ut",
+  "5b3a14e66f78323f": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " changed while you were editing. The other version is in",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    "."
+  ],
+  "eb50fdc829e95ca7": "Instruktioner och minne",
+  "f04b64f6766732f0": "Länka befintlig tråd",
+  "eef463f86a3a7620": "Ta bort länk till arbetare",
+  "5403391f0a1aab25": "Arbetar",
+  "d18ed3a071ee6c69": "Väntar på dig",
+  "c647e5158624cd16": "Misslyckade",
+  "ea7bec93b2029658": "Redo för granskning",
+  "ad44a0b1125d7439": "Inaktiva eller lösta",
   "87c43dba480dd8e0": "Följ och öppna subagenter som körs för den här tråden.",
+  "bbb056dfb2f5537f": "Artifacts",
+  "c73e5a16821ba83c": "Claude artifacts this thread published.",
   "37369a29116b293b": "Tillbaka till subagenter",
   "8d085c9ed0273724": "Stoppa hela arbetsflödet",
   "e7f34f4a3a1ad8ad": "Stoppa subagent",
@@ -32646,5 +32681,6 @@
   "fc5d65d34f6852e1": "Dölj värde",
   "03e4565c6f02a04e": "Visa värde",
   "9b9a651da994c998": "Säkra nyckel",
-  "baa831cf3992c0ba": "Klistra in valfri nyckel eller lösenord; agenten får en sökväg till en fil, inte värdet."
+  "baa831cf3992c0ba": "Klistra in valfri nyckel eller lösenord; agenten får en sökväg till en fil, inte värdet.",
+  "a31c2029934d1eb4": "Multi-model"
 }

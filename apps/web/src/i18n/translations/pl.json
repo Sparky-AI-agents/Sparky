@@ -20657,6 +20657,8 @@
   ],
   "67571d84e5950239": "Przywracanie...",
   "8dc01c69f37e07bb": "Przywróć gałąź",
+  "282d39d8884dd477": "No artifacts yet.",
+  "3f2050409b242e71": "Remove from Artifacts",
   "b2ca78e944d7f42b": "Nie udało się zaktualizować automatyzacji",
   "31e1de387cb2bfdf": "Nie udało się uruchomić automatyzacji",
   "78807d2cfb173b59": "Automatyzacje",
@@ -37897,10 +37899,43 @@
   "d5955ff43dc976f4": "Osobne okna wątków",
   "0419a86dcbff1088": "beta popout odłącz pływające osobne wątek okno",
   "1157f537c401b4c1": "Pokaż subagentów",
+  "b4704d6b7091bd90": "Show artifacts",
   "812a2837be6f89a7": "Ten wątek nie ma jeszcze żadnych subagentów.",
   "af78759c2937cec5": "W tym wątku nie ma jeszcze subagentów.",
   "9a471246c0b75e69": "Subagenci",
+  "4680d0fab29dd347": "Koordynator",
+  "5be6b9e3ef1395f7": "Wątek, który prowadzi pracę nad tym projektem przez inne wątki. On i jego wątki robocze korzystają ze wspólnych instrukcji i pamięci poniżej.",
+  "8fdc782fc6b10b77": "Brak koordynatora",
+  "c3ce96bc11726265": "Otwórz koordynatora",
+  "eaf89fb71ae42c3b": "Odłącz",
+  "843c08b10c431cb5": "Wybierz wątek",
+  "ab21e04dc9b2f760": "Rozpocznij nową sesję po",
+  "c49d22ddbf403795": "Tokeny w sesji koordynatora. Następna tura rozpoczyna wtedy nową sesję z przekazaniem kontekstu. Zostaw puste, aby nigdy tego nie robić.",
+  "486587fcf01840a8": "Rozpocznij nową sesję, gdy wygaśnie pamięć podręczna promptu",
+  "5b3a14e66f78323f": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " changed while you were editing. The other version is in",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    "."
+  ],
+  "eb50fdc829e95ca7": "Instrukcje i pamięć",
+  "f04b64f6766732f0": "Połącz istniejący wątek",
+  "eef463f86a3a7620": "Odłącz wątek roboczy",
+  "5403391f0a1aab25": "W toku",
+  "d18ed3a071ee6c69": "Czekają na ciebie",
+  "c647e5158624cd16": "Zakończone błędem",
+  "ea7bec93b2029658": "Gotowe do przeglądu",
+  "ad44a0b1125d7439": "Bezczynne lub rozwiązane",
   "87c43dba480dd8e0": "Obserwuj i otwieraj subagentów działających dla tego wątku.",
+  "bbb056dfb2f5537f": "Artifacts",
+  "c73e5a16821ba83c": "Claude artifacts this thread published.",
   "37369a29116b293b": "Wróć do subagentów",
   "8d085c9ed0273724": "Zatrzymaj cały przepływ pracy",
   "e7f34f4a3a1ad8ad": "Zatrzymaj subagenta",
@@ -39351,5 +39386,6 @@
   "fc5d65d34f6852e1": "Ukryj wartość",
   "03e4565c6f02a04e": "Pokaż wartość",
   "9b9a651da994c998": "Zabezpiecz klucz",
-  "baa831cf3992c0ba": "Wklej dowolny klucz lub hasło; agent dostaje ścieżkę do pliku, a nie wartość."
+  "baa831cf3992c0ba": "Wklej dowolny klucz lub hasło; agent dostaje ścieżkę do pliku, a nie wartość.",
+  "a31c2029934d1eb4": "Multi-model"
 }

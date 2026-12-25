@@ -906,7 +906,7 @@ export const ClaudeSettings = makeProviderSettingsSchema(
         description:
           "Compact after 100,000 to 1,000,000 tokens. Leave empty to use Claude's default.",
         providerSettingsForm: {
-          placeholder: "e.g. 300000",
+          placeholder: "400000",
           clearWhenEmpty: "omit",
         },
       }),

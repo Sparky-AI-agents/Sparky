@@ -311,6 +311,11 @@ import {
   ProjectWriteFileError,
   ProjectWriteFileInput,
   ProjectWriteFileResult,
+  ProjectMemoryError,
+  ProjectMemoryReadInput,
+  ProjectMemoryReadResult,
+  ProjectMemoryWriteInput,
+  ProjectMemoryWriteResult,
 } from "./project.ts";
 import {
   TerminalAttachInput,
@@ -475,6 +480,8 @@ export const WS_METHODS = {
   projectsSearchContents: "projects.searchContents",
   projectsSearchEntries: "projects.searchEntries",
   projectsWriteFile: "projects.writeFile",
+  projectsReadMemory: "projects.readMemory",
+  projectsWriteMemory: "projects.writeMemory",
   projectsMutate: "projects.mutate",
   projectsEnsureScratch: "projects.ensureScratch",
   projectsCreateNew: "projects.createNew",
@@ -1583,6 +1590,18 @@ const WsProjectsWriteFileRpc = Rpc.make(WS_METHODS.projectsWriteFile, {
   error: Schema.Union([ProjectWriteFileError, EnvironmentAuthorizationError]),
 });
 
+const WsProjectsReadMemoryRpc = Rpc.make(WS_METHODS.projectsReadMemory, {
+  payload: ProjectMemoryReadInput,
+  success: ProjectMemoryReadResult,
+  error: Schema.Union([ProjectMemoryError, EnvironmentAuthorizationError]),
+});
+
+const WsProjectsWriteMemoryRpc = Rpc.make(WS_METHODS.projectsWriteMemory, {
+  payload: ProjectMemoryWriteInput,
+  success: ProjectMemoryWriteResult,
+  error: Schema.Union([ProjectMemoryError, EnvironmentAuthorizationError]),
+});
+
 const WsProjectsMutateRpc = Rpc.make(WS_METHODS.projectsMutate, {
   payload: ProjectMutation,
   success: Project,
@@ -2574,6 +2593,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsProjectsCreateFromThreadRpc,
   WsThreadsMoveWorkspaceRpc,
   WsProjectsWriteFileRpc,
+  WsProjectsReadMemoryRpc,
+  WsProjectsWriteMemoryRpc,
   WsProjectsMutateRpc,
   WsShellOpenInEditorRpc,
   WsFilesystemBrowseRpc,

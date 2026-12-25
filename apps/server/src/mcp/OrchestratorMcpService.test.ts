@@ -4999,6 +4999,20 @@ describe("OrchestratorMcpService thread stop", () => {
           );
           assert.equal(childAfter.runs.find((run) => run.id === sent.runId)?.status, "cancelled");
           assert.isFalse(Orchestrator.threadHasUnfinishedWork(childAfter));
+
+          // A finished task stays listed, so a caller that lost its taskId can get it back.
+          const own = yield* service.listThreads(owner, {
+            delegatedByMe: true,
+            includeSubagents: false,
+          });
+          assert.deepEqual(
+            own.threads.map((thread) => [thread.threadId, thread.taskId]),
+            [[childThreadId, task.id]],
+          );
+          const others = yield* service.listThreads(scopeOf(otherThreadId), {
+            delegatedByMe: true,
+          });
+          assert.deepEqual(others.threads, []);
         }).pipe(Effect.provide(layerTest));
       }),
   );

@@ -15938,6 +15938,8 @@
   ],
   "67571d84e5950239": "Restaurando...",
   "8dc01c69f37e07bb": "Restaurar rama",
+  "282d39d8884dd477": "No artifacts yet.",
+  "3f2050409b242e71": "Remove from Artifacts",
   "b2ca78e944d7f42b": "No se pudo actualizar la automatización",
   "31e1de387cb2bfdf": "No se pudo ejecutar la automatización",
   "78807d2cfb173b59": "Automatizaciones",
@@ -31346,10 +31348,43 @@
   "d5955ff43dc976f4": "Ventanas emergentes de hilos",
   "0419a86dcbff1088": "beta popout emergente separar flotante independiente hilo ventana",
   "1157f537c401b4c1": "Mostrar subagentes",
+  "b4704d6b7091bd90": "Show artifacts",
   "812a2837be6f89a7": "Este hilo aún no tiene subagentes.",
   "af78759c2937cec5": "Aún no hay subagentes en este hilo.",
   "9a471246c0b75e69": "Subagentes",
+  "4680d0fab29dd347": "Coordinador",
+  "5be6b9e3ef1395f7": "Un hilo que lleva el trabajo de este proyecto a través de otros hilos. Él y sus trabajadores comparten las instrucciones y la memoria de abajo.",
+  "8fdc782fc6b10b77": "Sin coordinador",
+  "c3ce96bc11726265": "Abrir coordinador",
+  "eaf89fb71ae42c3b": "Desvincular",
+  "843c08b10c431cb5": "Elegir hilo",
+  "ab21e04dc9b2f760": "Iniciar una sesión nueva tras",
+  "c49d22ddbf403795": "Tokens en la sesión del coordinador. Su siguiente turno inicia entonces una sesión nueva con un traspaso. Déjalo vacío para no hacerlo nunca.",
+  "486587fcf01840a8": "Iniciar una sesión nueva cuando caduque la caché de prompts",
+  "5b3a14e66f78323f": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " changed while you were editing. The other version is in",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    "."
+  ],
+  "eb50fdc829e95ca7": "Instrucciones y memoria",
+  "f04b64f6766732f0": "Vincular hilo existente",
+  "eef463f86a3a7620": "Desvincular trabajador",
+  "5403391f0a1aab25": "En curso",
+  "d18ed3a071ee6c69": "Esperándote",
+  "c647e5158624cd16": "Con errores",
+  "ea7bec93b2029658": "Listos para revisión",
+  "ad44a0b1125d7439": "Inactivos o resueltos",
   "87c43dba480dd8e0": "Sigue y abre los subagentes en ejecución de este hilo.",
+  "bbb056dfb2f5537f": "Artifacts",
+  "c73e5a16821ba83c": "Claude artifacts this thread published.",
   "37369a29116b293b": "Volver a subagentes",
   "8d085c9ed0273724": "Detener todo el flujo de trabajo",
   "e7f34f4a3a1ad8ad": "Detener subagente",
@@ -32716,5 +32751,6 @@
   "fc5d65d34f6852e1": "Ocultar valor",
   "03e4565c6f02a04e": "Mostrar valor",
   "9b9a651da994c998": "Proteger clave",
-  "baa831cf3992c0ba": "Pega cualquier clave o contraseña; el agente recibe una ruta de archivo, no el valor."
+  "baa831cf3992c0ba": "Pega cualquier clave o contraseña; el agente recibe una ruta de archivo, no el valor.",
+  "a31c2029934d1eb4": "Multi-model"
 }

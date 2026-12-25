@@ -9,6 +9,7 @@ import {
 } from "@sparky/client-runtime/thread-pull-requests";
 import {
   type EnvironmentId,
+  type ProjectId,
   type ThreadId,
   type ThreadIssueLink,
   type ThreadPullRequestLink,
@@ -97,14 +98,16 @@ const threadLinkPickerThreadsAtomFamily = Atom.family((environmentId: Environmen
   ),
 );
 
-/** Search over an environment's unarchived threads, to link one to a pull request or an issue. */
+/** Search over an environment's unarchived threads, or one project's, to pick one to link. */
 export function ThreadLinkPicker({
   environmentId,
+  projectId,
   pending,
   isLinked,
   onSelect,
 }: {
   environmentId: EnvironmentId;
+  projectId?: ProjectId;
   pending: boolean;
   isLinked: (thread: EnvironmentThreadShell) => boolean;
   onSelect: (threadId: ThreadId) => void;
@@ -127,8 +130,12 @@ export function ThreadLinkPicker({
   const projectNameFor = (thread: EnvironmentThreadShell) =>
     projectNames.get(scopedProjectKey(scopeProjectRef(thread.environmentId, thread.projectId)));
   const matches = threadLinkMatcher(query);
-  const { candidates, matchesElsewhere } = threadLinkCandidates(threads, environmentId, (thread) =>
-    matches(`${thread.title} ${projectNameFor(thread) ?? ""}`),
+  const { candidates, matchesElsewhere } = threadLinkCandidates(
+    threads,
+    environmentId,
+    (thread) =>
+      (projectId === undefined || thread.projectId === projectId) &&
+      matches(`${thread.title} ${projectNameFor(thread) ?? ""}`),
   );
   // An older match elsewhere only reaches the shells once its environment's search answers.
   const searchStatus = localSearch.isPending

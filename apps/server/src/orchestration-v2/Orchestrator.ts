@@ -108,6 +108,11 @@ import {
   scheduledRunTaskId,
   turnItemsSinceContextBoundary,
 } from "./contextBoundary.ts";
+import {
+  coordinatorRolloverDue,
+  replaceableSessionUsage,
+  type ReplaceableSessionUsage,
+} from "./coordinatorRollover.ts";
 import { isPlaceholderThreadTitle } from "./placeholderThreadTitle.ts";
 import { combinePullRequestWatchWakes, type PullRequestWatchWake } from "./pullRequestWatch.ts";
 import { outputRequestProblem } from "./runOutput.ts";
@@ -771,6 +776,7 @@ function commandThreadId(command: OrchestrationV2ServerCommand): ThreadId {
     case "thread.pull-request-link.sync":
     case "thread.issue.link":
     case "thread.issue.unlink":
+    case "thread.artifacts.update":
     case "thread.pull-request.watch":
     case "thread.pull-request-watch.sync":
     case "thread.pull-request-watch.checks-reopen":
@@ -2101,6 +2107,28 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     return false;
   });
 
+  const startsCoordinatorRollover = Effect.fn("Orchestrator.startsCoordinatorRollover")(function* (
+    projection: OrchestrationV2ThreadProjection,
+    usage: ReplaceableSessionUsage,
+  ) {
+    const coordinator = Option.getOrNull(
+      yield* projects.get(projection.thread.projectId),
+    )?.coordinator;
+    if (coordinator?.threadId !== projection.thread.id) return false;
+    const nowMs = DateTime.toEpochMillis(yield* DateTime.now);
+    if (!coordinatorRolloverDue({ coordinator, usage, nowMs })) return false;
+    const active = projection.providerThreads.find(
+      (candidate) => candidate.id === projection.thread.activeProviderThreadId,
+    );
+    const session = projection.providerSessions.find(
+      (candidate) => candidate.id === active?.providerSessionId,
+    );
+    return (
+      session === undefined ||
+      !(yield* sessionHasBackgroundWork(session, projection.providerThreads))
+    );
+  });
+
   // Runs in every command transaction; avoid reading thousands of finished leaf nodes.
   const readCommandProjection = (
     threadId: ThreadId,
@@ -3072,7 +3100,17 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         ),
       );
       const followsCurrent = followsCurrentConversation(queuedMessage);
-      const freshContext = queuedRun.freshContext === true;
+      // Checked before the project read, which would delay every queued start.
+      const replaceableUsage =
+        queuedRun.freshContext === true
+          ? null
+          : replaceableSessionUsage({ projection, message: queuedMessage, run: queuedRun });
+      const contextRollover =
+        replaceableUsage !== null &&
+        (yield* startsCoordinatorRollover(projection, replaceableUsage).pipe(
+          Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })),
+        ));
+      const freshContext = queuedRun.freshContext === true || contextRollover;
       // A scheduled fresh run is a side conversation, so it must not drop the fork's context.
       const supersededForkTransfer =
         freshContext && queuedMessage.scheduledTaskId === undefined
@@ -3484,6 +3522,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         ...queuedRun,
         providerThreadId: queuedProviderThread.id,
         ordinal,
+        ...(contextRollover ? { freshContext: true, contextRollover: true } : {}),
         status: "starting",
         queuePosition: null,
         startedAt: null,
@@ -4986,6 +5025,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           | "thread.pull-request-link.sync"
           | "thread.issue.link"
           | "thread.issue.unlink"
+          | "thread.artifacts.update"
           | "thread.pull-request.watch"
           | "thread.pull-request-watch.sync"
           | "thread.pull-request-watch.checks-reopen"
@@ -6119,6 +6159,23 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
             updatedAt: command.type === "thread.pull-request-link.sync" ? thread.updatedAt : now,
           };
         }
+        case "thread.artifacts.update": {
+          const artifacts = new Map(
+            thread.artifacts?.map((artifact) => [artifact.artifactId, artifact] as const),
+          );
+          for (const artifactId of command.remove ?? []) artifacts.delete(artifactId);
+          for (const artifact of command.record ?? []) {
+            const existing = artifacts.get(artifact.artifactId);
+            if (existing === undefined || existing.updatedAt <= artifact.updatedAt) {
+              artifacts.set(artifact.artifactId, artifact);
+            }
+          }
+          return {
+            ...thread,
+            artifacts: [...artifacts.values()],
+            ...(command.scanned === true ? { artifactsScannedAt: DateTime.formatIso(now) } : {}),
+          };
+        }
         case "thread.issue.link":
         case "thread.issue.unlink": {
           const links = thread.issues ?? [];
@@ -6451,6 +6508,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           return "thread.marked-unread" as const;
         case "thread.workspace.move":
         case "thread.metadata.update":
+        case "thread.artifacts.update":
         case "thread.title.regeneration.complete":
           return "thread.metadata-updated" as const;
         case "thread.pull-request.link":
@@ -8759,7 +8817,19 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     ) {
       dispatchMode = { type: "queue_after_active" };
     }
-    const freshContext = command.freshContext === true;
+    const replaceableUsage =
+      command.freshContext !== true &&
+      goalCommand === null &&
+      dispatchMode.type === "start_immediately" &&
+      !projection.runs.some(isActiveRun)
+        ? replaceableSessionUsage({ projection, message: command, run: command })
+        : null;
+    const contextRollover =
+      replaceableUsage !== null &&
+      (yield* startsCoordinatorRollover(projection, replaceableUsage).pipe(
+        mapDispatchError(command),
+      ));
+    const freshContext = command.freshContext === true || contextRollover;
     // A result is asked of one whole turn, so a send that declares one never joins a running turn.
     // A run that continues one cut short still owes that run's result.
     const continuedRunId =
@@ -9405,6 +9475,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           : { usageLimitContinuationOfRunId: command.usageLimitContinuationOfRunId }),
         ...(continuedTaskId === undefined ? {} : { delegatedTaskId: continuedTaskId }),
         ...(freshContext ? { freshContext: true } : {}),
+        ...(contextRollover ? { contextRollover: true } : {}),
         ...output,
       };
       const attempt: OrchestrationV2RunAttempt = {
@@ -9827,6 +9898,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         ...(continuedTaskId === undefined ? {} : { delegatedTaskId: continuedTaskId }),
         ...wakeWorkStartedAt(projection, command),
         ...(freshContext ? { freshContext: true } : {}),
+        ...(contextRollover ? { contextRollover: true } : {}),
         ...output,
       };
       const attempt: OrchestrationV2RunAttempt = {
@@ -18456,6 +18528,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       case "thread.pull-request-link.sync":
       case "thread.issue.link":
       case "thread.issue.unlink":
+      case "thread.artifacts.update":
       case "thread.pull-request.watch":
       case "thread.pull-request.sync":
       case "thread.title.regeneration.complete":

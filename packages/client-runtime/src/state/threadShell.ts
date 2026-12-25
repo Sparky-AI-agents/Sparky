@@ -186,6 +186,13 @@ export function subagentRequest(thread: OrchestrationV2ThreadShell): PendingSuba
   );
 }
 
+/** What a coordinator's worker needs from the user. Any thread can be a worker, and sign-ins count. */
+export function workerRequest(thread: OrchestrationV2ThreadShell): PendingSubagentRequest | null {
+  if (isProviderNativeSubagentThread(thread)) return null;
+  if (thread.pendingRuntimeRequest !== null) return requestOf(thread) ?? "user_input";
+  return waitsOnUser(thread) ? "user_input" : null;
+}
+
 /** A user-only card or wait keeps its mark through roll-ups; clients see it as user_input. */
 type RolledUpRequest = PendingSubagentRequest | "user_only_input";
 

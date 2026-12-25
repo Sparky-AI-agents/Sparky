@@ -181,6 +181,20 @@ export function createProjectEnvironmentAtoms<R, E>(
       staleTimeMs: 15_000,
     }),
     readFile,
+    readMemory: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:projects:read-memory",
+      tag: WS_METHODS.projectsReadMemory,
+      staleTimeMs: 0,
+    }),
+    writeMemory: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:projects:write-memory",
+      tag: WS_METHODS.projectsWriteMemory,
+      scheduler: fileScheduler,
+      concurrency: {
+        mode: "serial",
+        key: ({ environmentId, input }) => JSON.stringify([environmentId, input.owner, input.file]),
+      },
+    }),
     optimisticFile: (target: OptimisticProjectFileTarget) =>
       optimisticFileFamily(optimisticProjectFileKey(target)),
     create: createEnvironmentCommand(runtime, {
