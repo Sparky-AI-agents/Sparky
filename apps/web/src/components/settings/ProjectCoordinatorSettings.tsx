@@ -46,8 +46,8 @@ export function ProjectCoordinatorSettings(props: {
       title={<T context="project coordinator">Coordinator</T>}
       description={
         <T context="project coordinator">
-          One thread that runs this project's work through other threads. It and its workers share the
-          instructions and memory below.
+          One thread that runs this project's work through other threads. It and its workers share
+          the instructions and memory below.
         </T>
       }
     >
@@ -121,12 +121,7 @@ function CoordinatorRows({ member, disabled }: CheckoutProps) {
               </Button>
             ) : null}
             {saved !== null ? (
-              <Button
-                size="xs"
-                variant="ghost"
-                disabled={disabled}
-                onClick={() => void save(null)}
-              >
+              <Button size="xs" variant="ghost" disabled={disabled} onClick={() => void save(null)}>
                 <T context="project coordinator">Unlink</T>
               </Button>
             ) : null}
@@ -183,7 +178,9 @@ function CoordinatorRows({ member, disabled }: CheckoutProps) {
           />
           <SettingsRow
             title={
-              <T context="project coordinator">Start a fresh session when the prompt cache expires</T>
+              <T context="project coordinator">
+                Start a fresh session when the prompt cache expires
+              </T>
             }
             control={
               <Switch
@@ -239,7 +236,8 @@ function MemoryEditor({ member, disabled }: CheckoutProps) {
         type: "warning",
         title: (
           <T context="project coordinator">
-            <Var>{file}</Var> changed while you were editing. The other version is in <Var>{backupPath}</Var>.
+            <Var>{file}</Var> changed while you were editing. The other version is in{" "}
+            <Var>{backupPath}</Var>.
           </T>
         ),
       });

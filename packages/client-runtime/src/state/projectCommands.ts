@@ -192,8 +192,7 @@ export function createProjectEnvironmentAtoms<R, E>(
       scheduler: fileScheduler,
       concurrency: {
         mode: "serial",
-        key: ({ environmentId, input }) =>
-          JSON.stringify([environmentId, input.owner, input.file]),
+        key: ({ environmentId, input }) => JSON.stringify([environmentId, input.owner, input.file]),
       },
     }),
     optimisticFile: (target: OptimisticProjectFileTarget) =>

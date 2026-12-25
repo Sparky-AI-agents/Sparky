@@ -118,8 +118,7 @@ const isScriptRunCommand = Schema.is(SCRIPT_RUN_COMMAND_PATTERN);
 
 const withWorker = (workers: ReadonlyArray<ProjectWorker>, worker: ProjectWorker) => [
   ...workers.filter(
-    (entry) =>
-      entry.threadId !== worker.threadId || entry.environmentId !== worker.environmentId,
+    (entry) => entry.threadId !== worker.threadId || entry.environmentId !== worker.environmentId,
   ),
   worker,
 ];
