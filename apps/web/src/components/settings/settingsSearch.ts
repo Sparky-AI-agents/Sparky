@@ -1545,6 +1545,15 @@ const SETTINGS_SEARCH_ITEMS = [
     scope: "project-defaults",
   },
   {
+    id: "auto-fix-own-pr-comments",
+    title: msg("Auto-fix review comments on your PRs"),
+    to: "/settings/source-control",
+    searchTerms: [
+      msg("pull request pr review comments feedback fix auto automatic agent watch merge"),
+    ],
+    environmentOnly: true,
+  },
+  {
     id: "project-actions",
     title: msg("Actions"),
     to: "/settings/projects",
