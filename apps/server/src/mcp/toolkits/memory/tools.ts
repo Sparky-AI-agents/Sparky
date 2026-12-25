@@ -1,5 +1,6 @@
 import { OrchestratorMcpFailure } from "@sparky/contracts";
 import * as Schema from "effect/Schema";
+import * as Struct from "effect/Struct";
 import { Tool, Toolkit } from "effect/ai";
 import * as SparkyMemory from "../../../memory/SparkyMemory.ts";
 import * as Project from "../../../project/ProjectService.ts";
@@ -17,15 +18,6 @@ const shared = {
   ],
 };
 
-const Memory = Schema.Struct({
-  id: Schema.String,
-  scope: SparkyMemory.MemoryScope,
-  title: Schema.String,
-  content: Schema.String,
-  category: Schema.String,
-  importance: Schema.Number,
-});
-
 const SaveTool = Tool.make("sparky_memory_save", {
   ...shared,
   description:
@@ -39,7 +31,9 @@ const SaveTool = Tool.make("sparky_memory_save", {
     ),
     scope: Schema.optionalKey(SparkyMemory.MemoryScope),
   }),
-  success: Memory,
+  success: SparkyMemory.MemoryRecord.mapFields(
+    Struct.omit(["created_at", "updated_at", "source"]),
+  ),
 }).annotate(Tool.Destructive, false);
 
 const ForgetTool = Tool.make("sparky_memory_forget", {
