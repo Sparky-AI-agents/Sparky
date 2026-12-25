@@ -26,15 +26,11 @@ const readHostImage = Effect.fn("ViewedImageSnapshot.readHostImage")(function* (
   const path = yield* Path.Path;
   const extension = path.extname(canonicalPath).toLowerCase();
   if (!SAFE_IMAGE_FILE_EXTENSIONS.has(extension)) return null;
-  return yield* Effect.scoped(
-    Effect.gen(function* () {
-      const file = yield* openMediaFile(canonicalPath);
-      if (file === null || file.info.size > BigInt(PROVIDER_SEND_TURN_MAX_IMAGE_BYTES)) return null;
-      const bytes = yield* readUnchangedMediaFile(canonicalPath, file);
-      return bytes && { bytes, extension, modifiedAtMs: Number(file.info.mtimeMs) };
-    }),
-  );
-});
+  const file = yield* openMediaFile(canonicalPath);
+  if (file === null || file.info.size > BigInt(PROVIDER_SEND_TURN_MAX_IMAGE_BYTES)) return null;
+  const bytes = yield* readUnchangedMediaFile(canonicalPath, file);
+  return bytes && { bytes, extension, modifiedAtMs: Number(file.info.mtimeMs) };
+}, Effect.scoped);
 
 function receivedImage(output: unknown) {
   const image = toolOutputImages(output)[0];
