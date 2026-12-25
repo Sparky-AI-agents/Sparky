@@ -20,20 +20,12 @@ export interface ClaudeSkillDispatch {
   readonly commandText: string;
 }
 
-export interface ClaudeSkillMention {
-  readonly name: string;
-  readonly skill: ClaudeSkillTarget;
-  readonly start: number;
-  readonly end: number;
-}
-
 /** The known skills a prompt names, in the order it names them. */
 export function claudeSkillMentions(
   prompt: string,
   skills: ReadonlyMap<string, ClaudeSkillTarget>,
-  /** Mentions before this offset, such as inline handoff history, stay plain text. */
   mentionsFrom = 0,
-): ReadonlyArray<ClaudeSkillMention> {
+) {
   return [...prompt.matchAll(SKILL_MENTION_PATTERN)].flatMap((match) => {
     const name = match[2] ?? "";
     const skill = skills.get(name);
