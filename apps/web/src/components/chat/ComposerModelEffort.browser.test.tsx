@@ -10,7 +10,7 @@ import { expect, it } from "vite-plus/test";
 import "~/index.css";
 
 import { render } from "../../../test/render";
-import { describeComposerEffort } from "./ComposerModelEffort";
+import { ComposerPickerFooter, describeComposerEffort } from "./ComposerModelEffort";
 import type { TraitsSelectionInput } from "./TraitsPicker";
 
 // Shaped like Devin over ACP: its session mode comes first, and its reasoning id is its own.
@@ -82,4 +82,22 @@ it("draws an agent's reasoning as bars on the composer trigger", async () => {
   );
   const status = screen.getByRole("status");
   expect(status.element().querySelector("[data-composer-effort-glyph]")).not.toBeNull();
+});
+
+it("offers multi-model as a footer toggle that starts off", async () => {
+  const toggles: boolean[] = [];
+  await using screen = await render(
+    <ComposerPickerFooter
+      traits={null}
+      runtimeMode="full-access"
+      runtimeModeOptions={[]}
+      onRuntimeModeChange={() => {}}
+      multipleModel={{ enabled: false, onChange: (enabled) => toggles.push(enabled) }}
+    />,
+    { router: false },
+  );
+  const toggle = screen.getByRole("button", { name: "Multi-model", exact: true });
+  expect(toggle.element().getAttribute("aria-pressed")).toBe("false");
+  await toggle.click();
+  expect(toggles).toEqual([true]);
 });

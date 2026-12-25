@@ -507,6 +507,8 @@ export interface ChatComposerProps {
   onMultipleModelSelectionsChange: React.Dispatch<
     React.SetStateAction<ReadonlyArray<ModelSelection> | null>
   >;
+  multipleModelMode: boolean;
+  onMultipleModelModeChange: (enabled: boolean) => void;
 
   activeThreadId: ThreadId | null;
   activeThread: Thread | undefined;
@@ -739,6 +741,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     multipleModelSelections,
     supportsMultipleModels,
     onMultipleModelSelectionsChange: setMultipleModelSelections,
+    multipleModelMode,
+    onMultipleModelModeChange,
     activeThreadId,
     activeThread,
     activeThreadRuns,
@@ -3438,6 +3442,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         multipleModelsEnabled={routeKind === "draft" && supportsMultipleModels}
         multipleModelSelections={multipleModelSelections}
         onMultipleModelSelectionsChange={handleMultipleModelSelectionsChangeStable}
+        multipleModelMode={multipleModelMode}
+        onMultipleModelModeChange={onMultipleModelModeChange}
         selectedModelSelection={selectedModelSelection}
         onProviderModelSelect={onProviderModelSelect}
         activeThreadModelSelection={activeThreadModelSelection}

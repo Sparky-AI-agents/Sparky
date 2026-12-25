@@ -153,7 +153,7 @@ import { projectScriptCwd, resolveProjectScripts } from "@sparky/shared/projectS
 import { resolveProjectSettings } from "@sparky/shared/projectSettings";
 import { orchestrationV2WorktreePending } from "@sparky/shared/orchestrationV2ThreadError";
 import { resolveTerminalSessionLabel } from "@sparky/shared/terminalLabelsCopy";
-import { useAtomValue } from "@effect/atom-react";
+import { useAtom, useAtomValue } from "@effect/atom-react";
 import {
   type CSSProperties,
   type MouseEvent as ReactMouseEvent,
@@ -466,7 +466,11 @@ import {
 } from "./chat/useSystemComposerBanners";
 import { useDraftHeroLayoutTransition } from "./chat/useDraftHeroLayoutTransition";
 import { useLocalDispatchState } from "./chat/useLocalDispatchState";
-import { draftFanoutSelectionsAtom, draftSendState } from "./chat/chatViewSend";
+import {
+  draftFanoutSelectionsAtom,
+  draftMultiModelModeAtom,
+  draftSendState,
+} from "./chat/chatViewSend";
 import {
   isCompactCommandMessage,
   type LocalThreadErrorEntry,
@@ -957,6 +961,9 @@ export default function ChatView(props: ChatViewProps) {
     );
   };
   const setMultipleModelSelectionsStable = useStableCallback(setMultipleModelSelections);
+  const [multipleModelMode, setMultipleModelMode] = useAtom(
+    draftMultiModelModeAtom(routeThreadKey),
+  );
   const feedbackUploadsInFlightRef = useRef(new Set<string>());
 
   const terminalUiState = useTerminalUiStateStore((state) =>
@@ -4419,6 +4426,8 @@ export default function ChatView(props: ChatViewProps) {
                                     .requiredWorktreeBootstrap === true
                                 }
                                 onMultipleModelSelectionsChange={setMultipleModelSelectionsStable}
+                                multipleModelMode={multipleModelMode}
+                                onMultipleModelModeChange={setMultipleModelMode}
                                 composerRef={composerRef}
                                 composerDraftTarget={composerDraftTarget}
                                 environmentId={environmentId}
