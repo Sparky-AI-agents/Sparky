@@ -75,16 +75,8 @@ function ArchiveFile(props: { readonly path: string; readonly bytes: Uint8Array<
   const kind = filePreviewKind({ name: props.path });
   const text = (() => {
     if (
-      ![
-        "text",
-        "markdown",
-        "html",
-        "mermaid",
-        "ipynb",
-        "rtf",
-        "model",
-        "unsupported",
-      ].includes(kind)
+      !["text", "markdown", "html", "mermaid", "ipynb", "rtf", "unsupported"].includes(kind) &&
+      kind !== "model"
     )
       return null;
     try {
