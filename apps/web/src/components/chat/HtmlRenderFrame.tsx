@@ -40,6 +40,9 @@ export function HtmlRenderFrame(props: {
   readonly htmlRender: HtmlRenderReference;
   readonly threadRef: ScopedThreadRef | undefined;
   readonly onFullscreenChange?: (fullscreen: boolean) => void;
+  readonly answered?: boolean | undefined;
+  /** Unset where the page cannot answer its thread. */
+  readonly onAnswer?: ((value: unknown, summary: string) => Promise<void>) | undefined;
 }) {
   const gt = useGT();
   const { attachmentId, title } = props.htmlRender;
@@ -99,6 +102,8 @@ export function HtmlRenderFrame(props: {
               setContentHeight(height);
             }}
             onFullscreenChange={onFullscreenChange}
+            onAnswer={props.onAnswer}
+            answered={props.answered}
           />
           <div className="absolute end-2 top-2 flex gap-1 opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/html-render:opacity-100 pointer-coarse:opacity-100">
             <SharedTooltipTrigger
@@ -140,6 +145,8 @@ export function HtmlRenderFrame(props: {
               src={expandedSrc}
               htmlRender={props.htmlRender}
               threadRef={props.threadRef}
+              onAnswer={props.onAnswer}
+              answered={props.answered}
               onClose={() => setExpandedSrc(null)}
             />
           ) : null}

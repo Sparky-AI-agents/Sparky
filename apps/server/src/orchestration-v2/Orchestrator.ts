@@ -98,6 +98,7 @@ import * as KeyedLock from "@sparky/shared/KeyedLock";
 import { threadToolOverridesEqual } from "@sparky/shared/agentTools";
 import { modelSelectionsEqual } from "@sparky/shared/model";
 import { countProjectMonogramGraphemes } from "@sparky/shared/projectMonogram";
+import { htmlRenderAnswerSummaries } from "@sparky/shared/composerContextReferences";
 import { expandAssistantCitationsForProvider } from "@sparky/shared/assistantCitations";
 import { modelSwitchSince } from "./modelSwitch.ts";
 import {
@@ -8304,6 +8305,32 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     }
   });
 
+  // A page takes one answer. This runs under the thread's dispatch lock, so of two clients answering
+  // at once, the first recorded wins and the other is refused.
+  const refuseRepeatedHtmlRenderResult = Effect.fn("Orchestrator.refuseRepeatedHtmlRenderResult")(
+    function* (command: Extract<OrchestrationV2Command, { readonly type: "message.dispatch" }>) {
+      const pages = (command.context?.records ?? []).flatMap((record) =>
+        record.kind === "html-render-result" && "pageId" in record ? [record.pageId] : [],
+      );
+      if (pages.length === 0) return;
+      const records = yield* projectionStore
+        .getThreadRecords(command.threadId, ["messages", "runs"], { messageRoles: ["user"] })
+        .pipe(
+          Effect.mapError(
+            (cause) => new OrchestratorProjectionError({ threadId: command.threadId, cause }),
+          ),
+        );
+      const answered = htmlRenderAnswerSummaries(records.messages, records.runs);
+      if (pages.some((page) => answered.has(page))) {
+        return yield* new OrchestratorCommandRejectedError({
+          commandId: command.commandId,
+          commandType: command.type,
+          cause: "This page's answer was already sent.",
+        });
+      }
+    },
+  );
+
   const dispatchMessage = Effect.fn("Orchestrator.dispatchMessage")(function* (
     command: Extract<OrchestrationV2Command, { readonly type: "message.dispatch" }>,
     events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
@@ -8363,6 +8390,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         return;
       }
     }
+    yield* refuseRepeatedHtmlRenderResult(command);
     if (yield* isStaleQuestionWake(projection, command.messageId, command.notification)) {
       yield* emit(
         events,

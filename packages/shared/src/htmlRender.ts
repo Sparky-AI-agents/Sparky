@@ -5,6 +5,7 @@ import {
   type ThemeColors,
 } from "./themePalettes.ts";
 import { GENERIC_MIME_TYPES } from "./image.ts";
+import { HTML_RENDER_RESULT_MAX_CHARS } from "@sparky/contracts";
 import {
   HOST_CONTEXT_CHANGED_METHOD,
   OPEN_LINK_METHOD,
@@ -17,6 +18,8 @@ import {
   FILE_PREVIEW_SCROLL_METHOD,
   FILE_PREVIEW_RESTORE_SCROLL_METHOD,
   FILE_PREVIEW_SCROLL_RESTORED_METHOD,
+  SUBMIT_METHOD,
+  SUBMIT_STATE_METHOD,
 } from "./htmlRender/protocol.ts";
 import {
   base as baseCss,
@@ -292,6 +295,9 @@ export const HTML_RENDER_LAYOUT_GUIDE = [
   "Let content set height; vh or height:100% on html/body is rejected or loops.",
 ].join(" ");
 
+export const HTML_RENDER_SUBMIT_GUIDE =
+  "For the reader's answer, call t3.submit(value, {label}) from a click in the page. It sends the answer as their next message and locks the page. Use buttons, not Copy buttons.";
+
 export const HTML_RENDER_FULLSCREEN_PARAM = "sparky-fullscreen";
 
 // Served with the fullscreen document so previously published pages get the bridge too.
@@ -350,6 +356,46 @@ export function readHtmlRenderLinkRequest(data: unknown):
   return typeof url === "string" && /^https?:\/\//i.test(url)
     ? { id, url, metaKey: metaKey === true, ctrlKey: ctrlKey === true }
     : undefined;
+}
+
+const HTML_RENDER_SUMMARY_MAX_CHARS = 280;
+
+/** The page's `t3.submit` request. A bad value or label yields an error reply, not a dropped message. */
+export function readHtmlRenderSubmitRequest(
+  data: unknown,
+):
+  | { readonly id: string | number; readonly value: unknown; readonly summary: string }
+  | { readonly id: string | number; readonly error: string }
+  | undefined {
+  if (typeof data !== "object" || data === null) return undefined;
+  const { jsonrpc, id, method, params } = data as Record<string, unknown>;
+  if (jsonrpc !== "2.0" || method !== SUBMIT_METHOD) return undefined;
+  if (typeof id !== "string" && typeof id !== "number") return undefined;
+  const fields =
+    typeof params === "object" && params !== null ? (params as Record<string, unknown>) : {};
+  let encoded: string | undefined;
+  try {
+    encoded = JSON.stringify(fields.value ?? null);
+  } catch {
+    encoded = undefined;
+  }
+  if (encoded === undefined) return { id, error: "The value must be JSON." };
+  if (encoded.length > HTML_RENDER_RESULT_MAX_CHARS) {
+    return {
+      id,
+      error: `The value must be at most ${HTML_RENDER_RESULT_MAX_CHARS} characters of JSON.`,
+    };
+  }
+  // Brackets would let the label forge a chip or a link in the message text.
+  const label = (typeof fields.label === "string" ? fields.label : "")
+    .replace(/[[\]]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return {
+    id,
+    value: JSON.parse(encoded) as unknown,
+    summary: Array.from(label).slice(0, HTML_RENDER_SUMMARY_MAX_CHARS).join(""),
+  };
 }
 
 interface HtmlRenderImage {
@@ -462,6 +508,18 @@ export function htmlRenderShortcutsMessage(
 
 export function htmlRenderResult(id: string | number) {
   return { jsonrpc: "2.0", id, result: {} } as const;
+}
+
+export function htmlRenderErrorResult(id: string | number, message: string) {
+  return { jsonrpc: "2.0", id, error: { code: -32000, message } } as const;
+}
+
+/** Tells the page whether its `t3.submit` can send, and whether the reader's answer is recorded. */
+export function htmlRenderSubmitStateMessage(state: {
+  readonly available: boolean;
+  readonly sent: boolean;
+}) {
+  return { jsonrpc: "2.0", method: SUBMIT_STATE_METHOD, params: state } as const;
 }
 
 export function htmlRenderThemeFragment(theme: HtmlRenderTheme): string {
