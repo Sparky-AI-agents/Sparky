@@ -67,7 +67,7 @@ const DesignWriteTool = Tool.make("design_write", {
 const DesignReadTool = Tool.make("design_read", {
   ...shared,
   description:
-    "Without `designId`, list designs. With it, its pages, variations, and the user's comments (`elementPath` is a CSS selector; resolved ones have `resolvedAt`). Add `variationId` for that HTML and CSS.",
+    "Without `designId`, list designs. With it, its pages and variations. Add `variationId` for that HTML and CSS.",
   parameters: Schema.Struct({
     designId: Schema.optionalKey(DesignId),
     variationId: Schema.optionalKey(DesignVariationId),

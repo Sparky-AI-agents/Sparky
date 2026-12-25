@@ -1,18 +1,15 @@
 import {
   Design,
-  DesignCommentId,
   DesignId,
   DesignLimitError,
   DesignNotFoundError,
   DesignPageId,
   DesignStorageError,
   DesignVariationId,
-  type DesignAddCommentInput,
   type DesignError,
   type DesignListResult,
   type DesignPage,
   type DesignRefInput,
-  type DesignSetCommentResolvedInput,
   type DesignSource,
   type DesignVariation,
   type DesignVariationInput,
@@ -41,7 +38,6 @@ const decodeStored = Schema.decodeUnknownEffect(StoredDesign);
 const encodeStored = Schema.encodeEffect(StoredDesign);
 
 const MAX_VARIATIONS = 100;
-const MAX_COMMENTS = 500;
 const MAX_PAGE_BYTES = 4 * 1024 * 1024;
 const DEFAULT_WIDTH = 1280;
 const DEFAULT_HEIGHT = 800;
@@ -103,12 +99,8 @@ export class DesignService extends Context.Service<
     readonly duplicateVariation: (
       input: DesignVariationInput,
     ) => Effect.Effect<Design, DesignError>;
-    /** Deletes its comments too, and the page when it was the last variation. */
+    /** Deletes the page too when it was the last variation. */
     readonly deleteVariation: (input: DesignVariationInput) => Effect.Effect<Design, DesignError>;
-    readonly addComment: (input: DesignAddCommentInput) => Effect.Effect<Design, DesignError>;
-    readonly setCommentResolved: (
-      input: DesignSetCommentResolvedInput,
-    ) => Effect.Effect<Design, DesignError>;
   }
 >()("sparky/design/DesignService") {}
 
@@ -261,7 +253,6 @@ const make = Effect.gen(function* () {
       revision: 1,
       updatedAt: yield* now,
       pages: [],
-      comments: [],
     };
     yield* save(design);
     yield* PubSub.publish(changes, design.projectId);
@@ -422,44 +413,6 @@ const make = Effect.gen(function* () {
             variations.length > 0
               ? withPage(design, { ...page, variations })
               : design.pages.filter((entry) => entry.id !== page.id),
-          comments: design.comments.filter((entry) => entry.variationId !== input.variationId),
-        };
-      }),
-    );
-  });
-
-  const addComment = Effect.fn("DesignService.addComment")(function* (input: DesignAddCommentInput) {
-    const id = DesignCommentId.make(yield* nextId);
-    const createdAt = yield* now;
-    return yield* mutate(input.designId, (design) =>
-      Effect.gen(function* () {
-        yield* findVariation(design, input.variationId);
-        if (design.comments.length >= MAX_COMMENTS) {
-          return yield* new DesignLimitError({ limit: "comments", max: MAX_COMMENTS });
-        }
-        const { designId: _designId, ...comment } = input;
-        return {
-          ...design,
-          comments: [...design.comments, { ...comment, id, createdAt, resolvedAt: null }],
-        };
-      }),
-    );
-  });
-
-  const setCommentResolved = Effect.fn("DesignService.setCommentResolved")(function* (
-    input: DesignSetCommentResolvedInput,
-  ) {
-    const resolvedAt = input.resolved ? yield* now : null;
-    return yield* mutate(input.designId, (design) =>
-      Effect.gen(function* () {
-        if (!design.comments.some((entry) => entry.id === input.commentId)) {
-          return yield* new DesignNotFoundError({ missing: "comment", id: input.commentId });
-        }
-        return {
-          ...design,
-          comments: design.comments.map((entry) =>
-            entry.id === input.commentId ? { ...entry, resolvedAt } : entry,
-          ),
         };
       }),
     );
@@ -479,8 +432,6 @@ const make = Effect.gen(function* () {
     delete: remove,
     duplicateVariation,
     deleteVariation,
-    addComment,
-    setCommentResolved,
   });
 });
 

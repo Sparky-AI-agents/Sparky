@@ -36,13 +36,5 @@ export function createDesignEnvironmentAtoms<R, ER>(
       label: "environment-data:designs:delete-variation",
       tag: WS_METHODS.designsDeleteVariation,
     }),
-    addComment: createEnvironmentRpcCommand(runtime, {
-      label: "environment-data:designs:add-comment",
-      tag: WS_METHODS.designsAddComment,
-    }),
-    setCommentResolved: createEnvironmentRpcCommand(runtime, {
-      label: "environment-data:designs:set-comment-resolved",
-      tag: WS_METHODS.designsSetCommentResolved,
-    }),
   };
 }

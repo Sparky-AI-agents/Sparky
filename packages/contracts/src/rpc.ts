@@ -437,13 +437,11 @@ import {
 } from "./scheduledTask.ts";
 import {
   Design,
-  DesignAddCommentInput,
   DesignError,
   DesignGetInput,
   DesignListInput,
   DesignListResult,
   DesignRefInput,
-  DesignSetCommentResolvedInput,
   DesignSource,
   DesignSourceInput,
   DesignVariationInput,
@@ -641,8 +639,6 @@ export const WS_METHODS = {
   designsDelete: "designs.delete",
   designsDuplicateVariation: "designs.duplicateVariation",
   designsDeleteVariation: "designs.deleteVariation",
-  designsAddComment: "designs.addComment",
-  designsSetCommentResolved: "designs.setCommentResolved",
   scheduledTasksSubscribe: "scheduledTasks.subscribe",
   scheduledTasksUpsert: "scheduledTasks.upsert",
   scheduledTasksSetEnabled: "scheduledTasks.setEnabled",
@@ -2398,18 +2394,6 @@ const WsDesignsDeleteVariationRpc = Rpc.make(WS_METHODS.designsDeleteVariation, 
   error: Schema.Union([DesignError, EnvironmentAuthorizationError]),
 });
 
-const WsDesignsAddCommentRpc = Rpc.make(WS_METHODS.designsAddComment, {
-  payload: DesignAddCommentInput,
-  success: Design,
-  error: Schema.Union([DesignError, EnvironmentAuthorizationError]),
-});
-
-const WsDesignsSetCommentResolvedRpc = Rpc.make(WS_METHODS.designsSetCommentResolved, {
-  payload: DesignSetCommentResolvedInput,
-  success: Design,
-  error: Schema.Union([DesignError, EnvironmentAuthorizationError]),
-});
-
 const WsScheduledTasksSubscribeRpc = Rpc.make(WS_METHODS.scheduledTasksSubscribe, {
   payload: ScheduledTaskListInput,
   success: ScheduledTaskListResult,
@@ -2598,8 +2582,6 @@ export const WsRpcGroup = RpcGroup.make(
   WsDesignsDeleteRpc,
   WsDesignsDuplicateVariationRpc,
   WsDesignsDeleteVariationRpc,
-  WsDesignsAddCommentRpc,
-  WsDesignsSetCommentResolvedRpc,
   WsScheduledTasksSetEnabledRpc,
   WsScheduledTasksDeleteRpc,
   WsScheduledTasksRunNowRpc,

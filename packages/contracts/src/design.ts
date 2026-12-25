@@ -11,11 +11,8 @@ export const DesignPageId = makeDesignId("DesignPageId");
 export type DesignPageId = typeof DesignPageId.Type;
 export const DesignVariationId = makeDesignId("DesignVariationId");
 export type DesignVariationId = typeof DesignVariationId.Type;
-export const DesignCommentId = makeDesignId("DesignCommentId");
-export type DesignCommentId = typeof DesignCommentId.Type;
 
 export const DesignName = TrimmedNonEmptyString.check(Schema.isMaxLength(120));
-export const DesignCommentBody = TrimmedNonEmptyString.check(Schema.isMaxLength(4_000));
 
 export const DesignVariation = Schema.Struct({
   id: DesignVariationId,
@@ -36,19 +33,6 @@ export const DesignPage = Schema.Struct({
 });
 export type DesignPage = typeof DesignPage.Type;
 
-export const DesignComment = Schema.Struct({
-  id: DesignCommentId,
-  variationId: DesignVariationId,
-  /** CSS selector of the commented element; null for a comment on the whole page. */
-  elementPath: Schema.NullOr(Schema.String.check(Schema.isMaxLength(2_000))),
-  /** The element as a person would name it, such as `button "Sign up"`. */
-  elementLabel: Schema.NullOr(Schema.String.check(Schema.isMaxLength(200))),
-  body: DesignCommentBody,
-  createdAt: IsoDateTime,
-  resolvedAt: Schema.NullOr(IsoDateTime),
-});
-export type DesignComment = typeof DesignComment.Type;
-
 /** A design without its HTML and CSS, which are read per variation. */
 export const Design = Schema.Struct({
   id: DesignId,
@@ -58,7 +42,6 @@ export const Design = Schema.Struct({
   revision: Schema.Int,
   updatedAt: IsoDateTime,
   pages: Schema.Array(DesignPage),
-  comments: Schema.Array(DesignComment),
 });
 export type Design = typeof Design.Type;
 
@@ -98,25 +81,11 @@ export const DesignSourceInput = Schema.Struct({
   revision: Schema.Int,
 });
 export type DesignSourceInput = typeof DesignSourceInput.Type;
-export const DesignAddCommentInput = Schema.Struct({
-  designId: DesignId,
-  variationId: DesignVariationId,
-  elementPath: DesignComment.fields.elementPath,
-  elementLabel: DesignComment.fields.elementLabel,
-  body: DesignCommentBody,
-});
-export type DesignAddCommentInput = typeof DesignAddCommentInput.Type;
-export const DesignSetCommentResolvedInput = Schema.Struct({
-  designId: DesignId,
-  commentId: DesignCommentId,
-  resolved: Schema.Boolean,
-});
-export type DesignSetCommentResolvedInput = typeof DesignSetCommentResolvedInput.Type;
 
 export class DesignNotFoundError extends Schema.TaggedError<DesignNotFoundError>()(
   "DesignNotFoundError",
   {
-    missing: Schema.Literals(["design", "page", "variation", "comment"]),
+    missing: Schema.Literals(["design", "page", "variation"]),
     id: Schema.String,
   },
 ) {
@@ -126,7 +95,7 @@ export class DesignNotFoundError extends Schema.TaggedError<DesignNotFoundError>
 }
 
 export class DesignLimitError extends Schema.TaggedError<DesignLimitError>()("DesignLimitError", {
-  limit: Schema.Literals(["variations", "comments", "pageBytes"]),
+  limit: Schema.Literals(["variations", "pageBytes"]),
   max: Schema.Int,
 }) {
   override get message(): string {

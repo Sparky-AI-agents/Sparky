@@ -11,18 +11,17 @@ export interface FrameElement {
   readonly rect: FrameRect;
 }
 
-export type FrameRequest =
-  | { readonly type: "hit"; readonly id: number; readonly x: number; readonly y: number }
-  | { readonly type: "rects"; readonly paths: ReadonlyArray<string> };
+/** Asks which element is at a point of the page. */
+export interface FrameRequest {
+  readonly id: number;
+  readonly x: number;
+  readonly y: number;
+}
 
-export type FrameReply =
-  | { readonly type: "ready" }
-  | { readonly type: "hit"; readonly id: number; readonly hit: FrameElement | null }
-  | {
-      readonly type: "rects";
-      readonly paths: ReadonlyArray<string>;
-      readonly rects: ReadonlyArray<FrameRect | null>;
-    };
+export interface FrameReply {
+  readonly id: number;
+  readonly hit: FrameElement | null;
+}
 
 // The only script in the frame. It runs in an opaque origin and answers questions about layout.
 const PICKER = `
@@ -56,31 +55,13 @@ const PICKER = `
       .slice(0, 60);
     return (text ? element.localName + ' "' + text + '"' : element.localName).slice(0, 200);
   };
-  const find = (path) => {
-    try {
-      return document.querySelector(path);
-    } catch {
-      return null;
-    }
-  };
-  const reply = (message) => parent.postMessage({ sparkyDesign: true, ...message }, "*");
   addEventListener("message", ({ source, data }) => {
     if (source !== parent || !data || data.sparkyDesign !== true) return;
-    if (data.type === "rects") {
-      const rects = data.paths.map((path) => {
-        const node = find(path);
-        return node ? rectOf(node) : null;
-      });
-      reply({ type: "rects", paths: data.paths, rects });
-    } else if (data.type === "hit") {
-      const element = document.elementFromPoint(data.x, data.y);
-      const path = element && element !== document.body && element !== document.documentElement ? pathOf(element) : null;
-      const hit = path && path.length <= 2000 ? { path, label: labelOf(element), rect: rectOf(element) } : null;
-      reply({ type: "hit", id: data.id, hit });
-    }
+    const element = document.elementFromPoint(data.x, data.y);
+    const path = element && element !== document.body && element !== document.documentElement ? pathOf(element) : null;
+    const hit = path && path.length <= 2000 ? { path, label: labelOf(element), rect: rectOf(element) } : null;
+    parent.postMessage({ id: data.id, hit }, "*");
   });
-  addEventListener("load", () => reply({ type: "ready" }));
-  addEventListener("resize", () => reply({ type: "ready" }));
 })();
 `;
 
