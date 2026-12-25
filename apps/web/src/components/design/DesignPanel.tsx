@@ -68,12 +68,8 @@ export default function DesignPanel({
   const summary = designs.find((design) => design.id === designId) ?? designs[0];
 
   if (summary === undefined) {
-    if (list.error !== null) return <Notice>{list.error}</Notice>;
-    return (
-      <Notice>
-        {list.data === null ? null : gt`No designs yet. Ask an agent to create one.`}
-      </Notice>
-    );
+    const empty = list.data === null ? null : gt`No designs yet. Ask an agent to create one.`;
+    return <Notice>{list.error ?? empty}</Notice>;
   }
 
   return (

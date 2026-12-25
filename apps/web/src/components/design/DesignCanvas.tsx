@@ -10,11 +10,7 @@ import {
 } from "react";
 
 import { Button } from "../ui/button";
-
-interface Point {
-  readonly x: number;
-  readonly y: number;
-}
+import type { Point } from "./connectorRoutes";
 
 /** Where the content's top left corner sits in the canvas, and its scale. */
 interface View extends Point {
