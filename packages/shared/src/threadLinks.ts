@@ -1,4 +1,4 @@
-import { EnvironmentId, ThreadId, type ScopedThreadRef } from "@sparky/contracts";
+import { type DesignId, EnvironmentId, ThreadId, type ScopedThreadRef } from "@sparky/contracts";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import type { Nodes } from "mdast";
@@ -196,6 +196,15 @@ const hostedSegment = (id: string) =>
 export function hostedThreadLink(ref: ScopedThreadRef, origin = DEFAULT_HOSTED_APP_URL): string {
   const path = `/threads/${hostedSegment(ref.environmentId)}/${hostedSegment(ref.threadId)}`;
   return new URL(path, origin).toString();
+}
+
+/** A thread link that also shows one design beside the thread. */
+export function hostedDesignLink(
+  ref: ScopedThreadRef,
+  designId: DesignId,
+  origin?: string,
+): string {
+  return `${hostedThreadLink(ref, origin)}?design=${encodeURIComponent(designId)}`;
 }
 
 const HOSTED_PATH = new RegExp(`^(${HOSTED_SEGMENT})/(${HOSTED_SEGMENT})$`);

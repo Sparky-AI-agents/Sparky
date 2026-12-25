@@ -8,10 +8,13 @@ import type {
   EnvironmentId,
   ScopedThreadRef,
 } from "@sparky/contracts";
-import { useGT } from "gt-react";
-import { MaximizeIcon, Trash2Icon, ZoomInIcon, ZoomOutIcon } from "lucide-react";
+import { hostedDesignLink } from "@sparky/shared/threadLinks";
+import { msg, useGT } from "gt-react";
+import { LinkIcon, MaximizeIcon, Trash2Icon, ZoomInIcon, ZoomOutIcon } from "lucide-react";
 import { type PointerEvent, type ReactNode, useRef, useState } from "react";
 
+import { writeTextToClipboard } from "~/hooks/useCopyToClipboard";
+import { configuredHostedAppUrl } from "~/hostedPairing";
 import { readLocalApi } from "~/localApi";
 import { useRightPanelStore } from "~/rightPanelStore";
 import { designEnvironment } from "~/state/designs";
@@ -251,6 +254,24 @@ function DesignCanvas({
           onClick={() => zoomToFit(design.pages)}
         >
           <MaximizeIcon />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon-micro"
+          aria-label={gt`Copy link`}
+          title={gt`Copy link`}
+          onClick={() =>
+            void writeTextToClipboard(
+              hostedDesignLink(threadRef, designId, configuredHostedAppUrl()),
+              {
+                target: "link",
+                unavailableMessage: msg("Clipboard API is unavailable while copying link."),
+                failureMessage: msg("Failed to copy link to the clipboard."),
+              },
+            )
+          }
+        >
+          <LinkIcon />
         </Button>
         {canEdit ? (
           <Button
