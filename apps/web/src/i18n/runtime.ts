@@ -48,7 +48,16 @@ function applyLanguageSetting(): void {
   pending = activate(selection);
 }
 
+// The layout is pinned with physical left/right, so undo the <html dir="rtl"> GT sets for Arabic.
+function keepLayoutLeftToRight(): void {
+  const root = document.documentElement;
+  new MutationObserver(() => {
+    if (root.dir !== "ltr") root.dir = "ltr";
+  }).observe(root, { attributeFilter: ["dir"] });
+}
+
 export function startI18n(): void {
+  keepLayoutLeftToRight();
   // GT notifies the provider before setLocale resolves; the same catalog can also change region without notifying.
   onLocaleChange((locale) => {
     if (requested?.catalogLocale === locale) applyFormatting(requested.formattingLocale);

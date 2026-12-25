@@ -51,6 +51,13 @@ export function weekdayShortLabel(day: number, locale: string = getLocale()): st
   return sharedWeekdayShortLabel(day, locale);
 }
 
+/** Abbreviated month name, 1 = January. */
+export function monthShortLabel(month: number, locale: string = getLocale()): string {
+  return new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }).format(
+    new Date(Date.UTC(2000, month - 1, 1)),
+  );
+}
+
 export function scheduleLabel(
   schedule: ScheduledTaskSchedule,
   timestampFormat: TimestampFormat,
@@ -71,6 +78,30 @@ export function scheduleLabel(
       ? resolve(msg`Every ${{ minutes }} min`)
       : resolve(msg`Every ${{ seconds: Math.round(schedule.everyMs / 1000) }} sec`);
   }
+  const label = fixedTimeLabel(schedule, timestampFormat, timeZone, runAt, resolve, locale);
+  const dayNumbers = [...new Set(schedule.daysOfMonth ?? [])].toSorted((a, b) => a - b).join(", ");
+  const monthNames = [...new Set(schedule.months ?? [])]
+    .toSorted((a, b) => a - b)
+    .map((month) => monthShortLabel(month, locale))
+    .join(", ");
+  if (dayNumbers === "" && monthNames === "") return label;
+  const filter =
+    monthNames === ""
+      ? resolve(msg`on days ${{ dayNumbers }}`)
+      : dayNumbers === ""
+        ? resolve(msg`in ${{ monthNames }}`)
+        : resolve(msg`on days ${{ dayNumbers }} in ${{ monthNames }}`);
+  return resolve(msg`${{ label }} ${{ filter }}`);
+}
+
+function fixedTimeLabel(
+  schedule: Extract<ScheduledTaskSchedule, { type: "fixed_time" }>,
+  timestampFormat: TimestampFormat,
+  timeZone: string | undefined,
+  runAt: string | null | undefined,
+  resolve: MessageResolver,
+  locale: string,
+): string {
   const weekdays = [...new Set(schedule.weekdays ?? [])]
     .filter((day) => day >= 0 && day <= 6)
     .toSorted((a, b) => a - b);
@@ -141,6 +172,10 @@ export interface DraftState extends WebhookDedupeDraft {
   /** The stored ISO run time, sent back unchanged when the field was not edited. */
   readonly savedRunAt: string;
   readonly weekdays: ReadonlySet<number>;
+  /** Empty runs on every day of the month. */
+  readonly daysOfMonth: ReadonlySet<number>;
+  /** Empty runs in every month. */
+  readonly months: ReadonlySet<number>;
   readonly projectId: string;
   readonly threadId: string;
   /** The thread the form opened with, so a save can tell a cleared destination from an unbound one. */
@@ -320,6 +355,8 @@ export function scheduleFromDraft(
     type: "fixed_time",
     timeOfDay: draft.timeOfDay,
     ...(selectedEveryDay ? {} : { weekdays: [...draft.weekdays].toSorted() }),
+    ...(draft.daysOfMonth.size === 0 ? {} : { daysOfMonth: [...draft.daysOfMonth].toSorted() }),
+    ...(draft.months.size === 0 ? {} : { months: [...draft.months].toSorted() }),
   };
 }
 
@@ -352,6 +389,8 @@ export function taskToDraft(task: ScheduledTask): DraftState {
     runAt: schedule.type === "once" ? toDateTimeLocalValue(new Date(schedule.runAt)) : "",
     savedRunAt: schedule.type === "once" ? schedule.runAt : "",
     weekdays,
+    daysOfMonth: new Set(schedule.type === "fixed_time" ? (schedule.daysOfMonth ?? []) : []),
+    months: new Set(schedule.type === "fixed_time" ? (schedule.months ?? []) : []),
     projectId: task.projectId,
     threadId: task.threadId ?? "",
     savedThreadId: task.threadId ?? "",
