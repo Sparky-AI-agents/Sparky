@@ -124,10 +124,8 @@ const DRAFT_OWNED_KINDS: ReadonlySet<string> = new Set([
 ]);
 
 /** Records the edit draft holds, so a save rebuilds them and a stash entry carries them. */
-const isOwnedByEditDraft = (
-  record: ComposerContextRecord,
-  originalReplyContextId: ResponseContextRecord["contextId"] | undefined,
-) => DRAFT_OWNED_KINDS.has(record.kind) || record.contextId === originalReplyContextId;
+const isOwnedByEditDraft = (record: ComposerContextRecord, editing: EditingQueuedRun) =>
+  DRAFT_OWNED_KINDS.has(record.kind) || record.contextId === editing.originalReplyContextId;
 
 async function submitQueuedRunEdit(input: {
   readonly environmentId: EnvironmentId;
@@ -184,7 +182,7 @@ async function submitQueuedRunEdit(input: {
     // The edit draft owns inline context and the reply, so one removed while editing is dropped.
     const keptRecords = (editing.context?.records ?? []).filter(
       (record) =>
-        !isOwnedByEditDraft(record, editing.originalReplyContextId) &&
+        !isOwnedByEditDraft(record, editing) &&
         (!("attachmentId" in record) ||
           editing.existingAttachments.some((attachment) => attachment.id === record.attachmentId)),
     );
@@ -293,8 +291,7 @@ export function useQueuedRunEdit(input: {
     editing !== null &&
     editing.existingAttachments.length === 0 &&
     (editing.context?.records ?? []).every(
-      (record) =>
-        isOwnedByEditDraft(record, editing.originalReplyContextId) || "attachmentId" in record,
+      (record) => isOwnedByEditDraft(record, editing) || "attachmentId" in record,
     );
   const editingAttachments =
     editing === null
