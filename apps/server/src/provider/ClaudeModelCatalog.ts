@@ -475,8 +475,17 @@ function resolveClaudeModelSettingsKey(
   return match;
 }
 
-// Default compaction window for models with a native 1M window, used when the user sets none.
+// Default compaction window for models that can run at 1M, used when the user sets none.
 const CLAUDE_AUTO_COMPACT_WINDOW = 400_000;
+
+// Includes models with a selectable window: Claude caps the setting at the window in use, so the
+// default does nothing while such a model runs at 200K.
+function supportsMillionTokenWindow(runtime: ClaudeCodeProfile): boolean {
+  return (
+    runtime.fixedContextWindowTokens === 1_000_000 ||
+    Object.values(runtime.contextWindowTokens ?? {}).includes(1_000_000)
+  );
+}
 
 /**
  * Launch `modelSettings` that give 1M models the default compaction window. Launch settings outrank
@@ -502,7 +511,7 @@ export function claudeAutoCompactModelSettings(
   }
   return Object.fromEntries(
     catalog.models.flatMap(({ model, runtime }) =>
-      runtime.fixedContextWindowTokens === 1_000_000 && !configured.has(model.slug)
+      supportsMillionTokenWindow(runtime) && !configured.has(model.slug)
         ? [[model.slug, { autoCompactWindow: CLAUDE_AUTO_COMPACT_WINDOW }]]
         : [],
     ),
