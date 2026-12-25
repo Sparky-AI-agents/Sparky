@@ -219,17 +219,11 @@ function resolveStoredImageAttachment(
   if (!("dataUrlKey" in attachment)) {
     return attachment.dataUrl.length > 0 ? attachment : null;
   }
-  const dataUrl = readStoredImageDataUrl(attachment.dataUrlKey);
+  const { dataUrlKey, ...metadata } = attachment;
+  const dataUrl = readStoredImageDataUrl(dataUrlKey);
   if (dataUrl === null) return null;
-  const resolved: PersistedComposerImageAttachment = {
-    id: attachment.id,
-    name: attachment.name,
-    mimeType: attachment.mimeType,
-    sizeBytes: attachment.sizeBytes,
-    dataUrl,
-    ...(attachment.source ? { source: attachment.source } : {}),
-  };
-  composerImageKeyCache.set(resolved, attachment.dataUrlKey);
+  const resolved = { ...metadata, dataUrl };
+  composerImageKeyCache.set(resolved, dataUrlKey);
   return resolved;
 }
 
@@ -261,15 +255,9 @@ function externalizeComposerImages(
       attachments: draft.attachments.map((attachment) => {
         if ("dataUrlKey" in attachment) return attachment;
         const dataUrlKey = composerImageKeyOf(attachment);
-        dataUrlsByKey.set(dataUrlKey, attachment.dataUrl);
-        return {
-          id: attachment.id,
-          name: attachment.name,
-          mimeType: attachment.mimeType,
-          sizeBytes: attachment.sizeBytes,
-          dataUrlKey,
-          ...(attachment.source ? { source: attachment.source } : {}),
-        };
+        const { dataUrl, ...metadata } = attachment;
+        dataUrlsByKey.set(dataUrlKey, dataUrl);
+        return { ...metadata, dataUrlKey };
       }),
     };
   }
@@ -548,7 +536,6 @@ const StoredComposerImageAttachmentRef = Schema.Struct({
   source: Schema.optional(SnapShotSource),
   dataUrlKey: Schema.String,
 });
-type StoredComposerImageAttachmentRef = typeof StoredComposerImageAttachmentRef.Type;
 
 const StoredComposerImageAttachment = Schema.Union([
   PersistedComposerImageAttachment,
