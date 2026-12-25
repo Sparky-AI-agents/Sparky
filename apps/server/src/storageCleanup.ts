@@ -2162,6 +2162,8 @@ const make = Effect.gen(function* () {
         let trackedHeads: ReadonlyMap<string, string> | null = null;
         if (!eligible) {
           const repositoryCwd = path.resolve(project.workspaceRoot);
+          if (!(yield* fs.exists(repositoryCwd)))
+            return yield* keepNotDue("project folder is missing");
           const remotes = yield* git.execute({
             operation: "StorageCleanup.listRemotes",
             cwd: repositoryCwd,
