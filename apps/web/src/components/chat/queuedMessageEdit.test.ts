@@ -176,6 +176,32 @@ describe("queued message file edits", () => {
     },
   );
 
+  it("keeps a review comment rewritten without changing the prompt", () => {
+    const store = useComposerDraftStore.getState();
+    const comment = {
+      id: "comment-1",
+      sectionId: "file:src/app.ts",
+      sectionTitle: "File comment",
+      filePath: "src/app.ts",
+      startIndex: 0,
+      endIndex: 0,
+      rangeLabel: "L1",
+      text: "First note",
+      diff: "const x = 1;",
+    };
+    store.setReviewComments(editTarget, [comment]);
+    const originalDraft = store.getComposerDraft(editTarget)!;
+    store.setReviewComments(editTarget, [{ ...comment, text: "Second note" }]);
+    expect(
+      recoverQueuedMessageEdit({
+        ...originalMessage,
+        originalText: originalDraft.prompt,
+        originalDraft,
+      }),
+    ).toBe("kept");
+    expect(store.getComposerDraft(threadTarget)?.reviewComments[0]?.text).toBe("Second note");
+  });
+
   it("does not overwrite a separate draft when the queued run leaves", () => {
     const store = useComposerDraftStore.getState();
     store.setPrompt(threadTarget, "Separate draft");
