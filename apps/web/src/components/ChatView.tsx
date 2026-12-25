@@ -401,6 +401,7 @@ import {
   isThreadErrorBannerDismissedForSession,
   shouldShowThreadErrorBanner,
 } from "./chat/ThreadErrorBanner";
+import { OfflineQueuedMessages } from "./chat/OfflineQueuedMessages";
 import { QueuedRunsControl, type QueuedRunsControlHandle } from "./chat/QueuedRunsControl";
 import { useThreadLinkedPullRequest } from "./pullRequest/useThreadLinkedPullRequest";
 import { useProactivePanels } from "../hooks/useProactivePanels";
@@ -1555,7 +1556,12 @@ export default function ChatView(props: ChatViewProps) {
     activeProjectIsScratch && draftId !== null,
   );
   const hasMultipleEnvironments = logicalProjectEnvironments.length > 1;
-  const canAutoBalanceEnvironments = hasMultipleEnvironments && !activeProjectIsScratch;
+  // Group and Commander drafts were opened for a particular machine.
+  const canAutoBalanceEnvironments =
+    hasMultipleEnvironments &&
+    !activeProjectIsScratch &&
+    !draftThread?.group &&
+    !draftThread?.commanderId;
   const activeEnvironmentOption =
     logicalProjectEnvironments.find(
       (environment) => environment.environmentId === activeThread?.environmentId,
@@ -1654,15 +1660,9 @@ export default function ChatView(props: ChatViewProps) {
     hasMultipleEnvironments && !machineLocked && draftId !== null && !draftThread?.promotedTo;
 
   const loadBalancingSettings = useClientSettings((settings) => ({
-    loadBalancingEnabled: settings.loadBalancingEnabled,
     loadBalancingWeights: settings.loadBalancingWeights,
   }));
-  const canAutoBalanceDraft = Boolean(
-    draftId &&
-    !machineLocked &&
-    canAutoBalanceEnvironments &&
-    loadBalancingSettings.loadBalancingEnabled,
-  );
+  const canAutoBalanceDraft = Boolean(draftId && !machineLocked && canAutoBalanceEnvironments);
   const composerHasAttachments = useComposerDraftStore((store) => {
     if (!canAutoBalanceDraft) return false;
     const draft = store.getComposerDraft(composerDraftTarget);
@@ -3868,6 +3868,12 @@ export default function ChatView(props: ChatViewProps) {
     ]
       .filter((part) => part !== null)
       .join(" · ") || null;
+  // A cancelled queued message goes back to the composer, ahead of any text already typed there.
+  const restoreQueuedMessage = (text: string) => {
+    const store = useComposerDraftStore.getState();
+    const current = store.getComposerDraft(composerDraftTarget)?.prompt ?? "";
+    store.setPrompt(composerDraftTarget, current.trim() === "" ? text : `${text}\n\n${current}`);
+  };
   // The end of the timeline holds the thread's present and next turns: what it is doing now,
   // its lifecycle status, guest messages awaiting you, then your queued messages.
   const timelineFooter =
@@ -3879,6 +3885,13 @@ export default function ChatView(props: ChatViewProps) {
         <ThreadNow key={routeThreadKey} attention={attentionNow} work={workNow} goal={goalNow} />
         {threadStatusLine}
         {hasQueuedTurns ? queuedRunsControl : null}
+        {isServerThread && activeThread ? (
+          <OfflineQueuedMessages
+            environmentId={activeThread.environmentId}
+            threadId={activeThread.id}
+            onRestore={restoreQueuedMessage}
+          />
+        ) : null}
         {missingWorkspace !== null && activeThreadRef !== null ? (
           <MissingWorkspaceWarning
             thread={activeThreadRef}
@@ -4636,12 +4649,7 @@ export default function ChatView(props: ChatViewProps) {
                                     : {})}
                                   autoEnvironmentLabel={autoEnvironmentLabel}
                                   onAutoEnvironment={
-                                    draftId &&
-                                    !machineLocked &&
-                                    canAutoBalanceEnvironments &&
-                                    loadBalancingSettings.loadBalancingEnabled
-                                      ? onAutoEnvironmentStable
-                                      : undefined
+                                    canAutoBalanceDraft ? onAutoEnvironmentStable : undefined
                                   }
                                   availableEnvironments={logicalProjectEnvironments}
                                 />
@@ -4721,14 +4729,7 @@ export default function ChatView(props: ChatViewProps) {
                   machineLocked={machineLocked}
                   availableEnvironments={logicalProjectEnvironments}
                   autoEnvironmentLabel={autoEnvironmentLabel}
-                  onAutoEnvironment={
-                    draftId &&
-                    !machineLocked &&
-                    canAutoBalanceEnvironments &&
-                    loadBalancingSettings.loadBalancingEnabled
-                      ? onAutoEnvironmentStable
-                      : undefined
-                  }
+                  onAutoEnvironment={canAutoBalanceDraft ? onAutoEnvironmentStable : undefined}
                   {...(canChangeEnvironment
                     ? { onEnvironmentChange: onEnvironmentChangeStable }
                     : {})}

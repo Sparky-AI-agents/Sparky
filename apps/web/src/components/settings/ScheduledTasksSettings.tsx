@@ -121,6 +121,7 @@ import {
   scheduleFromDraft,
   scheduleLabel,
   scheduledTaskDefaultModel,
+  monthShortLabel,
   weekdayShortLabel,
   taskToDraft,
   unbindDraftFromThread,
@@ -172,6 +173,8 @@ import {
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 const WEEKDAY_ORDER = [1, 2, 3, 4, 5, 6, 0] as const;
+const MONTH_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+const DAY_OF_MONTH_NUMBERS = Array.from({ length: 31 }, (_, index) => index + 1);
 const WEEKDAY_SHORT = [
   msg({ context: "two-letter Sunday" })`Su`,
   msg({ context: "two-letter Monday" })`Mo`,
@@ -211,6 +214,8 @@ const EMPTY_DRAFT: DraftState = {
   runAt: "",
   savedRunAt: "",
   weekdays: new Set([1, 2, 3, 4, 5]),
+  daysOfMonth: new Set(),
+  months: new Set(),
   projectId: "",
   threadId: "",
   savedThreadId: "",
@@ -2523,6 +2528,47 @@ function ScheduledTaskEditorForm({
                       aria-label={weekdayShortLabel(day, locale)}
                     >
                       {messages(WEEKDAY_SHORT[day])}
+                    </Toggle>
+                  ))}
+                </ToggleGroup>
+                <span className="text-xs text-muted-foreground">
+                  <T context="before the month buttons, as in in Jan Jun">in</T>
+                </span>
+                <ToggleGroup
+                  multiple
+                  variant="outline"
+                  size="sm"
+                  aria-label={gt`Months to run`}
+                  value={[...draft.months].map(String)}
+                  onValueChange={(values) =>
+                    setDraft((current) => ({ ...current, months: new Set(values.map(Number)) }))
+                  }
+                >
+                  {MONTH_NUMBERS.map((month) => (
+                    <Toggle key={month} value={String(month)}>
+                      {monthShortLabel(month, locale)}
+                    </Toggle>
+                  ))}
+                </ToggleGroup>
+                <span className="text-xs text-muted-foreground">
+                  <T context="before the day-of-month buttons, as in on days 1 15">on days</T>
+                </span>
+                <ToggleGroup
+                  multiple
+                  variant="outline"
+                  size="sm"
+                  aria-label={gt`Days of the month to run`}
+                  value={[...draft.daysOfMonth].map(String)}
+                  onValueChange={(values) =>
+                    setDraft((current) => ({
+                      ...current,
+                      daysOfMonth: new Set(values.map(Number)),
+                    }))
+                  }
+                >
+                  {DAY_OF_MONTH_NUMBERS.map((day) => (
+                    <Toggle key={day} value={String(day)}>
+                      {day}
                     </Toggle>
                   ))}
                 </ToggleGroup>

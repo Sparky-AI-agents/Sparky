@@ -54,7 +54,10 @@ import {
   type DesktopBootstrapsRead,
 } from "./desktopLocal";
 import * as ConnectionStorage from "./storage";
-import { browserThreadTriageOutboxStore } from "./threadTriageOutboxStore";
+import {
+  browserThreadMessageOutboxStore,
+  browserThreadTriageOutboxStore,
+} from "./threadTriageOutboxStore";
 import { clientPresentationMetadata } from "./clientMetadata";
 import { translatableDetail } from "@sparky/client-runtime/errors";
 
@@ -607,6 +610,9 @@ const layerEnvironmentOwnedDataCleanup = Layer.succeed(
       }).pipe(
         Effect.andThen(
           Effect.ignore(browserThreadTriageOutboxStore.clearEnvironment(environmentId)),
+        ),
+        Effect.andThen(
+          Effect.ignore(browserThreadMessageOutboxStore.clearEnvironment(environmentId)),
         ),
       );
     }),

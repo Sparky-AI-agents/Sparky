@@ -48,6 +48,7 @@ const THREAD_KEYBINDING_COMMANDS = [
   "thread.toggleRead",
   "thread.settle",
   "thread.pin",
+  "thread.snooze",
   "thread.popout",
   "thread.regenerateTitle",
   "thread.undo",

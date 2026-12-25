@@ -1,5 +1,6 @@
-import type { EnvironmentId } from "@sparky/contracts";
+import type { EnvironmentId, OrchestrationV2ThreadShell } from "@sparky/contracts";
 import type { TimestampFormat } from "@sparky/contracts/settings";
+import { visibleThreadPullRequests } from "@sparky/shared/threadPullRequests";
 import { mSource, msg } from "gt-react";
 import {
   pickSnoozePreset as pickSharedSnoozePreset,
@@ -25,6 +26,29 @@ export function resolveSnoozePresets(
   resolve: MessageResolver = mSource,
 ): ReadonlyArray<SnoozePreset> {
   return resolveSharedSnoozePresets(now, snoozeOptions(timestampFormat, environmentId), resolve);
+}
+
+const PULL_REQUEST_SNOOZE_CAP_MS = 30 * 24 * 60 * 60 * 1000;
+
+/** Offered only while the thread has an open pull request; the cap wakes it if none updates. */
+export function pullRequestSnoozePresets(
+  thread: Pick<OrchestrationV2ThreadShell, "pullRequests">,
+  now: Date,
+  resolve: MessageResolver = mSource,
+): ReadonlyArray<SnoozePreset> {
+  const open = visibleThreadPullRequests(thread.pullRequests ?? []).some(
+    (link) => link.snapshot?.state === "open",
+  );
+  if (!open) return [];
+  return [
+    {
+      id: "until-pull-request-update",
+      label: resolve(msg("Until PR updates")),
+      whenLabel: "",
+      snoozedUntil: new Date(now.getTime() + PULL_REQUEST_SNOOZE_CAP_MS).toISOString(),
+      untilPullRequestUpdate: true,
+    },
+  ];
 }
 
 /** A shown menu choice as picked; see the shared `pickSnoozePreset`. */

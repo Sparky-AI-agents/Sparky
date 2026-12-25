@@ -1,6 +1,6 @@
 import type { ScopedThreadRef } from "@sparky/contracts";
 import { resolveProviderInstanceDisplayName } from "@sparky/client-runtime/state/provider-instance-display";
-import { CircleAlertIcon, GitBranchIcon } from "lucide-react";
+import { CheckCircle2Icon, CircleAlertIcon, GitBranchIcon } from "lucide-react";
 import { useGT } from "gt-react";
 
 import { useSupportsMultiplePullRequests } from "~/hooks/useSupportsMultiplePullRequests";
@@ -88,6 +88,12 @@ export function ThreadChipHoverCard(props: {
             iconClassName="size-3 shrink-0 opacity-60"
           />
           <div className="min-w-0 truncate text-foreground/75">{modelLabel}</div>
+        </div>
+      ) : null}
+      {shell?.settledOverride === "settled" ? (
+        <div className="flex min-w-0 items-center gap-2">
+          <CheckCircle2Icon aria-hidden className="size-3 shrink-0 stroke-muted-foreground" />
+          <div className="min-w-0 truncate">{gt({ context: "thread status" })`Settled`}</div>
         </div>
       ) : null}
       {props.unreadable ? (
