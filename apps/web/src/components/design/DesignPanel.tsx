@@ -8,13 +8,10 @@ import type {
   EnvironmentId,
   ScopedThreadRef,
 } from "@sparky/contracts";
-import { hostedDesignLink } from "@sparky/shared/threadLinks";
-import { msg, useGT } from "gt-react";
+import { useGT } from "gt-react";
 import { LinkIcon, MaximizeIcon, Trash2Icon, ZoomInIcon, ZoomOutIcon } from "lucide-react";
 import { type PointerEvent, type ReactNode, useRef, useState } from "react";
 
-import { writeTextToClipboard } from "~/hooks/useCopyToClipboard";
-import { configuredHostedAppUrl } from "~/hostedPairing";
 import { readLocalApi } from "~/localApi";
 import { useRightPanelStore } from "~/rightPanelStore";
 import { designEnvironment } from "~/state/designs";
@@ -26,6 +23,7 @@ import { Button } from "../ui/button";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Textarea } from "../ui/textarea";
 import { Toggle } from "../ui/toggle";
+import { copyDesignLink } from "./copyDesignLink";
 import { DesignFrame, type DesignTarget } from "./DesignFrame";
 import { useKept } from "./useKept";
 
@@ -211,7 +209,7 @@ function DesignCanvas({
         <Select
           value={designId}
           onValueChange={(value) => {
-            if (value) useRightPanelStore.getState().selectDesign(threadRef, value);
+            if (value) useRightPanelStore.getState().openDesign(threadRef, value);
           }}
         >
           <SelectTrigger size="xs" className="min-w-0 flex-1" aria-label={gt`Design`}>
@@ -260,16 +258,7 @@ function DesignCanvas({
           size="icon-micro"
           aria-label={gt`Copy link`}
           title={gt`Copy link`}
-          onClick={() =>
-            void writeTextToClipboard(
-              hostedDesignLink(threadRef, designId, configuredHostedAppUrl()),
-              {
-                target: "link",
-                unavailableMessage: msg("Clipboard API is unavailable while copying link."),
-                failureMessage: msg("Failed to copy link to the clipboard."),
-              },
-            )
-          }
+          onClick={() => void copyDesignLink(threadRef, designId)}
         >
           <LinkIcon />
         </Button>

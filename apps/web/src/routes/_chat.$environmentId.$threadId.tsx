@@ -10,9 +10,7 @@ export const Route = createFileRoute("/_chat/$environmentId/$threadId")({
     const designId = new URLSearchParams(location.searchStr).get("design");
     const target = resolveThreadRouteTarget(params);
     if (!designId || target?.kind !== "server") return;
-    const panel = useRightPanelStore.getState();
-    panel.open(target.threadRef, "design");
-    panel.selectDesign(target.threadRef, designId);
+    useRightPanelStore.getState().openDesign(target.threadRef, designId);
     throw redirect({ to: "/$environmentId/$threadId", params, replace: true });
   },
 });

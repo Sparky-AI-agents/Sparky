@@ -21,6 +21,8 @@ const projectId = Schema.optionalKey(
   ProjectId.annotate({ description: "Default: this thread's project." }),
 );
 
+const link = Schema.optionalKey(Schema.String);
+
 const shared = {
   failure: OrchestratorMcpFailure,
   failureMode: "return" as const,
@@ -36,7 +38,7 @@ const DesignCreateTool = Tool.make("design_create", {
   description:
     "Create a mockup canvas the user sees in the Design tab. Then add pages with design_write.",
   parameters: Schema.Struct({ title: DesignName, projectId }),
-  success: Schema.Struct({ designId: DesignId }),
+  success: Schema.Struct({ designId: DesignId, title: DesignName, link }),
 })
   .annotate(Tool.Title, "Create design")
   .annotate(Tool.Destructive, false);
@@ -57,7 +59,7 @@ const DesignWriteTool = Tool.make("design_write", {
       Schema.Int.annotate({ description: "Frame px, clips overflow. Default 800." }),
     ),
   }),
-  success: Schema.Struct({ pageId: DesignPageId, variationId: DesignVariationId }),
+  success: Schema.Struct({ pageId: DesignPageId, variationId: DesignVariationId, link }),
 })
   .annotate(Tool.Title, "Write design page")
   .annotate(Tool.Destructive, false);
@@ -76,6 +78,7 @@ const DesignReadTool = Tool.make("design_read", {
     design: Schema.optionalKey(Design),
     html: Schema.optionalKey(Schema.String),
     css: Schema.optionalKey(Schema.String),
+    link,
   }),
 })
   .annotate(Tool.Title, "Read design")

@@ -265,8 +265,8 @@ interface RightPanelStoreState {
     surfaceId: string,
     detailTab: PullRequestDetailTab,
   ) => void;
-  /** Remembers which design the Design tab shows. */
-  selectDesign: (ref: ScopedThreadRef, designId: string) => void;
+  /** Shows the design in the Design tab, which remembers it. */
+  openDesign: (ref: ScopedThreadRef, designId: string) => void;
   /** Clears the surface's pending link only while it is still `revealUrl`. */
   settlePullRequestReveal: (ref: ScopedThreadRef, surfaceId: string, revealUrl: string) => void;
   openTerminal: (ref: ScopedThreadRef, terminalId: string) => void;
@@ -1254,14 +1254,17 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
             ),
           }));
         }),
-      selectDesign: (ref, designId) =>
+      openDesign: (ref, designId) =>
         set((state) =>
-          automaticUpdate(state, scopedThreadKey(ref), (current) => ({
-            ...current,
-            surfaces: current.surfaces.map((surface) =>
-              surface.kind === "design" ? { ...surface, designId } : surface,
-            ),
-          })),
+          userAction(state, scopedThreadKey(ref), (current) => {
+            const opened = upsertSurface(current, singletonSurface("design"));
+            return {
+              ...opened,
+              surfaces: opened.surfaces.map((surface) =>
+                surface.kind === "design" ? { ...surface, designId } : surface,
+              ),
+            };
+          }),
         ),
       settlePullRequestReveal: (ref, surfaceId, revealUrl) =>
         set((state) => {

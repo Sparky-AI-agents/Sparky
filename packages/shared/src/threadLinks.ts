@@ -1,4 +1,4 @@
-import { type DesignId, EnvironmentId, ThreadId, type ScopedThreadRef } from "@sparky/contracts";
+import { DesignId, EnvironmentId, ThreadId, type ScopedThreadRef } from "@sparky/contracts";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import type { Nodes } from "mdast";
@@ -177,6 +177,7 @@ function findCodeSpanEnd(
 
 const decodeThreadId = Schema.decodeUnknownOption(ThreadId);
 const decodeEnvironmentId = Schema.decodeUnknownOption(EnvironmentId);
+const decodeDesignId = Schema.decodeUnknownOption(DesignId);
 
 /** A v1 link names no environment; the message's own, or a unique match, stands in. */
 export interface ThreadLink {
@@ -273,6 +274,19 @@ export function parseThreadLinkHref(
   const environmentId = Option.getOrNull(decodeEnvironmentId(path.slice(0, slash)));
   const threadId = Option.getOrNull(decodeThreadId(path.slice(slash + 1)));
   return environmentId === null || threadId === null ? null : { environmentId, threadId };
+}
+
+/** The thread and design a `hostedDesignLink` names, on the hosted app or one of `appOrigins`. */
+export function parseDesignLinkHref(
+  href: string,
+  appOrigins: ReadonlyArray<string> = [],
+): { readonly threadRef: ScopedThreadRef; readonly designId: DesignId } | null {
+  const url = parseUrl(href);
+  const designId = Option.getOrNull(decodeDesignId(url?.searchParams.get("design")));
+  if (!url || designId === null) return null;
+  const link = parseThreadLinkHref(url.origin + url.pathname, appOrigins);
+  if (!link?.environmentId) return null;
+  return { threadRef: { environmentId: link.environmentId, threadId: link.threadId }, designId };
 }
 
 function percentDecodedThreadLinkId(threadId: ThreadId): ThreadId | null {

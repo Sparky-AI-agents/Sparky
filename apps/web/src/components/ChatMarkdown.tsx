@@ -91,7 +91,7 @@ import React, {
 } from "react";
 import { parseAssistantCitationHref } from "@sparky/shared/assistantCitations";
 import { parseComposerContextHref } from "@sparky/shared/composerContextReferences";
-import { parseThreadLinkHref } from "@sparky/shared/threadLinks";
+import { parseDesignLinkHref, parseThreadLinkHref } from "@sparky/shared/threadLinks";
 import { parseWorkflowRunHref } from "@sparky/shared/workflowRunLinks";
 import { Link } from "@tanstack/react-router";
 import { AssistantCitationEmbed } from "./chat/AssistantCitationChip";
@@ -456,13 +456,15 @@ function safeUrl(value: string): string {
     : "";
 }
 
-// A thread route on this page's origin, the configured hosted app, or the message's own server.
+// Thread routes live on this page's origin, the configured hosted app, or the message's own server.
+const chatAppOrigins = (environmentId: EnvironmentId | null) => [
+  window.location.origin,
+  configuredHostedAppUrl(),
+  ...(environmentId ? [readPreparedConnection(environmentId)?.httpBaseUrl ?? ""] : []),
+];
+
 const parseChatThreadLinkHref = (href: string, environmentId: EnvironmentId | null) =>
-  parseThreadLinkHref(href, [
-    window.location.origin,
-    configuredHostedAppUrl(),
-    ...(environmentId ? [readPreparedConnection(environmentId)?.httpBaseUrl ?? ""] : []),
-  ]);
+  parseThreadLinkHref(href, chatAppOrigins(environmentId));
 
 function markdownUrlTransform(href: string) {
   if (parseAssistantCitationHref(href)) return href;
@@ -1659,6 +1661,23 @@ const CHAT_MARKDOWN_COMPONENTS = {
         <Link
           to="/workflows"
           search={{ env: workflowRun.environmentId, run: workflowRun.runId }}
+          className={props.className}
+          data-markdown-image-link={!hastHasText(node) || undefined}
+        >
+          <MarkdownLinkContext value>{children}</MarkdownLinkContext>
+        </Link>
+      );
+    }
+    const designLink =
+      href && environmentId ? parseDesignLinkHref(href, chatAppOrigins(environmentId)) : null;
+    if (designLink) {
+      return (
+        <Link
+          to="/$environmentId/$threadId"
+          params={designLink.threadRef}
+          onClick={() =>
+            useRightPanelStore.getState().openDesign(designLink.threadRef, designLink.designId)
+          }
           className={props.className}
           data-markdown-image-link={!hastHasText(node) || undefined}
         >
