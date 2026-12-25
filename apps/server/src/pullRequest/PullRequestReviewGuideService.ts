@@ -468,11 +468,7 @@ const make = Effect.gen(function* () {
       ...normalizeReviewGuide(generated, change),
     };
     const stored = yield* ownership.withPermits(1)(
-      Effect.gen(function* () {
-        if (!(yield* owns)) return false;
-        yield* guides.put(key, guide);
-        return true;
-      }),
+      Effect.tap(owns, (current) => (current ? guides.put(key, guide) : Effect.void)),
     );
     // A failed approval must not fail the guide: the run would then show as failed.
     if (
