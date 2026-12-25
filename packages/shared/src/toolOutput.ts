@@ -477,35 +477,33 @@ export function omitToolOutputImageData(value: unknown): unknown {
   return omit(value);
 }
 
-/** The widget `sparky_widget_set` saved, which clients show as a card the user can place. */
-export function homeWidgetIdFromToolItem(item: {
-  readonly toolName: string | null | undefined;
-  readonly output?: unknown;
-}): string | undefined {
+/** What a successful call of `toolName` returned. Code Mode items only name it in their output. */
+function successfulToolOutput(
+  item: { readonly toolName: string | null | undefined; readonly output?: unknown },
+  toolName: string,
+) {
   if (
     item.toolName !== OPENCODE_CODE_MODE_TOOL_NAME &&
-    resolveSparkyMcpToolId(item.toolName) !== HOME_WIDGET_SET_TOOL_NAME
+    resolveSparkyMcpToolId(item.toolName) !== toolName
   ) {
     return undefined;
   }
   const output = compactDynamicToolOutput(item.output);
-  return output?.isError ? undefined : output?.homeWidgetId;
+  return output?.isError ? undefined : output;
+}
+
+/** The widget `sparky_widget_set` saved, which clients show as a card the user can place. */
+export function homeWidgetIdFromToolItem(
+  item: Parameters<typeof successfulToolOutput>[0],
+): string | undefined {
+  return successfulToolOutput(item, HOME_WIDGET_SET_TOOL_NAME)?.homeWidgetId;
 }
 
 /** The design `design_create` made, which clients show as a card that opens it. */
-export function designFromToolItem(item: {
-  readonly toolName: string | null | undefined;
-  readonly output?: unknown;
-}): { readonly designId: string; readonly title: string } | undefined {
-  if (
-    item.toolName !== OPENCODE_CODE_MODE_TOOL_NAME &&
-    resolveSparkyMcpToolId(item.toolName) !== DESIGN_CREATE_TOOL_NAME
-  ) {
-    return undefined;
-  }
-  const output = compactDynamicToolOutput(item.output);
-  if (output?.isError || output?.designId === undefined || output.title === undefined) {
-    return undefined;
-  }
+export function designFromToolItem(
+  item: Parameters<typeof successfulToolOutput>[0],
+): { readonly designId: string; readonly title: string } | undefined {
+  const output = successfulToolOutput(item, DESIGN_CREATE_TOOL_NAME);
+  if (output?.designId === undefined || output.title === undefined) return undefined;
   return { designId: output.designId, title: output.title };
 }

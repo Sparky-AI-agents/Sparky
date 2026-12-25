@@ -66,7 +66,6 @@ export const DesignSource = Schema.Struct({ html: Schema.String, css: Schema.Str
 export type DesignSource = typeof DesignSource.Type;
 
 export const DesignListInput = Schema.Struct({ projectId: ProjectId });
-export type DesignListInput = typeof DesignListInput.Type;
 export const DesignListResult = Schema.Struct({ designs: Schema.Array(DesignSummary) });
 export type DesignListResult = typeof DesignListResult.Type;
 
@@ -77,7 +76,6 @@ export const DesignGetInput = Schema.Struct({
   /** The listed revision, so a client caches one read per change. */
   revision: Schema.Int,
 });
-export type DesignGetInput = typeof DesignGetInput.Type;
 export const DesignVariationInput = Schema.Struct({
   designId: DesignId,
   variationId: DesignVariationId,
@@ -91,12 +89,10 @@ export const DesignSetConnectorInput = Schema.Struct({
 }).check(Schema.makeFilter((input) => input.from !== input.to));
 export type DesignSetConnectorInput = typeof DesignSetConnectorInput.Type;
 export const DesignSourceInput = Schema.Struct({
-  designId: DesignId,
-  variationId: DesignVariationId,
+  ...DesignVariationInput.fields,
   /** The variation's revision, so a client caches one read per change. */
   revision: Schema.Int,
 });
-export type DesignSourceInput = typeof DesignSourceInput.Type;
 
 export class DesignNotFoundError extends Schema.TaggedError<DesignNotFoundError>()(
   "DesignNotFoundError",
