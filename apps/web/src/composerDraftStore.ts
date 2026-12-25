@@ -3041,12 +3041,8 @@ function readPersistedAttachmentsFromStorage(
     if (!persisted || persisted.version !== COMPOSER_DRAFT_STORAGE_VERSION) {
       return [];
     }
-    return (persisted.state.draftsByThreadKey[threadKey]?.attachments ?? []).flatMap(
-      (attachment) => {
-        const resolved = resolveStoredImageAttachment(attachment);
-        return resolved ? [resolved] : [];
-      },
-    );
+    const attachments = persisted.state.draftsByThreadKey[threadKey]?.attachments ?? [];
+    return attachments.flatMap((attachment) => resolveStoredImageAttachment(attachment) ?? []);
   } catch {
     return [];
   }
@@ -3206,10 +3202,9 @@ function toHydratedThreadDraft(
         : {}),
     })) ?? [];
 
-  const resolvedAttachments = persistedDraft.attachments.flatMap((attachment) => {
-    const resolved = resolveStoredImageAttachment(attachment);
-    return resolved ? [resolved] : [];
-  });
+  const resolvedAttachments = persistedDraft.attachments.flatMap(
+    (attachment) => resolveStoredImageAttachment(attachment) ?? [],
+  );
   const images = hydrateImagesFromPersisted(resolvedAttachments);
   const hydratedImageIds = new Set(images.map((image) => image.id));
 
