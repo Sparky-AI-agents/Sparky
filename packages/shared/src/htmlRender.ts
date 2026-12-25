@@ -361,7 +361,9 @@ export function readHtmlRenderLinkRequest(data: unknown):
 const HTML_RENDER_SUMMARY_MAX_CHARS = 280;
 
 /** The page's `t3.submit` request. A bad value or label yields an error reply, not a dropped message. */
-export function readHtmlRenderSubmitRequest(data: unknown):
+export function readHtmlRenderSubmitRequest(
+  data: unknown,
+):
   | { readonly id: string | number; readonly value: unknown; readonly summary: string }
   | { readonly id: string | number; readonly error: string }
   | undefined {
