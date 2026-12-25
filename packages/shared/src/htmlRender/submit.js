@@ -56,7 +56,9 @@ export function installSubmit() {
     submit(value, options) {
       return new Promise((resolve, reject) => {
         if (!available) throw new Error("Sending is not available here.");
-        if (answered) throw new Error("This page's answer was already sent.");
+        // Keep the typographic apostrophe: the server scans the page with this bundle in it, and a
+        // straight one re-pairs the quotes, which hides local image paths from that scan.
+        if (answered) throw new Error("This page’s answer was already sent.");
         if (pending) throw new Error("Already sending.");
         if (!trustedClick) throw new Error("Send from a click in this page.");
         const id = "sparky-submit-" + ++sequence;
