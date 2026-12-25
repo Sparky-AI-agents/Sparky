@@ -488,16 +488,12 @@ export function useComposerStash(input: {
           }
         }
       }
-      if (markerReplacements.length > 0) {
-        addComposerDraftFiles(composerDraftTarget, markerReplacements, { appendReference: true });
-      }
+      addComposerDraftFiles(composerDraftTarget, markerReplacements, { appendReference: true });
       // Stashed files are matched by upload above, so a same-named file must not be dropped here.
-      if (filesToAppend.length > 0) {
-        addComposerDraftFiles(composerDraftTarget, filesToAppend, {
-          allowDuplicates: true,
-          appendReference: true,
-        });
-      }
+      addComposerDraftFiles(composerDraftTarget, filesToAppend, {
+        allowDuplicates: true,
+        appendReference: true,
+      });
       if (markerReplacements.length > 0 || filesToAppend.length > 0) {
         const restoredFilePrompt = getComposerDraft(composerDraftTarget)?.prompt;
         if (restoredFilePrompt !== undefined && restoredFilePrompt !== promptRef.current) {
