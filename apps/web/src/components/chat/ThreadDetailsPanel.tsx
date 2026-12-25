@@ -25,6 +25,7 @@ import { ThreadAutomationsPanel } from "./ThreadAutomationsPanel";
 import { ThreadRelationshipsPanel } from "./ThreadRelationshipsControl";
 import { ThreadRepositorySections } from "./ThreadRepositorySections";
 import { ThreadServersPanel } from "./ThreadServersPanel";
+import { ThreadDetailsLoadedTools, type LoadedToolsSubagent } from "./ThreadDetailsLoadedTools";
 import {
   ThreadDetailsContext,
   ThreadDetailsUsage,
@@ -102,6 +103,7 @@ interface ThreadDetailsPanelProps extends Pick<
   onUpdateProjectScript: ComponentProps<typeof ProjectScriptsControl>["onUpdateScript"];
   onDeleteProjectScript: (scriptId: string) => Promise<ProjectScriptActionResult>;
   usage: ThreadDetailsUsageInput;
+  subagents?: ReadonlyArray<LoadedToolsSubagent>;
   taskList: TaskListPlan | null;
 }
 
@@ -202,6 +204,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
       {(density) => {
         // Section flags follow the rows that will render, so no empty section steals the divider rule.
         const show = {
+          loadedTools: props.isServerThread && props.draftId === undefined && visible.loadedTools,
           environment: density === "full" && visible.environment,
           workspace: density === "full" && visible.workspace,
           openIn: density !== "essential" && visible.openIn && props.showOpenInPicker,
@@ -229,6 +232,14 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
           showGitControls: props.offersWorkspaceModes,
         } satisfies ComponentProps<typeof BranchToolbar>;
         const blocks: Record<ThreadDetailsBlockId, ReactNode> = {
+          loadedTools: show.loadedTools ? (
+            <ThreadDetailsLoadedTools
+              environmentId={props.environmentId}
+              threadId={props.threadId}
+              providerInstanceId={props.usage.providerInstanceId}
+              subagents={props.subagents}
+            />
+          ) : null,
           environment: show.environment ? (
             <BranchToolbar
               {...runContextProps}

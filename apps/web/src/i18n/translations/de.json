@@ -32721,5 +32721,7 @@
   "03e4565c6f02a04e": "Wert anzeigen",
   "9b9a651da994c998": "Schlüssel sichern",
   "baa831cf3992c0ba": "Füge einen Schlüssel oder ein Passwort ein; der Agent erhält einen Dateipfad, nicht den Wert.",
-  "a31c2029934d1eb4": "Multi-model"
+  "a31c2029934d1eb4": "Multi-model",
+  "e89787f05057f127": "Loaded skills and MCP servers",
+  "8a6f956f86e753af": "Loaded skills and MCP"
 }
