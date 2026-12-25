@@ -107,7 +107,11 @@ import {
   scheduledRunTaskId,
   turnItemsSinceContextBoundary,
 } from "./contextBoundary.ts";
-import { coordinatorRolloverDue } from "./coordinatorRollover.ts";
+import {
+  coordinatorRolloverDue,
+  replaceableSessionUsage,
+  type ReplaceableSessionUsage,
+} from "./coordinatorRollover.ts";
 import { isPlaceholderThreadTitle } from "./placeholderThreadTitle.ts";
 import { combinePullRequestWatchWakes, type PullRequestWatchWake } from "./pullRequestWatch.ts";
 import { outputRequestProblem } from "./runOutput.ts";
@@ -2103,15 +2107,14 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
 
   const startsCoordinatorRollover = Effect.fn("Orchestrator.startsCoordinatorRollover")(function* (
     projection: OrchestrationV2ThreadProjection,
-    message: Parameters<typeof coordinatorRolloverDue>[0]["message"],
-    run: Parameters<typeof coordinatorRolloverDue>[0]["run"],
+    usage: ReplaceableSessionUsage,
   ) {
     const coordinator = Option.getOrNull(
       yield* projects.get(projection.thread.projectId),
     )?.coordinator;
     if (coordinator?.threadId !== projection.thread.id) return false;
     const nowMs = DateTime.toEpochMillis(yield* DateTime.now);
-    if (!coordinatorRolloverDue({ coordinator, projection, message, run, nowMs })) return false;
+    if (!coordinatorRolloverDue({ coordinator, usage, nowMs })) return false;
     const active = projection.providerThreads.find(
       (candidate) => candidate.id === projection.thread.activeProviderThreadId,
     );
@@ -3095,9 +3098,14 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         ),
       );
       const followsCurrent = followsCurrentConversation(queuedMessage);
+      // Checked before the project read, which would delay every queued start.
+      const replaceableUsage =
+        queuedRun.freshContext === true
+          ? null
+          : replaceableSessionUsage({ projection, message: queuedMessage, run: queuedRun });
       const contextRollover =
-        queuedRun.freshContext !== true &&
-        (yield* startsCoordinatorRollover(projection, queuedMessage, queuedRun).pipe(
+        replaceableUsage !== null &&
+        (yield* startsCoordinatorRollover(projection, replaceableUsage).pipe(
           Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })),
         ));
       const freshContext = queuedRun.freshContext === true || contextRollover;
@@ -8761,12 +8769,16 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     ) {
       dispatchMode = { type: "queue_after_active" };
     }
-    const contextRollover =
+    const replaceableUsage =
       command.freshContext !== true &&
       goalCommand === null &&
       dispatchMode.type === "start_immediately" &&
-      !projection.runs.some(isActiveRun) &&
-      (yield* startsCoordinatorRollover(projection, command, command).pipe(
+      !projection.runs.some(isActiveRun)
+        ? replaceableSessionUsage({ projection, message: command, run: command })
+        : null;
+    const contextRollover =
+      replaceableUsage !== null &&
+      (yield* startsCoordinatorRollover(projection, replaceableUsage).pipe(
         mapDispatchError(command),
       ));
     const freshContext = command.freshContext === true || contextRollover;

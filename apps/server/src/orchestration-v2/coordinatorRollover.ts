@@ -6,9 +6,8 @@ import type {
 } from "@sparky/contracts";
 import { isSlashCommand } from "@sparky/shared/composerTrigger";
 
-/** Whether the coordinator's next turn should leave its provider session for a fresh one. */
-export function coordinatorRolloverDue(input: {
-  readonly coordinator: ProjectCoordinator;
+/** The context usage of a provider session the next turn may leave, or null when it must stay. */
+export function replaceableSessionUsage(input: {
   readonly projection: Pick<
     OrchestrationV2ThreadProjection,
     "thread" | "providerThreads" | "providerTurns" | "runtimeRequests" | "contextTransfers"
@@ -21,9 +20,8 @@ export function coordinatorRolloverDue(input: {
     OrchestrationV2Run,
     "restartContinuationOfRunId" | "manualContinuationOfRunId" | "usageLimitContinuationOfRunId"
   >;
-  readonly nowMs: number;
-}): boolean {
-  const { coordinator, projection, message, run } = input;
+}) {
+  const { projection, message, run } = input;
   const active = projection.providerThreads.find(
     (candidate) => candidate.id === projection.thread.activeProviderThreadId,
   );
@@ -43,9 +41,9 @@ export function coordinatorRolloverDue(input: {
     projection.runtimeRequests.some((request) => request.status === "pending") ||
     projection.contextTransfers.some((transfer) => transfer.status === "pending")
   ) {
-    return false;
+    return null;
   }
-  const usage =
+  return (
     projection.providerTurns
       .flatMap((turn) =>
         turn.providerThreadId === active.id && turn.tokenUsage !== undefined
@@ -53,8 +51,20 @@ export function coordinatorRolloverDue(input: {
           : [],
       )
       .toSorted((left, right) => Date.parse(right.updatedAt) - Date.parse(left.updatedAt))[0] ??
-    active.contextUsage;
-  if (usage == null) return false;
+    active.contextUsage ??
+    null
+  );
+}
+
+export type ReplaceableSessionUsage = NonNullable<ReturnType<typeof replaceableSessionUsage>>;
+
+/** Whether the coordinator's next turn should leave its provider session for a fresh one. */
+export function coordinatorRolloverDue(input: {
+  readonly coordinator: ProjectCoordinator;
+  readonly usage: ReplaceableSessionUsage;
+  readonly nowMs: number;
+}): boolean {
+  const { coordinator, usage } = input;
   const expiresAt = "promptCacheExpiresAt" in usage ? usage.promptCacheExpiresAt : undefined;
   return (
     (coordinator.rolloverTokens !== null && usage.usedTokens >= coordinator.rolloverTokens) ||
