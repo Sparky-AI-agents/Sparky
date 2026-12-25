@@ -1978,6 +1978,57 @@ const SPARKY_TOOL_SENTENCES: ReadonlyMap<string, SparkyToolSentence> = new Map<
     },
   ],
   [
+    "Create\nCreating\nCreated\na design",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Creating a design",
+            completed: "Created a design",
+            failed: "Failed to create a design",
+            declined: "Declined to create a design",
+            stopped: "Stopped creating a design",
+            other: "Creating a design",
+          },
+        )}`,
+    },
+  ],
+  [
+    "Draw\nDrawing\nDrew\na design page",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Drawing a design page",
+            completed: "Drew a design page",
+            failed: "Failed to draw a design page",
+            declined: "Declined to draw a design page",
+            stopped: "Stopped drawing a design page",
+            other: "Drawing a design page",
+          },
+        )}`,
+    },
+  ],
+  [
+    "Read\nReading\nRead\na design",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Reading a design",
+            completed: "Read a design",
+            failed: "Failed to read a design",
+            declined: "Declined to read a design",
+            stopped: "Stopped reading a design",
+            other: "Reading a design",
+          },
+        )}`,
+    },
+  ],
+  [
     "Send\nSending\nSent\na message",
     {
       detail: ({ status }: { status: string }) =>

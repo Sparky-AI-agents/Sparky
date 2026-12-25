@@ -24,6 +24,7 @@ const RIGHT_PANEL_KINDS = [
   "pull-requests",
   "subagents",
   "artifacts",
+  "design",
   "issue",
   "thread",
   "workflow-run",
@@ -88,6 +89,7 @@ export type RightPanelSurface =
   | { id: "pull-requests"; kind: "pull-requests" }
   | { id: "subagents"; kind: "subagents" }
   | { id: "artifacts"; kind: "artifacts" }
+  | { id: "design"; kind: "design"; designId?: string }
   /**
    * An issue opened in the issues list's shared panel, or beside a thread. Like `pull-request`,
    * the reference lives in the id so several issues can stay open as peer tabs.
@@ -263,6 +265,8 @@ interface RightPanelStoreState {
     surfaceId: string,
     detailTab: PullRequestDetailTab,
   ) => void;
+  /** Remembers which design the Design tab shows. */
+  selectDesign: (ref: ScopedThreadRef, designId: string) => void;
   /** Clears the surface's pending link only while it is still `revealUrl`. */
   settlePullRequestReveal: (ref: ScopedThreadRef, surfaceId: string, revealUrl: string) => void;
   openTerminal: (ref: ScopedThreadRef, terminalId: string) => void;
@@ -344,6 +348,8 @@ const singletonSurface = (
       return { id: "subagents", kind };
     case "artifacts":
       return { id: "artifacts", kind };
+    case "design":
+      return { id: "design", kind };
     case "device":
       return { id: "device", kind };
   }
@@ -1248,6 +1254,15 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
             ),
           }));
         }),
+      selectDesign: (ref, designId) =>
+        set((state) =>
+          automaticUpdate(state, scopedThreadKey(ref), (current) => ({
+            ...current,
+            surfaces: current.surfaces.map((surface) =>
+              surface.kind === "design" ? { ...surface, designId } : surface,
+            ),
+          })),
+        ),
       settlePullRequestReveal: (ref, surfaceId, revealUrl) =>
         set((state) => {
           const threadKey = scopedThreadKey(ref);

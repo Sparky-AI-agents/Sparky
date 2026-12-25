@@ -158,6 +158,7 @@ import * as ThreadLaunchService from "./orchestration-v2/ThreadLaunchService.ts"
 import * as ThreadMessageIntake from "./orchestration-v2/ThreadMessageIntake.ts";
 import * as DocumentText from "./provider/DocumentText.ts";
 import * as ScheduledTasks from "./scheduledTasks/ScheduledTaskService.ts";
+import * as DesignService from "./design/DesignService.ts";
 import * as Workflows from "./workflows/Workflows.ts";
 import * as WorkflowRuntime from "./workflows/WorkflowRuntime.ts";
 import * as SecretRequests from "./secrets/SecretRequests.ts";
@@ -3236,6 +3237,7 @@ const layerWsRpc = (
         const projectMemory = yield* ProjectMemory.ProjectMemory;
         const providerSessionManager = yield* ProviderSessionManager.ProviderSessionManagerV2;
         const scheduledTasks = yield* ScheduledTasks.ScheduledTaskService;
+        const designs = yield* DesignService.DesignService;
         const workflows = yield* Workflows.Workflows;
         const workflowDefinitions = yield* WorkflowRuntime.WorkflowDefinitions;
         // The service's messages are built from its own attributes, so they are safe to send.
@@ -3819,6 +3821,14 @@ const layerWsRpc = (
           [WS_METHODS.workflowsSaveDefinition]: (input) =>
             workflowDefinitions.save(input.name, input.source),
           [WS_METHODS.workflowsDeleteDefinition]: (input) => workflowDefinitions.remove(input.name),
+          [WS_METHODS.designsSubscribe]: (input) => designs.subscribeList(input.projectId),
+          [WS_METHODS.designsGet]: (input) => designs.get(input.designId),
+          [WS_METHODS.designsGetSource]: (input) => designs.getSource(input),
+          [WS_METHODS.designsDelete]: (input) => designs.delete(input),
+          [WS_METHODS.designsDuplicateVariation]: (input) => designs.duplicateVariation(input),
+          [WS_METHODS.designsDeleteVariation]: (input) => designs.deleteVariation(input),
+          [WS_METHODS.designsAddComment]: (input) => designs.addComment(input),
+          [WS_METHODS.designsSetCommentResolved]: (input) => designs.setCommentResolved(input),
           [WS_METHODS.scheduledTasksSubscribe]: (_input) =>
             scheduledTasks.subscribeList().pipe(Stream.map(withVisibleWebhookUrls)),
           [WS_METHODS.scheduledTasksUpsert]: (input) => scheduledTasks.upsert(input),

@@ -32720,5 +32720,69 @@
   "03e4565c6f02a04e": "Mostrar valor",
   "9b9a651da994c998": "Proteger chave",
   "baa831cf3992c0ba": "Cole qualquer chave ou senha; o agente recebe um caminho de arquivo, não o valor.",
-  "a31c2029934d1eb4": "Multi-model"
+  "a31c2029934d1eb4": "Multi-model",
+  "32f47ed89434ad8f": "Design",
+  "6979623cb6b6cd3e": "Protótipos em HTML e CSS em uma tela.",
+  "11ee78217c69074d": "Mostrar designs",
+  "68f760a5e2b53518": "Ainda não há designs. Peça a um agente para criar um.",
+  "2584c75f96e7ab88": "Ainda não há páginas.",
+  "5ee8c3553bd660a7": "Ajustar à tela",
+  "50c803cff7be908e": "Excluir design",
+  "3d5f801cf6e51235": "Excluir este design e seus comentários?",
+  "cf32f69f5ae76595": "Comentar na página",
+  "9d02920470b10492": "Adicionar variação",
+  "23b0544831d62747": "Excluir variação",
+  "e895b762e8d915fa": "Excluir esta variação e seus comentários?",
+  "f13b9ab4dbe4abb3": "Comentar em um elemento",
+  "fc0d686947339004": "Mostrar comentário",
+  "9fee73fef652b246": "Comentários",
+  "2cad0f26be633e40": "Mostrar resolvidos",
+  "de1548525c3fac27": "Página inteira",
+  "2df3f561dd769188": "Ainda não há comentários. Clique em um elemento para adicionar um.",
+  "2e1c2805e3aa48f3": "Elemento não encontrado",
+  "30f6db03422ec848": "Comentar",
+  "fad56c974d271bbf": "Trabalhou em um design",
+  "8c86e88246d16ca6": "Tentou trabalhar em um design",
+  "d63cce230145f551": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Criou um design",
+        "declined": "Recusou criar um design",
+        "failed": "Falha ao criar um design",
+        "inProgress": "Criando um design",
+        "other": "Criando um design",
+        "stopped": "Parou de criar um design"
+      }
+    ]
+  ],
+  "918adef82f1938d9": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Desenhou uma página de design",
+        "declined": "Recusou desenhar uma página de design",
+        "failed": "Falha ao desenhar uma página de design",
+        "inProgress": "Desenhando uma página de design",
+        "other": "Desenhando uma página de design",
+        "stopped": "Parou de desenhar uma página de design"
+      }
+    ]
+  ],
+  "e5b90e99df5206fb": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Leu um design",
+        "declined": "Recusou ler um design",
+        "failed": "Falha ao ler um design",
+        "inProgress": "Lendo um design",
+        "other": "Lendo um design",
+        "stopped": "Parou de ler um design"
+      }
+    ]
+  ]
 }

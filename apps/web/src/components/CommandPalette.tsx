@@ -69,6 +69,7 @@ import {
   CheckIcon,
   ChevronRightIcon,
   LayersIcon,
+  FrameIcon,
   CornerLeftUpIcon,
   FileSearchIcon,
   FolderGit2Icon,
@@ -1846,6 +1847,18 @@ function OpenCommandPaletteDialog(props: {
         useRightPanelStore.getState().open(threadRef, "artifacts");
       },
     });
+    if (activeThreadServerConfig?.environment.capabilities.designs === true) {
+      actionItems.push({
+        kind: "action",
+        value: "action:open-thread-design",
+        searchTerms: ["design", "mockup", "canvas", "screens", "panel"],
+        title: gt`Show designs`,
+        icon: <FrameIcon className={ITEM_ICON_CLASS} />,
+        run: async () => {
+          useRightPanelStore.getState().open(threadRef, "design");
+        },
+      });
+    }
   }
 
   if (activeThread !== null) {

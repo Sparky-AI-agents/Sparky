@@ -57,6 +57,7 @@ import {
   MessagesSquare,
   Plus,
   TerminalSquare,
+  FrameIcon,
   Volume2Icon,
   VolumeOffIcon,
   WorkflowIcon,
@@ -183,6 +184,8 @@ export interface RightPanelTabsProps {
   onAddSubagents?: (() => void) | undefined;
   /** Absent where artifacts are not offered (e.g. non-thread pages). */
   onAddArtifacts?: (() => void) | undefined;
+  /** Absent where designs are not offered (no thread, or an older server). */
+  onAddDesign?: (() => void) | undefined;
   /** Absent where side chats are not offered. */
   onAddSideChat?: (() => void) | undefined;
   browserAvailable: boolean;
@@ -378,6 +381,8 @@ function RightPanelEmptyState(props: {
   onAddSubagents?: (() => void) | undefined;
   /** Absent where artifacts are not offered. */
   onAddArtifacts?: (() => void) | undefined;
+  /** Absent where designs are not offered. */
+  onAddDesign?: (() => void) | undefined;
   /** Absent where side chats are not offered. */
   onAddSideChat?: (() => void) | undefined;
   browserAvailable: boolean;
@@ -468,6 +473,18 @@ function RightPanelEmptyState(props: {
             shortcut: "R",
             available: true,
             onClick: props.onAddArtifacts,
+          },
+        ]
+      : []),
+    ...(props.onAddDesign
+      ? [
+          {
+            label: msg("Design"),
+            description: msg("HTML and CSS mockups on a canvas."),
+            icon: FrameIcon,
+            shortcut: "G",
+            available: true,
+            onClick: props.onAddDesign,
           },
         ]
       : []),
@@ -687,6 +704,8 @@ function surfaceTitle(
       return resolve(msg("Subagents"));
     case "artifacts":
       return resolve(msg("Artifacts"));
+    case "design":
+      return resolve(msg("Design"));
     case "issue":
       // A git host numbers its issues; a tracker with keys of its own, such as Linear, names them.
       return /^\d+$/.test(surface.key) ? `#${surface.key}` : surface.key;
@@ -804,6 +823,8 @@ function SurfaceIcon({
       );
     case "artifacts":
       return <Layers className="size-3 shrink-0" />;
+    case "design":
+      return <FrameIcon className="size-3 shrink-0" />;
     case "issue":
       return <IssueSurfaceIcon surface={surface} environmentId={environmentId} />;
     case "thread":
@@ -1422,6 +1443,17 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
             shortcut: "R",
             available: true,
             onClick: props.onAddArtifacts,
+          },
+        ]
+      : []),
+    ...(props.onAddDesign
+      ? [
+          {
+            label: msg("Design"),
+            icon: FrameIcon,
+            shortcut: "G",
+            available: true,
+            onClick: props.onAddDesign,
           },
         ]
       : []),

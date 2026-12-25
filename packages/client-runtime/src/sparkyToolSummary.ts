@@ -1183,6 +1183,10 @@ export function summarizeSparkyToolCalls(
           );
       break;
     }
+    case "design": {
+      label = done ? resolve(msg("Worked on a design")) : resolve(msg("Tried to work on a design"));
+      break;
+    }
     case "tool-search": {
       const count = selected.length;
       label = done

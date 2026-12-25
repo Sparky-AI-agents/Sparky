@@ -39388,5 +39388,69 @@
   "03e4565c6f02a04e": "Pokaż wartość",
   "9b9a651da994c998": "Zabezpiecz klucz",
   "baa831cf3992c0ba": "Wklej dowolny klucz lub hasło; agent dostaje ścieżkę do pliku, a nie wartość.",
-  "a31c2029934d1eb4": "Multi-model"
+  "a31c2029934d1eb4": "Multi-model",
+  "32f47ed89434ad8f": "Projekt",
+  "6979623cb6b6cd3e": "Makiety HTML i CSS na obszarze roboczym.",
+  "11ee78217c69074d": "Pokaż projekty",
+  "68f760a5e2b53518": "Nie ma jeszcze projektów. Poproś agenta o utworzenie.",
+  "2584c75f96e7ab88": "Nie ma jeszcze stron.",
+  "5ee8c3553bd660a7": "Dopasuj do widoku",
+  "50c803cff7be908e": "Usuń projekt",
+  "3d5f801cf6e51235": "Usunąć ten projekt i jego komentarze?",
+  "cf32f69f5ae76595": "Skomentuj stronę",
+  "9d02920470b10492": "Dodaj wariant",
+  "23b0544831d62747": "Usuń wariant",
+  "e895b762e8d915fa": "Usunąć ten wariant i jego komentarze?",
+  "f13b9ab4dbe4abb3": "Skomentuj element",
+  "fc0d686947339004": "Pokaż komentarz",
+  "9fee73fef652b246": "Komentarze",
+  "2cad0f26be633e40": "Pokaż rozwiązane",
+  "de1548525c3fac27": "Cała strona",
+  "2df3f561dd769188": "Nie ma jeszcze komentarzy. Kliknij element, aby dodać komentarz.",
+  "2e1c2805e3aa48f3": "Nie znaleziono elementu",
+  "30f6db03422ec848": "Skomentuj",
+  "fad56c974d271bbf": "Pracowano nad projektem",
+  "8c86e88246d16ca6": "Próbowano pracować nad projektem",
+  "d63cce230145f551": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Utworzono projekt",
+        "declined": "Odmówiono utworzenia projektu",
+        "failed": "Nie udało się utworzyć projektu",
+        "inProgress": "Tworzenie projektu",
+        "other": "Tworzenie projektu",
+        "stopped": "Zatrzymano tworzenie projektu"
+      }
+    ]
+  ],
+  "918adef82f1938d9": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Narysowano stronę projektu",
+        "declined": "Odmówiono narysowania strony projektu",
+        "failed": "Nie udało się narysować strony projektu",
+        "inProgress": "Rysowanie strony projektu",
+        "other": "Rysowanie strony projektu",
+        "stopped": "Zatrzymano rysowanie strony projektu"
+      }
+    ]
+  ],
+  "e5b90e99df5206fb": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Odczytano projekt",
+        "declined": "Odmówiono odczytu projektu",
+        "failed": "Nie udało się odczytać projektu",
+        "inProgress": "Odczytywanie projektu",
+        "other": "Odczytywanie projektu",
+        "stopped": "Zatrzymano odczyt projektu"
+      }
+    ]
+  ]
 }
