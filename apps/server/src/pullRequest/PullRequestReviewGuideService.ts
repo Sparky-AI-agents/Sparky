@@ -400,7 +400,8 @@ const make = Effect.gen(function* () {
         .pipe(Effect.map((result) => result.stdout));
     const [nameOnly, patch] = yield* Effect.all(
       [
-        diff(["--name-only", "-z"]),
+        // Rename detection would list only a move's new path, hiding the old one from exclusions.
+        diff(["--name-only", "-z", "--no-renames"]),
         diff(["--unified=0", "--no-color", "--no-ext-diff", "--no-textconv"]),
       ],
       { concurrency: "unbounded" },
