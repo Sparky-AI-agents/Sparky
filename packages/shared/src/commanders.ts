@@ -34,8 +34,11 @@ For a metric to push up, have a worker measure it first, keep only the changes t
 
 /** What a `/swarm` message sends the lead, whose own instructions say how to start a worker. */
 export function swarmRequest(message: string): string {
-  // A reply reference can sit in front of the command.
-  const job = message.replace(/(^|\s)\/swarm(?=\s|$)\s*/i, "$1").trim();
+  // Only reply references may sit in front of the command. A `/swarm` inside a
+  // quoted reply's label (a context link) is that reply's text, not the command.
+  const job = message
+    .replace(/^(\s*(?:!?\[[^[\]\n]*\]\(sparky-context:[^\s)]+\)\s*)*)\/swarm(?=\s|$)\s*/i, "$1")
+    .trim();
   return `${SWARM_BRIEF}\n\nJob: ${job}`;
 }
 
