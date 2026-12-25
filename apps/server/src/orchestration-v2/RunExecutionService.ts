@@ -783,6 +783,14 @@ export class RunExecutionServiceV2 extends Context.Service<
   RunExecutionServiceV2Shape
 >()("sparky/orchestration-v2/RunExecutionService/RunExecutionServiceV2") {}
 
+/** What a read raced against the deadline needs. The layer provides each one. */
+type DeadlineReadServices =
+  | Path.Path
+  | ChildProcessSpawner.ChildProcessSpawner
+  | FileSystem.FileSystem
+  | ServerConfig.ServerConfig
+  | SecureRandom.SecureRandom;
+
 export const layer: Layer.Layer<
   RunExecutionServiceV2,
   never,
@@ -798,11 +806,7 @@ export const layer: Layer.Layer<
   | PreviewAgentActivity.PreviewAgentActivity
   | TurnItemPositionStore.TurnItemPositionStoreV2
   | ThreadCommandExecutor.ThreadCommandExecutor
-  | Path.Path
-  | ChildProcessSpawner.ChildProcessSpawner
-  | FileSystem.FileSystem
-  | ServerConfig.ServerConfig
-  | SecureRandom.SecureRandom
+  | DeadlineReadServices
 > = Layer.effect(
   RunExecutionServiceV2,
   Effect.gen(function* () {
@@ -831,17 +835,7 @@ export const layer: Layer.Layer<
     const serverConfig = yield* ServerConfig.ServerConfig;
     const random = yield* SecureRandom.SecureRandom;
     // A stalled read (an unresponsive mount) must not hold the run's event stream.
-    const readWithinDeadline = <A, E>(
-      read: Effect.Effect<
-        A,
-        E,
-        | Path.Path
-        | ChildProcessSpawner.ChildProcessSpawner
-        | FileSystem.FileSystem
-        | ServerConfig.ServerConfig
-        | SecureRandom.SecureRandom
-      >,
-    ) =>
+    const readWithinDeadline = <A, E>(read: Effect.Effect<A, E, DeadlineReadServices>) =>
       read.pipe(
         Effect.provideService(Path.Path, path),
         Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
