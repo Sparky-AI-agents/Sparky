@@ -20,19 +20,36 @@ export interface ClaudeSkillDispatch {
   readonly commandText: string;
 }
 
-export function planClaudeSkillDispatch(
+export interface ClaudeSkillMention {
+  readonly name: string;
+  readonly skill: ClaudeSkillTarget;
+  readonly start: number;
+  readonly end: number;
+}
+
+/** The known skills a prompt names, in the order it names them. */
+export function claudeSkillMentions(
   prompt: string,
   skills: ReadonlyMap<string, ClaudeSkillTarget>,
   /** Mentions before this offset, such as inline handoff history, stay plain text. */
   mentionsFrom = 0,
-): ClaudeSkillDispatch | undefined {
-  const mentions = [...prompt.matchAll(SKILL_MENTION_PATTERN)].flatMap((match) => {
+): ReadonlyArray<ClaudeSkillMention> {
+  return [...prompt.matchAll(SKILL_MENTION_PATTERN)].flatMap((match) => {
     const name = match[2] ?? "";
     const skill = skills.get(name);
     const start = (match.index ?? 0) + (match[1]?.length ?? 0);
     if (!skill || start < mentionsFrom) return [];
     return [{ name, skill, start, end: (match.index ?? 0) + match[0].length }];
   });
+}
+
+export function planClaudeSkillDispatch(
+  prompt: string,
+  skills: ReadonlyMap<string, ClaudeSkillTarget>,
+  /** Mentions before this offset, such as inline handoff history, stay plain text. */
+  mentionsFrom = 0,
+): ClaudeSkillDispatch | undefined {
+  const mentions = claudeSkillMentions(prompt, skills, mentionsFrom);
   const last = mentions.at(-1);
   if (!last) {
     return undefined;
