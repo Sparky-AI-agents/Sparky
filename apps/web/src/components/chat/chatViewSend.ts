@@ -68,6 +68,10 @@ import { formatInlineContextReference } from "../../lib/composerContextReference
 export const draftFanoutSelectionsAtom = Atom.family((_routeKey: string) =>
   Atom.make<ReadonlyArray<ModelSelection> | null>(null).pipe(Atom.keepAlive),
 );
+// Off until the picker's footer turns it on, so a second model click does not start a multi-send.
+export const draftMultiModelModeAtom = Atom.family((_routeKey: string) =>
+  Atom.make(false).pipe(Atom.keepAlive),
+);
 const draftSendStateByRouteKey = new Map<
   string,
   {

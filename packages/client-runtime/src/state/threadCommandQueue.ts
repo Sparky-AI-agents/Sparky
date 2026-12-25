@@ -1,5 +1,6 @@
 import {
   ORCHESTRATION_V2_WS_METHODS,
+  type CommandId,
   type EnvironmentId,
   type OrchestrationV2ShellSnapshot,
   type OrchestrationV2ThreadShell,
@@ -21,12 +22,19 @@ import * as SubscriptionRef from "effect/SubscriptionRef";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 
 import * as EnvironmentRegistry from "../connection/registry.ts";
-import { settleThread, snoozeThread, withCommandDispatch } from "../operations/commands.ts";
+import {
+  settleThread,
+  snoozeThread,
+  startThreadTurn,
+  type StartThreadTurnInput,
+  withCommandDispatch,
+} from "../operations/commands.ts";
 import type {
   PendingThreadTriage,
   PendingThreadTriages,
   ThreadTriageOutboxStorageError,
 } from "../platform/threadTriageOutboxStore.ts";
+import type { QueuedThreadMessages } from "../platform/threadMessageOutboxStore.ts";
 import { request } from "../rpc/client.ts";
 import * as EnvironmentShells from "./environmentShells.ts";
 import { type ShellCommandDispatch, shellCommandHistoryInvalidated } from "./environmentShells.ts";
@@ -35,6 +43,11 @@ import {
   type CANCELLED_ON_DEVICE,
   makeThreadTriageOutbox,
 } from "./threadTriageOutbox.ts";
+import {
+  makeThreadMessageOutbox,
+  QUEUED_ON_DEVICE,
+  startTurnInputOf,
+} from "./threadMessageOutbox.ts";
 import * as ThreadShellUpdates from "./threadShellUpdates.ts";
 
 /** What a command does to its thread's row; `accepted` once the server has taken it. */
@@ -72,7 +85,10 @@ export function applyPendingThreadUpdates(
   return {
     ...snapshot,
     threads: snapshot.threads.map((thread) =>
-      (byThread.get(thread.id) ?? []).reduce((current, update) => update.apply(current), thread),
+      (byThread.get(thread.id) ?? []).reduce(
+        (current, update) => ThreadShellUpdates.applyOnce(update, current, update.apply),
+        thread,
+      ),
     ),
   };
 }
@@ -128,6 +144,22 @@ export class ThreadCommandQueue extends Context.Service<
     ) => Effect.Effect<A | typeof CANCELLED_ON_DEVICE, E | ThreadTriageOutboxStorageError, R>;
     /** The environment's changes kept on the device, then each change. */
     readonly queued: (environmentId: EnvironmentId) => Stream.Stream<PendingThreadTriages>;
+    /**
+     * Sends a message, or keeps it on the device while the environment is unreachable. Kept
+     * messages go out in the order they were typed once the environment's shell is live.
+     */
+    readonly queueMessageWhenOffline: <A, E, R>(
+      thread: ScopedThreadRef,
+      turn: StartThreadTurnInput,
+      send: Effect.Effect<A, E, R>,
+    ) => Effect.Effect<A | typeof QUEUED_ON_DEVICE, E | ThreadTriageOutboxStorageError, R>;
+    /** Removes a message still on the device. False when it was sent already. */
+    readonly cancelQueuedMessage: (
+      thread: ScopedThreadRef,
+      commandId: CommandId,
+    ) => Effect.Effect<boolean, ThreadTriageOutboxStorageError>;
+    /** The environment's messages kept on the device, in the order they were typed. */
+    readonly queuedMessages: (environmentId: EnvironmentId) => Stream.Stream<QueuedThreadMessages>;
     /** The environment's updates its shell may not reflect yet, then each change. */
     readonly pending: (
       environmentId: EnvironmentId,
@@ -271,7 +303,12 @@ const make = Effect.gen(function* () {
           ? [ThreadShellUpdates.settle, settleThread({ threadId, commandId })]
           : [
               ThreadShellUpdates.snooze(action),
-              snoozeThread({ threadId, commandId, snoozedUntil: action.snoozedUntil }),
+              snoozeThread({
+                threadId,
+                commandId,
+                snoozedUntil: action.snoozedUntil,
+                ...(action.untilPullRequestUpdate === true ? { untilPullRequestUpdate: true } : {}),
+              }),
             ];
       return optimistic(
         thread,
@@ -289,6 +326,20 @@ const make = Effect.gen(function* () {
       ),
   });
 
+  const messages = yield* makeThreadMessageOutbox({
+    shells,
+    runInLane: serial,
+    send: (entry) =>
+      registry.run(
+        entry.environmentId,
+        Effect.provideService(
+          startThreadTurn(startTurnInputOf(entry)),
+          SecureRandom.SecureRandom,
+          random,
+        ),
+      ),
+  });
+
   const pending = (environmentId: EnvironmentId) =>
     SubscriptionRef.changes(pendingByEnvironment).pipe(
       Stream.map((current) => current.get(environmentId) ?? EMPTY_PENDING),
@@ -301,6 +352,9 @@ const make = Effect.gen(function* () {
     queueWhenOffline: outbox.queueWhenOffline,
     cancelQueued: outbox.cancelQueued,
     queued: outbox.queued,
+    queueMessageWhenOffline: messages.queueWhenOffline,
+    cancelQueuedMessage: messages.cancelQueued,
+    queuedMessages: messages.queued,
     pending,
     snapshots: (environmentId) =>
       shells.changes(environmentId).pipe(

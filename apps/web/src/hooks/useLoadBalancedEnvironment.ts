@@ -1,14 +1,26 @@
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { chooseLoadBalancedEnvironment } from "@sparky/client-runtime/load-balancing";
 import { executeAtomQuery } from "@sparky/client-runtime/state/runtime";
+import type { EnvironmentThreadShell } from "@sparky/client-runtime/state/shell";
+import { isThreadWorking } from "@sparky/client-runtime/state/thread-inbox";
 import type { EnvironmentId } from "@sparky/contracts";
 import { Atom } from "effect/reactivity";
 import { useContext } from "react";
 
 import { serverEnvironment } from "../state/server";
+import { environmentThreadShells } from "../state/threads";
 
 // Mirrors the freshness window in chooseLoadBalancedEnvironment.
 const HOST_RESOURCES_FRESH_MS = 15_000;
+
+function countActiveThreads(
+  threads: ReadonlyArray<EnvironmentThreadShell>,
+  environmentId: EnvironmentId,
+) {
+  return threads.filter(
+    (thread) => thread.environmentId === environmentId && isThreadWorking(thread),
+  ).length;
+}
 
 // Keyed by content: callers derive the list every render.
 const hostResourcesAtom = Atom.family((environmentIdsKey: string) =>
@@ -23,6 +35,10 @@ const hostResourcesAtom = Atom.family((environmentIdsKey: string) =>
         resources: result._tag === "Success" ? result.value : null,
         receivedAt: result._tag === "Success" ? result.timestamp : 0,
         alwaysOn: get(serverEnvironment.configValueAtom(environmentId))?.environment.alwaysOn,
+        activeThreadCount: countActiveThreads(
+          get(environmentThreadShells.threadShellsAtom),
+          environmentId,
+        ),
         pending: result._tag === "Initial" || result.waiting,
         failed: result._tag === "Failure",
       };
@@ -67,6 +83,10 @@ export function useLoadBalancedEnvironment(
           weight: weights[environmentId] ?? 50,
           alwaysOn: registry.get(serverEnvironment.configValueAtom(environmentId))?.environment
             .alwaysOn,
+          activeThreadCount: countActiveThreads(
+            registry.get(environmentThreadShells.threadShellsAtom),
+            environmentId,
+          ),
         };
       }),
     );

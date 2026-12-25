@@ -10000,6 +10000,7 @@
   "290697130e4e1406": "正在重新连接",
   "63017a5a1c6eb4e8": "离线",
   "6268469827bc3657": "计划已就绪",
+  "7eaf0deac52683be": "Until PR updates",
   "1afc6188772d29dd": "无法将会话设为稍后处理",
   "feb74aaaa671c005": "所选时间已过，请选择其他时间。",
   "9fc9c45ad6a9bd17": "无法执行会话操作",
@@ -13167,6 +13168,7 @@
   "893bb44a7b9c9094": "刷新",
   "9c1ae7fa9c9b2d0d": "更早的步骤未显示。",
   "19074843c7d134dc": "暂无记录。",
+  "e701f969572bdfae": "Queued until reconnected",
   "fa0f26ad5ff3153c": "打开",
   "8460977d313fdaef": "在首选编辑器中打开文件",
   "c301d61dac5c8752": [
@@ -21020,6 +21022,7 @@
   "30d79ff11cedf981": "会话：切换已读和未读",
   "f3d8f81de0f3f663": "会话：搞定",
   "81af34b9e2bb4ed7": "会话：置顶",
+  "7631250dc81c5da7": "Thread: Snooze",
   "8298dd9ebe225f36": "会话：重新生成标题",
   "e1fd2948276c18e3": "会话：撤销",
   "a3bcedcc70a86ee9": "用量：费用",
@@ -22742,6 +22745,8 @@
   "0f9749e966e8230f": "保持不变",
   "b0ffaf688e9721b9": "共享凭据",
   "62d0df8d35434fb6": "运行日期",
+  "6380de36dc2a9e92": "Months to run",
+  "cd5fc299073ee5c3": "Days of the month to run",
   "637537952d2b1f0a": [
     [
       "count",
@@ -22802,6 +22807,8 @@
   "b2c855fe7aff25cf": "运行于",
   "aceef99b454c3fd2": "运行时间",
   "06c1387ed52a09c7": "星期",
+  "b13423cf242b8776": "in",
+  "7e04ee264a882b67": "on days",
   "c252355a8f2e8f2d": "运行间隔",
   "a64cd4ce499fb678": "已启用",
   "a8fad08ceff4e04f": "已停用的任务仍会保存，但不会运行。",
@@ -25803,6 +25810,37 @@
     ],
     " 秒"
   ],
+  "551860a680b56b1f": [
+    "on days ",
+    [
+      "dayNumbers"
+    ]
+  ],
+  "f598e7f6294c9e1e": [
+    "in ",
+    [
+      "monthNames"
+    ]
+  ],
+  "67d6245b26343710": [
+    "on days ",
+    [
+      "dayNumbers"
+    ],
+    " in ",
+    [
+      "monthNames"
+    ]
+  ],
+  "c410f4b79cda6e58": [
+    [
+      "label"
+    ],
+    " ",
+    [
+      "filter"
+    ]
+  ],
   "6b3d4217064fa954": [
     "每天 ",
     [
@@ -26035,7 +26073,7 @@
   "f1c5283ef348ebb4": "会话 超时 活动 侧边栏",
   "06fc34ffaa476b64": "通知 声音 提醒 完成 输入 批准 桌面",
   "e53926e46882fb86": "通知 提示 弹窗 完成 输入 批准 失败",
-  "5ac8ffe5a0115823": "语言 区域 翻译 english deutsch german español spanish français french português portuguese brasil brazilian chinese 中文 简体中文 japanese 日本語 korean 한국어 russian русский 瑞典语 swedish svenska sprache idioma langue 语言 言語 언어 язык",
+  "989f49fcc8c5b1fb": "语言 区域 翻译 english deutsch german español spanish français french português portuguese brasil brazilian chinese 中文 简体中文 japanese 日本語 korean 한국어 russian русский 瑞典语 swedish svenska arabic العربية sprache idioma langue 语言 言語 언어 язык",
   "c07429ef849c64c3": "时间格式 时钟 区域 系统 浏览器 操作系统 12 小时 24 小时",
   "91e5a5c66217e7d0": "输出 token 段落 缓冲 等待 轮次 旧版",
   "70b8c36ffa9244b8": "差异 忽略 空格 编辑 默认",
@@ -29588,5 +29626,6 @@
   "fc5d65d34f6852e1": "隐藏值",
   "03e4565c6f02a04e": "显示值",
   "9b9a651da994c998": "保护密钥",
-  "baa831cf3992c0ba": "粘贴任意密钥或密码；智能体获得的是文件路径，而不是值。"
+  "baa831cf3992c0ba": "粘贴任意密钥或密码；智能体获得的是文件路径，而不是值。",
+  "a31c2029934d1eb4": "Multi-model"
 }

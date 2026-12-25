@@ -1,6 +1,10 @@
 import { useAtomValue } from "@effect/atom-react";
 import { threadKey } from "@sparky/client-runtime/state/entities";
-import type { KeybindingCommand, ScopedThreadRef } from "@sparky/contracts";
+import {
+  AuthPreviewOperateScope,
+  type KeybindingCommand,
+  type ScopedThreadRef,
+} from "@sparky/contracts";
 import { type NavigateOptions, RouterContextProvider, useRouter } from "@tanstack/react-router";
 import { T } from "gt-react";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
@@ -11,12 +15,15 @@ import { OwnerWindowContext } from "../lib/ownerWindow";
 import { moveWorkspaceFocus, startWorkspaceFocusIn } from "../lib/workspaceFocus";
 import { usePanelAnimationSettings } from "../panelAnimations";
 import type { AppRouter } from "../router";
+import { isBrowserSurfaceFocused, isPanelFindAvailable } from "../lib/previewFocus";
 import {
+  type CommandHandler,
   type CommandHandlers,
   registerCommands,
   runMainWindowCommand,
 } from "../shortcuts/dispatcher";
 import { useQuietThreadShell } from "../state/entities";
+import { readEnvironmentScope } from "../state/session";
 import { useEnvironmentShellStatus } from "../state/shell";
 import { environmentThreadShells, useEnvironmentThread } from "../state/threads";
 import {
@@ -36,7 +43,7 @@ import { ConfirmDialogHost } from "./ConfirmDialogHost";
 import { QuitHoldOverlay } from "./QuitHoldOverlay";
 import { Button } from "./ui/button";
 import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "./ui/empty";
-import { dispatchPreviewAction } from "./preview/previewActionBus";
+import { dispatchPreviewAction, type PreviewAction } from "./preview/previewActionBus";
 import { PortalContainerContext } from "./ui/portal-container";
 import { SharedTooltipProvider } from "./ui/shared-tooltip";
 
@@ -77,7 +84,7 @@ const MAIN_WINDOW_COMMANDS = [
  * A pop-out window's own keys and focus: moving between its areas, and the app-wide commands,
  * which run in the main window. The chat registers its thread's commands itself.
  */
-function startPopoutWindow(view: Window): () => void {
+function startPopoutWindow(view: Window, threadRef: ScopedThreadRef): () => void {
   const commands: CommandHandlers = {};
   for (const command of MAIN_WINDOW_COMMANDS) {
     commands[command] = (event) => {
@@ -91,6 +98,27 @@ function startPopoutWindow(view: Window): () => void {
     event.preventDefault();
     event.stopPropagation();
     dispatchPreviewAction("toggle-panel", view);
+  };
+  const operatesPreview = () =>
+    readEnvironmentScope(threadRef.environmentId, AuthPreviewOperateScope);
+  const previewCommand =
+    (action: PreviewAction): CommandHandler =>
+    (event) => {
+      if (!isBrowserSurfaceFocused(view.document) || !operatesPreview()) return false;
+      event.preventDefault();
+      event.stopPropagation();
+      dispatchPreviewAction(action, view);
+    };
+  commands["preview.refresh"] = previewCommand("refresh");
+  commands["preview.focusUrl"] = previewCommand("focus-url");
+  commands["preview.zoomIn"] = previewCommand("zoom-in");
+  commands["preview.zoomOut"] = previewCommand("zoom-out");
+  commands["preview.resetZoom"] = previewCommand("reset-zoom");
+  commands["preview.find"] = (event) => {
+    if (!isPanelFindAvailable(view.document) || !operatesPreview()) return false;
+    event.preventDefault();
+    event.stopPropagation();
+    dispatchPreviewAction("find", view);
   };
   const moveFocus = (direction: 1 | -1) => (event: KeyboardEvent) => {
     if (event.isComposing) return false;
@@ -141,7 +169,7 @@ function ThreadPopoutWindow({ popout }: { readonly popout: ThreadPopout }) {
     if (gone) closeThreadPopout(threadRef);
   }, [gone, threadRef]);
   // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- starts the pop-out window's key scopes and area focus, and stops them when it closes
-  useEffect(() => startPopoutWindow(popout.window), [popout.window]);
+  useEffect(() => startPopoutWindow(popout.window, threadRef), [popout.window, threadRef]);
   const panelAnimations = usePanelAnimationSettings();
   const composerRef = useRef<ChatComposerHandle | null>(null);
 

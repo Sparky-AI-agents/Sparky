@@ -51,10 +51,10 @@ export const environmentThreadDetails = createEnvironmentThreadDetailAtoms(
 
 // The host can finish a message's run before its dispatch reply arrives. An ended run proves the
 // host took the message, so the send settles instead of holding the composer and the thread's queue.
-export const startComposerTurn: typeof threadEnvironment.startTurn = {
-  label: threadEnvironment.startTurn.label,
+export const startComposerTurn: typeof threadEnvironment.sendMessage = {
+  label: threadEnvironment.sendMessage.label,
   run: (registry, target) => {
-    const dispatch = threadEnvironment.startTurn.run(registry, target);
+    const dispatch = threadEnvironment.sendMessage.run(registry, target);
     const { environmentId, input } = target;
     if (input.bootstrap) return dispatch;
     const runEnded = AtomRegistry.toStream(

@@ -8,6 +8,7 @@ export function chooseLoadBalancedEnvironment(
     /** Client receipt time avoids comparing clocks on different machines. */
     receivedAt?: number;
     weight: number;
+    activeThreadCount?: number;
     /** The environment descriptor's `alwaysOn`. */
     alwaysOn?: boolean | undefined;
   }>,
@@ -15,9 +16,12 @@ export function chooseLoadBalancedEnvironment(
 ): string | null {
   let selected: string | null = null;
   let bestScore = 0;
+  let fewestThreads = 0;
   // A machine that is often offline can leave in the middle of the work it is given.
   let selectedStays = false;
-  for (const { environmentId, resources, receivedAt, weight, alwaysOn } of candidates) {
+  for (const candidate of candidates) {
+    const { environmentId, resources, receivedAt, weight, alwaysOn } = candidate;
+    const threads = candidate.activeThreadCount ?? 0;
     const sampledAt = receivedAt ?? resources?.sampledAt ?? 0;
     if (
       !resources ||
@@ -36,8 +40,15 @@ export function chooseLoadBalancedEnvironment(
     if (memoryAvailable <= 0.05) continue;
     const score = weight * resources.cpuCount * (1 - resources.cpuUtilization) * memoryAvailable;
     const stays = alwaysOn !== false;
-    if (stays === selectedStays ? score > bestScore : stays) {
+    const better =
+      stays !== selectedStays
+        ? stays
+        : threads !== fewestThreads
+          ? threads < fewestThreads
+          : score > bestScore;
+    if (selected === null || better) {
       selected = environmentId;
+      fewestThreads = threads;
       bestScore = score;
       selectedStays = stays;
     }
