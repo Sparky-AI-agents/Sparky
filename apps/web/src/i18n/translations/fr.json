@@ -11791,6 +11791,7 @@
   "290697130e4e1406": "Reconnexion",
   "63017a5a1c6eb4e8": "Hors ligne",
   "6268469827bc3657": "Plan prêt",
+  "7eaf0deac52683be": "Until PR updates",
   "1afc6188772d29dd": "Impossible de reporter le fil",
   "feb74aaaa671c005": "Cette heure de report est passée. Choisissez-en une autre.",
   "9fc9c45ad6a9bd17": "Action sur le fil indisponible",
@@ -15296,6 +15297,7 @@
   "893bb44a7b9c9094": "Actualiser",
   "9c1ae7fa9c9b2d0d": "Les étapes précédentes ne sont pas affichées.",
   "19074843c7d134dc": "Pas encore de transcription.",
+  "e701f969572bdfae": "Queued until reconnected",
   "fa0f26ad5ff3153c": "Ouvrir",
   "8460977d313fdaef": "Ouvrir le fichier dans l’éditeur préféré",
   "c301d61dac5c8752": [
@@ -15784,6 +15786,8 @@
   ],
   "67571d84e5950239": "Restauration...",
   "8dc01c69f37e07bb": "Restaurer la branche",
+  "282d39d8884dd477": "No artifacts yet.",
+  "3f2050409b242e71": "Remove from Artifacts",
   "b2ca78e944d7f42b": "Impossible de mettre à jour l’automatisation",
   "31e1de387cb2bfdf": "Impossible d’exécuter l’automatisation",
   "78807d2cfb173b59": "Automatisations",
@@ -23629,6 +23633,7 @@
   "30d79ff11cedf981": "Fil : Basculer entre lu et non lu",
   "f3d8f81de0f3f663": "Fil : clore",
   "81af34b9e2bb4ed7": "Fil : épingler",
+  "7631250dc81c5da7": "Thread: Snooze",
   "8298dd9ebe225f36": "Fil : régénérer le titre",
   "e1fd2948276c18e3": "Fil : annuler",
   "a3bcedcc70a86ee9": "Utilisation : coût",
@@ -25408,6 +25413,8 @@
   "0f9749e966e8230f": "Inchangé",
   "b0ffaf688e9721b9": "Secret partagé",
   "62d0df8d35434fb6": "Jours d’exécution",
+  "6380de36dc2a9e92": "Months to run",
+  "cd5fc299073ee5c3": "Days of the month to run",
   "637537952d2b1f0a": [
     [
       "count",
@@ -25469,6 +25476,8 @@
   "b2c855fe7aff25cf": "Exécuter le",
   "aceef99b454c3fd2": "Exécuter à",
   "06c1387ed52a09c7": "le",
+  "b13423cf242b8776": "in",
+  "7e04ee264a882b67": "on days",
   "c252355a8f2e8f2d": "Exécuter toutes les",
   "a64cd4ce499fb678": "Activé",
   "a8fad08ceff4e04f": "Les tâches désactivées restent enregistrées mais ne s’exécutent pas.",
@@ -28533,6 +28542,37 @@
     ],
     " s"
   ],
+  "551860a680b56b1f": [
+    "on days ",
+    [
+      "dayNumbers"
+    ]
+  ],
+  "f598e7f6294c9e1e": [
+    "in ",
+    [
+      "monthNames"
+    ]
+  ],
+  "67d6245b26343710": [
+    "on days ",
+    [
+      "dayNumbers"
+    ],
+    " in ",
+    [
+      "monthNames"
+    ]
+  ],
+  "c410f4b79cda6e58": [
+    [
+      "label"
+    ],
+    " ",
+    [
+      "filter"
+    ]
+  ],
   "6b3d4217064fa954": [
     "Tous les jours à ",
     [
@@ -28765,7 +28805,7 @@
   "f1c5283ef348ebb4": "fil délai activité barre latérale",
   "06fc34ffaa476b64": "notification son alerte fin saisie approbation bureau",
   "e53926e46882fb86": "notification toast popup fin saisie approbation échec",
-  "5ac8ffe5a0115823": "langue traduction locale english anglais deutsch allemand español espagnol français french português portugais brasil brésilien chinois 中文 japonais 日本語 coréen 한국어 russe русский suédois swedish svenska sprache idioma langue 语言 言語 언어 язык",
+  "989f49fcc8c5b1fb": "langue traduction locale english anglais deutsch allemand español espagnol français french português portugais brasil brésilien chinois 中文 japonais 日本語 coréen 한국어 russe русский suédois swedish svenska arabic العربية sprache idioma langue 语言 言語 언어 язык",
   "c07429ef849c64c3": "horodatage horloge locale système navigateur os 12 heures 24 heures",
   "91e5a5c66217e7d0": "sortie jeton paragraphe mis en tampon attendre tour ancien",
   "70b8c36ffa9244b8": "diff ignorer espaces modifications par défaut",
@@ -31120,10 +31160,43 @@
   "d5955ff43dc976f4": "Fenêtres de fil détachées",
   "0419a86dcbff1088": "beta popout détacher flottante indépendante fil fenêtre",
   "1157f537c401b4c1": "Afficher les sous-agents",
+  "b4704d6b7091bd90": "Show artifacts",
   "812a2837be6f89a7": "Ce fil n’a pas encore de sous-agents.",
   "af78759c2937cec5": "Aucun sous-agent dans ce fil pour le moment.",
   "9a471246c0b75e69": "Sous-agents",
+  "4680d0fab29dd347": "Coordinateur",
+  "5be6b9e3ef1395f7": "Un fil qui mène le travail de ce projet par l'intermédiaire d'autres fils. Lui et ses workers partagent les instructions et la mémoire ci-dessous.",
+  "8fdc782fc6b10b77": "Aucun coordinateur",
+  "c3ce96bc11726265": "Ouvrir le coordinateur",
+  "eaf89fb71ae42c3b": "Dissocier",
+  "843c08b10c431cb5": "Choisir un fil",
+  "ab21e04dc9b2f760": "Démarrer une nouvelle session après",
+  "c49d22ddbf403795": "Tokens dans la session du coordinateur. Son prochain tour démarre alors une nouvelle session avec une passation. Laisse vide pour ne jamais le faire.",
+  "486587fcf01840a8": "Démarrer une nouvelle session à l'expiration du cache de prompt",
+  "5b3a14e66f78323f": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " changed while you were editing. The other version is in",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    "."
+  ],
+  "eb50fdc829e95ca7": "Instructions et mémoire",
+  "f04b64f6766732f0": "Associer un fil existant",
+  "eef463f86a3a7620": "Dissocier le worker",
+  "5403391f0a1aab25": "En cours",
+  "d18ed3a071ee6c69": "En attente de toi",
+  "c647e5158624cd16": "En échec",
+  "ea7bec93b2029658": "Prêts pour la revue",
+  "ad44a0b1125d7439": "Inactifs ou résolus",
   "87c43dba480dd8e0": "Suivez et ouvrez les sous-agents en cours pour ce fil.",
+  "bbb056dfb2f5537f": "Artifacts",
+  "c73e5a16821ba83c": "Claude artifacts this thread published.",
   "37369a29116b293b": "Retour aux sous-agents",
   "8d085c9ed0273724": "Arrêter tout le flux de travail",
   "e7f34f4a3a1ad8ad": "Arrêter le sous-agent",
@@ -32487,5 +32560,6 @@
   "fc5d65d34f6852e1": "Masquer la valeur",
   "03e4565c6f02a04e": "Afficher la valeur",
   "9b9a651da994c998": "Sécuriser la clé",
-  "baa831cf3992c0ba": "Collez une clé ou un mot de passe ; l'agent reçoit un chemin de fichier, pas la valeur."
+  "baa831cf3992c0ba": "Collez une clé ou un mot de passe ; l'agent reçoit un chemin de fichier, pas la valeur.",
+  "a31c2029934d1eb4": "Multi-model"
 }

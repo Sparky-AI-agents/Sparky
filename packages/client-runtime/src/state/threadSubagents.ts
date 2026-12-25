@@ -20,6 +20,7 @@ import {
   type SubagentWorkflowGroup,
 } from "./subagentRuntime.ts";
 import { selectLatestSubagentsByChildThread } from "./threadRelationships.ts";
+import { workerRequest } from "./threadShell.ts";
 import { resolveActiveThreadRun } from "./threadWorkflows.ts";
 import { mSource, msg, plural, part } from "gt-i18n";
 import type { M } from "gt-i18n";
@@ -228,7 +229,7 @@ export function normalizeSubagentStatus(
     : "idle";
 }
 
-function shellSubagentStatus(
+export function shellSubagentStatus(
   shell: Pick<OrchestrationV2ThreadShell, "activityRunStatus" | "status">,
 ): OrchestrationV2TurnItemStatus {
   return normalizeSubagentStatus(
@@ -369,6 +370,8 @@ export interface ThreadSubagentOverviewRow {
   readonly depth: number;
   readonly parentThreadId: ThreadId;
   readonly childThreadId: ThreadId | null;
+  /** Set for a worker on another environment that no projected subagent describes. */
+  readonly remoteChild?: NonNullable<Subagent["remoteChild"]>;
   readonly subagent: Subagent | null;
   readonly rawSubagent: Subagent | null;
   readonly childShell: OrchestrationV2ThreadShell | null;
@@ -441,6 +444,59 @@ function collectSubagentThreadIds(subagent: Subagent, target: Set<ThreadId>): vo
   for (const agent of subagent.workflow?.agents ?? []) {
     if (agent.childThreadId != null) target.add(agent.childThreadId as ThreadId);
   }
+}
+
+export type WorkerGroupId = "working" | "waiting" | "failed" | "review" | "idle";
+
+export interface WorkerGroup {
+  readonly id: WorkerGroupId;
+  readonly rows: ReadonlyArray<ThreadSubagentOverviewRow>;
+}
+
+// Workers settle by themselves once the parent holds their result, so settlement cannot say
+// whether the user has looked. Their last visit can.
+function hasUnopenedResult({ childShell, status }: ThreadSubagentOverviewRow): boolean {
+  const completedAt = childShell?.latestRunCompletedAt;
+  return (
+    status === "completed" &&
+    completedAt != null &&
+    dateTimeMillis(completedAt) > dateTimeMillis(childShell?.lastVisitedAt)
+  );
+}
+
+function workerGroupId(
+  worker: ThreadSubagentOverviewRow,
+  subtree: ReadonlyArray<ThreadSubagentOverviewRow>,
+): WorkerGroupId {
+  if (subtree.some(({ childShell }) => childShell !== null && workerRequest(childShell))) {
+    return "waiting";
+  }
+  if (worker.subtreeActive || subtree.some((row) => row.active)) return "working";
+  if (worker.status === "failed") return "failed";
+  return hasUnopenedResult(worker) ? "review" : "idle";
+}
+
+/** Splits overview rows into non-empty status groups. Nested rows stay under their worker. */
+export function groupWorkerRows(
+  rows: ReadonlyArray<ThreadSubagentOverviewRow>,
+): ReadonlyArray<WorkerGroup> {
+  const groups: Record<WorkerGroupId, ThreadSubagentOverviewRow[]> = {
+    working: [],
+    waiting: [],
+    failed: [],
+    review: [],
+    idle: [],
+  };
+  for (let start = 0; start < rows.length;) {
+    let end = start + 1;
+    while (end < rows.length && rows[end]!.depth > 0) end += 1;
+    const subtree = rows.slice(start, end);
+    groups[workerGroupId(rows[start]!, subtree)].push(...subtree);
+    start = end;
+  }
+  return (Object.keys(groups) as WorkerGroupId[])
+    .map((id) => ({ id, rows: groups[id] }))
+    .filter((group) => group.rows.length > 0);
 }
 
 export function partitionProjectionSubagents(

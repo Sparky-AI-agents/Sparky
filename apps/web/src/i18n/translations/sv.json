@@ -11900,6 +11900,7 @@
   "290697130e4e1406": "Återansluter",
   "63017a5a1c6eb4e8": "Offline",
   "6268469827bc3657": "Planen är klar",
+  "7eaf0deac52683be": "Until PR updates",
   "1afc6188772d29dd": "Kunde inte snooza tråden",
   "feb74aaaa671c005": "Den snooze-tiden har passerat. Välj en annan tid.",
   "9fc9c45ad6a9bd17": "Trådåtgärden är inte tillgänglig",
@@ -15420,6 +15421,7 @@
   "893bb44a7b9c9094": "Uppdatera",
   "9c1ae7fa9c9b2d0d": "Tidigare steg visas inte.",
   "19074843c7d134dc": "Ingen transkription än.",
+  "e701f969572bdfae": "Queued until reconnected",
   "fa0f26ad5ff3153c": "Öppna",
   "8460977d313fdaef": "Öppna filen i önskad redigerare",
   "c301d61dac5c8752": [
@@ -15912,6 +15914,8 @@
   ],
   "67571d84e5950239": "Återställer...",
   "8dc01c69f37e07bb": "Återställ gren",
+  "282d39d8884dd477": "No artifacts yet.",
+  "3f2050409b242e71": "Remove from Artifacts",
   "b2ca78e944d7f42b": "Kunde inte uppdatera automatiseringen",
   "31e1de387cb2bfdf": "Kunde inte köra automatiseringen",
   "78807d2cfb173b59": "Automatiseringar",
@@ -23775,6 +23779,7 @@
   "30d79ff11cedf981": "Tråd: Växla mellan läst och oläst",
   "f3d8f81de0f3f663": "Tråd: markera som klar",
   "81af34b9e2bb4ed7": "Tråd: fäst",
+  "7631250dc81c5da7": "Thread: Snooze",
   "8298dd9ebe225f36": "Tråd: generera om titel",
   "e1fd2948276c18e3": "Tråd: ångra",
   "a3bcedcc70a86ee9": "Användning: kostnad",
@@ -25548,6 +25553,8 @@
   "0f9749e966e8230f": "Oförändrad",
   "b0ffaf688e9721b9": "Delad hemlighet",
   "62d0df8d35434fb6": "Dagar att köra",
+  "6380de36dc2a9e92": "Months to run",
+  "cd5fc299073ee5c3": "Days of the month to run",
   "637537952d2b1f0a": [
     [
       "count",
@@ -25609,6 +25616,8 @@
   "b2c855fe7aff25cf": "Kör den",
   "aceef99b454c3fd2": "Kör kl.",
   "06c1387ed52a09c7": "på",
+  "b13423cf242b8776": "in",
+  "7e04ee264a882b67": "on days",
   "c252355a8f2e8f2d": "Kör var",
   "a64cd4ce499fb678": "Aktiverad",
   "a8fad08ceff4e04f": "Inaktiverade uppgifter sparas men körs inte.",
@@ -28676,6 +28685,37 @@
     ],
     ":e s"
   ],
+  "551860a680b56b1f": [
+    "on days ",
+    [
+      "dayNumbers"
+    ]
+  ],
+  "f598e7f6294c9e1e": [
+    "in ",
+    [
+      "monthNames"
+    ]
+  ],
+  "67d6245b26343710": [
+    "on days ",
+    [
+      "dayNumbers"
+    ],
+    " in ",
+    [
+      "monthNames"
+    ]
+  ],
+  "c410f4b79cda6e58": [
+    [
+      "label"
+    ],
+    " ",
+    [
+      "filter"
+    ]
+  ],
   "6b3d4217064fa954": [
     "Dagligen kl. ",
     [
@@ -28908,7 +28948,7 @@
   "f1c5283ef348ebb4": "tråd tidsgräns aktivitet sidofält",
   "06fc34ffaa476b64": "avisering ljud varning slutförd indata godkännande skrivbord",
   "e53926e46882fb86": "avisering toast popup slutförd indata godkännande fel",
-  "5ac8ffe5a0115823": "språk lokal översättning svenska swedish english engelska deutsch tyska español spanska français franska português portugisiska brasil brasiliansk kinesiska 中文 japanska 日本語 koreanska 한국어 ryska русский sprache idioma langue 语言 言語 언어 язык",
+  "989f49fcc8c5b1fb": "språk lokal översättning svenska arabic العربية swedish english engelska deutsch tyska español spanska français franska português portugisiska brasil brasiliansk kinesiska 中文 japanska 日本語 koreanska 한국어 ryska русский sprache idioma langue 语言 言語 언어 язык",
   "c07429ef849c64c3": "tidsstämpel klocka språk system webbläsare os 12 timmar 24 timmar",
   "91e5a5c66217e7d0": "utdata token stycke buffrad vänta omgång äldre",
   "70b8c36ffa9244b8": "diff ignorera blanksteg ändringar standard",
@@ -31239,10 +31279,43 @@
   "d5955ff43dc976f4": "Fristående trådfönster",
   "0419a86dcbff1088": "beta popout lossa flytande fristående tråd fönster",
   "1157f537c401b4c1": "Visa subagenter",
+  "b4704d6b7091bd90": "Show artifacts",
   "812a2837be6f89a7": "Den här tråden har inga subagenter ännu.",
   "af78759c2937cec5": "Inga subagenter i den här tråden ännu.",
   "9a471246c0b75e69": "Subagenter",
+  "4680d0fab29dd347": "Koordinator",
+  "5be6b9e3ef1395f7": "En tråd som driver projektets arbete genom andra trådar. Den och dess arbetare delar instruktionerna och minnet nedan.",
+  "8fdc782fc6b10b77": "Ingen koordinator",
+  "c3ce96bc11726265": "Öppna koordinatorn",
+  "eaf89fb71ae42c3b": "Ta bort länk",
+  "843c08b10c431cb5": "Välj tråd",
+  "ab21e04dc9b2f760": "Starta en ny session efter",
+  "c49d22ddbf403795": "Token i koordinatorns session. Nästa tur startar då en ny session med en överlämning. Lämna tomt för att aldrig göra det.",
+  "486587fcf01840a8": "Starta en ny session när promptcachen går ut",
+  "5b3a14e66f78323f": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " changed while you were editing. The other version is in",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    "."
+  ],
+  "eb50fdc829e95ca7": "Instruktioner och minne",
+  "f04b64f6766732f0": "Länka befintlig tråd",
+  "eef463f86a3a7620": "Ta bort länk till arbetare",
+  "5403391f0a1aab25": "Arbetar",
+  "d18ed3a071ee6c69": "Väntar på dig",
+  "c647e5158624cd16": "Misslyckade",
+  "ea7bec93b2029658": "Redo för granskning",
+  "ad44a0b1125d7439": "Inaktiva eller lösta",
   "87c43dba480dd8e0": "Följ och öppna subagenter som körs för den här tråden.",
+  "bbb056dfb2f5537f": "Artifacts",
+  "c73e5a16821ba83c": "Claude artifacts this thread published.",
   "37369a29116b293b": "Tillbaka till subagenter",
   "8d085c9ed0273724": "Stoppa hela arbetsflödet",
   "e7f34f4a3a1ad8ad": "Stoppa subagent",
@@ -32608,5 +32681,6 @@
   "fc5d65d34f6852e1": "Dölj värde",
   "03e4565c6f02a04e": "Visa värde",
   "9b9a651da994c998": "Säkra nyckel",
-  "baa831cf3992c0ba": "Klistra in valfri nyckel eller lösenord; agenten får en sökväg till en fil, inte värdet."
+  "baa831cf3992c0ba": "Klistra in valfri nyckel eller lösenord; agenten får en sökväg till en fil, inte värdet.",
+  "a31c2029934d1eb4": "Multi-model"
 }

@@ -11889,6 +11889,7 @@
   "290697130e4e1406": "Reconectando",
   "63017a5a1c6eb4e8": "Offline",
   "6268469827bc3657": "Plano pronto",
+  "7eaf0deac52683be": "Until PR updates",
   "1afc6188772d29dd": "Não foi possível adiar a thread",
   "feb74aaaa671c005": "Esse horário já passou. Escolha outro horário.",
   "9fc9c45ad6a9bd17": "Ação de thread indisponível",
@@ -15429,6 +15430,7 @@
   "893bb44a7b9c9094": "Atualizar",
   "9c1ae7fa9c9b2d0d": "As etapas anteriores não são mostradas.",
   "19074843c7d134dc": "Nenhuma transcrição ainda.",
+  "e701f969572bdfae": "Queued until reconnected",
   "fa0f26ad5ff3153c": "Abrir",
   "8460977d313fdaef": "Abrir o arquivo no editor preferido",
   "c301d61dac5c8752": [
@@ -15917,6 +15919,8 @@
   ],
   "67571d84e5950239": "Restaurando...",
   "8dc01c69f37e07bb": "Restaurar branch",
+  "282d39d8884dd477": "No artifacts yet.",
+  "3f2050409b242e71": "Remove from Artifacts",
   "b2ca78e944d7f42b": "Não foi possível atualizar a automação",
   "31e1de387cb2bfdf": "Não foi possível executar a automação",
   "78807d2cfb173b59": "Automações",
@@ -23778,6 +23782,7 @@
   "30d79ff11cedf981": "Thread: alternar entre lida e não lida",
   "f3d8f81de0f3f663": "Thread: concluir",
   "81af34b9e2bb4ed7": "Thread: fixar",
+  "7631250dc81c5da7": "Thread: Snooze",
   "8298dd9ebe225f36": "Thread: gerar título novamente",
   "e1fd2948276c18e3": "Thread: desfazer",
   "a3bcedcc70a86ee9": "Uso: custo",
@@ -25560,6 +25565,8 @@
   "0f9749e966e8230f": "Inalterado",
   "b0ffaf688e9721b9": "Segredo compartilhado",
   "62d0df8d35434fb6": "Dias de execução",
+  "6380de36dc2a9e92": "Months to run",
+  "cd5fc299073ee5c3": "Days of the month to run",
   "637537952d2b1f0a": [
     [
       "count",
@@ -25621,6 +25628,8 @@
   "b2c855fe7aff25cf": "Executar em",
   "aceef99b454c3fd2": "Executar às",
   "06c1387ed52a09c7": "em",
+  "b13423cf242b8776": "in",
+  "7e04ee264a882b67": "on days",
   "c252355a8f2e8f2d": "Executar a cada",
   "a64cd4ce499fb678": "Ativado",
   "a8fad08ceff4e04f": "Tarefas desativadas continuam salvas, mas não são executadas.",
@@ -28682,6 +28691,37 @@
     ],
     " s"
   ],
+  "551860a680b56b1f": [
+    "on days ",
+    [
+      "dayNumbers"
+    ]
+  ],
+  "f598e7f6294c9e1e": [
+    "in ",
+    [
+      "monthNames"
+    ]
+  ],
+  "67d6245b26343710": [
+    "on days ",
+    [
+      "dayNumbers"
+    ],
+    " in ",
+    [
+      "monthNames"
+    ]
+  ],
+  "c410f4b79cda6e58": [
+    [
+      "label"
+    ],
+    " ",
+    [
+      "filter"
+    ]
+  ],
   "6b3d4217064fa954": [
     "Diariamente às ",
     [
@@ -28914,7 +28954,7 @@
   "f1c5283ef348ebb4": "thread tempo limite atividade barra lateral",
   "06fc34ffaa476b64": "notificação som alerta conclusão resposta aprovação desktop",
   "e53926e46882fb86": "notificação aviso pop-up conclusão resposta aprovação falha",
-  "5ac8ffe5a0115823": "idioma localidade tradução inglês english deutsch alemão español espanhol français francês português portuguese brasil brasileiro chinês 中文 japonês 日本語 coreano 한국어 russo русский sueco swedish svenska sprache idioma langue 语言 言語 언어 язык",
+  "989f49fcc8c5b1fb": "idioma localidade tradução inglês english deutsch alemão español espanhol français francês português portuguese brasil brasileiro chinês 中文 japonês 日本語 coreano 한국어 russo русский sueco swedish svenska arabic العربية sprache idioma langue 语言 言語 언어 язык",
   "c07429ef849c64c3": "horário relógio localidade sistema navegador so 12 horas 24 horas",
   "91e5a5c66217e7d0": "saída token parágrafo em buffer aguardar turno legado",
   "70b8c36ffa9244b8": "diff ignorar espaços edições padrão",
@@ -31277,10 +31317,43 @@
   "d5955ff43dc976f4": "Janelas destacadas de thread",
   "0419a86dcbff1088": "beta popout destacar flutuante independente thread janela",
   "1157f537c401b4c1": "Mostrar subagentes",
+  "b4704d6b7091bd90": "Show artifacts",
   "812a2837be6f89a7": "Esta conversa ainda não tem subagentes.",
   "af78759c2937cec5": "Ainda não há subagentes nesta conversa.",
   "9a471246c0b75e69": "Subagentes",
+  "4680d0fab29dd347": "Coordenador",
+  "5be6b9e3ef1395f7": "Uma thread que conduz o trabalho deste projeto por meio de outras threads. Ela e seus workers compartilham as instruções e a memória abaixo.",
+  "8fdc782fc6b10b77": "Sem coordenador",
+  "c3ce96bc11726265": "Abrir coordenador",
+  "eaf89fb71ae42c3b": "Desvincular",
+  "843c08b10c431cb5": "Escolher thread",
+  "ab21e04dc9b2f760": "Iniciar uma nova sessão após",
+  "c49d22ddbf403795": "Tokens na sessão do coordenador. O próximo turno inicia então uma nova sessão com uma passagem de contexto. Deixe vazio para nunca fazer isso.",
+  "486587fcf01840a8": "Iniciar uma nova sessão quando o cache de prompt expirar",
+  "5b3a14e66f78323f": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " changed while you were editing. The other version is in",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    "."
+  ],
+  "eb50fdc829e95ca7": "Instruções e memória",
+  "f04b64f6766732f0": "Vincular thread existente",
+  "eef463f86a3a7620": "Desvincular worker",
+  "5403391f0a1aab25": "Trabalhando",
+  "d18ed3a071ee6c69": "Aguardando você",
+  "c647e5158624cd16": "Com falha",
+  "ea7bec93b2029658": "Prontos para revisão",
+  "ad44a0b1125d7439": "Ociosos ou resolvidos",
   "87c43dba480dd8e0": "Acompanhe e abra os subagentes em execução nesta conversa.",
+  "bbb056dfb2f5537f": "Artifacts",
+  "c73e5a16821ba83c": "Claude artifacts this thread published.",
   "37369a29116b293b": "Voltar para subagentes",
   "8d085c9ed0273724": "Parar todo o fluxo de trabalho",
   "e7f34f4a3a1ad8ad": "Parar subagente",
@@ -32645,5 +32718,6 @@
   "fc5d65d34f6852e1": "Ocultar valor",
   "03e4565c6f02a04e": "Mostrar valor",
   "9b9a651da994c998": "Proteger chave",
-  "baa831cf3992c0ba": "Cole qualquer chave ou senha; o agente recebe um caminho de arquivo, não o valor."
+  "baa831cf3992c0ba": "Cole qualquer chave ou senha; o agente recebe um caminho de arquivo, não o valor.",
+  "a31c2029934d1eb4": "Multi-model"
 }

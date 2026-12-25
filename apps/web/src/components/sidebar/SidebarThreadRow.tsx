@@ -51,7 +51,6 @@ import {
   CheckIcon,
   CircleAlertIcon,
   CircleCheckIcon,
-  CircleDashedIcon,
   CircleDotDashedIcon,
   ClockIcon,
   FolderGit2Icon,
@@ -175,6 +174,7 @@ import { ActivityShimmerOverlay } from "../chat/TimelineRowParts";
 import { observeVisibleAnimation } from "~/lib/visibleAnimation";
 import { useThreadHasUnsentDraft } from "../../composerDraftStore";
 import { useThreadIntentPrefetch } from "./useThreadIntentPrefetch";
+import { WorkingDots } from "./WorkingDots";
 
 // The fields thread rows show. Provider status pushes refresh `checkedAt`,
 // status and auth on every provider; leaving those out keeps each
@@ -712,7 +712,6 @@ const dropVerbBadge: Record<SidebarDropVerb, ReactNode> = {
 
 const TOP_STATUS_ICONS = {
   connection: UnplugIcon,
-  working: CircleDashedIcon,
   waiting: CircleDotDashedIcon,
   input: CircleHelpFilledIcon,
   action: UserAlertFilledIcon,
@@ -724,9 +723,12 @@ const TOP_STATUS_ICONS = {
 } as const;
 
 export function TopStatusIcon(props: {
-  icon: keyof typeof TOP_STATUS_ICONS;
+  icon: keyof typeof TOP_STATUS_ICONS | "working";
   className?: string | undefined;
 }) {
+  if (props.icon === "working") {
+    return <WorkingDots className={cn("shrink-0 -translate-y-[0.5px]", props.className)} />;
+  }
   const Icon = TOP_STATUS_ICONS[props.icon];
   // Icons center on the line box; Inter's caps sit half a pixel above its middle.
   return (

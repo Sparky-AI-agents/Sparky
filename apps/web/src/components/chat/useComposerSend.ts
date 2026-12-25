@@ -1,3 +1,4 @@
+import { useAtomValue } from "@effect/atom-react";
 import * as Equal from "effect/Equal";
 import { type M, useMessages, msg } from "gt-react";
 import { thrownErrorMessage } from "@sparky/client-runtime/errors";
@@ -420,6 +421,9 @@ export function useComposerSend(input: ComposerSendInput) {
   const startThreadTurn = useOrchestrationCommand(startComposerTurn, {
     reportFailure: false,
   });
+  const environmentQueuedMessages = useAtomValue(
+    threadEnvironment.queuedMessagesAtom(environmentId),
+  );
   const uploadThreadFeedback = useOrchestrationCommand(threadEnvironment.uploadFeedback, {
     reportFailure: false,
   });
@@ -528,6 +532,20 @@ export function useComposerSend(input: ComposerSendInput) {
         }),
       );
     };
+    // Offline, or while earlier messages still wait on the device, a plain message to an existing
+    // thread is kept on the device and sent in order instead of refused.
+    const holdsOnDevice =
+      (activeEnvironmentUnavailable || environmentQueuedMessages.length > 0) &&
+      !!activeThread &&
+      !isLocalDraftThread &&
+      !directAnnotation &&
+      !sideChatCommand &&
+      !answeringQuestion &&
+      !queuedRunEdit.isEditing &&
+      (sendCtx?.images.length ?? 0) === 0 &&
+      (sendCtx?.files.length ?? 0) === 0 &&
+      dispatchMode !== "steer" &&
+      dispatchMode !== "restart";
     if (
       !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope) ||
       !activeThread ||
@@ -580,7 +598,7 @@ export function useComposerSend(input: ComposerSendInput) {
       });
       return;
     }
-    if (activeEnvironmentUnavailable) {
+    if (activeEnvironmentUnavailable && !holdsOnDevice) {
       const toastSlot = environmentUnavailableSendToastSlotRef.current;
       environmentUnavailableSendToastSlotRef.current =
         (toastSlot + 1) % ENVIRONMENT_UNAVAILABLE_SEND_TOAST_TRAIL_SIZE;
@@ -1541,7 +1559,10 @@ export function useComposerSend(input: ComposerSendInput) {
     } else {
       optimisticBlobPreviews.release(optimisticMessage);
     }
-    setOptimisticUserMessages((existing) => [...existing, optimisticMessage]);
+    // A message kept on the device shows in the queue above the composer instead.
+    if (!holdsOnDevice) {
+      setOptimisticUserMessages((existing) => [...existing, optimisticMessage]);
+    }
     setThreadError(threadIdForSend, null);
     if (expiredTerminalContextCount > 0) {
       const toastCopy = buildExpiredTerminalContextToastCopy(

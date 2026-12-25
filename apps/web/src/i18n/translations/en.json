@@ -11904,6 +11904,7 @@
   "290697130e4e1406": "Reconnecting",
   "63017a5a1c6eb4e8": "Offline",
   "6268469827bc3657": "Plan Ready",
+  "7eaf0deac52683be": "Until PR updates",
   "1afc6188772d29dd": "Could not snooze thread",
   "feb74aaaa671c005": "That snooze time has passed. Choose another time.",
   "9fc9c45ad6a9bd17": "Thread action unavailable",
@@ -15427,6 +15428,7 @@
   "893bb44a7b9c9094": "Refresh",
   "9c1ae7fa9c9b2d0d": "Earlier steps are not shown.",
   "19074843c7d134dc": "No transcript yet.",
+  "e701f969572bdfae": "Queued until reconnected",
   "fa0f26ad5ff3153c": "Open",
   "8460977d313fdaef": "Open file in preferred editor",
   "c301d61dac5c8752": [
@@ -15922,6 +15924,8 @@
   ],
   "67571d84e5950239": "Restoring...",
   "8dc01c69f37e07bb": "Restore branch",
+  "282d39d8884dd477": "No artifacts yet.",
+  "3f2050409b242e71": "Remove from Artifacts",
   "b2ca78e944d7f42b": "Could not update automation",
   "31e1de387cb2bfdf": "Could not run automation",
   "78807d2cfb173b59": "Automations",
@@ -23821,6 +23825,7 @@
   "30d79ff11cedf981": "Thread: Toggle Read/Unread",
   "f3d8f81de0f3f663": "Thread: Settle",
   "81af34b9e2bb4ed7": "Thread: Pin",
+  "7631250dc81c5da7": "Thread: Snooze",
   "8298dd9ebe225f36": "Thread: Regenerate Title",
   "e1fd2948276c18e3": "Thread: Undo",
   "a3bcedcc70a86ee9": "Usage: Cost",
@@ -25601,6 +25606,8 @@
   "0f9749e966e8230f": "Unchanged",
   "b0ffaf688e9721b9": "Shared secret",
   "62d0df8d35434fb6": "Days to run",
+  "6380de36dc2a9e92": "Months to run",
+  "cd5fc299073ee5c3": "Days of the month to run",
   "637537952d2b1f0a": [
     [
       "count",
@@ -25662,6 +25669,8 @@
   "b2c855fe7aff25cf": "Run on",
   "aceef99b454c3fd2": "Run at",
   "06c1387ed52a09c7": "on",
+  "b13423cf242b8776": "in",
+  "7e04ee264a882b67": "on days",
   "c252355a8f2e8f2d": "Run every",
   "a64cd4ce499fb678": "Enabled",
   "a8fad08ceff4e04f": "Disabled tasks stay saved but do not run.",
@@ -28739,6 +28748,37 @@
     ],
     " sec"
   ],
+  "551860a680b56b1f": [
+    "on days ",
+    [
+      "dayNumbers"
+    ]
+  ],
+  "f598e7f6294c9e1e": [
+    "in ",
+    [
+      "monthNames"
+    ]
+  ],
+  "67d6245b26343710": [
+    "on days ",
+    [
+      "dayNumbers"
+    ],
+    " in ",
+    [
+      "monthNames"
+    ]
+  ],
+  "c410f4b79cda6e58": [
+    [
+      "label"
+    ],
+    " ",
+    [
+      "filter"
+    ]
+  ],
   "6b3d4217064fa954": [
     "Daily at ",
     [
@@ -28971,7 +29011,7 @@
   "f1c5283ef348ebb4": "thread timeout activity sidebar",
   "06fc34ffaa476b64": "notification sound alert completion input approval desktop",
   "e53926e46882fb86": "notification toast popup completion input approval failure",
-  "5ac8ffe5a0115823": "locale translation english deutsch german español spanish français french português portuguese brasil brazilian chinese 中文 japanese 日本語 korean 한국어 russian русский swedish svenska sprache idioma langue 语言 言語 언어 язык",
+  "989f49fcc8c5b1fb": "locale translation english deutsch german español spanish français french português portuguese brasil brazilian chinese 中文 japanese 日本語 korean 한국어 russian русский swedish svenska arabic العربية sprache idioma langue 语言 言語 언어 язык",
   "c07429ef849c64c3": "timestamp clock locale system browser os 12 hour 24 hour",
   "91e5a5c66217e7d0": "output token paragraph buffered wait turn legacy",
   "70b8c36ffa9244b8": "diff ignore spaces edits default",
@@ -31342,10 +31382,43 @@
   "d5955ff43dc976f4": "Thread pop-out windows",
   "0419a86dcbff1088": "beta popout pop out detach floating standalone thread window",
   "1157f537c401b4c1": "Show subagents",
+  "b4704d6b7091bd90": "Show artifacts",
   "812a2837be6f89a7": "This thread has no subagents yet.",
   "af78759c2937cec5": "No subagents in this thread yet.",
   "9a471246c0b75e69": "Subagents",
+  "4680d0fab29dd347": "Coordinator",
+  "5be6b9e3ef1395f7": "One thread that runs this project's work through other threads. It and its workers share the instructions and memory below.",
+  "8fdc782fc6b10b77": "No coordinator",
+  "c3ce96bc11726265": "Open coordinator",
+  "eaf89fb71ae42c3b": "Unlink",
+  "843c08b10c431cb5": "Choose thread",
+  "ab21e04dc9b2f760": "Start a fresh session after",
+  "c49d22ddbf403795": "Tokens in the coordinator's session. Its next turn then starts a new session with a handoff. Leave empty to never do this.",
+  "486587fcf01840a8": "Start a fresh session when the prompt cache expires",
+  "5b3a14e66f78323f": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " changed while you were editing. The other version is in",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    "."
+  ],
+  "eb50fdc829e95ca7": "Instructions and memory",
+  "f04b64f6766732f0": "Link existing thread",
+  "eef463f86a3a7620": "Unlink worker",
+  "5403391f0a1aab25": "Working",
+  "d18ed3a071ee6c69": "Waiting on you",
+  "c647e5158624cd16": "Failed",
+  "ea7bec93b2029658": "Ready for review",
+  "ad44a0b1125d7439": "Idle or resolved",
   "87c43dba480dd8e0": "Watch and open subagents running for this thread.",
+  "bbb056dfb2f5537f": "Artifacts",
+  "c73e5a16821ba83c": "Claude artifacts this thread published.",
   "37369a29116b293b": "Back to subagents",
   "8d085c9ed0273724": "Stop entire workflow",
   "e7f34f4a3a1ad8ad": "Stop subagent",
@@ -32713,5 +32786,6 @@
   "fc5d65d34f6852e1": "Hide value",
   "03e4565c6f02a04e": "Show value",
   "9b9a651da994c998": "Secure key",
-  "baa831cf3992c0ba": "Paste any key or password; the agent gets a file path, not the value."
+  "baa831cf3992c0ba": "Paste any key or password; the agent gets a file path, not the value.",
+  "a31c2029934d1eb4": "Multi-model"
 }

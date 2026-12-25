@@ -153,7 +153,7 @@ import { projectScriptCwd, resolveProjectScripts } from "@sparky/shared/projectS
 import { resolveProjectSettings } from "@sparky/shared/projectSettings";
 import { orchestrationV2WorktreePending } from "@sparky/shared/orchestrationV2ThreadError";
 import { resolveTerminalSessionLabel } from "@sparky/shared/terminalLabelsCopy";
-import { useAtomValue } from "@effect/atom-react";
+import { useAtom, useAtomValue } from "@effect/atom-react";
 import {
   type CSSProperties,
   type MouseEvent as ReactMouseEvent,
@@ -329,6 +329,7 @@ import {
   useDescendantSubagentShells,
   useQuietThreadShell,
   useQuietThreadShellSelector,
+  useCoordinatedProject,
   useReopenedRemoteTasks,
   useThreadCheckpointSummaries,
 } from "../state/entities";
@@ -396,6 +397,7 @@ import {
   isThreadErrorBannerDismissedForSession,
   shouldShowThreadErrorBanner,
 } from "./chat/ThreadErrorBanner";
+import { OfflineQueuedMessages } from "./chat/OfflineQueuedMessages";
 import { QueuedRunsControl, type QueuedRunsControlHandle } from "./chat/QueuedRunsControl";
 import { useThreadLinkedPullRequest } from "./pullRequest/useThreadLinkedPullRequest";
 import { useProactivePanels } from "../hooks/useProactivePanels";
@@ -465,7 +467,11 @@ import {
 } from "./chat/useSystemComposerBanners";
 import { useDraftHeroLayoutTransition } from "./chat/useDraftHeroLayoutTransition";
 import { useLocalDispatchState } from "./chat/useLocalDispatchState";
-import { draftFanoutSelectionsAtom, draftSendState } from "./chat/chatViewSend";
+import {
+  draftFanoutSelectionsAtom,
+  draftMultiModelModeAtom,
+  draftSendState,
+} from "./chat/chatViewSend";
 import {
   isCompactCommandMessage,
   type LocalThreadErrorEntry,
@@ -956,6 +962,9 @@ export default function ChatView(props: ChatViewProps) {
     );
   };
   const setMultipleModelSelectionsStable = useStableCallback(setMultipleModelSelections);
+  const [multipleModelMode, setMultipleModelMode] = useAtom(
+    draftMultiModelModeAtom(routeThreadKey),
+  );
   const feedbackUploadsInFlightRef = useRef(new Set<string>());
 
   const terminalUiState = useTerminalUiStateStore((state) =>
@@ -1550,7 +1559,12 @@ export default function ChatView(props: ChatViewProps) {
     activeProjectIsScratch && draftId !== null,
   );
   const hasMultipleEnvironments = logicalProjectEnvironments.length > 1;
-  const canAutoBalanceEnvironments = hasMultipleEnvironments && !activeProjectIsScratch;
+  // Group and Commander drafts were opened for a particular machine.
+  const canAutoBalanceEnvironments =
+    hasMultipleEnvironments &&
+    !activeProjectIsScratch &&
+    !draftThread?.group &&
+    !draftThread?.commanderId;
   const activeEnvironmentOption =
     logicalProjectEnvironments.find(
       (environment) => environment.environmentId === activeThread?.environmentId,
@@ -1649,15 +1663,9 @@ export default function ChatView(props: ChatViewProps) {
     hasMultipleEnvironments && !machineLocked && draftId !== null && !draftThread?.promotedTo;
 
   const loadBalancingSettings = useClientSettings((settings) => ({
-    loadBalancingEnabled: settings.loadBalancingEnabled,
     loadBalancingWeights: settings.loadBalancingWeights,
   }));
-  const canAutoBalanceDraft = Boolean(
-    draftId &&
-    !machineLocked &&
-    canAutoBalanceEnvironments &&
-    loadBalancingSettings.loadBalancingEnabled,
-  );
+  const canAutoBalanceDraft = Boolean(draftId && !machineLocked && canAutoBalanceEnvironments);
   const composerHasAttachments = useComposerDraftStore((store) => {
     if (!canAutoBalanceDraft) return false;
     const draft = store.getComposerDraft(composerDraftTarget);
@@ -2443,6 +2451,7 @@ export default function ChatView(props: ChatViewProps) {
     rolledBackOnlyChildThreadIds,
   );
   const reopenedRemoteTasks = useReopenedRemoteTasks(subagentsOwnerRef);
+  const coordinatesProject = useCoordinatedProject(subagentsOwnerRef) !== null;
   const hasActiveSubagents = hasActiveFamilySubagents({
     projectedSubagents,
     pendingSubagentTasks,
@@ -2453,7 +2462,8 @@ export default function ChatView(props: ChatViewProps) {
   const subagentsSurfaceAvailable =
     isServerThread &&
     activeThreadId !== null &&
-    (pendingSubagentTasks.length > 0 ||
+    (coordinatesProject ||
+      pendingSubagentTasks.length > 0 ||
       (activeThreadShell?.runningSubagentCount ?? 0) > 0 ||
       hasAnyThreadSubagents({
         currentThreadId: activeThreadId,
@@ -2916,6 +2926,7 @@ export default function ChatView(props: ChatViewProps) {
     addPullRequestSurfaceStable,
     addPullRequestsSurfaceStable,
     addSubagentsSurfaceStable,
+    addArtifactsSurfaceStable,
     closePreviewPanelStable,
     copyRightPanelFilePathStable,
     createBrowserSurface,
@@ -3846,6 +3857,12 @@ export default function ChatView(props: ChatViewProps) {
     ]
       .filter((part) => part !== null)
       .join(" · ") || null;
+  // A cancelled queued message goes back to the composer, ahead of any text already typed there.
+  const restoreQueuedMessage = (text: string) => {
+    const store = useComposerDraftStore.getState();
+    const current = store.getComposerDraft(composerDraftTarget)?.prompt ?? "";
+    store.setPrompt(composerDraftTarget, current.trim() === "" ? text : `${text}\n\n${current}`);
+  };
   // The end of the timeline holds the thread's present and next turns: what it is doing now,
   // its lifecycle status, guest messages awaiting you, then your queued messages.
   const timelineFooter =
@@ -3857,6 +3874,13 @@ export default function ChatView(props: ChatViewProps) {
         <ThreadNow key={routeThreadKey} attention={attentionNow} work={workNow} goal={goalNow} />
         {threadStatusLine}
         {hasQueuedTurns ? queuedRunsControl : null}
+        {isServerThread && activeThread ? (
+          <OfflineQueuedMessages
+            environmentId={activeThread.environmentId}
+            threadId={activeThread.id}
+            onRestore={restoreQueuedMessage}
+          />
+        ) : null}
         {missingWorkspace !== null && activeThreadRef !== null ? (
           <MissingWorkspaceWarning
             thread={activeThreadRef}
@@ -4406,6 +4430,8 @@ export default function ChatView(props: ChatViewProps) {
                                     .requiredWorktreeBootstrap === true
                                 }
                                 onMultipleModelSelectionsChange={setMultipleModelSelectionsStable}
+                                multipleModelMode={multipleModelMode}
+                                onMultipleModelModeChange={setMultipleModelMode}
                                 composerRef={composerRef}
                                 composerDraftTarget={composerDraftTarget}
                                 environmentId={environmentId}
@@ -4607,12 +4633,7 @@ export default function ChatView(props: ChatViewProps) {
                                     : {})}
                                   autoEnvironmentLabel={autoEnvironmentLabel}
                                   onAutoEnvironment={
-                                    draftId &&
-                                    !machineLocked &&
-                                    canAutoBalanceEnvironments &&
-                                    loadBalancingSettings.loadBalancingEnabled
-                                      ? onAutoEnvironmentStable
-                                      : undefined
+                                    canAutoBalanceDraft ? onAutoEnvironmentStable : undefined
                                   }
                                   availableEnvironments={logicalProjectEnvironments}
                                 />
@@ -4692,14 +4713,7 @@ export default function ChatView(props: ChatViewProps) {
                   machineLocked={machineLocked}
                   availableEnvironments={logicalProjectEnvironments}
                   autoEnvironmentLabel={autoEnvironmentLabel}
-                  onAutoEnvironment={
-                    draftId &&
-                    !machineLocked &&
-                    canAutoBalanceEnvironments &&
-                    loadBalancingSettings.loadBalancingEnabled
-                      ? onAutoEnvironmentStable
-                      : undefined
-                  }
+                  onAutoEnvironment={canAutoBalanceDraft ? onAutoEnvironmentStable : undefined}
                   {...(canChangeEnvironment
                     ? { onEnvironmentChange: onEnvironmentChangeStable }
                     : {})}
@@ -4826,6 +4840,7 @@ export default function ChatView(props: ChatViewProps) {
           onAddPullRequest={addPullRequestSurfaceStable}
           onAddPullRequests={addPullRequestsSurfaceStable}
           onAddSubagents={isServerThread ? addSubagentsSurfaceStable : undefined}
+          onAddArtifacts={isServerThread ? addArtifactsSurfaceStable : undefined}
           onAddSideChat={sideChatsOffered ? openSideChatStable : undefined}
           browserAvailable={canOperatePreview && browserAvailable}
           terminalAvailable={activeProject !== null && canOperateTerminal}

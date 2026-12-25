@@ -290,6 +290,19 @@ const SubmitOutputTool = Tool.make("sparky_submit_output", {
   .annotate(Tool.Destructive, false)
   .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
+const RemoveThreadArtifactTool = Tool.make("remove_thread_artifact", {
+  ...commandTool,
+  description:
+    "Remove a Claude artifact from a thread's Artifacts tab, by its `artifactId`: the id in its `claude.ai/artifact/<id>` link. The artifact stays published. Omit `threadId` for this thread.",
+  parameters: Schema.Struct({
+    threadId: Schema.optional(ThreadId),
+    artifactId: TrimmedNonEmptyString,
+  }),
+})
+  .annotate(Tool.Title, "Remove an artifact")
+  .annotate(Tool.Destructive, false)
+  .annotate(Tool.Idempotent, true);
+
 export const ThreadToolkit = Toolkit.make(
   ScheduledTaskRunTool,
   ThreadSearchTool,
@@ -297,6 +310,7 @@ export const ThreadToolkit = Toolkit.make(
   ThreadTransferTool,
   ThreadOrganizeTool,
   ThreadGroupTool,
+  RemoveThreadArtifactTool,
   CommanderNotesTool,
   PendingRequestTool,
   QueueTool,

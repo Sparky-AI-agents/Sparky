@@ -600,6 +600,15 @@ export const sameThreadGroup = (
   b: ThreadGroup | null | undefined,
 ) => a?.id === b?.id && a?.name === b?.name && iconKey(a?.icon) === iconKey(b?.icon);
 
+/** A Claude artifact a thread published, or one of its subagents did. Keyed by `artifactId`. */
+export const ThreadArtifact = Schema.Struct({
+  artifactId: TrimmedNonEmptyString,
+  url: TrimmedNonEmptyString,
+  title: TrimmedNonEmptyString,
+  updatedAt: IsoDateTime,
+});
+export type ThreadArtifact = typeof ThreadArtifact.Type;
+
 export const OrchestrationV2AppThread = Schema.Struct({
   ...OrchestrationV2CreationFields,
   id: ThreadId,
@@ -616,6 +625,10 @@ export const OrchestrationV2AppThread = Schema.Struct({
   branchPullRequest: Schema.optional(Schema.NullOr(ThreadLinkedPullRequest)),
   /** Issues linked to this thread; optional so pre-linking servers still decode. */
   issues: Schema.optional(Schema.Array(ThreadIssueLink)),
+  /** Artifacts this thread and its subagents published; absent on servers before the Artifacts tab. */
+  artifacts: Schema.optional(Schema.Array(ThreadArtifact)),
+  /** When the thread's stored history was read for artifacts, so it is read once. */
+  artifactsScannedAt: Schema.optional(IsoDateTime),
   activeProviderThreadId: Schema.NullOr(ProviderThreadId),
   historyOrigin: Schema.optional(OrchestrationV2ThreadHistoryOrigin),
   linkOrigin: Schema.optional(OrchestrationV2LinkOrigin),
@@ -648,6 +661,8 @@ export const OrchestrationV2AppThread = Schema.Struct({
   unsettledAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
   snoozedUntil: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
   snoozedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
+  /** With `snoozedUntil`, the snooze also ends on a linked pull request state or review change. */
+  snoozedUntilPullRequestUpdate: Schema.optional(Schema.Boolean),
   lastSnoozeWakeAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
   limitRecovery: Schema.optional(Schema.NullOr(OrchestrationV2LimitRecovery)),
   pinnedAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
@@ -989,6 +1004,8 @@ export const OrchestrationV2Run = Schema.Struct({
   workspacePreparation: Schema.optional(OrchestrationV2ThreadLaunchWorkspaceStrategy),
   /** Starts a new provider conversation; earlier runs stay visible but never reach the provider. */
   freshContext: Schema.optional(Schema.Boolean),
+  /** Sparky chose the fresh conversation for a project coordinator, so its first turn is handed off. */
+  contextRollover: Schema.optional(Schema.Boolean),
   /** The JSON Schema of the result this run was asked to return as data. */
   outputSchema: Schema.optional(Schema.Record(Schema.String, Schema.Json)),
   /**
@@ -3660,6 +3677,8 @@ export const OrchestrationV2Command = Schema.Union([
     commandId: CommandId,
     threadId: ThreadId,
     snoozedUntil: IsoDateTime,
+    /** Ends the snooze early on a pull request update; the thread needs a linked pull request. */
+    untilPullRequestUpdate: Schema.optional(Schema.Boolean),
   }),
   Schema.Struct({
     type: Schema.Literal("thread.unsnooze"),
@@ -3807,6 +3826,17 @@ export const OrchestrationV2Command = Schema.Union([
     commandId: CommandId,
     threadId: ThreadId,
     ...ThreadIssueKey.fields,
+  }),
+  Schema.Struct({
+    type: Schema.Literal("thread.artifacts.update"),
+    commandId: CommandId,
+    threadId: ThreadId,
+    /** Adds or replaces artifacts by `artifactId`; the newer `updatedAt` wins. */
+    record: Schema.optional(Schema.Array(ThreadArtifact)),
+    /** Drops artifacts by `artifactId`; one the thread does not list is ignored. */
+    remove: Schema.optional(Schema.Array(TrimmedNonEmptyString)),
+    /** Marks the thread's stored history as read for artifacts. */
+    scanned: Schema.optional(Schema.Boolean),
   }),
   Schema.Struct({
     type: Schema.Literal("thread.pull-request.watch"),

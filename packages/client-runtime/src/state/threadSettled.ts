@@ -233,6 +233,8 @@ export interface SnoozePreset {
   readonly label: string;
   readonly whenLabel: string;
   readonly snoozedUntil: string;
+  /** Ends the snooze early when the linked pull request updates; `snoozedUntil` is the cap. */
+  readonly untilPullRequestUpdate?: true;
 }
 
 export interface SnoozePresetOptions {

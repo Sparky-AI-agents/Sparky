@@ -455,7 +455,6 @@ export const ClientSettingsSchema = Schema.Struct({
   modelSelectorStyle: ModelSelectorStyle.pipe(
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_MODEL_SELECTOR_STYLE)),
   ),
-  loadBalancingEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   loadBalancingWeights: LoadBalancingWeights.pipe(Schema.withDecodingDefault(Effect.succeed({}))),
   appearanceContrast: AppearanceContrast.pipe(
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_APPEARANCE_CONTRAST)),
@@ -907,7 +906,7 @@ export const ClaudeSettings = makeProviderSettingsSchema(
         description:
           "Compact after 100,000 to 1,000,000 tokens. Leave empty to use Claude's default.",
         providerSettingsForm: {
-          placeholder: "e.g. 300000",
+          placeholder: "400000",
           clearWhenEmpty: "omit",
         },
       }),

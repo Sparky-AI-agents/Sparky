@@ -5,10 +5,12 @@ import {
   PROJECT_TRACKED_FOLDERS_MAX,
   ProjectId,
   type Project,
+  type ProjectCoordinator,
   type ProjectCreatePayload,
   type ProjectTrackedFolder,
   type ProjectUpdatePayload,
   type ProjectSnapshot,
+  type ProjectWorker,
   type ThreadId,
 } from "@sparky/contracts";
 import * as HostProcess from "@sparky/shared/HostProcess";
@@ -68,6 +70,9 @@ export interface ProjectUpdateInput extends ProjectUpdatePayload {
   /** Added to, and removed by path from, the list the project has when the update commits. */
   readonly trackFolders?: ReadonlyArray<ProjectTrackedFolder> | undefined;
   readonly untrackFolders?: ReadonlyArray<string> | undefined;
+  readonly coordinator?: ProjectCoordinator | null | undefined;
+  /** Added to the project's workers, replacing the entry for the same thread. */
+  readonly setWorker?: ProjectWorker | undefined;
 }
 
 export interface ProjectBootstrapInput extends ProjectCreateInput {}
@@ -244,6 +249,8 @@ export const make = Effect.gen(function* () {
     projectIcon: row.projectIcon,
     scripts: row.scripts,
     trackedFolders: row.trackedFolders,
+    coordinator: row.coordinator,
+    workers: row.workers,
     pinnedAt: row.pinnedAt,
     archivedAt: row.archivedAt,
     createdAt: row.createdAt,
@@ -714,6 +721,8 @@ export const make = Effect.gen(function* () {
           ? {}
           : { defaultThreadEnvMode: input.defaultThreadEnvMode }),
         ...(input.scripts === undefined ? {} : { scripts: input.scripts }),
+        ...(input.coordinator === undefined ? {} : { coordinator: input.coordinator }),
+        ...(input.setWorker === undefined ? {} : { setWorker: input.setWorker }),
         ...(input.pinned === undefined ? {} : { pinned: input.pinned }),
         ...(input.archived === undefined ? {} : { archived: input.archived }),
       } as const;

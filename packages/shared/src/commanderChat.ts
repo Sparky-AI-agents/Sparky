@@ -1,5 +1,4 @@
 import {
-  COMMANDER_THREAD_ID,
   CommanderButtons,
   type CommanderHome,
   type EnvironmentId,
@@ -15,7 +14,7 @@ import * as Schema from "effect/Schema";
 
 import { SEND_TO_USER_MAX_LENGTH } from "./toolOutput.ts";
 
-export const COMMANDER_MEDIA_MAX_COUNT = 8;
+const COMMANDER_MEDIA_MAX_COUNT = 8;
 
 /** What `send_to_user` takes from the Commander. Every other thread keeps the plain `message`. */
 export const CommanderSendInput = Schema.Struct({
@@ -86,7 +85,7 @@ type CommanderProvider = Pick<
 >;
 
 /** Whether the Commander's model list offers this provider. */
-export const canProviderRunCommander = (
+const canProviderRunCommander = (
   provider: Pick<ServerProvider, "supportsSparkyTools">,
 ): boolean => provider.supportsSparkyTools === true;
 
@@ -203,12 +202,3 @@ export function resolveCommanderHome(
   )[0];
   return first === undefined ? null : { environmentId: first.environmentId, stored: null };
 }
-
-/** Whether this environment's Commander is not the user's, so it must not wake by itself. */
-export const commanderStandsDown = (
-  home: CommanderHome | null,
-  environmentId: EnvironmentId,
-): boolean => home !== null && home.environmentId !== environmentId;
-
-export const isCommanderThread = (thread: Pick<OrchestrationV2ThreadShell, "id">): boolean =>
-  thread.id === COMMANDER_THREAD_ID;

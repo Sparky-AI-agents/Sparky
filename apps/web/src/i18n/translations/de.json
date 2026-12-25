@@ -11819,6 +11819,7 @@
   "290697130e4e1406": "Verbindung wird wiederhergestellt",
   "63017a5a1c6eb4e8": "Offline",
   "6268469827bc3657": "Plan bereit",
+  "7eaf0deac52683be": "Until PR updates",
   "1afc6188772d29dd": "Thread konnte nicht zurückgestellt werden",
   "feb74aaaa671c005": "Dieser Zeitpunkt ist bereits vorbei. Wähle einen anderen.",
   "9fc9c45ad6a9bd17": "Thread-Aktion nicht verfügbar",
@@ -15410,6 +15411,7 @@
   "893bb44a7b9c9094": "Aktualisieren",
   "9c1ae7fa9c9b2d0d": "Frühere Schritte werden nicht angezeigt.",
   "19074843c7d134dc": "Noch kein Transkript.",
+  "e701f969572bdfae": "Queued until reconnected",
   "fa0f26ad5ff3153c": "Öffnen",
   "8460977d313fdaef": "Datei im bevorzugten Editor öffnen",
   "c301d61dac5c8752": [
@@ -15912,6 +15914,8 @@
   ],
   "67571d84e5950239": "Wird wiederhergestellt...",
   "8dc01c69f37e07bb": "Branch wiederherstellen",
+  "282d39d8884dd477": "No artifacts yet.",
+  "3f2050409b242e71": "Remove from Artifacts",
   "b2ca78e944d7f42b": "Automatisierung konnte nicht aktualisiert werden",
   "31e1de387cb2bfdf": "Automatisierung konnte nicht ausgeführt werden",
   "78807d2cfb173b59": "Automatisierungen",
@@ -23805,6 +23809,7 @@
   "30d79ff11cedf981": "Thread: Zwischen gelesen und ungelesen wechseln",
   "f3d8f81de0f3f663": "Thread: Erledigen",
   "81af34b9e2bb4ed7": "Thread: Anheften",
+  "7631250dc81c5da7": "Thread: Snooze",
   "8298dd9ebe225f36": "Thread: Titel neu erzeugen",
   "e1fd2948276c18e3": "Thread: Rückgängig",
   "a3bcedcc70a86ee9": "Nutzung: Kosten",
@@ -25566,6 +25571,8 @@
   "0f9749e966e8230f": "Unverändert",
   "b0ffaf688e9721b9": "Gemeinsames Geheimnis",
   "62d0df8d35434fb6": "Ausführungstage",
+  "6380de36dc2a9e92": "Months to run",
+  "cd5fc299073ee5c3": "Days of the month to run",
   "637537952d2b1f0a": [
     [
       "count",
@@ -25627,6 +25634,8 @@
   "b2c855fe7aff25cf": "Ausführen am",
   "aceef99b454c3fd2": "Ausführen um",
   "06c1387ed52a09c7": "am",
+  "b13423cf242b8776": "in",
+  "7e04ee264a882b67": "on days",
   "c252355a8f2e8f2d": "Ausführen alle",
   "a64cd4ce499fb678": "Aktiviert",
   "a8fad08ceff4e04f": "Deaktivierte Aufgaben bleiben gespeichert, werden aber nicht ausgeführt.",
@@ -28699,6 +28708,37 @@
     ],
     " Sek."
   ],
+  "551860a680b56b1f": [
+    "on days ",
+    [
+      "dayNumbers"
+    ]
+  ],
+  "f598e7f6294c9e1e": [
+    "in ",
+    [
+      "monthNames"
+    ]
+  ],
+  "67d6245b26343710": [
+    "on days ",
+    [
+      "dayNumbers"
+    ],
+    " in ",
+    [
+      "monthNames"
+    ]
+  ],
+  "c410f4b79cda6e58": [
+    [
+      "label"
+    ],
+    " ",
+    [
+      "filter"
+    ]
+  ],
   "6b3d4217064fa954": [
     "Täglich um ",
     [
@@ -28931,7 +28971,7 @@
   "f1c5283ef348ebb4": "thread zeitlimit aktivität seitenleiste",
   "06fc34ffaa476b64": "benachrichtigung ton hinweis abschluss eingabe genehmigung desktop",
   "e53926e46882fb86": "benachrichtigung toast popup abschluss eingabe genehmigung fehler",
-  "5ac8ffe5a0115823": "locale translation english deutsch german español spanish français french português portuguese brasil brazilian chinese 中文 japanese 日本語 korean 한국어 russian русский schwedisch swedish svenska sprache idioma langue 语言 言語 언어 язык",
+  "989f49fcc8c5b1fb": "locale translation english deutsch german español spanish français french português portuguese brasil brazilian chinese 中文 japanese 日本語 korean 한국어 russian русский schwedisch swedish svenska arabic العربية sprache idioma langue 语言 言語 언어 язык",
   "c07429ef849c64c3": "zeitstempel uhr gebietsschema system browser betriebssystem 12 stunden 24 stunden",
   "91e5a5c66217e7d0": "ausgabe token absatz gepuffert warten turn runde legacy",
   "70b8c36ffa9244b8": "diff leerzeichen ignorieren bearbeitungen standard",
@@ -31278,10 +31318,43 @@
   "d5955ff43dc976f4": "Thread-Pop-out-Fenster",
   "0419a86dcbff1088": "beta popout ablösen schwebend eigenständig thread fenster",
   "1157f537c401b4c1": "Subagenten anzeigen",
+  "b4704d6b7091bd90": "Show artifacts",
   "812a2837be6f89a7": "Dieser Thread hat noch keine Subagenten.",
   "af78759c2937cec5": "In diesem Thread gibt es noch keine Subagenten.",
   "9a471246c0b75e69": "Subagenten",
+  "4680d0fab29dd347": "Koordinator",
+  "5be6b9e3ef1395f7": "Ein Thread, der die Arbeit dieses Projekts über andere Threads erledigt. Er und seine Worker teilen sich die Anweisungen und das Gedächtnis unten.",
+  "8fdc782fc6b10b77": "Kein Koordinator",
+  "c3ce96bc11726265": "Koordinator öffnen",
+  "eaf89fb71ae42c3b": "Verknüpfung aufheben",
+  "843c08b10c431cb5": "Thread auswählen",
+  "ab21e04dc9b2f760": "Neue Sitzung starten nach",
+  "c49d22ddbf403795": "Tokens in der Sitzung des Koordinators. Der nächste Turn startet dann eine neue Sitzung mit einer Übergabe. Leer lassen, um dies nie zu tun.",
+  "486587fcf01840a8": "Neue Sitzung starten, wenn der Prompt-Cache abläuft",
+  "5b3a14e66f78323f": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " changed while you were editing. The other version is in",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    "."
+  ],
+  "eb50fdc829e95ca7": "Anweisungen und Gedächtnis",
+  "f04b64f6766732f0": "Vorhandenen Thread verknüpfen",
+  "eef463f86a3a7620": "Worker-Verknüpfung aufheben",
+  "5403391f0a1aab25": "In Arbeit",
+  "d18ed3a071ee6c69": "Wartet auf dich",
+  "c647e5158624cd16": "Fehlgeschlagen",
+  "ea7bec93b2029658": "Bereit für Review",
+  "ad44a0b1125d7439": "Inaktiv oder erledigt",
   "87c43dba480dd8e0": "Subagenten beobachten und öffnen, die für diesen Thread laufen.",
+  "bbb056dfb2f5537f": "Artifacts",
+  "c73e5a16821ba83c": "Claude artifacts this thread published.",
   "37369a29116b293b": "Zurück zu Subagenten",
   "8d085c9ed0273724": "Gesamten Workflow stoppen",
   "e7f34f4a3a1ad8ad": "Subagent stoppen",
@@ -32646,5 +32719,6 @@
   "fc5d65d34f6852e1": "Wert ausblenden",
   "03e4565c6f02a04e": "Wert anzeigen",
   "9b9a651da994c998": "Schlüssel sichern",
-  "baa831cf3992c0ba": "Füge einen Schlüssel oder ein Passwort ein; der Agent erhält einen Dateipfad, nicht den Wert."
+  "baa831cf3992c0ba": "Füge einen Schlüssel oder ein Passwort ein; der Agent erhält einen Dateipfad, nicht den Wert.",
+  "a31c2029934d1eb4": "Multi-model"
 }

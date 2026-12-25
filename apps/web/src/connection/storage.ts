@@ -17,6 +17,7 @@ import {
   setRoutesInCatalog,
   replaceCatalogValue,
   Persistence,
+  ThreadMessageOutboxStore,
   ThreadTriageOutboxStore,
   makeStoredShellSnapshotEncoder,
   makeStoredThreadSnapshotEncoder,
@@ -47,7 +48,10 @@ import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
 import { projectFaviconCache } from "../assets/projectFaviconCache";
-import { browserThreadTriageOutboxStore } from "./threadTriageOutboxStore";
+import {
+  browserThreadMessageOutboxStore,
+  browserThreadTriageOutboxStore,
+} from "./threadTriageOutboxStore";
 
 const DATABASE_NAME = "sparky:connection-runtime";
 const DATABASE_VERSION = 5;
@@ -1144,6 +1148,7 @@ export const layer = Layer.effectContext(
       Context.add(CredentialStore.ConnectionCredentialStore, credentialStore),
       Context.add(Persistence.EnvironmentCacheStore, cacheStore),
       Context.add(ThreadTriageOutboxStore, browserThreadTriageOutboxStore),
+      Context.add(ThreadMessageOutboxStore, browserThreadMessageOutboxStore),
       Context.add(EnvironmentQueryStore, queryStore),
     );
   }),

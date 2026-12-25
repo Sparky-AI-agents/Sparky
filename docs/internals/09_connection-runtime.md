@@ -67,4 +67,7 @@ active connections stay manageable without extending the credential's lifetime.
   not advance the cursor past applied data, and an old scope must not overwrite a newer scope's
   cache.
 - Durable subscriptions follow replacement sessions automatically. Reconnection never auto-replays
-  mutations—retry and idempotency belong to each operation.
+  mutations—retry and idempotency belong to each operation. The one exception is a message sent
+  while offline: the [message outbox](../../packages/client-runtime/src/state/threadMessageOutbox.ts)
+  keeps it on the device and sends the queue in order once the environment is live, under the
+  command id it was stored with, so a resend cannot duplicate it.

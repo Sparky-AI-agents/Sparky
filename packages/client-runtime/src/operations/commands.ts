@@ -21,7 +21,9 @@ import {
   type ProjectId,
   type ProjectIconOverride,
   type ProjectScript,
+  type ProjectCoordinator,
   type ProjectTrackedFolder,
+  type ProjectWorker,
   type ProviderApprovalDecision,
   type ProviderInteractionMode,
   type ProviderUserInputAnswers,
@@ -88,6 +90,8 @@ export interface UpdateProjectInput extends CommandMetadata {
   /** Added to, and removed by path from, the list as the server has it. */
   readonly trackFolders?: ReadonlyArray<ProjectTrackedFolder>;
   readonly untrackFolders?: ReadonlyArray<string>;
+  readonly coordinator?: ProjectCoordinator | null;
+  readonly setWorker?: ProjectWorker;
   readonly pinned?: boolean;
   readonly archived?: boolean;
 }
@@ -142,6 +146,7 @@ export interface ReorderActiveThreadInput extends ThreadCommandInput {
 
 export interface SnoozeThreadInput extends ThreadCommandInput {
   readonly snoozedUntil: string;
+  readonly untilPullRequestUpdate?: boolean;
 }
 
 export interface UnsnoozeThreadInput extends ThreadCommandInput {
@@ -505,6 +510,8 @@ const mutateProject = Effect.fn("EnvironmentCommands.mutateProject")(function* (
         readonly trackedFolders?: ReadonlyArray<ProjectTrackedFolder>;
         readonly trackFolders?: ReadonlyArray<ProjectTrackedFolder>;
         readonly untrackFolders?: ReadonlyArray<string>;
+        readonly coordinator?: ProjectCoordinator | null;
+        readonly setWorker?: ProjectWorker;
       }
     | {
         readonly type: "project.delete";
@@ -560,6 +567,8 @@ export const updateProject = Effect.fn("EnvironmentCommands.updateProject")(func
     ...(input.trackedFolders === undefined ? {} : { trackedFolders: input.trackedFolders }),
     ...(input.trackFolders === undefined ? {} : { trackFolders: input.trackFolders }),
     ...(input.untrackFolders === undefined ? {} : { untrackFolders: input.untrackFolders }),
+    ...(input.coordinator === undefined ? {} : { coordinator: input.coordinator }),
+    ...(input.setWorker === undefined ? {} : { setWorker: input.setWorker }),
     ...(input.pinned === undefined ? {} : { pinned: input.pinned }),
     ...(input.archived === undefined ? {} : { archived: input.archived }),
   });
@@ -714,6 +723,7 @@ export const snoozeThread = Effect.fn("EnvironmentCommands.snoozeThread")(functi
     commandId: yield* allocateCommandId(input),
     threadId: input.threadId,
     snoozedUntil: input.snoozedUntil,
+    ...(input.untilPullRequestUpdate === true ? { untilPullRequestUpdate: true } : {}),
   });
 });
 
@@ -1389,6 +1399,22 @@ export const unlinkThreadIssue = Effect.fn("EnvironmentCommands.unlinkThreadIssu
     commandId: yield* allocateCommandId(input),
   });
 });
+
+export interface RemoveThreadArtifactInput extends CommandMetadata {
+  readonly threadId: ThreadId;
+  readonly artifactId: string;
+}
+
+export const removeThreadArtifact = Effect.fn("EnvironmentCommands.removeThreadArtifact")(
+  function* (input: RemoveThreadArtifactInput) {
+    return yield* dispatch({
+      type: "thread.artifacts.update",
+      commandId: yield* allocateCommandId(input),
+      threadId: input.threadId,
+      remove: [input.artifactId],
+    });
+  },
+);
 export type WatchThreadPullRequestInput = Omit<
   Extract<OrchestrationV2Command, { type: "thread.pull-request.watch" }>,
   "type" | "commandId"

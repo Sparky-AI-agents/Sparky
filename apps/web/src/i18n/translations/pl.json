@@ -16009,6 +16009,7 @@
   "290697130e4e1406": "Ponowne łączenie",
   "63017a5a1c6eb4e8": "Offline",
   "6268469827bc3657": "Plan gotowy",
+  "7eaf0deac52683be": "Until PR updates",
   "1afc6188772d29dd": "Nie udało się uśpić wątku",
   "feb74aaaa671c005": "Ten czas uśpienia już minął. Wybierz inny czas.",
   "9fc9c45ad6a9bd17": "Działanie na wątku niedostępne",
@@ -20137,6 +20138,7 @@
   "893bb44a7b9c9094": "Odśwież",
   "9c1ae7fa9c9b2d0d": "Wcześniejsze kroki nie są widoczne.",
   "19074843c7d134dc": "Brak transkrypcji.",
+  "e701f969572bdfae": "Queued until reconnected",
   "fa0f26ad5ff3153c": "Otwórz",
   "8460977d313fdaef": "Otwórz plik w preferowanym edytorze",
   "c301d61dac5c8752": [
@@ -20655,6 +20657,8 @@
   ],
   "67571d84e5950239": "Przywracanie...",
   "8dc01c69f37e07bb": "Przywróć gałąź",
+  "282d39d8884dd477": "No artifacts yet.",
+  "3f2050409b242e71": "Remove from Artifacts",
   "b2ca78e944d7f42b": "Nie udało się zaktualizować automatyzacji",
   "31e1de387cb2bfdf": "Nie udało się uruchomić automatyzacji",
   "78807d2cfb173b59": "Automatyzacje",
@@ -29612,6 +29616,7 @@
   "30d79ff11cedf981": "Wątek: Przełącz stan przeczytania",
   "f3d8f81de0f3f663": "Wątek: Dokończ",
   "81af34b9e2bb4ed7": "Wątek: Przypnij",
+  "7631250dc81c5da7": "Thread: Snooze",
   "8298dd9ebe225f36": "Wątek: Wygeneruj ponownie tytuł",
   "e1fd2948276c18e3": "Wątek: Cofnij",
   "a3bcedcc70a86ee9": "Użycie: Koszt",
@@ -31483,6 +31488,8 @@
   "0f9749e966e8230f": "Bez zmian",
   "b0ffaf688e9721b9": "Współdzielony sekret",
   "62d0df8d35434fb6": "Dni uruchamiania",
+  "6380de36dc2a9e92": "Months to run",
+  "cd5fc299073ee5c3": "Days of the month to run",
   "637537952d2b1f0a": [
     [
       "count",
@@ -31546,6 +31553,8 @@
   "b2c855fe7aff25cf": "Uruchom dnia",
   "aceef99b454c3fd2": "Uruchom o",
   "06c1387ed52a09c7": "w",
+  "b13423cf242b8776": "in",
+  "7e04ee264a882b67": "on days",
   "c252355a8f2e8f2d": "Uruchamiaj co",
   "a64cd4ce499fb678": "Włączone",
   "a8fad08ceff4e04f": "Wyłączone zadania pozostają zapisane, ale się nie uruchamiają.",
@@ -34859,6 +34868,37 @@
     ],
     " s"
   ],
+  "551860a680b56b1f": [
+    "on days ",
+    [
+      "dayNumbers"
+    ]
+  ],
+  "f598e7f6294c9e1e": [
+    "in ",
+    [
+      "monthNames"
+    ]
+  ],
+  "67d6245b26343710": [
+    "on days ",
+    [
+      "dayNumbers"
+    ],
+    " in ",
+    [
+      "monthNames"
+    ]
+  ],
+  "c410f4b79cda6e58": [
+    [
+      "label"
+    ],
+    " ",
+    [
+      "filter"
+    ]
+  ],
   "6b3d4217064fa954": [
     "Codziennie o ",
     [
@@ -35091,7 +35131,7 @@
   "f1c5283ef348ebb4": "wątek limit czasu aktywność panel boczny",
   "06fc34ffaa476b64": "powiadomienie dźwięk alert zakończenie wejście zatwierdzenie pulpit",
   "e53926e46882fb86": "powiadomienie toast wyskakujące zakończenie wejście zatwierdzenie niepowodzenie",
-  "5ac8ffe5a0115823": "locale translation english deutsch german español spanish français french português portuguese brasil brazilian chinese 中文 japanese 日本語 korean 한국어 russian русский swedish svenska sprache idioma langue 语言 言語 언어 язык",
+  "989f49fcc8c5b1fb": "locale translation english deutsch german español spanish français french português portuguese brasil brazilian chinese 中文 japanese 日本語 korean 한국어 russian русский swedish svenska arabic العربية sprache idioma langue 语言 言語 언어 язык",
   "c07429ef849c64c3": "znacznik czasu zegar ustawienia regionalne system przeglądarka system operacyjny 12 godzinny 24 godzinny",
   "91e5a5c66217e7d0": "wyjście token akapit buforowany czekaj tura starszy tryb",
   "70b8c36ffa9244b8": "diff ignoruj spacje edycje domyślne",
@@ -37859,10 +37899,43 @@
   "d5955ff43dc976f4": "Osobne okna wątków",
   "0419a86dcbff1088": "beta popout odłącz pływające osobne wątek okno",
   "1157f537c401b4c1": "Pokaż subagentów",
+  "b4704d6b7091bd90": "Show artifacts",
   "812a2837be6f89a7": "Ten wątek nie ma jeszcze żadnych subagentów.",
   "af78759c2937cec5": "W tym wątku nie ma jeszcze subagentów.",
   "9a471246c0b75e69": "Subagenci",
+  "4680d0fab29dd347": "Koordynator",
+  "5be6b9e3ef1395f7": "Wątek, który prowadzi pracę nad tym projektem przez inne wątki. On i jego wątki robocze korzystają ze wspólnych instrukcji i pamięci poniżej.",
+  "8fdc782fc6b10b77": "Brak koordynatora",
+  "c3ce96bc11726265": "Otwórz koordynatora",
+  "eaf89fb71ae42c3b": "Odłącz",
+  "843c08b10c431cb5": "Wybierz wątek",
+  "ab21e04dc9b2f760": "Rozpocznij nową sesję po",
+  "c49d22ddbf403795": "Tokeny w sesji koordynatora. Następna tura rozpoczyna wtedy nową sesję z przekazaniem kontekstu. Zostaw puste, aby nigdy tego nie robić.",
+  "486587fcf01840a8": "Rozpocznij nową sesję, gdy wygaśnie pamięć podręczna promptu",
+  "5b3a14e66f78323f": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " changed while you were editing. The other version is in",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    "."
+  ],
+  "eb50fdc829e95ca7": "Instrukcje i pamięć",
+  "f04b64f6766732f0": "Połącz istniejący wątek",
+  "eef463f86a3a7620": "Odłącz wątek roboczy",
+  "5403391f0a1aab25": "W toku",
+  "d18ed3a071ee6c69": "Czekają na ciebie",
+  "c647e5158624cd16": "Zakończone błędem",
+  "ea7bec93b2029658": "Gotowe do przeglądu",
+  "ad44a0b1125d7439": "Bezczynne lub rozwiązane",
   "87c43dba480dd8e0": "Obserwuj i otwieraj subagentów działających dla tego wątku.",
+  "bbb056dfb2f5537f": "Artifacts",
+  "c73e5a16821ba83c": "Claude artifacts this thread published.",
   "37369a29116b293b": "Wróć do subagentów",
   "8d085c9ed0273724": "Zatrzymaj cały przepływ pracy",
   "e7f34f4a3a1ad8ad": "Zatrzymaj subagenta",
@@ -39313,5 +39386,6 @@
   "fc5d65d34f6852e1": "Ukryj wartość",
   "03e4565c6f02a04e": "Pokaż wartość",
   "9b9a651da994c998": "Zabezpiecz klucz",
-  "baa831cf3992c0ba": "Wklej dowolny klucz lub hasło; agent dostaje ścieżkę do pliku, a nie wartość."
+  "baa831cf3992c0ba": "Wklej dowolny klucz lub hasło; agent dostaje ścieżkę do pliku, a nie wartość.",
+  "a31c2029934d1eb4": "Multi-model"
 }
