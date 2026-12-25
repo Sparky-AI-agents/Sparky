@@ -207,7 +207,7 @@ export default function ModelViewer(props: {
 
   return (
     <div ref={container} role="img" aria-label={name} className="relative size-full min-h-0">
-      {ready ? null : <FileSurfaceLoading className="absolute inset-0" />}
+      {!ready && <FileSurfaceLoading className="absolute inset-0" />}
     </div>
   );
 }

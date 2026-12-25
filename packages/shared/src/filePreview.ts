@@ -145,8 +145,8 @@ const MODEL_PREVIEW_FORMATS = ["glb", "gltf", "obj", "stl", "fbx", "usdz", "ply"
 export type ModelPreviewFormat = (typeof MODEL_PREVIEW_FORMATS)[number];
 
 export function modelPreviewFormat(path: string): ModelPreviewFormat | null {
-  const literalPath = path.toLowerCase();
-  return MODEL_PREVIEW_FORMATS.find((format) => literalPath.endsWith(`.${format}`)) ?? null;
+  const lower = path.toLowerCase();
+  return MODEL_PREVIEW_FORMATS.find((format) => lower.endsWith(`.${format}`)) ?? null;
 }
 
 const BINARY_MIME_TYPES = new Map([
