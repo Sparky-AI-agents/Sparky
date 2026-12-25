@@ -8,8 +8,6 @@ import { extractTerminalLinks } from "~/terminal-links";
 
 const LINK_ATTRIBUTE = "data-composer-link";
 const linkPluginKey = new PluginKey("composer-links");
-// Each inline leaf counts as one character, so a text offset is a document position minus one.
-const LEAF_TEXT = " ";
 
 function linkFavicon(href: string): HTMLElement {
   const wrapper = document.createElement("span");
@@ -36,23 +34,23 @@ function buildLinkDecorations(doc: ProseMirrorNode): DecorationSet {
   doc.descendants((node, pos) => {
     if (!node.isTextblock) return true;
     if (node.type.spec.code) return false;
-    const text = node.textBetween(0, node.content.size, undefined, LEAF_TEXT);
+    // Each inline leaf counts as one character, so a text offset is a document position minus one.
+    const text = node.textBetween(0, node.content.size, undefined, " ");
     if (!text.includes("://")) return false;
     for (const match of extractTerminalLinks(text)) {
       if (match.kind !== "url") continue;
       const from = pos + 1 + match.start;
       const to = pos + 1 + match.end;
       if (codeMark && doc.rangeHasMark(from, to, codeMark)) continue;
-      const href = match.text;
       decorations.push(
-        Decoration.widget(from, () => linkFavicon(href), {
+        Decoration.widget(from, () => linkFavicon(match.text), {
           side: -1,
           ignoreSelection: true,
-          key: `${LINK_ATTRIBUTE}-icon:${href}`,
+          key: `${LINK_ATTRIBUTE}-icon:${match.text}`,
         }),
         Decoration.inline(from, to, {
           class: "underline decoration-current/40 underline-offset-2",
-          [LINK_ATTRIBUTE]: href,
+          [LINK_ATTRIBUTE]: match.text,
         }),
       );
     }
