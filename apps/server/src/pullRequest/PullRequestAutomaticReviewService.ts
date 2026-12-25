@@ -172,17 +172,14 @@ const make = Effect.gen(function* () {
       }
     });
     const headSha = detail.headSha;
+    const commandId = CommandId.make(`${id}:${headSha}`);
     if (
       detail.state !== "open" ||
       detail.isDraft ||
       headSha === undefined ||
-      !isFromOwnRepository(detail)
+      !isFromOwnRepository(detail) ||
+      (yield* threads.hasReceipt(commandId))
     ) {
-      yield* settle;
-      return false;
-    }
-    const commandId = CommandId.make(`${id}:${headSha}`);
-    if (yield* threads.hasReceipt(commandId)) {
       yield* settle;
       return false;
     }
