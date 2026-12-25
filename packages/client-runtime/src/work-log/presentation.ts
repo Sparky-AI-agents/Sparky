@@ -20,7 +20,7 @@ import { classifyMarkdownImageSource } from "@sparky/client-runtime/markdown-ima
 import { formatConjunctionList } from "@sparky/client-runtime/list-format";
 import { resolveMediaSource } from "@sparky/client-runtime/media-source";
 import { sourceControlClients } from "@sparky/client-runtime/source-control-clients";
-import { viewedImagePreviewPath } from "@sparky/shared/mediaPreview";
+import { viewedImageMarkdownSource, viewedImagePreviewPath } from "@sparky/shared/mediaPreview";
 import { formatTokens } from "@sparky/shared/usageFormat";
 import {
   classifyToolActivity,
@@ -110,6 +110,7 @@ export interface WorkLogPresentationEntry {
   readonly rawCommand?: string;
   readonly detail?: string;
   readonly viewedImagePath?: string;
+  readonly viewedImageSnapshotId?: string;
   readonly changedFiles?: ReadonlyArray<string>;
   readonly toolTitle?: string;
   readonly toolData?: unknown;
@@ -557,11 +558,22 @@ function computeToolGroupAction(entry: WorkLogPresentationEntry): ToolGroupActio
   return workLogEntryIsToolLike(entry) ? "other" : "update";
 }
 
-export function workEntryViewedImagePath(entry: WorkLogPresentationEntry): string | null {
+/** The image a finished call opened. */
+export function workEntryViewedImage(entry: WorkLogPresentationEntry): ViewedImage | null {
   // The file may not exist until the call runs, and an open row never retries a failed asset URL.
-  return entry.toolLifecycleStatus === "failed" || entry.toolLifecycleStatus === "inProgress"
-    ? null
-    : viewedImagePathOf(entry);
+  if (entry.toolLifecycleStatus === "failed" || entry.toolLifecycleStatus === "inProgress") {
+    return null;
+  }
+  const path = viewedImagePathOf(entry);
+  if (path === null) return null;
+  const snapshotId = entry.viewedImageSnapshotId;
+  return {
+    // Reads of one path show different pictures when the file changed between them.
+    key: snapshotId ?? path,
+    path,
+    pending: false,
+    ...(snapshotId === undefined ? {} : { snapshotId }),
+  };
 }
 
 function viewedImagePathOf(entry: WorkLogPresentationEntry): string | null {
@@ -572,32 +584,38 @@ function viewedImagePathOf(entry: WorkLogPresentationEntry): string | null {
   );
 }
 
-/** Distinct images the agent opened across a tool group, in viewing order. */
-export function workEntriesViewedImagePaths(
-  entries: ReadonlyArray<WorkLogPresentationEntry>,
-): string[] {
-  return workEntriesViewedImages(entries).flatMap(({ path, pending }) => (pending ? [] : path));
-}
-
 export interface ViewedImage {
+  /** Identifies the picture, where `path` only names the file it came from. */
+  readonly key: string;
   readonly path: string;
+  /** The server's copy of the picture. Without one, the image shows the file as it is now. */
+  readonly snapshotId?: string;
   /** Only running Reads opened it, so its file may not exist yet; show a placeholder, not a request. */
   readonly pending: boolean;
 }
 
-/** {@link workEntriesViewedImagePaths}, plus the images a running Read is opening. */
+/**
+ * Distinct images the agent opened across a tool group, in viewing order, plus those a running
+ * Read is opening.
+ */
 export function workEntriesViewedImages(
   entries: ReadonlyArray<WorkLogPresentationEntry>,
 ): ViewedImage[] {
-  const pendingByPath = new Map<string, boolean>();
+  const images = new Map<string, ViewedImage>();
+  const finishedPaths = new Set<string>();
   for (const entry of entries) {
-    if (entry.toolLifecycleStatus === "failed") continue;
-    const path = viewedImagePathOf(entry);
-    if (path === null) continue;
-    const pending = entry.toolLifecycleStatus === "inProgress";
-    pendingByPath.set(path, (pendingByPath.get(path) ?? true) && pending);
+    const image = workEntryViewedImage(entry);
+    if (image === null) continue;
+    finishedPaths.add(image.path);
+    images.set(image.key, image);
   }
-  return [...pendingByPath].map(([path, pending]) => ({ path, pending }));
+  for (const entry of entries) {
+    if (entry.toolLifecycleStatus !== "inProgress") continue;
+    const path = viewedImagePathOf(entry);
+    if (path === null || finishedPaths.has(path)) continue;
+    images.set(path, { key: path, path, pending: true });
+  }
+  return [...images.values()];
 }
 
 export interface ViewedImageAsset {
@@ -606,16 +624,8 @@ export interface ViewedImageAsset {
   readonly srcFragment: string;
 }
 
-/**
- * A tool reports the literal path it read, not a markdown destination. Escape what markdown
- * resolution would decode or split off, so a name like Grok's `sessions/%2FUsers...` survives.
- */
-function viewedImageMarkdownSource(path: string): string {
-  return /^file:/i.test(path) ? path : path.replace(/[%#?]/g, encodeURIComponent);
-}
-
 export function resolveViewedImageAsset(
-  path: string,
+  { path, snapshotId }: Pick<ViewedImage, "path" | "snapshotId">,
   input: {
     readonly threadId: ThreadId;
     readonly workspaceRoot?: string | null | undefined;
@@ -635,7 +645,11 @@ export function resolveViewedImageAsset(
     resolvedFilePath,
   });
   if (media === null || media.access !== "environment") return null;
-  return { resource: media.resource, alt: media.name, srcFragment: media.srcFragment };
+  return {
+    resource: snapshotId === undefined ? media.resource : { ...media.resource, snapshotId },
+    alt: media.name,
+    srcFragment: media.srcFragment,
+  };
 }
 
 function toolGroupEntryFiles(
