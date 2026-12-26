@@ -32690,5 +32690,8 @@
   "03e4565c6f02a04e": "Visa värde",
   "9b9a651da994c998": "Säkra nyckel",
   "baa831cf3992c0ba": "Klistra in valfri nyckel eller lösenord; agenten får en sökväg till en fil, inte värdet.",
-  "a31c2029934d1eb4": "Multi-model"
+  "a31c2029934d1eb4": "Multi-model",
+  "a522e5f87e642f0f": "Dela upp ett jobb i vågor av parallella trådar",
+  "e25ff81a8204429d": "Svärmen startades inte",
+  "50d7396068e3d8c9": "Skriv jobbet efter /swarm, med en modell, i en ny tråd eller i den ledande Commanderns tråd."
 }

@@ -58,6 +58,7 @@ import {
   readProjects,
   readThreadShell,
   readThreadShells,
+  subscribeThreadShell,
   waitForThreadShell,
 } from "../state/entities";
 import { useUiStateStore } from "../uiStateStore";
@@ -1002,7 +1003,9 @@ export function useThreadActions() {
     return result;
   };
 
-  const settleThread = async (target: ScopedThreadRef) => {
+  // `onSettled` fires once the settle shows in the thread shell, which is before the server
+  // replies, so callers can move on at once. A second settle press must not land on the old thread.
+  const settleThread = async (target: ScopedThreadRef, onSettled?: () => void) => {
     if (!readEnvironmentServerConfigLoaded(target.environmentId)) {
       return AsyncResult.failure(
         Cause.fail(
@@ -1016,20 +1019,31 @@ export function useThreadActions() {
     const resolved = resolveThreadTarget(target);
     const nowIso = new Date().toISOString();
     const wokeAt = resolved ? threadWokeAt(resolved.thread, { now: nowIso }) : null;
+    const wasSettled = resolved?.thread.settledOverride === "settled";
     const undoPlan = ThreadUndo.planThreadUndo("settle", resolved?.thread);
     // An older unpin/snooze Undo would re-pin or re-snooze, and the server
     // treats either as a promotion that un-settles; settling supersedes them.
     ThreadUndo.invalidate("pin", scopedThreadKey(target));
     ThreadUndo.invalidate("snooze", scopedThreadKey(target));
     const action = ThreadUndo.begin("settle", scopedThreadKey(target));
+    let shown = false;
+    const showSettled = () => {
+      if (shown) return;
+      shown = true;
+      onSettled?.();
+    };
+    const unsubscribe = subscribeThreadShell(target, (thread) => {
+      if (!wasSettled && thread?.settledOverride === "settled") showSettled();
+    });
     const result = await settleThreadMutation({
       environmentId: target.environmentId,
       input: { threadId: target.threadId },
-    });
+    }).finally(unsubscribe);
     if (result._tag !== "Success") {
       action.finish();
       return result;
     }
+    showSettled();
     if (wokeAt !== null) {
       markThreadVisited(scopedThreadKey(target), wokeAt);
     }

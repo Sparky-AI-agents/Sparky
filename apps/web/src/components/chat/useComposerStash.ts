@@ -14,11 +14,11 @@ import {
   type ComposerThreadDraftState,
   type PersistedComposerFileAttachment,
   type PersistedComposerImageAttachment,
-  composerFileDedupKey,
   composerFileMatchesReattachMarker,
   composerFileNeedsReattach,
   composerTargetKey,
   hydrateImagesFromPersisted,
+  readStoredComposerDrafts,
   useComposerDraftStore,
 } from "../../composerDraftStore";
 import { type ComposerPromptEditorHandle } from "../ComposerPromptEditorTiptap";
@@ -380,7 +380,6 @@ export function useComposerStash(input: {
           file.uploadedAttachmentId ? [file.uploadedAttachmentId] : [],
         ),
       );
-      const existingFileKeys = new Set(composerFilesNow.map(composerFileDedupKey));
       const reattachMarkers = composerFilesNow.filter(composerFileNeedsReattach);
       const restoredMarkerIds = new Set<string>();
       const duplicateFiles: PersistedComposerFileAttachment[] = [];
@@ -389,7 +388,6 @@ export function useComposerStash(input: {
       const unrestoredFileIds: string[] = [];
       for (const file of stashedFiles) {
         const expired = expiredAttachmentIds.has(file.attachmentId);
-        const key = composerFileDedupKey(file);
         const restored: ComposerFileAttachment = {
           type: "file",
           id: file.id,
@@ -414,7 +412,6 @@ export function useComposerStash(input: {
         );
         if (reattachMarker) {
           restoredMarkerIds.add(reattachMarker.id);
-          existingFileKeys.add(key);
           if (expired) {
             expiredFileNames.push(file.name);
             unrestoredFileIds.push(file.id);
@@ -425,15 +422,12 @@ export function useComposerStash(input: {
           }
           continue;
         }
-        if (existingFileKeys.has(key)) {
-          if (!expired && !retainedUploadIds.has(file.attachmentId)) {
-            duplicateFiles.push(file);
-          }
+        // Same upload already in the message: keep the copy there, not a second chip.
+        if (retainedUploadIds.has(file.attachmentId)) {
           unrestoredFileIds.push(file.id);
           continue;
         }
         existingFileIds.add(file.id);
-        existingFileKeys.add(key);
         if (expired) {
           expiredFileNames.push(file.name);
         } else {
@@ -467,7 +461,17 @@ export function useComposerStash(input: {
       // A non-durable take can resurrect the stash entry after a reload;
       // deleting these uploads would leave it pointing at nothing.
       if (durable) {
+        // Other drafts, sends and stashes may still need an upload this restore is dropping.
+        const { draftsByThreadKey, sendingDraftsByThreadKey } = useComposerDraftStore.getState();
+        const isPersistedUploadUsed = (id: string) =>
+          [...Object.values(draftsByThreadKey), ...Object.values(sendingDraftsByThreadKey)].some(
+            ({ files }) => files.some((file) => file.uploadedAttachmentId === id),
+          ) ||
+          [...readStoredComposerDrafts(), ...usePromptStashStore.getState().entries].some(
+            ({ files }) => files?.some((file) => file.attachmentId === id),
+          );
         for (const file of duplicateFiles) {
+          if (isPersistedUploadUsed(file.attachmentId)) continue;
           releasePersistedAttachmentUpload({
             id: file.id,
             environmentId,
@@ -475,7 +479,7 @@ export function useComposerStash(input: {
           });
         }
         for (const file of skippedFiles) {
-          if (file.uploadedAttachmentId) {
+          if (file.uploadedAttachmentId && !isPersistedUploadUsed(file.uploadedAttachmentId)) {
             releasePersistedAttachmentUpload({
               id: file.id,
               environmentId,
@@ -484,9 +488,13 @@ export function useComposerStash(input: {
           }
         }
       }
-      const restoredFiles = [...markerReplacements, ...filesToAppend];
-      if (restoredFiles.length > 0) {
-        addComposerDraftFiles(composerDraftTarget, restoredFiles, { appendReference: true });
+      addComposerDraftFiles(composerDraftTarget, markerReplacements, { appendReference: true });
+      // Stashed files are matched by upload above, so a same-named file must not be dropped here.
+      addComposerDraftFiles(composerDraftTarget, filesToAppend, {
+        allowDuplicates: true,
+        appendReference: true,
+      });
+      if (markerReplacements.length > 0 || filesToAppend.length > 0) {
         const restoredFilePrompt = getComposerDraft(composerDraftTarget)?.prompt;
         if (restoredFilePrompt !== undefined && restoredFilePrompt !== promptRef.current) {
           promptRef.current = restoredFilePrompt;

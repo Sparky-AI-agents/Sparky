@@ -85,9 +85,8 @@ type CommanderProvider = Pick<
 >;
 
 /** Whether the Commander's model list offers this provider. */
-const canProviderRunCommander = (
-  provider: Pick<ServerProvider, "supportsSparkyTools">,
-): boolean => provider.supportsSparkyTools === true;
+const canProviderRunCommander = (provider: Pick<ServerProvider, "supportsSparkyTools">): boolean =>
+  provider.supportsSparkyTools === true;
 
 /** Why the Commander cannot work now. The chat shows one short line for it. */
 export type CommanderNotice =

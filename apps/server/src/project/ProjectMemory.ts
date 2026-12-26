@@ -1,5 +1,3 @@
-import * as NodeCrypto from "node:crypto";
-
 import {
   type OrchestrationV2AppThread,
   type OrchestrationV2ProviderThread,
@@ -21,7 +19,9 @@ import { writeFileStringAtomically } from "@sparky/shared/atomicWrite";
 import * as KeyedLock from "@sparky/shared/KeyedLock";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
+import * as Digest from "effect/crypto/Digest";
 import * as Effect from "effect/Effect";
+import * as Base64Url from "effect/encoding/Base64Url";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
@@ -66,9 +66,6 @@ export class ProjectMemory extends Context.Service<
   }
 >()("sparky/project/ProjectMemory") {}
 
-const revisionOf = (contents: string) =>
-  NodeCrypto.createHash("sha256").update(contents).digest("base64url");
-
 const clip = (text: string, max: number) =>
   text.length > max ? `${text.slice(0, max).trimEnd()}…` : text;
 
@@ -112,12 +109,17 @@ export const layer = Layer.effect(
     const path = yield* Path.Path;
     const projects = yield* ProjectStore.ProjectStoreV2;
     const projections = yield* ProjectionStore.ProjectionStoreV2;
+    const digest = yield* Digest.Digest;
     const locks = yield* KeyedLock.make<string>();
     const delivered = new Map<
       ProviderThreadId,
       { readonly revision: string; readonly runId: RunId }
     >();
 
+    const revisionOf = (contents: string) =>
+      digest
+        .digest(Digest.sha256, new TextEncoder().encode(contents))
+        .pipe(Effect.map(Base64Url.encode));
     const directoryOf = (owner: ProjectMemoryOwner) => {
       const [kind, id] =
         "projectId" in owner ? ["projects", owner.projectId] : ["threads", owner.threadId];
@@ -155,7 +157,7 @@ export const layer = Layer.effect(
         return {
           path: filePath,
           contents,
-          revision: revisionOf(contents),
+          revision: yield* revisionOf(contents),
           files: files.filter((name) => name.endsWith(".md")).toSorted(),
         };
       },
@@ -169,11 +171,13 @@ export const layer = Layer.effect(
           filePath,
           Effect.gen(function* () {
             const current = yield* contentsOf(filePath);
-            const result = { revision: revisionOf(contents), backupPath: null };
+            const result = { revision: yield* revisionOf(contents), backupPath: null };
             if (current === contents) return result;
             // A worker's copy has its original on the coordinator's environment.
             const conflicts =
-              "projectId" in owner && current !== "" && revisionOf(current) !== expectedRevision;
+              "projectId" in owner &&
+              current !== "" &&
+              (yield* revisionOf(current)) !== expectedRevision;
             if (!conflicts) {
               yield* save(filePath, contents);
               return result;
@@ -321,7 +325,7 @@ export const layer = Layer.effect(
           { runIds: [last?.runId ?? run.id], turnItemTypes: ["compaction"] },
         );
         // A compaction drops the context with the history.
-        const revision = revisionOf(
+        const revision = yield* revisionOf(
           [turnItems.length, ...standing.map((entry) => entry.text)].join("\n"),
         );
         const received =

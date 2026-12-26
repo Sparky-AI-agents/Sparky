@@ -32727,5 +32727,8 @@
   "03e4565c6f02a04e": "Mostrar valor",
   "9b9a651da994c998": "Proteger chave",
   "baa831cf3992c0ba": "Cole qualquer chave ou senha; o agente recebe um caminho de arquivo, não o valor.",
-  "a31c2029934d1eb4": "Multi-model"
+  "a31c2029934d1eb4": "Multi-model",
+  "a522e5f87e642f0f": "Dividir um trabalho em ondas de threads paralelas",
+  "e25ff81a8204429d": "Enxame não iniciado",
+  "50d7396068e3d8c9": "Escreva o trabalho depois de /swarm, com um só modelo, em uma nova thread ou na thread do Commander líder."
 }

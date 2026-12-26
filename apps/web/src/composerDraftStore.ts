@@ -175,6 +175,15 @@ function readStoredComposerDraftState(): PersistedComposerDraftStoreState | null
   }
 }
 
+/** Drafts in storage, including other tabs' drafts that this tab's store does not hold. */
+export function readStoredComposerDrafts() {
+  try {
+    return Object.values(readStoredComposerDraftState()?.draftsByThreadKey ?? {});
+  } catch {
+    return [];
+  }
+}
+
 function mergeDraftRecord<V>(
   stored: Readonly<Record<string, V>> | undefined,
   local: Readonly<Record<string, V>>,
