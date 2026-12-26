@@ -97,7 +97,7 @@ it.effect("reviews each head once, only where it is on and never for a fork", ()
       PullRequestAutomaticReviews.layer.pipe(Layer.provide(SqlitePersistence.layerMemory)),
       ProviderRegistry.layerEmpty,
       NodeCrypto.layer,
-      Layer.mock(ProjectService.ProjectService)({
+      Layer.succeed(ProjectService.ProjectService, {
         listShells: () =>
           Effect.succeed([
             {
@@ -110,8 +110,8 @@ it.effect("reviews each head once, only where it is on and never for a fork", ()
               updatedAt: TURNED_ON,
             },
           ]),
-      }),
-      Layer.mock(PullRequestService.PullRequestService)({
+      } as ProjectService.ProjectService["Service"]),
+      Layer.succeed(PullRequestService.PullRequestService, {
         withSharedProjectReads: (effect) => effect,
         list: () =>
           Effect.sync(() => ({
@@ -123,8 +123,8 @@ it.effect("reviews each head once, only where it is on and never for a fork", ()
             nextCursors: {},
           })),
         detail: ({ number }) => Effect.sync(() => open.get(number)!),
-      }),
-      Layer.mock(ThreadManagement.ThreadManagementService)({
+      } as PullRequestService.PullRequestService["Service"]),
+      Layer.succeed(ThreadManagement.ThreadManagementService, {
         getThreadShell: (threadId) =>
           Effect.sync(() =>
             reviewThreads.has(threadId)
@@ -143,8 +143,8 @@ it.effect("reviews each head once, only where it is on and never for a fork", ()
             reviews.push(`again ${input.commandId.split(":").at(-1)}`);
             return {} as ThreadManagement.ThreadManagementSendResult;
           }),
-      }),
-      Layer.mock(ThreadLaunch.ThreadLaunchService)({
+      } as ThreadManagement.ThreadManagementService["Service"]),
+      Layer.succeed(ThreadLaunch.ThreadLaunchService, {
         launch: (input) =>
           Effect.sync(() => {
             receipts.add(input.commandId);
@@ -152,7 +152,7 @@ it.effect("reviews each head once, only where it is on and never for a fork", ()
             reviews.push(`first ${input.commandId.split(":").at(-1)}`);
             return {} as ThreadLaunch.ThreadLaunchResult;
           }),
-      }),
+      } as ThreadLaunch.ThreadLaunchService["Service"]),
     ]),
     Layer.provideMerge(
       ServerSettings.layerTest({

@@ -45,7 +45,7 @@ const make = Effect.gen(function* () {
           (yield* listRows(undefined)).map((row) => [row.projectId, row.since] as const),
         );
         const enabled = new Set(projectIds);
-        for (const projectId of [...since.keys()]) {
+        for (const projectId of since.keys()) {
           if (enabled.has(projectId)) continue;
           yield* sql`DELETE FROM pull_request_automatic_reviews WHERE project_id = ${projectId}`;
           since.delete(projectId);

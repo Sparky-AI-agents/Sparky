@@ -15,6 +15,7 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schedule from "effect/Schedule";
+import * as Schema from "effect/Schema";
 import type * as Scope from "effect/Scope";
 import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
@@ -40,6 +41,7 @@ const SWEEP_INTERVAL = "2 minutes";
 const LIST_LIMIT = 100;
 /** Spreads out the agents a project starts when many pull requests are due, as after downtime. */
 const STARTS_PER_SWEEP = 2;
+const encodeKeyParts = Schema.encodeSync(Schema.fromJsonString(Schema.Array(Schema.String)));
 
 export class PullRequestAutomaticReviewService extends Context.Service<
   PullRequestAutomaticReviewService,
@@ -140,7 +142,7 @@ const make = Effect.gen(function* () {
     const key = normalizeThreadPullRequestKey(entry);
     const hash = yield* digest.digest(
       Digest.sha256,
-      new TextEncoder().encode(JSON.stringify([project.id, threadPullRequestKeyOf(key)])),
+      new TextEncoder().encode(encodeKeyParts([project.id, threadPullRequestKeyOf(key)])),
     );
     // Every id derives from the pull request and its head, so a restart finds what it started.
     const id = `pull-request-review:${Hex.encode(hash)}`;
