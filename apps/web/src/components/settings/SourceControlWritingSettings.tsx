@@ -103,6 +103,9 @@ export function SourceControlWritingSettingsSection() {
   const mixedReviewGuideModel = useScopedSettingsMixed(["reviewGuideModelSelection"]);
   const mixedReviewGuideInstructions = useScopedSettingsMixed(["reviewGuideInstructions"]);
   const reviewGuideInstructionsEdited = useRef(false);
+  const mixedAutoApprove = useScopedSettingsMixed(["autoApproveCleanPullRequests"]);
+  const mixedAutoApprovePaths = useScopedSettingsMixed(["autoApproveExcludedPaths"]);
+  const autoApprovePathsEdited = useRef(false);
   const scopeKey = targets.map((target) => `${target.environmentId}:${target.projectId}`).join(",");
   const customInstructionsRef = useRef<HTMLTextAreaElement>(null);
   const [editingAllInstructions, setEditingAllInstructions] = useState(false);
@@ -501,6 +504,61 @@ export function SourceControlWritingSettingsSection() {
                   )
                     updateSettings({ reviewGuideInstructions: value });
                   reviewGuideInstructionsEdited.current = false;
+                }}
+              />
+            </div>
+          </SettingsRow>
+
+          <SettingsRow
+            serverScoped
+            settingKeys={["autoApproveCleanPullRequests"]}
+            mixed={mixedAutoApprove}
+            {...setting("auto-approve-clean-prs")}
+            description={gt`Approve a pull request after its review guide finds no risks. Approvals use your account on the host.`}
+            control={
+              <Switch
+                mixed={mixedAutoApprove}
+                checked={mixedAutoApprove ? false : settings.autoApproveCleanPullRequests}
+                onCheckedChange={(checked) =>
+                  updateSettings({ autoApproveCleanPullRequests: Boolean(checked) })
+                }
+                aria-label={gt`Auto-approve clean pull requests`}
+              />
+            }
+          />
+
+          <SettingsRow
+            serverScoped
+            settingKeys={["autoApproveExcludedPaths"]}
+            mixed={mixedAutoApprovePaths}
+            {...setting("auto-approve-excluded-paths")}
+            description={gt`Folders or files, one per line. A pull request that changes any of them always waits for a person.`}
+          >
+            <div className="mt-3 max-w-2xl pb-3.5">
+              <Textarea
+                dir="auto"
+                key={`${scopeKey}:${mixedAutoApprovePaths}:${settings.autoApproveExcludedPaths.join("\n")}`}
+                aria-label={gt`Paths that are never auto-approved`}
+                onChange={() => {
+                  autoApprovePathsEdited.current = true;
+                }}
+                rows={3}
+                defaultValue={
+                  mixedAutoApprovePaths ? "" : settings.autoApproveExcludedPaths.join("\n")
+                }
+                placeholder={gt`apps/server/src/auth`}
+                onBlur={(event) => {
+                  const paths = event.target.value
+                    .split("\n")
+                    .map((line) => line.trim())
+                    .filter((line) => line.length > 0);
+                  if (
+                    autoApprovePathsEdited.current &&
+                    (mixedAutoApprovePaths ||
+                      paths.join("\n") !== settings.autoApproveExcludedPaths.join("\n"))
+                  )
+                    updateSettings({ autoApproveExcludedPaths: paths });
+                  autoApprovePathsEdited.current = false;
                 }}
               />
             </div>
