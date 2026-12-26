@@ -727,7 +727,10 @@ export function TopStatusIcon(props: {
   className?: string | undefined;
 }) {
   if (props.icon === "working") {
-    return <WorkingDots className={cn("shrink-0 -translate-y-[0.5px]", props.className)} />;
+    // The 20px grid is taller than the text line; a negative block margin keeps the row height.
+    return (
+      <WorkingDots className={cn("shrink-0 -my-0.5 -translate-y-[0.5px]", props.className)} />
+    );
   }
   const Icon = TOP_STATUS_ICONS[props.icon];
   // Icons center on the line box; Inter's caps sit half a pixel above its middle.
