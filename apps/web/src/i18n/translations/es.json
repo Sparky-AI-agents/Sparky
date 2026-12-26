@@ -10402,6 +10402,7 @@
   "2d3d7b18b952105e": "Reiniciar sesión del agente",
   "9f8126ae246984b2": "La sesión del agente se reiniciará",
   "d9bbb9ad8b910a4f": "Tu próximo mensaje reinicia el agente. Esta conversación se conserva.",
+  "52772a1472f6d8da": "Siguiente hilo que te necesita",
   "8253bf01dd74b3f5": "Ir al archivo",
   "a98430e73239726f": "Añadir proyecto",
   "5e80a98bcdfca4b7": "Abrir carpeta de WSL",
@@ -23819,6 +23820,7 @@
   "b81f5fc9003057ee": "Hilo: turno anterior",
   "173fd40dfa216f55": "Hilo: turno siguiente",
   "30d79ff11cedf981": "Hilo: Alternar entre leído y no leído",
+  "7c51f24eaefff8cf": "Hilo: Siguiente que te necesita",
   "f3d8f81de0f3f663": "Hilo: resolver",
   "81af34b9e2bb4ed7": "Hilo: fijar",
   "7631250dc81c5da7": "Thread: Snooze",
@@ -29294,6 +29296,13 @@
   "ec7b0cdfbad3781b": "Búsquedas recientes",
   "864ca44018ff0359": "Borrar historial de búsqueda",
   "fb3e47fd490abb12": "Borrar búsqueda de hilos",
+  "ad71dc756b1eaaee": [
+    "Siguiente hilo que te necesita (",
+    [
+      "shortcut"
+    ],
+    ")"
+  ],
   "dc86c8aff6df73a3": [
     "Nuevo hilo en el proyecto actual: Shift+clic (",
     [

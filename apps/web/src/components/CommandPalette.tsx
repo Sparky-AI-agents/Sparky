@@ -64,6 +64,7 @@ import { useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 import {
   AppWindowIcon,
   ArrowLeftIcon,
+  BellIcon,
   BotIcon,
   BugIcon,
   CheckIcon,
@@ -164,6 +165,7 @@ import {
   useThreadHasSubagents,
   waitForProject,
 } from "../state/entities";
+import { openNextThreadNeedingYouAtom } from "./sidebar/nextThreadNeedingYou";
 import { visibleLinkedThreads } from "@sparky/client-runtime/state/threads";
 import { filterSearchableThreads } from "@sparky/client-runtime/state/thread-search";
 import {
@@ -575,6 +577,7 @@ function OpenCommandPaletteDialog(props: {
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const primarySettings = usePrimarySettings();
   const settingsSearchItems = useCommandPaletteSettingsItems(deferredQuery.trim().length > 0);
+  const openNextThreadNeedingYou = useAtomValue(openNextThreadNeedingYouAtom);
   const { activeDraftThread, activeThread, defaultProjectRef, handleNewThread } =
     useHandleNewThread();
   const paletteRouteTarget = useThreadRouteTarget();
@@ -1899,6 +1902,27 @@ function OpenCommandPaletteDialog(props: {
   }
 
   actionItems.push(...currentThreadActionItems);
+
+  if (openNextThreadNeedingYou) {
+    actionItems.push({
+      kind: "action",
+      value: "action:next-thread-needing-you",
+      searchTerms: [
+        "next thread",
+        "needs you",
+        "needing you",
+        "waiting",
+        "question",
+        "approval",
+        "failed",
+        "unread",
+      ],
+      title: gt`Next thread that needs you`,
+      icon: <BellIcon className={ITEM_ICON_CLASS} />,
+      shortcutCommand: "thread.nextNeedingYou",
+      run: async () => openNextThreadNeedingYou.run(),
+    });
+  }
 
   actionItems.push({
     kind: "action",

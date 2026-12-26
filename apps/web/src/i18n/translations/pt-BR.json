@@ -10389,6 +10389,7 @@
   "2d3d7b18b952105e": "Reiniciar a sessão do agente",
   "9f8126ae246984b2": "A sessão do agente será reiniciada",
   "d9bbb9ad8b910a4f": "Sua próxima mensagem reinicia o agente. Esta conversa é mantida.",
+  "52772a1472f6d8da": "Próxima thread que precisa de você",
   "8253bf01dd74b3f5": "Ir para arquivo",
   "a98430e73239726f": "Adicionar projeto",
   "5e80a98bcdfca4b7": "Abrir pasta do WSL",
@@ -23781,6 +23782,7 @@
   "b81f5fc9003057ee": "Thread: turno anterior",
   "173fd40dfa216f55": "Thread: próximo turno",
   "30d79ff11cedf981": "Thread: alternar entre lida e não lida",
+  "7c51f24eaefff8cf": "Thread: Próxima que precisa de você",
   "f3d8f81de0f3f663": "Thread: concluir",
   "81af34b9e2bb4ed7": "Thread: fixar",
   "7631250dc81c5da7": "Thread: Snooze",
@@ -29260,6 +29262,13 @@
   "ec7b0cdfbad3781b": "Pesquisas recentes",
   "864ca44018ff0359": "Limpar histórico de pesquisa",
   "fb3e47fd490abb12": "Limpar pesquisa de threads",
+  "ad71dc756b1eaaee": [
+    "Próxima thread que precisa de você (",
+    [
+      "shortcut"
+    ],
+    ")"
+  ],
   "dc86c8aff6df73a3": [
     "Nova thread no projeto atual: Shift+clique (",
     [

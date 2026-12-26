@@ -46,6 +46,7 @@ const THREAD_KEYBINDING_COMMANDS = [
   "thread.recent.previous",
   "thread.copyReference",
   "thread.toggleRead",
+  "thread.nextNeedingYou",
   "thread.settle",
   "thread.pin",
   "thread.snooze",

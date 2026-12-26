@@ -11,7 +11,7 @@ import {
 } from "./chat/threadContextDrag";
 import { discardComposerDraft } from "../lib/discardComposerDraft";
 import { requestCustomSnooze } from "./customSnoozeDialogStore";
-import { useAtomValue } from "@effect/atom-react";
+import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import * as Option from "effect/Option";
 import { Atom } from "effect/reactivity";
 import * as Schema from "effect/Schema";
@@ -208,6 +208,7 @@ import {
   threadGroupDestinations,
   planSidebarThreadDrop,
   resolveAdjacentThreadId,
+  resolveThreadLastVisitedAt,
   resolveSidebarSweepKeys,
   resolveSidebarDropTarget,
   resolveSidebarDropVerb,
@@ -271,6 +272,11 @@ import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { onNavigationBlocked } from "../lib/navigationBlockers";
 import { restoreFocusOnThreadReenter } from "../lib/terminalFocus";
 import { SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
+import {
+  openNextThreadNeedingYouAtom,
+  resolveNextThreadNeedingYou,
+  threadNeedsYou,
+} from "./sidebar/nextThreadNeedingYou";
 import { SidebarProjectScopeMenu } from "./sidebar/SidebarProjectScopeMenu";
 import {
   composerDraftHasUserContent,
@@ -661,6 +667,8 @@ function useSidebarThreads(input: {
                 ],
             hiddenThreads: listsAll ? EMPTY_THREADS : hidden,
             canShowLess: showAll && hidden.length > 0,
+            // Every member, including the ones a closed or truncated folder hides.
+            allThreads: folder.threads,
           };
         });
   const orderedThreads = [
@@ -1471,6 +1479,27 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       : null,
     keepEmptyFolders: (group) =>
       scopedProjectGroups.length > 0 || (group.pinned && !group.archived),
+  });
+
+  const threadLastVisitedAtById = useUiStateStore((store) => store.threadLastVisitedAtById);
+  // The sidebar's own rows in order, collapsed folder members included. Settled and snoozed
+  // threads are not in these lists, so "next" never lands on them.
+  const nextNeedingYouRows = [
+    ...pinnedThreads,
+    ...(projectFolders === null
+      ? activeThreads
+      : projectFolders.flatMap((folder) => folder.allThreads)),
+    ...workingThreads,
+  ].map((thread) => {
+    const key = threadShellKey(thread);
+    return {
+      item: thread,
+      key,
+      needsYou: threadNeedsYou(
+        thread,
+        resolveThreadLastVisitedAt(thread.lastVisitedAt, threadLastVisitedAtById[key]),
+      ),
+    };
   });
 
   const setThreadGroups = useSetThreadGroups();
@@ -3564,6 +3593,21 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       handleThreadContextMenu(threadRef, position, source, true),
   );
 
+  const goToNextThreadNeedingYou = useStableCallback(() => {
+    const next = resolveNextThreadNeedingYou(nextNeedingYouRows, routeRowThreadKey);
+    if (!next) return false;
+    navigateToThread(scopeThreadRef(next.environmentId, next.id));
+    return true;
+  });
+  const hasNextThreadNeedingYou =
+    resolveNextThreadNeedingYou(nextNeedingYouRows, routeRowThreadKey) !== null;
+  const setOpenNextThreadNeedingYou = useAtomSet(openNextThreadNeedingYouAtom);
+  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- shares the sidebar's answer with the palette while the sidebar is mounted
+  useEffect(() => {
+    setOpenNextThreadNeedingYou(hasNextThreadNeedingYou ? { run: goToNextThreadNeedingYou } : null);
+    return () => setOpenNextThreadNeedingYou(null);
+  }, [goToNextThreadNeedingYou, hasNextThreadNeedingYou, setOpenNextThreadNeedingYou]);
+
   // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- subscribes to window keydown for thread navigation shortcuts using the current thread list
   useEffect(() => {
     const onWindowKeyDown = (event: KeyboardEvent, capture: boolean) => {
@@ -3575,7 +3619,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         platform: navigator.platform,
         matchCommand: (candidate) =>
           capture
-            ? threadTraversalDirectionFromCommand(candidate) !== null
+            ? threadTraversalDirectionFromCommand(candidate) !== null ||
+              candidate === "thread.nextNeedingYou"
             : threadJumpIndexFromCommand(candidate) !== null,
         readContext: () => threadShortcutContext(routeThreadRef),
       });
@@ -3595,8 +3640,17 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       // bubble phase, because focused widgets (the SSH host suggestions) claim them.
       const traversalDirection = capture ? threadTraversalDirectionFromCommand(command) : null;
       const jumpIndex = capture ? null : threadJumpIndexFromCommand(command ?? "");
-      if (traversalDirection === null && jumpIndex === null) return;
+      const nextNeedingYou = capture && command === "thread.nextNeedingYou";
+      if (traversalDirection === null && jumpIndex === null && !nextNeedingYou) return;
       if (blockConfirmationShortcut(event)) return;
+      if (nextNeedingYou) {
+        // With nothing else needing the user the key passes through untouched.
+        if (goToNextThreadNeedingYou()) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        return;
+      }
       if (traversalDirection !== null) {
         navigateToRowKey(
           resolveAdjacentThreadId({
@@ -3620,6 +3674,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     };
   }, [
     draftIdByRowKey,
+    goToNextThreadNeedingYou,
     keybindings,
     navigateToDraft,
     navigateToThread,
@@ -3680,6 +3735,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       ? shortcutLabelForCommand(keybindings, "chat.newLocal")
       : undefined);
   const newThreadInProjectShortcutLabel = shortcutLabelForCommand(keybindings, "chat.newLocal");
+  const nextThreadNeedingYouShortcutLabel = shortcutLabelForCommand(
+    keybindings,
+    "thread.nextNeedingYou",
+  );
   return (
     <SidebarFolderDrop>
       <SidebarChromeHeader isElectron={isElectron} />
@@ -3725,6 +3784,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 />
               }
               onNewThread={handleNewThreadClick}
+              onNextThreadNeedingYou={hasNextThreadNeedingYou ? goToNextThreadNeedingYou : null}
+              nextThreadNeedingYouShortcutLabel={nextThreadNeedingYouShortcutLabel}
               newThreadDisabled={projects.length === 0}
               newThreadShortcutLabel={newThreadShortcutLabel}
               newThreadInProjectShortcutLabel={newThreadInProjectShortcutLabel}
