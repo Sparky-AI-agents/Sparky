@@ -1,10 +1,9 @@
-import * as NodeCrypto from "node:crypto";
-
 import type { AppContext } from "@sparky/provider-core/server/commanderContext";
 import { writeFileStringAtomically } from "@sparky/shared/atomicWrite";
 import * as FeatureFlags from "@sparky/shared/FeatureFlags";
 import * as HostProcess from "@sparky/shared/HostProcess";
 import * as Context from "effect/Context";
+import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -38,10 +37,12 @@ const MemoryFile = Schema.Struct({
   version: Schema.Number,
   memories: Schema.Array(MemoryRecord),
 });
+const decodeJson = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Unknown));
+const decodeMemoryFile = Schema.decodeUnknownEffect(MemoryFile);
 
 export class SparkyMemoryError extends Schema.TaggedError<SparkyMemoryError>()(
   "SparkyMemoryError",
-  { message: Schema.String },
+  { message: Schema.String, cause: Schema.optionalKey(Schema.Defect()) },
 ) {}
 
 const SENSITIVE_PATTERNS = [
@@ -99,6 +100,7 @@ export const enabled = Effect.gen(function* () {
 export const make = Effect.gen(function* () {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
+  const random = yield* SecureRandom.SecureRandom;
 
   /** The global store, then the project's when there is one. */
   const filesFor = Effect.fnUntraced(function* (projectRoot: string | undefined) {
@@ -116,15 +118,20 @@ export const make = Effect.gen(function* () {
         (error) => error.reason._tag === "NotFound",
         () => Effect.succeed(null),
       ),
-      Effect.mapError(() => new SparkyMemoryError({ message: `Could not read ${file}.` })),
+      Effect.mapError(
+        (cause) => new SparkyMemoryError({ message: `Could not read ${file}.`, cause }),
+      ),
     );
     if (raw === null) return [] as ReadonlyArray<MemoryRecord>;
-    const parsed = yield* Effect.try({
-      try: () => JSON.parse(raw) as unknown,
-      catch: () => new SparkyMemoryError({ message: `${file} is not valid JSON.` }),
-    });
-    const decoded = yield* Schema.decodeUnknownEffect(MemoryFile)(parsed).pipe(
-      Effect.mapError(() => new SparkyMemoryError({ message: `${file} has an unexpected shape.` })),
+    const parsed = yield* decodeJson(raw).pipe(
+      Effect.mapError(
+        (cause) => new SparkyMemoryError({ message: `${file} is not valid JSON.`, cause }),
+      ),
+    );
+    const decoded = yield* decodeMemoryFile(parsed).pipe(
+      Effect.mapError(
+        (cause) => new SparkyMemoryError({ message: `${file} has an unexpected shape.`, cause }),
+      ),
     );
     return decoded.memories;
   });
@@ -136,11 +143,13 @@ export const make = Effect.gen(function* () {
     }).pipe(
       Effect.provideService(FileSystem.FileSystem, fileSystem),
       Effect.provideService(Path.Path, path),
-      Effect.mapError(() => new SparkyMemoryError({ message: `Could not write ${file}.` })),
+      Effect.mapError(
+        (cause) => new SparkyMemoryError({ message: `Could not write ${file}.`, cause }),
+      ),
     );
 
-  const recall: SparkyMemoryShape["recall"] = (projectRoot) =>
-    Effect.gen(function* () {
+  const recall: SparkyMemoryShape["recall"] = Effect.fn("SparkyMemory.recall")(
+    function* (projectRoot) {
       const all = (yield* Effect.forEach(yield* filesFor(projectRoot), readMemories)).flat();
       const ordered = all.toSorted(
         (left, right) =>
@@ -168,13 +177,13 @@ export const make = Effect.gen(function* () {
           ].join("\n"),
         },
       ] satisfies AppContext;
-    }).pipe(
-      Effect.catch((cause) =>
-        Effect.logWarning("Failed to read Sparky memory.", { cause }).pipe(
-          Effect.as<AppContext>([]),
-        ),
+    },
+    Effect.catch((cause) =>
+      Effect.logWarning("Failed to read Sparky memory.", { cause }).pipe(
+        Effect.as<AppContext>([]),
       ),
-    );
+    ),
+  );
 
   const save: SparkyMemoryShape["save"] = Effect.fn("SparkyMemory.save")(function* (input) {
     const title = input.title.trim();
@@ -205,7 +214,7 @@ export const make = Effect.gen(function* () {
     const existing = yield* readMemories(file);
     const now = DateTime.formatIso(yield* DateTime.now);
     const memory: MemoryRecord = {
-      id: NodeCrypto.randomUUID(),
+      id: yield* random.uuidV4(),
       scope: input.scope,
       title,
       content,
