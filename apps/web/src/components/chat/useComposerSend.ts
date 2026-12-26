@@ -3,7 +3,11 @@ import * as Equal from "effect/Equal";
 import { type M, useMessages, msg } from "gt-react";
 import { thrownErrorMessage } from "@sparky/client-runtime/errors";
 
-import { isClearComposerCommand, parseSideChatCommand } from "@sparky/shared/composerTrigger";
+import {
+  isClearComposerCommand,
+  parseSideChatCommand,
+  parseSwarmCommand,
+} from "@sparky/shared/composerTrigger";
 import { readWorktreeBaseBranch } from "../../worktreeRepositoryChoiceStore";
 import { armFreshSession, disarmFreshSession, readFreshSessionArm } from "./freshSessionArms";
 import {
@@ -114,7 +118,7 @@ import { vcsEnvironment } from "../../state/vcs";
 import { runMobileComposerTransition } from "./draftHeroTransition";
 import { useClientSettingsHydrated, useEnvironmentSettings } from "../../hooks/useSettings";
 import { commandersForProject } from "../../commanderSettings";
-import { findCommander } from "@sparky/shared/commanders";
+import { findCommander, LEAD_COMMANDER_ID, swarmRequest } from "@sparky/shared/commanders";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { environmentPresentations } from "../../state/presentation";
 import {
@@ -540,6 +544,8 @@ export function useComposerSend(input: ComposerSendInput) {
       !isLocalDraftThread &&
       !directAnnotation &&
       !sideChatCommand &&
+      // Held text is sent as typed, and `/swarm` has to be expanded first.
+      parseSwarmCommand(promptAtSend) === null &&
       !answeringQuestion &&
       !queuedRunEdit.isEditing &&
       (sendCtx?.images.length ?? 0) === 0 &&
@@ -821,6 +827,27 @@ export function useComposerSend(input: ComposerSendInput) {
       return;
     }
     const multipleModelSelections = sendCtx.multipleModelSelections;
+    const swarmCommand = directAnnotation ? null : parseSwarmCommand(promptAtSend);
+    // The lead is a Commander, which a thread takes when it is created.
+    if (
+      swarmCommand &&
+      (!swarmCommand.job ||
+        multipleModelSelections !== null ||
+        !(isLocalDraftThread || activeThread.commander?.id === LEAD_COMMANDER_ID))
+    ) {
+      toastManager.add(
+        stackedThreadToast({
+          type: "warning",
+          title: m(msg("Swarm not started")),
+          description: m(
+            msg(
+              "Write the job after /swarm, with one model, in a new thread or the lead Commander's thread.",
+            ),
+          ),
+        }),
+      );
+      return;
+    }
     const approvalFeedbackTarget = pendingApprovalsRef.current.find(
       (approval) =>
         approval.supportsFeedback && approval.requestId === sendCtx.shownPendingApprovalIds[0],
@@ -907,7 +934,7 @@ export function useComposerSend(input: ComposerSendInput) {
       await queuedRunEdit.saveEdit(
         {
           modelSelection: ctxSelectedModelSelection,
-          prompt: promptForSend,
+          prompt: swarmCommand ? swarmRequest(promptForSend) : promptForSend,
           images: composerImages,
           files: composerFiles,
           terminalContexts: composerTerminalContexts,
@@ -1212,7 +1239,9 @@ export function useComposerSend(input: ComposerSendInput) {
       model: ctxSelectedModel,
       models: ctxSelectedProviderModels,
       effort: ctxSelectedPromptEffort,
-      text: messageTextForSend || ATTACHMENT_ONLY_BOOTSTRAP_PROMPT,
+      text: swarmCommand
+        ? swarmRequest(messageTextForSend)
+        : messageTextForSend || ATTACHMENT_ONLY_BOOTSTRAP_PROMPT,
     });
     if (
       isCurrentRouteThread() &&
@@ -1658,13 +1687,15 @@ export function useComposerSend(input: ComposerSendInput) {
     let turnStartSucceeded = false;
     if (failure === null && turnAttachmentsResult._tag === "Success") {
       const sendGroup = draftSendGroup(draftThread?.group, environmentId);
+      const launchCommanderId =
+        swarmCommand && isLocalDraftThread ? LEAD_COMMANDER_ID : draftThread?.commanderId;
       // A Commander deleted since the draft picked it starts a plain thread, not a rejected launch.
       const launchCommander =
-        draftThread?.commanderId === undefined
+        launchCommanderId === undefined
           ? undefined
           : findCommander(
-              commandersForProject(environmentSettings, draftThread.projectId),
-              draftThread.commanderId,
+              commandersForProject(environmentSettings, activeProject.id),
+              launchCommanderId,
             );
       const bootstrap =
         isLocalDraftThread || prepareWorktree

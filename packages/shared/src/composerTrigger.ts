@@ -237,6 +237,12 @@ export function isClearComposerCommand(text: string): boolean {
   return /^\/clear\s*$/i.test(text.trim());
 }
 
+/** `/swarm <job>` as the whole message. */
+export function parseSwarmCommand(text: string): { job: string } | null {
+  const match = /^\/swarm(?=\s|$)([\s\S]*)$/i.exec(text.trim());
+  return match ? { job: trimMessageText(match[1] ?? "") } : null;
+}
+
 /** `/side [prompt]`, or its alias `/btw [prompt]`, as the whole message. */
 export function parseSideChatCommand(text: string): { prompt: string } | null {
   const match = /^\/(?:side|btw)(?=\s|$)[^\S\n]*([\s\S]*)$/i.exec(text.trim());

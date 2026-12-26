@@ -29386,5 +29386,8 @@
   "baa831cf3992c0ba": "キーやパスワードを貼り付けてください。エージェントが受け取るのは値ではなくファイルパスです。",
   "a31c2029934d1eb4": "Multi-model",
   "e89787f05057f127": "Loaded skills and MCP servers",
-  "8a6f956f86e753af": "Loaded skills and MCP"
+  "8a6f956f86e753af": "Loaded skills and MCP",
+  "a522e5f87e642f0f": "作業を並列スレッドのウェーブに分割する",
+  "e25ff81a8204429d": "スウォームを開始できませんでした",
+  "50d7396068e3d8c9": "/swarm の後に作業内容を書き、モデルを1つにして、新しいスレッドかリードの Commander のスレッドで実行してください。"
 }

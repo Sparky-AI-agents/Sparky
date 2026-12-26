@@ -32723,5 +32723,8 @@
   "baa831cf3992c0ba": "Füge einen Schlüssel oder ein Passwort ein; der Agent erhält einen Dateipfad, nicht den Wert.",
   "a31c2029934d1eb4": "Multi-model",
   "e89787f05057f127": "Loaded skills and MCP servers",
-  "8a6f956f86e753af": "Loaded skills and MCP"
+  "8a6f956f86e753af": "Loaded skills and MCP",
+  "a522e5f87e642f0f": "Einen Auftrag in Wellen paralleler Threads aufteilen",
+  "e25ff81a8204429d": "Schwarm nicht gestartet",
+  "50d7396068e3d8c9": "Schreibe den Auftrag hinter /swarm, mit einem Modell, in einem neuen Thread oder im Thread des leitenden Commanders."
 }
