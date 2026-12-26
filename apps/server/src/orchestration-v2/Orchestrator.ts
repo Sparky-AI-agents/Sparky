@@ -28,6 +28,7 @@ import {
 import {
   ORCHESTRATION_V2_WORKSPACE_PREPARATION_FAILURE_CODE,
   type ChatAttachment,
+  ARTIFACT_SCAN_VERSION,
   CommandId,
   isCompactionCommandMessage,
   isDeliveredProviderTurn,
@@ -6173,7 +6174,12 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           return {
             ...thread,
             artifacts: [...artifacts.values()],
-            ...(command.scanned === true ? { artifactsScannedAt: DateTime.formatIso(now) } : {}),
+            ...(command.scanned === true
+              ? {
+                  artifactsScannedAt: DateTime.formatIso(now),
+                  artifactsScanVersion: ARTIFACT_SCAN_VERSION,
+                }
+              : {}),
           };
         }
         case "thread.issue.link":

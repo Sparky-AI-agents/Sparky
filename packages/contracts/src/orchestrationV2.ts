@@ -609,6 +609,9 @@ export const ThreadArtifact = Schema.Struct({
 });
 export type ThreadArtifact = typeof ThreadArtifact.Type;
 
+/** Raise when more `Artifact` calls count, so threads already read are read again. */
+export const ARTIFACT_SCAN_VERSION = 2;
+
 export const OrchestrationV2AppThread = Schema.Struct({
   ...OrchestrationV2CreationFields,
   id: ThreadId,
@@ -629,6 +632,8 @@ export const OrchestrationV2AppThread = Schema.Struct({
   artifacts: Schema.optional(Schema.Array(ThreadArtifact)),
   /** When the thread's stored history was read for artifacts, so it is read once. */
   artifactsScannedAt: Schema.optional(IsoDateTime),
+  /** The `ARTIFACT_SCAN_VERSION` of that read; absent for the first one. */
+  artifactsScanVersion: Schema.optional(Schema.Int),
   activeProviderThreadId: Schema.NullOr(ProviderThreadId),
   historyOrigin: Schema.optional(OrchestrationV2ThreadHistoryOrigin),
   linkOrigin: Schema.optional(OrchestrationV2LinkOrigin),

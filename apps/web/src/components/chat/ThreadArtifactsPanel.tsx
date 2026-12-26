@@ -5,16 +5,19 @@ import { CopyIcon, XIcon } from "lucide-react";
 import { useOpenInSystemBrowser } from "~/browser/useOpenInSystemBrowser";
 import { RelativeTime } from "~/components/RelativeTime";
 import { writeTextToClipboard } from "~/hooks/useCopyToClipboard";
-import { useQuietThreadProjection } from "~/state/entities";
+import { useQuietThreadProjection, useThreadError, useThreadStatus } from "~/state/entities";
 import { threadEnvironment } from "~/state/threads";
 import { useAtomCommand } from "~/state/use-atom-command";
 
 import { Button } from "../ui/button";
+import { Spinner } from "../ui/spinner";
 
 /** Claude artifacts this thread published, or its subagents did, newest first. */
 export function ThreadArtifactsPanel({ threadRef }: { threadRef: ScopedThreadRef }) {
   const gt = useGT();
   const artifacts = useQuietThreadProjection(threadRef)?.projection?.thread.artifacts ?? [];
+  const status = useThreadStatus(threadRef);
+  const error = useThreadError(threadRef);
   const openUrl = useOpenInSystemBrowser(threadRef.environmentId);
   const remove = useAtomCommand(threadEnvironment.removeArtifact, { reportFailure: true });
   const rows = artifacts.toSorted((left, right) => right.updatedAt.localeCompare(left.updatedAt));
@@ -22,7 +25,13 @@ export function ThreadArtifactsPanel({ threadRef }: { threadRef: ScopedThreadRef
   if (rows.length === 0) {
     return (
       <div className="flex flex-1 items-center justify-center p-6 text-center text-sm text-muted-foreground">
-        {gt`No artifacts yet.`}
+        {error !== null ? (
+          error.message
+        ) : status === "empty" || status === "synchronizing" ? (
+          <Spinner size="lg" tone="muted" />
+        ) : (
+          gt`No artifacts yet.`
+        )}
       </div>
     );
   }
