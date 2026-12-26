@@ -727,10 +727,7 @@ export function TopStatusIcon(props: {
   className?: string | undefined;
 }) {
   if (props.icon === "working") {
-    // The 20px grid is taller than the text line; a negative block margin keeps the row height.
-    return (
-      <WorkingDots className={cn("shrink-0 -my-0.5 -translate-y-[0.5px]", props.className)} />
-    );
+    return <WorkingDots className={cn("shrink-0 -translate-y-[0.5px]", props.className)} />;
   }
   const Icon = TOP_STATUS_ICONS[props.icon];
   // Icons center on the line box; Inter's caps sit half a pixel above its middle.
@@ -869,8 +866,11 @@ export function ThreadTopStatusLabel(props: {
       : status === "waiting"
         ? (thread.latestRun?.completedAt ?? null)
         : null;
+  // Bottom-aligned: the dots' first row would otherwise set the baseline and grow the line.
   return (
-    <span className={cn("inline-flex items-center gap-1 font-medium", topStatus.className)}>
+    <span
+      className={cn("inline-flex items-center gap-1 align-bottom font-medium", topStatus.className)}
+    >
       <TopStatusIcon icon={topStatus.icon} />
       {/* Not a live region: a collapsed sidebar is inert, so
           BackgroundThreadAnnouncer and the open thread's
