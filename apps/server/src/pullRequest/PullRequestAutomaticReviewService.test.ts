@@ -110,7 +110,7 @@ it.effect("reviews each head once, only where it is on and never for a fork", ()
               updatedAt: TURNED_ON,
             },
           ]),
-      } as ProjectService.ProjectService["Service"]),
+      } as unknown as ProjectService.ProjectService["Service"]),
       Layer.succeed(PullRequestService.PullRequestService, {
         withSharedProjectReads: (effect) => effect,
         list: () =>
@@ -123,7 +123,7 @@ it.effect("reviews each head once, only where it is on and never for a fork", ()
             nextCursors: {},
           })),
         detail: ({ number }) => Effect.sync(() => open.get(number)!),
-      } as PullRequestService.PullRequestService["Service"]),
+      } as unknown as PullRequestService.PullRequestService["Service"]),
       Layer.succeed(ThreadManagement.ThreadManagementService, {
         getThreadShell: (threadId) =>
           Effect.sync(() =>
@@ -143,7 +143,7 @@ it.effect("reviews each head once, only where it is on and never for a fork", ()
             reviews.push(`again ${input.commandId.split(":").at(-1)}`);
             return {} as ThreadManagement.ThreadManagementSendResult;
           }),
-      } as ThreadManagement.ThreadManagementService["Service"]),
+      } as unknown as ThreadManagement.ThreadManagementService["Service"]),
       Layer.succeed(ThreadLaunch.ThreadLaunchService, {
         launch: (input) =>
           Effect.sync(() => {
@@ -152,7 +152,7 @@ it.effect("reviews each head once, only where it is on and never for a fork", ()
             reviews.push(`first ${input.commandId.split(":").at(-1)}`);
             return {} as ThreadLaunch.ThreadLaunchResult;
           }),
-      } as ThreadLaunch.ThreadLaunchService["Service"]),
+      } as unknown as ThreadLaunch.ThreadLaunchService["Service"]),
     ]),
     Layer.provideMerge(
       ServerSettings.layerTest({
