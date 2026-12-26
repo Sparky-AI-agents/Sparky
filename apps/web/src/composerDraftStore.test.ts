@@ -655,8 +655,8 @@ describe("composerDraftStore context persistence", () => {
         };
       });
     const savedDraft = () => {
-      const draft = JSON.parse(sharedStorage.getItem(COMPOSER_DRAFT_STORAGE_KEY) as string).state
-        .draftsByThreadKey[scopedThreadKey(threadRef)];
+      const saved = JSON.parse(sharedStorage.getItem(COMPOSER_DRAFT_STORAGE_KEY) as string);
+      const draft = saved.state.draftsByThreadKey[scopedThreadKey(threadRef)];
       return draft ? { ...draft, attachments: resolveSavedAttachments(draft.attachments) } : draft;
     };
     const saveFirstImage = async (uploader: DraftActions) => {
@@ -794,17 +794,16 @@ describe("composerDraftStore context persistence", () => {
       window.dispatchEvent(new Event("beforeunload"));
       expect(draft()?.nonPersistedImageIds).toEqual([]);
       const saved = JSON.parse(sharedStorage.getItem(COMPOSER_DRAFT_STORAGE_KEY) as string);
-      const savedAttachment = saved.state.draftsByThreadKey[scopedThreadKey(threadRef)]
-        ?.attachments?.[0] as { dataUrlKey: string } & Record<string, unknown>;
+      const savedThreadDraft = saved.state.draftsByThreadKey[scopedThreadKey(threadRef)];
+      const savedAttachment = savedThreadDraft?.attachments?.[0];
       expect(savedAttachment).toMatchObject({
         id: attachment.id,
         name: attachment.name,
         mimeType: attachment.mimeType,
         sizeBytes: attachment.sizeBytes,
       });
-      expect(
-        sharedStorage.getItem(`${COMPOSER_DRAFT_IMAGE_STORAGE_PREFIX}${savedAttachment.dataUrlKey}`),
-      ).toBe(attachment.dataUrl);
+      const imageKey = `${COMPOSER_DRAFT_IMAGE_STORAGE_PREFIX}${savedAttachment.dataUrlKey}`;
+      expect(sharedStorage.getItem(imageKey)).toBe(attachment.dataUrl);
     } finally {
       vi.useRealTimers();
       vi.unstubAllGlobals();
@@ -838,7 +837,8 @@ describe("composerDraftStore context persistence", () => {
       const rawDrafts = sharedStorage.getItem(COMPOSER_DRAFT_STORAGE_KEY) as string;
       expect(rawDrafts).not.toContain(payload);
       const savedImage = JSON.parse(rawDrafts).state.draftsByThreadKey[scopedThreadKey(imageRef)];
-      const imageKey = `${COMPOSER_DRAFT_IMAGE_STORAGE_PREFIX}${savedImage.attachments[0].dataUrlKey}`;
+      const [{ dataUrlKey }] = savedImage.attachments;
+      const imageKey = `${COMPOSER_DRAFT_IMAGE_STORAGE_PREFIX}${dataUrlKey}`;
       expect(sharedStorage.getItem(imageKey)).toBe(payload);
 
       const setSpy = vi.spyOn(sharedStorage, "setItem");
