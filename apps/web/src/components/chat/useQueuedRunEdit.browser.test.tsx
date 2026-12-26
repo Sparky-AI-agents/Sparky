@@ -21,7 +21,10 @@ import { toastManager } from "../ui/toast";
 import { act, render } from "../../../test/render";
 import { useComposerDraftStore, useComposerThreadDraft } from "../../composerDraftStore";
 import { formatInlineContextReference } from "../../lib/composerContextReferences";
-import { threadContextReference } from "../../lib/composerContextRecords";
+import {
+  previewAnnotationContextId,
+  threadContextReference,
+} from "../../lib/composerContextRecords";
 import { deriveComposerSendState } from "../ChatView.logic";
 import { ComposerPrimaryActions } from "./ComposerPrimaryActions";
 import { AppAtomRegistryProvider, appAtomRegistry } from "../../rpc/atomRegistry";
@@ -494,7 +497,7 @@ describe("useQueuedRunEdit", () => {
     },
   );
 
-  it("saves only the thread mentions and attachments still in the edited message", async () => {
+  it("saves only the context and attachments still in the edited message", async () => {
     const { hook } = setup();
     mocks.editQueuedRun.mockResolvedValue({ _tag: "Success" });
     const kept = threadContextRecord(THREAD_B, "Kept");
@@ -537,8 +540,42 @@ describe("useQueuedRunEdit", () => {
       mimeType: "application/pdf",
       sizeBytes: 40,
     };
+    const terminalRecord = {
+      version: 1 as const,
+      kind: "terminal" as const,
+      contextId: ComposerContextId.make("terminal_term-1"),
+      label: "Terminal 1 lines 1-2",
+      terminalId: "term-1",
+      terminalLabel: "Terminal 1",
+      lineStart: 1,
+      lineEnd: 2,
+      text: "FAIL",
+    };
+    const screenshotId = ChatAttachmentId.make("server-shot");
+    const screenshot = { ...removedImage, id: screenshotId };
+    const screenshotRecord = {
+      ...removedImageRecord,
+      contextId: ComposerContextId.make("image_ann-1"),
+      attachmentId: screenshotId,
+    };
+    // More selected elements than the record details, which a rebuild from the draft would lose.
+    const annotationRecord = {
+      version: 1 as const,
+      kind: "preview-annotation" as const,
+      contextId: previewAnnotationContextId("ann-1"),
+      label: "Align button",
+      annotationId: "ann-1",
+      pageUrl: "http://localhost/",
+      pageTitle: null,
+      comment: "Align button",
+      targetSummary: "1 selected element",
+      styleChanges: [],
+      screenshotContextId: screenshotRecord.contextId,
+    };
     const messageId = MessageId.make("message-1");
     const text = [
+      formatInlineContextReference(terminalRecord),
+      formatInlineContextReference(annotationRecord),
       formatInlineContextReference(threadContextReference(kept)),
       formatInlineContextReference(threadContextReference(removed)),
       formatInlineContextReference({
@@ -551,7 +588,18 @@ describe("useQueuedRunEdit", () => {
       {
         id: messageId,
         text,
-        context: { version: 1, records: [kept, removed, removedImageRecord, keptFileRecord] },
+        context: {
+          version: 1,
+          records: [
+            kept,
+            removed,
+            removedImageRecord,
+            keptFileRecord,
+            terminalRecord,
+            screenshotRecord,
+            annotationRecord,
+          ],
+        },
       },
     ];
     await using _screen = await render(view(THREAD_A, "queued", hook, messages));
@@ -560,11 +608,14 @@ describe("useQueuedRunEdit", () => {
         runId: RUN,
         messageId,
         text,
-        attachments: [removedImage, keptFile],
+        attachments: [removedImage, keptFile, screenshot],
       }),
     );
     const target = requireHook(hook).draftTarget;
+    const opened = useComposerDraftStore.getState().getComposerDraft(target);
+    expect(opened?.terminalContexts).toMatchObject([{ terminalId: "term-1", text: "FAIL" }]);
     await act(() => {
+      useComposerDraftStore.getState().setTerminalContexts(target, []);
       useComposerDraftStore.getState().setThreadContexts(target, [kept]);
       requireHook(hook).removeEditingAttachment(removedImageId);
     });
@@ -572,7 +623,11 @@ describe("useQueuedRunEdit", () => {
     const draft = useComposerDraftStore.getState().getComposerDraft(target);
     expect(draft?.prompt).not.toContain(removedImageContextId);
     await requireHook(hook).saveEdit(
-      { ...savedContent(draft?.prompt ?? ""), threadContexts: draft?.threadContexts ?? [] },
+      {
+        ...savedContent(draft?.prompt ?? ""),
+        previewAnnotations: draft?.previewAnnotations ?? [],
+        threadContexts: draft?.threadContexts ?? [],
+      },
       () => {},
     );
 
@@ -581,8 +636,11 @@ describe("useQueuedRunEdit", () => {
         input: expect.objectContaining({
           text: draft?.prompt,
           edit: expect.objectContaining({
-            attachments: [keptFile],
-            context: { version: 1, records: [keptFileRecord, kept] },
+            attachments: [keptFile, screenshot],
+            context: {
+              version: 1,
+              records: [keptFileRecord, screenshotRecord, kept, annotationRecord],
+            },
           }),
         }),
       }),
