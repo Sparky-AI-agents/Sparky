@@ -1,6 +1,7 @@
 import type { ProviderMentionSkill } from "@sparky/client-runtime/providerSkills";
 import { copySnapshot as copySnapshotToClipboard } from "./copySnapshot";
 import { InlineAudioPreview } from "../files/InlineAudioPreview";
+import { InlineModelPreview } from "../files/ModelPreview";
 import { filePreviewKind } from "@sparky/shared/filePreview";
 import { isCommanderPeerSend } from "@sparky/shared/commanders";
 import { voiceMessageDuration } from "@sparky/shared/speech";
@@ -215,10 +216,11 @@ function UserFileCard({
     <div
       data-markdown-copy={copyMarkdown}
       className={cn(
-        "flex w-64 max-w-full items-center gap-1 rounded-2xl bg-message py-2 ps-2 pe-1 text-message-foreground",
+        "flex w-64 max-w-full flex-wrap items-center gap-1 rounded-2xl bg-message py-2 ps-2 pe-1 text-message-foreground",
         className,
       )}
     >
+      <InlineModelPreview environmentId={ctx.activeThreadEnvironmentId} attachment={file} />
       {file.downloadable === false ? (
         <>
           <div className="flex min-w-0 flex-1 items-center gap-3">{identity}</div>
@@ -1228,7 +1230,11 @@ function UserTimelineRow({
                     );
                     if (file.downloadable !== false) {
                       return (
-                        <div key={file.id} className="flex min-w-0 items-center gap-1">
+                        <div key={file.id} className="flex min-w-0 flex-wrap items-center gap-1">
+                          <InlineModelPreview
+                            environmentId={ctx.activeThreadEnvironmentId}
+                            attachment={file}
+                          />
                           <button
                             type="button"
                             aria-label={gt`Preview ${{ label }}`}

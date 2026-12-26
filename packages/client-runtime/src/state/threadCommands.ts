@@ -406,9 +406,7 @@ export function createThreadEnvironmentAtoms<R, E>(
     queuedMessagesAtom: optimistic.queuedMessagesAtom,
     cancelQueuedMessage: optimistic.cancelQueuedMessage,
     // A message sent while the environment is unreachable is kept on the device and sent in order.
-    sendMessage: optimistic.queueMessageWhenOffline(
-      threadCommand("send-message", startThreadTurn),
-    ),
+    sendMessage: optimistic.queueMessageWhenOffline(threadCommand("send-message", startThreadTurn)),
     // Queued inside the optimistic update, so it stays shown until the queued entry replaces it.
     settle: optimistic.wrap(
       optimistic.queueWhenOffline(commands.settle, () => ({ type: "settle" as const })),

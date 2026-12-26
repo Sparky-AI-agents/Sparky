@@ -32792,5 +32792,8 @@
   "03e4565c6f02a04e": "Show value",
   "9b9a651da994c998": "Secure key",
   "baa831cf3992c0ba": "Paste any key or password; the agent gets a file path, not the value.",
-  "a31c2029934d1eb4": "Multi-model"
+  "a31c2029934d1eb4": "Multi-model",
+  "a522e5f87e642f0f": "Split a job into waves of parallel threads",
+  "e25ff81a8204429d": "Swarm not started",
+  "50d7396068e3d8c9": "Write the job after /swarm, with one model, in a new thread or the lead Commander's thread."
 }

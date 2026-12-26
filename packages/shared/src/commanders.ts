@@ -28,6 +28,20 @@ export function commanderNotesContext(notes: ReadonlyArray<CommanderNote>): stri
 /** The lead plans and delegates. It is read-only whatever a list says, so it never edits what its helpers build. */
 export const LEAD_COMMANDER_ID: CommanderId = "commander";
 
+const SWARM_BRIEF = `Run this job as a swarm: waves of parallel worker threads. For each wave, split the work into independent tasks, start up to five workers at once, wait for all of them to report back, check what they return, then plan the next wave. Give every worker that edits files its own worktree and have it commit there. Start later waves from the branch that holds the results so far; when results sit on several branches, have one worker combine them first.
+
+For a metric to push up, have a worker measure it first, keep only the changes that improve it, and stop after a wave that gains nothing. For a batch to sweep, give each worker its own items and continue until none are left. Finish with what changed and where it is.`;
+
+/** What a `/swarm` message sends the lead, whose own instructions say how to start a worker. */
+export function swarmRequest(message: string): string {
+  // Only reply references may sit in front of the command. A `/swarm` inside a
+  // quoted reply's label (a context link) is that reply's text, not the command.
+  const job = message
+    .replace(/^(\s*(?:!?\[[^[\]\n]*\]\(sparky-context:[^\s)]+\)\s*)*)\/swarm(?=\s|$)\s*/i, "$1")
+    .trim();
+  return `${SWARM_BRIEF}\n\nJob: ${job}`;
+}
+
 /** A Commander id from a name: lowercase words joined by dashes. */
 export function commanderIdFromName(name: string): string {
   return name
