@@ -112,7 +112,7 @@ it.effect("reviews each head once, only where it is on and never for a fork", ()
           ]),
       } as unknown as ProjectService.ProjectService["Service"]),
       Layer.succeed(PullRequestService.PullRequestService, {
-        withSharedProjectReads: (effect) => effect,
+        withSharedProjectReads: <A, E, R>(effect: Effect.Effect<A, E, R>) => effect,
         list: () =>
           Effect.sync(() => ({
             viewers: {},
@@ -122,10 +122,11 @@ it.effect("reviews each head once, only where it is on and never for a fork", ()
             truncated: false,
             nextCursors: {},
           })),
-        detail: ({ number }) => Effect.sync(() => open.get(number)!),
+        detail: ({ number }: { readonly number: number }) =>
+          Effect.sync(() => open.get(number)!),
       } as unknown as PullRequestService.PullRequestService["Service"]),
       Layer.succeed(ThreadManagement.ThreadManagementService, {
-        getThreadShell: (threadId) =>
+        getThreadShell: (threadId: ThreadId) =>
           Effect.sync(() =>
             reviewThreads.has(threadId)
               ? ({
@@ -136,8 +137,8 @@ it.effect("reviews each head once, only where it is on and never for a fork", ()
                 } as OrchestrationV2ThreadShell)
               : null,
           ),
-        hasReceipt: (commandId) => Effect.sync(() => receipts.has(commandId)),
-        sendToThread: (input) =>
+        hasReceipt: (commandId: CommandId) => Effect.sync(() => receipts.has(commandId)),
+        sendToThread: (input: { readonly commandId: CommandId }) =>
           Effect.sync(() => {
             receipts.add(input.commandId);
             reviews.push(`again ${input.commandId.split(":").at(-1)}`);
@@ -145,7 +146,7 @@ it.effect("reviews each head once, only where it is on and never for a fork", ()
           }),
       } as unknown as ThreadManagement.ThreadManagementService["Service"]),
       Layer.succeed(ThreadLaunch.ThreadLaunchService, {
-        launch: (input) =>
+        launch: (input: { readonly commandId: CommandId; readonly threadId?: ThreadId }) =>
           Effect.sync(() => {
             receipts.add(input.commandId);
             reviewThreads.add(input.threadId!);
