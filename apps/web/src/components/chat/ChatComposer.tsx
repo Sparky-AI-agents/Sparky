@@ -93,6 +93,7 @@ import {
 import { splitTransferredFiles } from "./workspaceFileDrop";
 import { createModelSelection, normalizeModelSlug } from "@sparky/shared/model";
 import { USAGE_LIMITS_COMMAND } from "@sparky/shared/usageLimits";
+import { LEAD_COMMANDER_ID } from "@sparky/shared/commanders";
 import {
   lazy,
   memo,
@@ -1538,6 +1539,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     sideChatAvailable: props.sideChatAvailable === true,
     sideChatDisabledReason: props.sideChatDisabledReason ?? null,
     freshSessionAvailable: props.onFreshSession !== undefined,
+    swarmAvailable: routeKind === "draft" || activeThread?.commander?.id === LEAD_COMMANDER_ID,
     compactSlashCommandAvailable,
     slashCommandAtPromptStart,
     selectedProvider,
@@ -2690,8 +2692,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         }
         return;
       }
-      if (item.command === "side" || item.command === "btw") {
-        if (props.sideChatDisabledReason) return;
+      if (item.command === "side" || item.command === "btw" || item.command === "swarm") {
+        if (item.command !== "swarm" && props.sideChatDisabledReason) return;
         const applied = applyPromptReplacement(
           trigger.rangeStart,
           trigger.rangeEnd,

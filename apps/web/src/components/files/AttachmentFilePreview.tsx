@@ -52,6 +52,7 @@ import { BinaryFilePreview } from "./BinaryFilePreview";
 import { PreviewImage } from "./PreviewImage";
 import { AudioPreview, browserCanPlayAudio } from "./AudioPreview";
 import { BrowserDocumentFrame } from "./BrowserDocumentFrame";
+import { ModelPreview } from "./ModelPreview";
 import { DelimitedTablePreview } from "./DelimitedTablePreview";
 import {
   FILE_SURFACE_SUBHEADER_CLASS,
@@ -446,6 +447,13 @@ export function AttachmentFilePreview(props: {
       kind={kind}
       isLocalFile={isLocalFile}
       onRetry={() => setRevision((value) => value + 1)}
+    />
+  ) : kind === "model" ? (
+    <ModelPreview
+      src={url}
+      name={props.name}
+      interactive
+      onError={() => setError(gt`Could not load this file.`)}
     />
   ) : kind === "font" ? (
     <Suspense fallback={<FileSurfaceLoading />}>

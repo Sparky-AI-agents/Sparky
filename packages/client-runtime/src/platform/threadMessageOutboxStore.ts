@@ -28,9 +28,7 @@ export const QueuedThreadMessageInput = Schema.Struct({
   titleSeed: Schema.optionalKey(Schema.String),
   runtimeMode: RuntimeMode,
   interactionMode: ProviderInteractionMode,
-  dispatchMode: Schema.optionalKey(
-    Schema.Literals(["auto", "queue", "steer", "restart", "start"]),
-  ),
+  dispatchMode: Schema.optionalKey(Schema.Literals(["auto", "queue", "steer", "restart", "start"])),
   freshContext: Schema.optionalKey(Schema.Boolean),
   createdAt: Schema.optionalKey(Schema.String),
 });
