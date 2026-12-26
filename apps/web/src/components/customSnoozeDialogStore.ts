@@ -1,6 +1,7 @@
+import type { SnoozePreset } from "@sparky/client-runtime/state/thread-settled";
 import { create } from "zustand";
 
-export type SnoozeChoice = { readonly snoozedUntil: string };
+export type SnoozeChoice = Pick<SnoozePreset, "snoozedUntil" | "untilPullRequestUpdate">;
 type Request = { readonly resolve: (choice: SnoozeChoice | null) => void };
 
 export const useCustomSnoozeRequest = create<{ request: Request | null }>(() => ({

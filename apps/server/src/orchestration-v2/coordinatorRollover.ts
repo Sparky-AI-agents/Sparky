@@ -14,7 +14,7 @@ export function replaceableSessionUsage(input: {
   >;
   readonly message: Pick<
     OrchestrationV2ConversationMessage,
-    "text" | "scheduledTaskId" | "creationSource"
+    "text" | "attachments" | "scheduledTaskId" | "creationSource"
   >;
   readonly run: Pick<
     OrchestrationV2Run,

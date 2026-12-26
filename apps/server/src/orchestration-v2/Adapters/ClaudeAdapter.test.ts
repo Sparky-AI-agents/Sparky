@@ -643,6 +643,31 @@ describe("ClaudeAdapter query policy, launch args, MCP config & redaction", () =
     assert.include(JSON.stringify(output), "You are still working as Commander");
   });
 
+  it("names the skills a thread used right after a compaction", async () => {
+    const activeSkills = new Map([["review", { path: "/home/me/.claude/skills/review/SKILL.md" }]]);
+    const { hooks } = ClaudeAdapter.makeClaudeQueryOptions({
+      modelSelection: CLAUDE_TEST_MODEL_SELECTION,
+      nativeThreadId: "native-skills",
+      resume: false,
+      cwd: "/workspace",
+      activeSkills,
+    });
+    const [compacted] = hooks?.SessionStart ?? [];
+    assert.equal(compacted?.matcher, "compact");
+    const hookInput = {
+      hook_event_name: "SessionStart" as const,
+      source: "compact" as const,
+      session_id: "native-skills",
+      transcript_path: "",
+      cwd: "/workspace",
+    };
+    const options = { signal: new AbortController().signal };
+    const output = await compacted!.hooks[0]!(hookInput, undefined, options);
+    assert.include(JSON.stringify(output), "- review: /home/me/.claude/skills/review/SKILL.md");
+    activeSkills.clear();
+    assert.deepEqual(await compacted!.hooks[0]!(hookInput, undefined, options), {});
+  });
+
   it("passes workspace folders and every --add-dir and --plugin-dir launch directory to Claude", () => {
     const options = ClaudeAdapter.makeClaudeQueryOptions({
       modelSelection: CLAUDE_TEST_MODEL_SELECTION,

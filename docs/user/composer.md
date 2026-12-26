@@ -192,6 +192,8 @@ Attached context—files, terminal excerpts, diff/file review comments, preview 
 
 Select any file chip in a draft or sent message to preview it (syntax-highlighted code/JSON, rendered/raw Markdown/HTML/CSV/TSV, audio playback, and ZIP folder browsing). Select **Load anyway** when an attachment exceeds the preview download limit.
 
+3D models (GLB, glTF, OBJ, STL, FBX, USDZ, PLY) show in the sent message: drag to rotate, and select the file to zoom and pan. Models over 20 MB show only when you select them. A glTF that needs separate `.bin` or texture files may not fully load.
+
 When a preview asks for a file password, enter it and select **Unlock**. Sparky uses the password on your device. Web and desktop can unlock supported PDF, ZIP, Office, and OpenDocument files. Ebooks protected by DRM need a compatible reader.
 
 ## Images and videos in messages

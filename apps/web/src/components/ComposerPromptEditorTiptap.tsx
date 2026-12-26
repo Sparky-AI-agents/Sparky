@@ -179,6 +179,9 @@ import {
   readPastedPlainText,
   readPastedComposerClipboard,
 } from "./composerInlineTokenPaste";
+import { ComposerLinkExtension, activatedComposerLinkHref } from "./composerLinks";
+import { reportMarkdownActionFailure } from "./chat/markdownActionFailure";
+import { useOpenInSystemBrowser } from "~/browser/useOpenInSystemBrowser";
 import { didComposerSelectionChangeVisibly } from "./composerSelection";
 import {
   captureComposerAttachmentInsertion,
@@ -1260,6 +1263,7 @@ function createComposerExtensions(richText: boolean) {
     ComposerModelExtension,
     ComposerCitationExtension,
     ComposerContextReferenceExtension,
+    ComposerLinkExtension,
     ComposerChipSelectionExtension,
     ComposerImeSelectAll,
     ...(richText
@@ -1410,6 +1414,12 @@ function ComposerPromptEditorTiptapInner(
   const isKnownModel = useStableCallback((instanceId: string, model: string) =>
     modelKeys.has(modelMentionKey(instanceId, model)),
   );
+  const openInSystemBrowser = useOpenInSystemBrowser(environmentId ?? null);
+  const openComposerLink = useStableCallback((href: string) => {
+    openInSystemBrowser(href).catch((cause: unknown) =>
+      reportMarkdownActionFailure({ operation: "open-link-external", target: href }, cause),
+    );
+  });
 
   const initialExpandedCursor = Math.max(0, Math.min(value.length, props.initialExpandedCursor));
   const snapshotRef = useRef({
@@ -1710,6 +1720,15 @@ function ComposerPromptEditorTiptapInner(
       editorProps: {
         attributes: editorAttributes,
         handleDOMEvents: {
+          // Cmd/Ctrl-click opens a pasted link; the editor would otherwise move the caret onto it.
+          mousedown: (_view, event) => activatedComposerLinkHref(event) !== null,
+          click: (_view, event) => {
+            const href = activatedComposerLinkHref(event);
+            if (href === null) return false;
+            event.preventDefault();
+            openComposerLink(href);
+            return true;
+          },
           // Chromium shares one document undo stack across inputs, so undoing past another field's
           // edits can fire historyUndo/historyRedo on an unfocused composer.
           beforeinput: (view, event) => {
