@@ -29431,6 +29431,8 @@
   "9b9a651da994c998": "키 보호",
   "baa831cf3992c0ba": "키나 비밀번호를 붙여넣으세요. 에이전트는 값이 아니라 파일 경로를 받습니다.",
   "a31c2029934d1eb4": "Multi-model",
+  "e89787f05057f127": "Loaded skills and MCP servers",
+  "8a6f956f86e753af": "Loaded skills and MCP",
   "a522e5f87e642f0f": "작업을 병렬 스레드 웨이브로 나누기",
   "e25ff81a8204429d": "스웜을 시작하지 못함",
   "50d7396068e3d8c9": "모델 하나를 선택하고, 새 스레드나 리드 Commander의 스레드에서 /swarm 뒤에 작업을 입력하세요."

@@ -29642,6 +29642,8 @@
   "9b9a651da994c998": "保护密钥",
   "baa831cf3992c0ba": "粘贴任意密钥或密码；智能体获得的是文件路径，而不是值。",
   "a31c2029934d1eb4": "Multi-model",
+  "e89787f05057f127": "Loaded skills and MCP servers",
+  "8a6f956f86e753af": "Loaded skills and MCP",
   "a522e5f87e642f0f": "将任务拆分为多波并行会话",
   "e25ff81a8204429d": "未启动蜂群",
   "50d7396068e3d8c9": "请在新会话或主 Commander 的会话中，使用单个模型，在 /swarm 后写明任务。"
