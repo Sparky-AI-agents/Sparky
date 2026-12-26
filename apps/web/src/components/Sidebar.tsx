@@ -4040,9 +4040,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           }
                           thread={withoutCoverPersona(thread, outline)}
                           variant={rowVariant}
-                          lastInGroup={
-                            outline?.collapsed === true || outline?.lastRow === thread
-                          }
+                          lastInGroup={outline?.collapsed === true || outline?.lastRow === thread}
                           followsGroupDrag={outline !== undefined && outline === draggedOutline}
                           dragInGroup={
                             dragState?.activeKey === threadKey && !isContextDrag
@@ -4198,7 +4196,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             onToggle={() => toggleGroup(outline.section, outline.group.id)}
                             onOpenCover={() => {
                               const cover = outline.cover;
-                              if (cover) navigateToThread(scopeThreadRef(cover.environmentId, cover.id));
+                              if (cover)
+                                navigateToThread(scopeThreadRef(cover.environmentId, cover.id));
                             }}
                             onSettle={() => {
                               if (!checkThreadOperations(outline.members, true, messages)) return;

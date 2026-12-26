@@ -453,7 +453,11 @@ export function SidebarThreadGroup(props: {
           />
         )}
         {cover?.commander ? (
-          <CommanderAvatar picture={cover.commander.picture} name={cover.commander.name} size={16} />
+          <CommanderAvatar
+            picture={cover.commander.picture}
+            name={cover.commander.name}
+            size={16}
+          />
         ) : group.icon ? (
           <ThreadGroupIcon icon={group.icon} className="size-4 shrink-0" />
         ) : null}

@@ -49,9 +49,7 @@ const QUIET_TURNS = 16;
 
 export interface StoryOptions extends Pick<
   ProviderReplayHarness.ProviderReplayLayerOptions,
-  | "continueThreadsAfterServerUpdate"
-  | "responseStreamingMode"
-  | "wrapProjectionStore"
+  "continueThreadsAfterServerUpdate" | "responseStreamingMode" | "wrapProjectionStore"
 > {
   readonly name?: string;
   readonly defaultModel?: ModelSelection;
