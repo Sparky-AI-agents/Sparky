@@ -142,9 +142,8 @@ export const make = Effect.gen(function* () {
   const recall: SparkyMemoryShape["recall"] = (projectRoot) =>
     Effect.gen(function* () {
       const all = (yield* Effect.forEach(yield* filesFor(projectRoot), readMemories)).flat();
-      const ordered = all.toSorted(
-        (left, right) =>
-          right.importance - left.importance || right.updated_at.localeCompare(left.updated_at),
+      const ordered = all.toSorted((left, right) =>
+        right.importance - left.importance || right.updated_at.localeCompare(left.updated_at),
       );
       const lines: Array<string> = [];
       let used = 0;
