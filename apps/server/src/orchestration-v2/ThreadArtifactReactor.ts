@@ -1,11 +1,12 @@
 /**
  * Claude artifacts a thread published. A completed `Artifact` tool call is recorded on its thread
  * and on each subagent parent above it. A thread's stored history is read for them once, on its
- * first visit, and before its first live change.
+ * first visit or before its first live change, and again when `ARTIFACT_SCAN_VERSION` moves.
  *
  * @module orchestration-v2/ThreadArtifactReactor
  */
 import {
+  ARTIFACT_SCAN_VERSION,
   CommandId,
   type OrchestrationV2AppThread,
   type OrchestrationV2DomainEvent,
@@ -35,6 +36,9 @@ type ArtifactUpdate = {
 
 type ReactorError = Orchestrator.OrchestratorV2Error | ProjectionStore.ProjectionStoreV2Error;
 
+const outputText = (item: Extract<OrchestrationV2TurnItem, { type: "dynamic_tool" }>) =>
+  typeof item.output === "string" ? item.output : (JSON.stringify(item.output) ?? "");
+
 /** What a completed `Artifact` call published or deleted; null for any other call. */
 function artifactChangeOf(item: OrchestrationV2TurnItem): ArtifactUpdate | null {
   if (item.type !== "dynamic_tool" || item.toolName !== ARTIFACT_TOOL_NAME) return null;
@@ -46,12 +50,14 @@ function artifactChangeOf(item: OrchestrationV2TurnItem): ArtifactUpdate | null 
     return artifactId === undefined ? null : { remove: [artifactId] };
   }
   if (input.action !== undefined && input.action !== "publish") return null;
-  if (typeof input.file_path !== "string" && !Array.isArray(input.files)) return null;
-  const output =
-    typeof item.output === "string" ? item.output : (JSON.stringify(item.output) ?? "");
-  const [url, artifactId] = ARTIFACT_URL.exec(output) ?? [];
+  // Asset uploads add files to an artifact's store without publishing it.
+  if (input.asset === true) return null;
+  const [url, artifactId] = ARTIFACT_URL.exec(outputText(item)) ?? [];
   if (url === undefined || artifactId === undefined) return null;
-  const named = typeof input.title === "string" ? input.title.trim() : "";
+  const reported = Predicate.isObject(item.output) ? item.output.title : undefined;
+  const named = [input.title, reported]
+    .map((title) => (typeof title === "string" ? title.trim() : ""))
+    .find((title) => title !== "");
   const fromFile =
     typeof input.file_path === "string"
       ? (input.file_path.split(/[\\/]/).pop() ?? "").replace(/\.[^.]+$/, "")
@@ -89,6 +95,21 @@ function replayArtifacts(items: ReadonlyArray<OrchestrationV2TurnItem>): Artifac
     }
   }
   return { record: [...listed.values()], remove: [...removed] };
+}
+
+/**
+ * The artifacts the first scan version could list: it only saw calls that sent files. The user may
+ * have removed any of them since, so a rescan must not record them again.
+ */
+function listableByFirstScan(items: ReadonlyArray<OrchestrationV2TurnItem>): Set<string> {
+  const ids = new Set<string>();
+  for (const item of items) {
+    if (item.type !== "dynamic_tool" || !Predicate.isObject(item.input)) continue;
+    if (typeof item.input.file_path !== "string" && !Array.isArray(item.input.files)) continue;
+    const artifactId = ARTIFACT_URL.exec(outputText(item))?.[1];
+    if (artifactId !== undefined) ids.add(artifactId);
+  }
+  return ids;
 }
 
 const subagentParentOf = (thread: OrchestrationV2AppThread): ThreadId | null =>
@@ -131,7 +152,8 @@ const make = Effect.gen(function* () {
   /** Reads a thread's stored history, then its unread subagents', once. */
   const scanTree: (thread: OrchestrationV2AppThread) => Effect.Effect<void, ReactorError> =
     Effect.fnUntraced(function* (thread: OrchestrationV2AppThread) {
-      if (thread.artifactsScannedAt !== undefined || thread.deletedAt !== null) return;
+      if (thread.deletedAt !== null) return;
+      if (thread.artifactsScanVersion === ARTIFACT_SCAN_VERSION) return;
       const { subagents } = yield* projections.getThreadRecords(thread.id, ["subagents"]);
       for (const subagent of subagents) {
         if (subagent.childThreadId === null) continue;
@@ -143,7 +165,16 @@ const make = Effect.gen(function* () {
         turnItemStatuses: ["completed"],
         turnItemToolNames: [ARTIFACT_TOOL_NAME],
       });
-      yield* applyToFamily(thread, replayArtifacts(turnItems), `scan:${thread.id}`, true);
+      const replayed = replayArtifacts(turnItems);
+      const skip =
+        thread.artifactsScannedAt === undefined ? new Set() : listableByFirstScan(turnItems);
+      yield* applyToFamily(
+        thread,
+        { ...replayed, record: replayed.record?.filter((a) => !skip.has(a.artifactId)) ?? [] },
+        // Command receipts would drop a rescan that reused an earlier version's id.
+        `scan:${ARTIFACT_SCAN_VERSION}:${thread.id}`,
+        true,
+      );
     });
 
   const handle = Effect.fnUntraced(function* (event: OrchestrationV2DomainEvent) {
