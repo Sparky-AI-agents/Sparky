@@ -1720,6 +1720,9 @@ export const ServerSettings = Schema.Struct({
   automaticPullRequestReview: Schema.Boolean.pipe(
     Schema.withDecodingDefault(Effect.succeed(false)),
   ),
+  autoFixOwnPullRequestComments: Schema.Boolean.pipe(
+    Schema.withDecodingDefault(Effect.succeed(false)),
+  ),
   autoApproveCleanPullRequests: Schema.Boolean.pipe(
     Schema.withDecodingDefault(Effect.succeed(false)),
   ),
@@ -2450,6 +2453,7 @@ export const ServerSettingsPatch = Schema.Struct({
   reviewGuideModelSelection: Schema.optionalKey(Schema.NullOr(ModelSelection)),
   reviewGuideInstructions: Schema.optionalKey(TrimmedString),
   automaticPullRequestReview: Schema.optionalKey(Schema.Boolean),
+  autoFixOwnPullRequestComments: Schema.optionalKey(Schema.Boolean),
   autoApproveCleanPullRequests: Schema.optionalKey(Schema.Boolean),
   autoApproveExcludedPaths: Schema.optionalKey(Schema.Array(TrimmedNonEmptyString)),
   pullRequestMergeMethod: Schema.optionalKey(Schema.NullOr(PullRequestMergeMethod)),
