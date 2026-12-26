@@ -21,6 +21,7 @@ import * as BackgroundPolicy from "../background/BackgroundPolicy.ts";
 import * as HostPowerMonitor from "../background/HostPowerMonitor.ts";
 import * as CheckpointStore from "../checkpointing/CheckpointStore.ts";
 import * as ServerConfig from "../config.ts";
+import * as DesignService from "../design/DesignService.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as EnvironmentThemeService from "../environmentTheme.ts";
 import * as GitManager from "../git/GitManager.ts";
@@ -192,6 +193,7 @@ const layerIdentityAndStores = Layer.mergeAll(
   PullRequestFilesViewed.layer,
   PullRequestReadCache.layer,
   PullRequestReviewGuides.layer,
+  DesignService.layer,
   IssueTrackerBindings.layer,
   ProjectFaviconResolver.layer,
   RepositoryIdentityResolver.layer,

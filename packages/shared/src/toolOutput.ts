@@ -19,6 +19,7 @@ import { resolveSparkyMcpToolId } from "./sparkyMcpToolPresentation.ts";
 
 export const SEND_TO_USER_TOOL_NAME = "send_to_user";
 const HOME_WIDGET_SET_TOOL_NAME = "sparky_widget_set";
+const DESIGN_CREATE_TOOL_NAME = "design_create";
 // 4,000 UTF-16 units stay inside MAX_PARSED_BYTES even as 3-byte characters.
 export const SEND_TO_USER_MAX_LENGTH = 4_000;
 
@@ -66,6 +67,8 @@ interface CompactToolOutput {
   checks?: Array<{ rerun: boolean }>;
   sentMessage?: string;
   homeWidgetId?: string;
+  designId?: string;
+  title?: string;
 }
 
 function readResult(value: unknown, budget: ResultReadBudget, depth = 0): ResultEnvelope {
@@ -202,6 +205,12 @@ export function compactDynamicToolOutput(
       Predicate.isObject(data.widget) ? data.widget.id : data.homeWidgetId,
     );
     if (homeWidgetId !== undefined) output.homeWidgetId = homeWidgetId;
+    const designId = boundedId(data.designId);
+    const designTitle = boundedId(data.title);
+    if (designId !== undefined && designTitle !== undefined) {
+      output.designId = designId;
+      output.title = designTitle;
+    }
     const htmlRender = readHtmlRenderReference(data.htmlRender);
     if (htmlRender !== undefined) output.htmlRender = htmlRender;
     const mcpApp = readMcpAppReference(data[MCP_APP_OUTPUT_KEY]);
@@ -468,17 +477,33 @@ export function omitToolOutputImageData(value: unknown): unknown {
   return omit(value);
 }
 
-/** The widget `sparky_widget_set` saved, which clients show as a card the user can place. */
-export function homeWidgetIdFromToolItem(item: {
-  readonly toolName: string | null | undefined;
-  readonly output?: unknown;
-}): string | undefined {
+/** What a successful call of `toolName` returned. Code Mode items only name it in their output. */
+function successfulToolOutput(
+  item: { readonly toolName: string | null | undefined; readonly output?: unknown },
+  toolName: string,
+) {
   if (
     item.toolName !== OPENCODE_CODE_MODE_TOOL_NAME &&
-    resolveSparkyMcpToolId(item.toolName) !== HOME_WIDGET_SET_TOOL_NAME
+    resolveSparkyMcpToolId(item.toolName) !== toolName
   ) {
     return undefined;
   }
   const output = compactDynamicToolOutput(item.output);
-  return output?.isError ? undefined : output?.homeWidgetId;
+  return output?.isError ? undefined : output;
+}
+
+/** The widget `sparky_widget_set` saved, which clients show as a card the user can place. */
+export function homeWidgetIdFromToolItem(
+  item: Parameters<typeof successfulToolOutput>[0],
+): string | undefined {
+  return successfulToolOutput(item, HOME_WIDGET_SET_TOOL_NAME)?.homeWidgetId;
+}
+
+/** The design `design_create` made, which clients show as a card that opens it. */
+export function designFromToolItem(
+  item: Parameters<typeof successfulToolOutput>[0],
+): { readonly designId: string; readonly title: string } | undefined {
+  const output = successfulToolOutput(item, DESIGN_CREATE_TOOL_NAME);
+  if (output?.designId === undefined || output.title === undefined) return undefined;
+  return { designId: output.designId, title: output.title };
 }

@@ -32698,6 +32698,72 @@
   "9b9a651da994c998": "Säkra nyckel",
   "baa831cf3992c0ba": "Klistra in valfri nyckel eller lösenord; agenten får en sökväg till en fil, inte värdet.",
   "a31c2029934d1eb4": "Multi-model",
+  "32f47ed89434ad8f": "Design",
+  "6979623cb6b6cd3e": "HTML- och CSS-skisser på en arbetsyta.",
+  "11ee78217c69074d": "Visa designer",
+  "68f760a5e2b53518": "Inga designer än. Be en agent att skapa en.",
+  "2584c75f96e7ab88": "Inga sidor än.",
+  "5ee8c3553bd660a7": "Anpassa till fönstret",
+  "50c803cff7be908e": "Ta bort design",
+  "87375a9ad29b9a4d": "Ta bort den här designen?",
+  "9d02920470b10492": "Lägg till variant",
+  "23b0544831d62747": "Ta bort variant",
+  "616043796b23ec0a": "Ta bort den här varianten?",
+  "f13b9ab4dbe4abb3": "Kommentera ett element",
+  "34d3f9eee725f2bc": [
+    "Koppling från ",
+    [
+      "from"
+    ],
+    " till ",
+    [
+      "to"
+    ]
+  ],
+  "fad56c974d271bbf": "Arbetade med en design",
+  "8c86e88246d16ca6": "Försökte arbeta med en design",
+  "d63cce230145f551": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Skapade en design",
+        "declined": "Avböjde att skapa en design",
+        "failed": "Kunde inte skapa en design",
+        "inProgress": "Skapar en design",
+        "other": "Skapar en design",
+        "stopped": "Slutade skapa en design"
+      }
+    ]
+  ],
+  "918adef82f1938d9": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Ritade en designsida",
+        "declined": "Avböjde att rita en designsida",
+        "failed": "Kunde inte rita en designsida",
+        "inProgress": "Ritar en designsida",
+        "other": "Ritar en designsida",
+        "stopped": "Slutade rita en designsida"
+      }
+    ]
+  ],
+  "e5b90e99df5206fb": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Läste en design",
+        "declined": "Avböjde att läsa en design",
+        "failed": "Kunde inte läsa en design",
+        "inProgress": "Läser en design",
+        "other": "Läser en design",
+        "stopped": "Slutade läsa en design"
+      }
+    ]
+  ],
   "e89787f05057f127": "Loaded skills and MCP servers",
   "8a6f956f86e753af": "Loaded skills and MCP",
   "a522e5f87e642f0f": "Dela upp ett jobb i vågor av parallella trådar",

@@ -546,11 +546,11 @@ function ComposerPreviewAnnotationDetails({
           alt={gt`Annotated preview crop`}
           className="max-h-64 w-full border-border/70 border-b bg-muted object-contain"
         />
-      ) : (
+      ) : annotation.screenshot ? (
         <div className="border-border/70 border-b bg-muted/40 px-3 py-2 text-secondary-label text-xs">
           <T>Screenshot unavailable</T>
         </div>
-      )}
+      ) : null}
       <div className="whitespace-pre-wrap wrap-break-word px-3 py-2.5 text-sm text-foreground">
         {summary}
       </div>

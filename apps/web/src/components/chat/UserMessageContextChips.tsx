@@ -248,11 +248,11 @@ function UserMessagePreviewAnnotationDetails(props: {
             className="max-h-64 w-full object-contain"
           />
         </button>
-      ) : (
+      ) : props.record.screenshotContextId ? (
         <div className="border-b border-border/70 bg-muted/40 px-3 py-2 text-secondary-label text-xs">
           <T>Screenshot unavailable</T>
         </div>
-      )}
+      ) : null}
       <div className="min-w-0 px-3 py-2.5">
         <div className="text-message-foreground text-xs font-medium" dir={textDirection(pageLabel)}>
           {pageLabel}

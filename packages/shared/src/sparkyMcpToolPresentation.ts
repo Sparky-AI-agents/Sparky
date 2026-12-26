@@ -97,7 +97,8 @@ export type SparkyMcpToolSummaryAction =
   | "html-render"
   | "send-to-user"
   | "feedback"
-  | "tool-search";
+  | "tool-search"
+  | "design";
 
 export interface SparkyMcpToolDefinition {
   readonly displayName: string;
@@ -517,6 +518,9 @@ const SPARKY_MCP_TOOL_DEFINITIONS = {
   ),
   html_preview: tool(["Preview", "Previewing", "Previewed", "an HTML page"], "html-preview"),
   html_render: tool(["Render", "Rendering", "Rendered", "an HTML page"], "html-render"),
+  design_create: tool(["Create", "Creating", "Created", "a design"], "design"),
+  design_write: tool(["Draw", "Drawing", "Drew", "a design page"], "design"),
+  design_read: tool(["Read", "Reading", "Read", "a design"], "design"),
   send_to_user: tool(["Send", "Sending", "Sent", "a message"], "send-to-user"),
   sparky_feedback: tool(["Write", "Writing", "Wrote", "Sparky feedback"], "feedback"),
   tool_search: tool(["Search", "Searching", "Searched", "Sparky"], "tool-search"),

@@ -6,7 +6,7 @@ import {
   readAloudHighlightRoot,
 } from "../../speech/readAloudHighlight";
 import { shouldPreserveAssistantLineBreaks } from "@sparky/shared/assistantInsights";
-import { MessageId, type TurnItemId } from "@sparky/contracts";
+import { DesignId, MessageId, type TurnItemId } from "@sparky/contracts";
 import { canForkProjectedAssistantItem } from "@sparky/client-runtime/state/thread-workflows";
 import {
   agentDelegateWorktrees,
@@ -16,7 +16,7 @@ import { T, useGT, useMessages } from "gt-react";
 import { use, useState } from "react";
 import { type ChatMessage } from "../../types";
 import ChatMarkdown from "../ChatMarkdown";
-import { CheckIcon, GitForkIcon, LayoutGridIcon, ReplyIcon } from "lucide-react";
+import { CheckIcon, FrameIcon, GitForkIcon, LayoutGridIcon, ReplyIcon } from "lucide-react";
 import { captureAssistantMessageOpening } from "~/lib/assistantTextSelection";
 import { responseContextRecord } from "~/lib/composerContextRecords";
 import { Button } from "../ui/button";
@@ -28,6 +28,9 @@ import { MessageCopyButton } from "./MessageCopyButton";
 import { AssistantCitationSource } from "./AssistantCitationSource";
 import { resolveAssistantMessageCopyState } from "./MessagesTimeline.logic";
 import { cn } from "~/lib/utils";
+import { useRightPanelStore } from "~/rightPanelStore";
+import { textDirection } from "~/textDirection";
+import { copyDesignLink } from "../design/copyDesignLink";
 import { formatChatTimestampTooltip, formatDayAwareTimestamp } from "../../timestampFormat";
 import { readEnvironmentThreadsWithFamily, readThreadTurnItems } from "../../state/entities";
 import { useV2ItemSupport } from "../../state/v2ItemSupport";
@@ -147,6 +150,44 @@ export function HomeWidgetTimelineRow() {
           </T>
         </p>
       </div>
+    </div>
+  );
+}
+
+/** A design an agent created, opened in the Design tab. */
+export function DesignTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "design" }> }) {
+  const { threadRef } = use(TimelineRowCtx);
+  const gt = useGT();
+  const { title } = row;
+  const designId = DesignId.make(row.designId);
+
+  return (
+    <div className="mx-1 flex min-w-0 items-center gap-3 rounded-lg border border-border/60 p-3">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted/60">
+        <FrameIcon className="size-4 text-secondary-label" aria-hidden />
+      </span>
+      <span className="min-w-0 flex-1 truncate text-sm font-medium" dir={textDirection(title)}>
+        {title}
+      </span>
+      {threadRef ? (
+        <>
+          <Button
+            size="xs"
+            variant="outline"
+            onClick={() => void copyDesignLink(threadRef, designId)}
+          >
+            <T>Copy link</T>
+          </Button>
+          <Button
+            size="xs"
+            variant="outline"
+            aria-label={gt`Open ${{ title }}`}
+            onClick={() => useRightPanelStore.getState().openDesign(threadRef, designId)}
+          >
+            <T context="verb, open a link">Open</T>
+          </Button>
+        </>
+      ) : null}
     </div>
   );
 }

@@ -119,6 +119,7 @@ import type * as Statement from "effect/sql/Statement";
 
 import { MCP_APP_OUTPUT_KEY } from "@sparky/shared/mcpApp";
 import {
+  designFromToolItem,
   homeWidgetIdFromToolItem,
   htmlRenderFromToolItem,
   sentMessageFromToolItem,
@@ -2780,15 +2781,15 @@ function shellFromState(input: {
 }
 
 // Dynamic tool output the client renders inline (HTML, MCP apps, viewed images, delegated
-// tasks, messages sent to the user, Home Screen widgets), so its work group never defers. Mirrors the LIKE backfill
-// in migration 095, where a tool name counts anywhere after the first toolName. Searching from
-// that first one once avoids rescanning the payload for every nested toolName.
+// tasks, messages sent to the user, Home Screen widgets, created designs), so its work group never
+// defers. Mirrors the LIKE backfill in migration 095, except designs, which came later: a tool name
+// counts anywhere after the first toolName, searched once from there to avoid rescanning.
 const INLINE_WORK_OUTPUT = new RegExp(
   `htmlRender|${MCP_APP_OUTPUT_KEY}|"viewedImagePath"|sentMessage`,
   "i",
 );
 const TOOL_NAME_PREFIX = /"toolName":"/i;
-const INLINE_TOOL_NAME = /(?:delegate.task|send.to.user|sparky.widget.set)"/is;
+const INLINE_TOOL_NAME = /(?:delegate.task|send.to.user|sparky.widget.set|design.create)"/is;
 
 const isInlineWorkOutput = (payloadJson: string) => {
   if (INLINE_WORK_OUTPUT.test(payloadJson)) return true;
@@ -3828,9 +3829,10 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
                 ${payload},
                 ${
                   event.payload.type === "dynamic_tool" &&
-                  // Code Mode widgets are `execute` items, which only the output names.
+                  // Code Mode widgets and designs are `execute` items, which only the output names.
                   (isInlineWorkOutput(payloadJson) ||
-                    homeWidgetIdFromToolItem(event.payload) !== undefined)
+                    homeWidgetIdFromToolItem(event.payload) !== undefined ||
+                    designFromToolItem(event.payload) !== undefined)
                     ? 1
                     : 0
                 }

@@ -32735,6 +32735,72 @@
   "9b9a651da994c998": "Proteger chave",
   "baa831cf3992c0ba": "Cole qualquer chave ou senha; o agente recebe um caminho de arquivo, não o valor.",
   "a31c2029934d1eb4": "Multi-model",
+  "32f47ed89434ad8f": "Design",
+  "6979623cb6b6cd3e": "Protótipos em HTML e CSS em uma tela.",
+  "11ee78217c69074d": "Mostrar designs",
+  "68f760a5e2b53518": "Ainda não há designs. Peça a um agente para criar um.",
+  "2584c75f96e7ab88": "Ainda não há páginas.",
+  "5ee8c3553bd660a7": "Ajustar à tela",
+  "50c803cff7be908e": "Excluir design",
+  "87375a9ad29b9a4d": "Excluir este design?",
+  "9d02920470b10492": "Adicionar variação",
+  "23b0544831d62747": "Excluir variação",
+  "616043796b23ec0a": "Excluir esta variação?",
+  "f13b9ab4dbe4abb3": "Comentar em um elemento",
+  "34d3f9eee725f2bc": [
+    "Conector de ",
+    [
+      "from"
+    ],
+    " para ",
+    [
+      "to"
+    ]
+  ],
+  "fad56c974d271bbf": "Trabalhou em um design",
+  "8c86e88246d16ca6": "Tentou trabalhar em um design",
+  "d63cce230145f551": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Criou um design",
+        "declined": "Recusou criar um design",
+        "failed": "Falha ao criar um design",
+        "inProgress": "Criando um design",
+        "other": "Criando um design",
+        "stopped": "Parou de criar um design"
+      }
+    ]
+  ],
+  "918adef82f1938d9": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Desenhou uma página de design",
+        "declined": "Recusou desenhar uma página de design",
+        "failed": "Falha ao desenhar uma página de design",
+        "inProgress": "Desenhando uma página de design",
+        "other": "Desenhando uma página de design",
+        "stopped": "Parou de desenhar uma página de design"
+      }
+    ]
+  ],
+  "e5b90e99df5206fb": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Leu um design",
+        "declined": "Recusou ler um design",
+        "failed": "Falha ao ler um design",
+        "inProgress": "Lendo um design",
+        "other": "Lendo um design",
+        "stopped": "Parou de ler um design"
+      }
+    ]
+  ],
   "e89787f05057f127": "Loaded skills and MCP servers",
   "8a6f956f86e753af": "Loaded skills and MCP",
   "a522e5f87e642f0f": "Dividir um trabalho em ondas de threads paralelas",

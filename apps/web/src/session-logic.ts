@@ -24,6 +24,7 @@ import type { HtmlRenderReference } from "@sparky/shared/htmlRender";
 import { turnItemDetailRevision } from "@sparky/client-runtime/work-log/item-detail";
 import type { McpAppReference } from "@sparky/shared/mcpApp";
 import {
+  designFromToolItem,
   homeWidgetIdFromToolItem,
   htmlRenderFromToolItem,
   mcpAppFromToolItem,
@@ -133,6 +134,14 @@ export type TimelineEntry = (
       readonly createdAt: string;
       readonly runId: RunId | null;
       readonly widgetId: string;
+    }
+  | {
+      readonly id: string;
+      readonly kind: "design";
+      readonly createdAt: string;
+      readonly runId: RunId | null;
+      readonly designId: string;
+      readonly title: string;
     }
   | {
       readonly id: string;
@@ -794,6 +803,23 @@ export function deriveTimelineEntriesFromVisibleTurnItems(
         historyOrdinal: item.ordinal,
         runId: item.runId,
         widgetId: homeWidgetId,
+        ...attemptMetadata,
+      });
+      continue;
+    }
+
+    const design =
+      item.type === "dynamic_tool" && item.status === "completed"
+        ? designFromToolItem(item)
+        : undefined;
+    if (design !== undefined) {
+      entries.push({
+        id: item.id,
+        kind: "design",
+        createdAt,
+        historyOrdinal: item.ordinal,
+        runId: item.runId,
+        ...design,
         ...attemptMetadata,
       });
       continue;
