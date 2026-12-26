@@ -168,11 +168,7 @@ const make = Effect.gen(function* () {
     return { html: row.html, css: row.css };
   });
 
-  const writeSource = (
-    designId: DesignId,
-    variationId: DesignVariationId,
-    source: DesignSource,
-  ) =>
+  const writeSource = (designId: DesignId, variationId: DesignVariationId, source: DesignSource) =>
     storage(sql`
       INSERT INTO design_sources (design_id, variation_id, html, css)
       VALUES (${designId}, ${variationId}, ${source.html}, ${source.css})
@@ -320,10 +316,7 @@ const make = Effect.gen(function* () {
         if (input.pageId !== undefined && !existing) {
           return yield* new DesignNotFoundError({ missing: "page", id: input.pageId });
         }
-        const source = yield* inline(
-          { html: input.html, css: input.css ?? "" },
-          input.localImages,
-        );
+        const source = yield* inline({ html: input.html, css: input.css ?? "" }, input.localImages);
         yield* writeSource(design.id, variationId, source);
         const added = frame({
           id: variationId,

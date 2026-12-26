@@ -60,9 +60,7 @@ export default function DesignPanel({
   const environmentId = threadRef.environmentId;
   const projectId = useQuietThreadShellSelector(threadRef, selectProjectId);
   const list = useEnvironmentQuery(
-    projectId === null
-      ? null
-      : designEnvironment.list({ environmentId, input: { projectId } }),
+    projectId === null ? null : designEnvironment.list({ environmentId, input: { projectId } }),
   );
   const designs = list.data?.designs ?? [];
   const summary = designs.find((design) => design.id === designId) ?? designs[0];
@@ -72,9 +70,7 @@ export default function DesignPanel({
     return <Notice>{list.error ?? empty}</Notice>;
   }
 
-  return (
-    <OpenDesign key={summary.id} threadRef={threadRef} summary={summary} designs={designs} />
-  );
+  return <OpenDesign key={summary.id} threadRef={threadRef} summary={summary} designs={designs} />;
 }
 
 function OpenDesign({
