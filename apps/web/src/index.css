@@ -700,7 +700,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(sparky-m
 /* The Working indicator: a 4x4 dot grid with a diagonal sweep. Only each dot's ::after changes
    opacity. Size comes from --size; the dot and gap math scales with it. */
 .working-dots {
-  --size: 1rem;
+  --size: 0.75rem;
   --period: 1.8s;
   --dot: #c2c2be;
   --dot-lit: #1a6fe0;
