@@ -75,6 +75,7 @@ export function SourceControlWritingSettingsSection() {
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
   const mixedReviewGuidesEnabled = useScopedSettingsMixed(["reviewGuidesEnabled"]);
+  const mixedAutoFixComments = useScopedSettingsMixed(["autoFixOwnPullRequestComments"]);
   const navigate = useNavigate();
   const { environment, connectedEnvironments, targets, target } = useSettingsScope();
   const environmentId = environment?.environmentId ?? null;
@@ -565,6 +566,24 @@ export function SourceControlWritingSettingsSection() {
           </SettingsRow>
         </>
       ) : null}
+
+      <SettingsRow
+        serverScoped
+        settingKeys={["autoFixOwnPullRequestComments"]}
+        mixed={mixedAutoFixComments}
+        {...setting("auto-fix-own-pr-comments")}
+        description={gt`Agents watch the pull requests they open. New review comments wake them to fix them until the pull request merges, then they report what changed.`}
+        control={
+          <Switch
+            mixed={mixedAutoFixComments}
+            checked={mixedAutoFixComments ? false : settings.autoFixOwnPullRequestComments}
+            onCheckedChange={(checked) =>
+              updateSettings({ autoFixOwnPullRequestComments: Boolean(checked) })
+            }
+            aria-label={gt`Auto-fix review comments on your PRs`}
+          />
+        }
+      />
       <AdvancedSettings
         targetIds={[
           setting("follow-change-request-templates").id,
