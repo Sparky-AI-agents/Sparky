@@ -27,6 +27,7 @@ import {
 } from "@sparky/contracts";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Schema from "effect/Schema";
+import * as Struct from "effect/Struct";
 import { McpSchema, Tool, Toolkit } from "effect/ai";
 
 import * as ThreadSearch from "../../../orchestration-v2/ThreadSearch.ts";
@@ -79,7 +80,7 @@ const commandTool = {
     SecureRandom.SecureRandom,
   ],
 };
-// Its own tool, so a machine with Labs → Thread groups off advertises nothing about groups.
+// Its own tool, so a call that only regroups a thread stays separate from the thread's other edits.
 const ThreadGroupTool = Tool.make("sparky_thread_group", {
   ...commandTool,
   description:
@@ -87,13 +88,12 @@ const ThreadGroupTool = Tool.make("sparky_thread_group", {
   parameters: Schema.Struct({
     threadId: Schema.optional(ThreadId),
     action: Schema.Literals(["group", "ungroup"]),
-    group: Schema.optional(ThreadGroup),
+    group: Schema.optional(ThreadGroup.mapFields(Struct.omit(["coverThreadId"]))),
   }),
 })
   .annotate(Tool.Title, "Group a thread")
   .annotate(Tool.Strict, true)
-  .annotate(Tool.Destructive, true)
-  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenWhileThreadGroupsOff);
+  .annotate(Tool.Destructive, true);
 
 // Its own thread's notes, sent to a Commander each turn. Only a Commander thread can keep them.
 const CommanderNotesTool = Tool.make("sparky_commander_notes", {

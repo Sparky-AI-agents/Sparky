@@ -180,7 +180,7 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
   commandOutputStreaming: Schema.optionalKey(Schema.Boolean),
   /** Hosts headless Chromium tabs streamed over /api/preview-stream for clients without a local runtime. */
   serverBrowser: Schema.optionalKey(Schema.Boolean),
-  /** Server has the Thread groups beta and its `threadGroupsEnabled` setting. */
+  /** Server has thread groups. Older clients read this with `threadGroupsEnabled`, which is always on. */
   threadGroups: Schema.optionalKey(Schema.Boolean),
   /** `sparky_thread_wait` with `untilDelegatedWorkSettled` names the waited run's own answer as
       `resultRun`, never a run another send started or its restart. */

@@ -329,12 +329,10 @@ const makeMcpAuthMiddleware = Effect.gen(function* () {
     Effect.map((settings) => ({
       agentFeedback: settings.agentFeedback.mode,
       workflows: settings.workflowsEnabled,
-      threadGroups: settings.threadGroupsEnabled,
     })),
     Effect.orElseSucceed(() => ({
       agentFeedback: "off" as const,
       workflows: false,
-      threadGroups: false,
     })),
   );
   const pullRequests = yield* Effect.serviceOption(PullRequestService.PullRequestService);
@@ -459,7 +457,7 @@ const makeMcpAuthMiddleware = Effect.gen(function* () {
     );
     if (asked === undefined) return invalidModeLimit;
     const limited = McpInvocationContext.withRuntimeModeCeiling(asked, runtimeModeCeiling);
-    const { agentFeedback, workflows, threadGroups } = yield* settingsFlags;
+    const { agentFeedback, workflows } = yield* settingsFlags;
     const origin = Option.getOrUndefined(Option.map(requestUrl(request), (url) => url.origin));
     const forge =
       limited.thread === undefined ? undefined : yield* lookupForge(limited.thread.threadId);
@@ -472,7 +470,6 @@ const makeMcpAuthMiddleware = Effect.gen(function* () {
           : undefined,
       agentFeedback,
       workflows,
-      threadGroups,
       origin,
       ...(forge === undefined ? {} : { forge }),
       ...(toolExposure === undefined ? {} : { toolExposure }),

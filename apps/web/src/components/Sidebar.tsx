@@ -264,6 +264,7 @@ import {
   outlineSection,
   SidebarThreadGroup,
   useSidebarOutlines,
+  withoutCoverPersona,
 } from "./sidebar/SidebarThreadGroup";
 import { SidebarChromeFooter, SidebarChromeHeader } from "./sidebar/SidebarChrome";
 import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
@@ -2449,27 +2450,28 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         const outline = outlines.get(key);
         if (!outline) return [{ kind: "thread", key, section }];
         const group = outline.group.id;
-        return [
-          ...(outline.members[0] === thread
-            ? [
-                {
-                  kind: "group" as const,
-                  key: outline.id,
-                  section,
-                  group,
-                  ...(outline.collapsed ? { collapsed: true as const } : {}),
-                },
-              ]
-            : []),
-          {
+        const rows: SidebarListItem[] = [];
+        if (outline.members[0] === thread) {
+          rows.push({
+            kind: "group",
+            key: outline.id,
+            section,
+            group,
+            ...(outline.collapsed ? { collapsed: true } : {}),
+          });
+        }
+        // A Commander heads its group, so its own row is not listed again under the heading.
+        if (outline.cover !== thread) {
+          rows.push({
             kind: "thread",
             key,
             section,
             group,
             // A collapsed group keeps the open thread's row, so the user can see where they are.
             ...(outline.collapsed && key !== routeRowThreadKey ? { hidden: true } : {}),
-          },
-        ];
+          });
+        }
+        return rows;
       });
     // Boring mode keeps a pinned open project or one the user filtered to, so it can start a thread.
     if (
@@ -4032,11 +4034,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             !draggableThreadKeys.has(threadKey) ||
                             optimisticDrop !== null
                           }
-                          thread={thread}
+                          thread={withoutCoverPersona(thread, outline)}
                           variant={rowVariant}
-                          lastInGroup={
-                            outline?.collapsed === true || outline?.members.at(-1) === thread
-                          }
+                          lastInGroup={outline?.collapsed === true || outline?.lastRow === thread}
                           followsGroupDrag={outline !== undefined && outline === draggedOutline}
                           dragInGroup={
                             dragState?.activeKey === threadKey && !isContextDrag
@@ -4190,6 +4190,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                 attemptUnsnooze(scopeThreadRef(member.environmentId, member.id));
                             }}
                             onToggle={() => toggleGroup(outline.section, outline.group.id)}
+                            onOpenCover={() => {
+                              const cover = outline.cover;
+                              if (cover)
+                                navigateToThread(scopeThreadRef(cover.environmentId, cover.id));
+                            }}
                             onSettle={() => {
                               if (!checkThreadOperations(outline.members, true, messages)) return;
                               if (outline.section === "settled") {

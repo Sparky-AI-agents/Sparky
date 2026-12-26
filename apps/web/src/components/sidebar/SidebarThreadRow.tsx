@@ -866,8 +866,11 @@ export function ThreadTopStatusLabel(props: {
       : status === "waiting"
         ? (thread.latestRun?.completedAt ?? null)
         : null;
+  // Bottom-aligned: the dots' first row would otherwise set the baseline and grow the line.
   return (
-    <span className={cn("inline-flex items-center gap-1 font-medium", topStatus.className)}>
+    <span
+      className={cn("inline-flex items-center gap-1 align-bottom font-medium", topStatus.className)}
+    >
       <TopStatusIcon icon={topStatus.icon} />
       {/* Not a live region: a collapsed sidebar is inert, so
           BackgroundThreadAnnouncer and the open thread's

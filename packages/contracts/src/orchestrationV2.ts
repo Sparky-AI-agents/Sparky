@@ -585,6 +585,8 @@ export const ThreadGroup = Schema.Struct({
   id: TrimmedNonEmptyString.check(Schema.isMaxLength(64), Schema.isPattern(/^[a-zA-Z0-9_-]+$/)),
   name: TrimmedNonEmptyString.check(Schema.isMaxLength(80), Schema.isPattern(/^[^\p{Cc}]+$/u)),
   icon: Schema.optional(ProjectIconOverride),
+  /** The Commander thread that leads the group: its row becomes the heading, its workers fold under it. Absent: an ordinary group. */
+  coverThreadId: Schema.optional(ThreadId),
 });
 export type ThreadGroup = typeof ThreadGroup.Type;
 
@@ -598,7 +600,11 @@ const iconKey = (icon: ProjectIconOverride | undefined) =>
 export const sameThreadGroup = (
   a: ThreadGroup | null | undefined,
   b: ThreadGroup | null | undefined,
-) => a?.id === b?.id && a?.name === b?.name && iconKey(a?.icon) === iconKey(b?.icon);
+) =>
+  a?.id === b?.id &&
+  a?.name === b?.name &&
+  a?.coverThreadId === b?.coverThreadId &&
+  iconKey(a?.icon) === iconKey(b?.icon);
 
 /** A Claude artifact a thread published, or one of its subagents did. Keyed by `artifactId`. */
 export const ThreadArtifact = Schema.Struct({
@@ -608,6 +614,9 @@ export const ThreadArtifact = Schema.Struct({
   updatedAt: IsoDateTime,
 });
 export type ThreadArtifact = typeof ThreadArtifact.Type;
+
+/** Raise when more `Artifact` calls count, so threads already read are read again. */
+export const ARTIFACT_SCAN_VERSION = 2;
 
 export const OrchestrationV2AppThread = Schema.Struct({
   ...OrchestrationV2CreationFields,
@@ -629,6 +638,8 @@ export const OrchestrationV2AppThread = Schema.Struct({
   artifacts: Schema.optional(Schema.Array(ThreadArtifact)),
   /** When the thread's stored history was read for artifacts, so it is read once. */
   artifactsScannedAt: Schema.optional(IsoDateTime),
+  /** The `ARTIFACT_SCAN_VERSION` of that read; absent for the first one. */
+  artifactsScanVersion: Schema.optional(Schema.Int),
   activeProviderThreadId: Schema.NullOr(ProviderThreadId),
   historyOrigin: Schema.optional(OrchestrationV2ThreadHistoryOrigin),
   linkOrigin: Schema.optional(OrchestrationV2LinkOrigin),

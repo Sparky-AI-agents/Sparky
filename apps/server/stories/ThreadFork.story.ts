@@ -3,7 +3,7 @@ import { Provider, Story, Thread } from "../testkit/story/Story.ts";
 import { ProviderInstanceId } from "@sparky/contracts";
 
 describe("Spec: Thread Fork, Side Chats & Merge Back", () => {
-  const story = Story.make({ name: "thread-fork", threadGroupsEnabled: true });
+  const story = Story.make({ name: "thread-fork" });
 
   it.effect(
     "resolves an idle fork with native Provider.forkThread on first dispatch and groups both threads",
