@@ -22,6 +22,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 import { base64Bytes } from "~/lib/base64";
+import { observeResize } from "~/lib/observeResize";
 
 import { FileSurfaceLoading } from "./fileSurfaceChrome";
 
@@ -133,7 +134,7 @@ function showModel(
   // Inline, the wheel and vertical swipes still scroll the conversation.
   if (!interactive) canvas.style.touchAction = "pan-y";
   controls.addEventListener("change", render);
-  const resize = new ResizeObserver(() => {
+  const stopObservingResize = observeResize(container, () => {
     const { clientWidth, clientHeight } = container;
     if (!clientWidth || !clientHeight) return;
     renderer.setSize(clientWidth, clientHeight, false);
@@ -141,13 +142,12 @@ function showModel(
     camera.updateProjectionMatrix();
     render();
   });
-  resize.observe(container);
   // FBX and USDZ textures finish loading after the model is returned.
   manager.onLoad = render;
 
   return () => {
     manager.onLoad = () => undefined;
-    resize.disconnect();
+    stopObservingResize();
     controls.dispose();
     disposeModel(model);
     environment.dispose();
