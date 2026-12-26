@@ -1,10 +1,11 @@
-import type { ChatFileAttachment, EnvironmentId } from "@sparky/contracts";
+import type { EnvironmentId } from "@sparky/contracts";
 import { modelPreviewFormat } from "@sparky/shared/filePreview";
 import { useGT } from "gt-react";
 import { type ComponentProps, lazy, Suspense, useState } from "react";
 
 import { useAssetUrlState } from "~/assets/assetUrls";
 import { observeIntersection } from "~/lib/observeIntersection";
+import type { ChatFileAttachment } from "~/types";
 
 import { FileSurfaceLoading } from "./fileSurfaceChrome";
 
