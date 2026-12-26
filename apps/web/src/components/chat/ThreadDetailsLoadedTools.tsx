@@ -128,13 +128,14 @@ export function ThreadDetailsLoadedTools(props: {
     usedProviderIds.length > 0
       ? usedProviderIds.filter((id) => skillProviderIds.includes(id))
       : skillProviderIds;
-  const skillGroups = visibleProviderIds.map((providerInstanceId) => ({
-    providerInstanceId,
-    label:
-      providerEntries.find((candidate) => candidate.instanceId === providerInstanceId)
-        ?.displayName ?? providerInstanceId,
-    skills: skills.filter((skill) => skill.providers.includes(providerInstanceId)),
-  }));
+  const skillGroups = visibleProviderIds.map((providerInstanceId) => {
+    const entry = providerEntries.find((candidate) => candidate.instanceId === providerInstanceId);
+    return {
+      providerInstanceId,
+      label: entry?.displayName ?? providerInstanceId,
+      skills: skills.filter((skill) => skill.providers.includes(providerInstanceId)),
+    };
+  });
 
   if (skillGroups.length === 0 && mcpServers.length === 0) return null;
 
@@ -157,10 +158,7 @@ export function ThreadDetailsLoadedTools(props: {
               setProviderOpen((current) => ({ ...current, [group.providerInstanceId]: open }))
             }
           >
-            <CollapsibleTrigger
-              render={<ThreadDetailsControl />}
-              className="group/loaded-provider"
-            >
+            <CollapsibleTrigger render={<ThreadDetailsControl />} className="group/loaded-provider">
               <ProviderRowIcon instanceId={group.providerInstanceId} entries={providerEntries} />
               <span className="truncate">{group.label}</span>
               <span className="ms-auto flex shrink-0 items-center gap-1.5">
