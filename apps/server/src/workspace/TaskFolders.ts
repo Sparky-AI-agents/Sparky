@@ -506,6 +506,78 @@ const make = Effect.gen(function* () {
     );
   const worktreeLayout = (projectRoot: string) =>
     projectFile(projectRoot).pipe(Effect.map((config) => config?.worktreeLayout ?? null));
+  // The project's declaration of a repository to clone at `target`, which must lie inside it.
+  const declaredRepository = (projectRoot: string, target: string) =>
+    projectFile(projectRoot).pipe(
+      Effect.map((config) =>
+        isWithinRoot(path, target, projectRoot) && target !== projectRoot
+          ? config?.repositories?.find((entry) => path.resolve(projectRoot, entry.path) === target)
+          : undefined,
+      ),
+    );
+  // Discovery (discoverFolders) finds a repository one folder below the project, or two below a
+  // folder that is not a repository, outside ignored paths. A clone anywhere else would be refused
+  // only after it ran, so it is refused before.
+  const discoverable = Effect.fnUntraced(function* (projectRoot: string, target: string) {
+    const parts = path.relative(projectRoot, target).split(path.sep);
+    const [top, nested] = parts;
+    if (
+      parts.length > 2 ||
+      top === undefined ||
+      parts.some((name) => name === ".git" || name === "node_modules")
+    )
+      return false;
+    if (
+      nested !== undefined &&
+      (top.startsWith(".") ||
+        nested.startsWith(".") ||
+        (yield* exists(path.join(projectRoot, top, ".git"))))
+    )
+      return false;
+    const ignored = (yield* projectFile(projectRoot))?.ignoreRepositories ?? [];
+    return !ignored.some((entry) => {
+      const ignoredPath = path.resolve(projectRoot, entry);
+      return target === ignoredPath || isWithinRoot(path, target, ignoredPath);
+    });
+  });
+  // Two threads can select the same declared repository at once; the second waits for the first's
+  // clone and then finds it on disk.
+  const cloneLocks = yield* KeyedLock.make<string>();
+  // Clones a declared repository that is not on disk yet. Only a thread that selects it gets here.
+  const cloneDeclared = Effect.fnUntraced(function* (
+    project: { readonly workspaceRoot: string },
+    repositoryPath: string,
+  ) {
+    const projectRoot = path.resolve(project.workspaceRoot);
+    const declared = yield* declaredRepository(projectRoot, repositoryPath);
+    if (declared === undefined) return false;
+    return yield* cloneLocks.withLock(
+      repositoryPath,
+      Effect.gen(function* () {
+        if (yield* exists(repositoryPath)) return true;
+        if (!(yield* discoverable(projectRoot, repositoryPath)))
+          return yield* new TaskFolderError({
+            operation: "add-repository",
+            detail: `Sparky finds repositories only one or two folders below the project and not under an ignored path, so "${declared.path}" cannot be cloned there.`,
+          });
+        yield* fileSystem
+          .makeDirectory(path.dirname(repositoryPath), { recursive: true })
+          .pipe(Effect.mapError(fail("add-repository", "Could not prepare the folder")));
+        yield* processes
+          .run({
+            operation: "TaskFolders.cloneDeclaredRepository",
+            command: "git",
+            args: ["clone", "--", declared.url, path.basename(repositoryPath)],
+            cwd: path.dirname(repositoryPath),
+            // A prompt for credentials would wait on a terminal nobody is watching.
+            env: { GIT_TERMINAL_PROMPT: "0" },
+            timeoutMs: LAYOUT_COMMAND_TIMEOUT_MS,
+          })
+          .pipe(Effect.mapError(fail("add-repository", "Could not clone the repository")));
+        return true;
+      }),
+    );
+  });
   /**
    * The project's command for `kind` as its file holds it now: cleared to run, or the reason it
    * stays unrun, worded to end a sentence about the command. Null when the project declares none.
@@ -773,6 +845,13 @@ const make = Effect.gen(function* () {
         const folder = classified.find((candidate) => candidate.path === requestedPath);
         // A submodule comes with its repository's worktree; clients cannot tell one apart.
         if (folder?.submodule === true) continue;
+        // A declared repository not on disk yet is cloned when a thread selects it, not at start.
+        if (
+          folder === undefined &&
+          !(yield* exists(requestedPath)) &&
+          (yield* declaredRepository(projectRoot, requestedPath))
+        )
+          continue;
         if (folder === undefined || !folder.git || folder.path === projectRoot) {
           return yield* new TaskFolderError({
             operation: "plan",
@@ -1689,9 +1768,11 @@ const make = Effect.gen(function* () {
           recordedBranch;
         const project = yield* readProject("add-repository", taskFolder.projectId);
         const repositoryPath = path.resolve(input.repositoryPath);
-        const folder = (yield* trackedFolders(project)).find(
-          (candidate) => path.resolve(candidate.path) === repositoryPath,
-        );
+        const matching = (folders: ReadonlyArray<ProjectTrackedFolder>) =>
+          folders.find((candidate) => path.resolve(candidate.path) === repositoryPath);
+        let folder = matching(yield* trackedFolders(project));
+        if (folder === undefined && (yield* cloneDeclared(project, repositoryPath)))
+          folder = matching(yield* trackedFolders(project));
         if (folder === undefined)
           return yield* refuse(`"${input.repositoryPath}" is not a tracked folder of the project.`);
         if (!(yield* isRepository(repositoryPath)))

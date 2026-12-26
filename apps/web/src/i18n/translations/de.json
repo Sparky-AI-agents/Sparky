@@ -26993,6 +26993,9 @@
   "4b3db949f2222922": "Anweisungen für Review-Leitfäden auf Standard zurücksetzen",
   "4d26c41ab19b17bb": "Anweisungen für Review-Leitfäden",
   "e9ac4ff71923dfa0": "Service-Schnittstellen vor Implementierungen zeigen. Testdateien überspringen, außer sie ändern Verhalten. Zusammenfassungen auf zwei Sätze beschränken.",
+  "8ef8bdc2805a79f8": "Genehmige einen Pull Request, nachdem sein Review-Leitfaden keine Risiken gefunden hat. Genehmigungen verwenden dein Konto beim Host.",
+  "0a3cea647f047c25": "Ordner oder Dateien, einer pro Zeile. Ein Pull Request, der eine davon ändert, wartet immer auf eine Person.",
+  "1f166b446260bc88": "apps/server/src/auth",
   "a1cdf339b1317c22": "Die Pull-Request-Vorlage des Repositorys verwenden, wenn es eine gibt.",
   "851cfdd5c0526192": "Pull-Request-Vorlagen auf Standard zurücksetzen",
   "1bc708752a0c225c": "Pull-Request-Vorlagen befolgen",
@@ -29054,6 +29057,10 @@
   "6dcb9d27a381bc78": "pull request pr geführtes review leitfaden tour beta experimentell",
   "e8e2f9a0ecbe0493": "pull request pr geführtes review leitfaden kurzfassung maintainer",
   "2188f8c4a49df39f": "pull request pr geführtes review leitfaden vorlieben geschmack prompt eigener",
+  "fc737a5ded5aeded": "Saubere Pull Requests automatisch genehmigen",
+  "4ddced2493d67acc": "pull request pr genehmigen approval review-leitfaden sauber automatisch risiko",
+  "14e244f3ff14cf8a": "Pfade, die nie automatisch genehmigt werden",
+  "dff6ed214e36fa03": "pull request pr genehmigen approval ausschließen ignorieren ordner datei pfad",
   "fa837fdbe5649031": "verfolgte ordner multi repo arbeitsbereich code-workspace neu scannen ordner hinzufügen",
   "f820aa6f07a35735": "Geheimnisanbieter",
   "59dec694d3e79544": "1password tresor zugangsdaten api-schlüssel",
@@ -32788,6 +32795,8 @@
       }
     ]
   ],
+  "e89787f05057f127": "Loaded skills and MCP servers",
+  "8a6f956f86e753af": "Loaded skills and MCP",
   "a522e5f87e642f0f": "Einen Auftrag in Wellen paralleler Threads aufteilen",
   "e25ff81a8204429d": "Schwarm nicht gestartet",
   "50d7396068e3d8c9": "Schreibe den Auftrag hinter /swarm, mit einem Modell, in einem neuen Thread oder im Thread des leitenden Commanders."
