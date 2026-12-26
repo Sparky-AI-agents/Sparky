@@ -9,6 +9,7 @@ import { makeProviderTextDeltaCoalescer } from "./ProviderTextDeltaCoalescer.ts"
 import { offerablePromptSuggestion } from "@sparky/provider-core/server/promptSuggestion";
 import { claudeTaskOutputRoot, tailClaudeTaskOutput } from "./ClaudeTaskOutputTail.ts";
 import {
+  claudeSkillInvocation,
   commandDescription,
   dynamicToolTitle,
   formatReadToolLabel,
@@ -207,6 +208,7 @@ import {
   readClaudeInChromeDefaultEnabled,
 } from "../../provider/Drivers/ClaudeChrome.ts";
 import {
+  claudeSkillMentions,
   hasClaudeSkillMention,
   planClaudeSkillDispatch,
   type ClaudeSkillTarget,
@@ -2740,6 +2742,20 @@ const commanderCompactionReminder =
     );
   };
 
+/** A compaction drops skill instructions with the history; name the skills still in use. */
+const activeSkillsCompactionReminder =
+  (activeSkills: ReadonlyMap<string, ClaudeSkillTarget>): HookCallback =>
+  () => {
+    if (activeSkills.size === 0) return Promise.resolve({});
+    const additionalContext = [
+      "These skills were in use in this thread before the compaction. Keep following them. If a skill's instructions are no longer in context, read its SKILL.md first:",
+      ...[...activeSkills].map(([name, skill]) => `- ${name}: ${skill.path}`),
+    ].join("\n");
+    return Promise.resolve({
+      hookSpecificOutput: { hookEventName: "SessionStart" as const, additionalContext },
+    });
+  };
+
 export function makeClaudeQueryOptions(input: {
   readonly modelSelection: ModelSelection;
   readonly modelCatalog?: ClaudeModelCatalog;
@@ -2759,6 +2775,8 @@ export function makeClaudeQueryOptions(input: {
   readonly agentFeedback?: AgentFeedbackMode;
   /** The persona goes in the system prompt; a read-only one also denies edit and shell tools. */
   readonly commander?: Commander;
+  /** Live: skills the thread has used, restated after a compaction. */
+  readonly activeSkills?: ReadonlyMap<string, ClaudeSkillTarget>;
   /** The thread's Sparky MCP session holds the `preview` capability. */
   readonly browserToolsAvailable?: boolean;
   readonly homeWidgetsAvailable?: boolean;
@@ -2950,7 +2968,10 @@ export function makeClaudeQueryOptions(input: {
         ...launchAppendSystemPrompt,
       ].join("\n\n"),
     },
-    ...(browserInstructions || input.onStop !== undefined || input.commander !== undefined
+    ...(browserInstructions ||
+    input.onStop !== undefined ||
+    input.commander !== undefined ||
+    input.activeSkills !== undefined
       ? {
           hooks: {
             ...(browserInstructions
@@ -2962,11 +2983,21 @@ export function makeClaudeQueryOptions(input: {
                   ],
                 }
               : {}),
-            ...(input.commander === undefined
+            ...(input.commander === undefined && input.activeSkills === undefined
               ? {}
               : {
                   SessionStart: [
-                    { matcher: "compact", hooks: [commanderCompactionReminder(input.commander)] },
+                    {
+                      matcher: "compact",
+                      hooks: [
+                        ...(input.commander === undefined
+                          ? []
+                          : [commanderCompactionReminder(input.commander)]),
+                        ...(input.activeSkills === undefined
+                          ? []
+                          : [activeSkillsCompactionReminder(input.activeSkills)]),
+                      ],
+                    },
                   ],
                 }),
             ...(input.onStop === undefined ? {} : { Stop: [{ hooks: [input.onStop] }] }),
@@ -6827,12 +6858,17 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
     return "";
   });
 
-  const userInvocableSkills = (cwd: string | null) =>
+  const discoveredSkills = (cwd: string | null) =>
     discoverClaudeSkills(
       adapterOptions.settings,
       cwd ?? undefined,
       adapterOptions.environment,
     ).pipe(
+      Effect.provideService(FileSystem.FileSystem, fileSystem),
+      Effect.provideService(Path.Path, path),
+    );
+  const userInvocableSkills = (cwd: string | null) =>
+    discoveredSkills(cwd).pipe(
       Effect.map(
         (skills) =>
           new Map(
@@ -6841,14 +6877,20 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
               .map((skill) => [skill.name, skill]),
           ),
       ),
-      Effect.provideService(FileSystem.FileSystem, fileSystem),
-      Effect.provideService(Path.Path, path),
     );
   // The skills each running turn loaded at its start, so promotion can check a message without disk I/O.
   const runningTurnSkills = new Map<
     string,
     { readonly providerTurnId: string; readonly skills: ReadonlyMap<string, ClaudeSkillTarget> }
   >();
+  // Skills each thread has used, across turns and query restarts, so a compaction can restate them.
+  const activeSkillsByThread = new Map<string, Map<string, ClaudeSkillTarget>>();
+  const activeSkillsOf = (providerThreadId: string) => {
+    const skills =
+      activeSkillsByThread.get(providerThreadId) ?? new Map<string, ClaudeSkillTarget>();
+    activeSkillsByThread.set(providerThreadId, skills);
+    return skills;
+  };
 
   return ProviderAdapter.ProviderAdapter.of({
     instanceId: adapterOptions.instanceId,
@@ -13767,6 +13809,14 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
           const toolUses = claudeToolUseBlocksFromAssistantMessage(message);
           for (const toolUse of toolUses) {
             const nativeToolInput = claudeNativeToolInputFromUnknown(toolUse.input);
+            const invokedSkill = claudeSkillInvocation(toolUse.name, nativeToolInput);
+            if (invokedSkill !== undefined && parentToolUseIdFromSdkMessage(message) === null) {
+              const skills = yield* discoveredSkills(context.input.runtimePolicy.cwd);
+              const skill = skills.find((candidate) => candidate.name === invokedSkill.name);
+              if (skill !== undefined) {
+                activeSkillsOf(context.input.providerThread.id).set(skill.name, skill);
+              }
+            }
             if (toolUse.name === "Agent") {
               rememberClaudeSubagentLaunch(
                 modelCatalog,
@@ -15585,6 +15635,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
             ...(turnInput.appThread.commander === undefined
               ? {}
               : { commander: turnInput.appThread.commander }),
+            activeSkills: activeSkillsOf(turnInput.providerThread.id),
             modelSelection: turnInput.modelSelection,
             modelCatalog: catalog,
             nativeThreadId,
@@ -16028,6 +16079,17 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
               turnInput.message.text,
               compileClaudeModelSelection(turnInput.modelSelection, modelCatalog).promptEffort,
             );
+            // Mentions in inline handoff history are history, not this turn's skill.
+            const skillMentionsFrom =
+              turnInput.inlineContextLength === undefined
+                ? undefined
+                : promptText.length -
+                  turnInput.message.text.slice(turnInput.inlineContextLength).trimEnd().length;
+            if (skills !== undefined) {
+              for (const mention of claudeSkillMentions(promptText, skills, skillMentionsFrom)) {
+                activeSkillsOf(turnInput.providerThread.id).set(mention.name, mention.skill);
+              }
+            }
             const appContext = turnInput.appContext ?? [];
             const delivered = deliveredAppContext.get(nativeThreadId);
             let appContextSent = false;
@@ -16046,15 +16108,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
                     }
                   : yield* makeClaudeUserMessageWithAttachments({
                       text: promptText,
-                      // Mentions in inline handoff history are history, not this turn's skill.
-                      ...(turnInput.inlineContextLength === undefined
-                        ? {}
-                        : {
-                            skillMentionsFrom:
-                              promptText.length -
-                              turnInput.message.text.slice(turnInput.inlineContextLength).trimEnd()
-                                .length,
-                          }),
+                      ...(skillMentionsFrom === undefined ? {} : { skillMentionsFrom }),
                       attachments: turnInput.message.attachments,
                       attachmentsDir,
                       fileSystem,
