@@ -116,21 +116,19 @@ const make = Effect.gen(function* () {
       DateTime.formatIso(now),
     );
     const available = enabled.length === 0 ? [] : yield* providers.getProviders;
-    return enabled.map(
-      ({ project, settings: resolved }): ReviewedProject => ({
-        project,
-        since: since.get(project.id) ?? DateTime.formatIso(now),
-        runtimeMode: resolved.defaultRuntimeMode,
-        modelSelection: resolveNewThreadModelSelection({
-          defaultSelection: resolved.defaultModelSelection,
-          fallbackSelection: resolved.fallbackModelSelection,
-          providers: available,
-          settings: resolved,
-          projectId: project.id,
-          now: DateTime.toEpochMillis(now),
-        }).selection,
-      }),
-    );
+    return enabled.map(({ project, settings: resolved }): ReviewedProject => ({
+      project,
+      since: since.get(project.id) ?? DateTime.formatIso(now),
+      runtimeMode: resolved.defaultRuntimeMode,
+      modelSelection: resolveNewThreadModelSelection({
+        defaultSelection: resolved.defaultModelSelection,
+        fallbackSelection: resolved.fallbackModelSelection,
+        providers: available,
+        settings: resolved,
+        projectId: project.id,
+        now: DateTime.toEpochMillis(now),
+      }).selection,
+    }));
   }, syncLock.withPermits(1));
 
   /** Whether this started an agent. */
