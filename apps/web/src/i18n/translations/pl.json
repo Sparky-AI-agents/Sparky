@@ -39454,5 +39454,8 @@
         "stopped": "Zatrzymano odczyt projektu"
       }
     ]
-  ]
+  ],
+  "a522e5f87e642f0f": "Podziel zadanie na fale równoległych wątków",
+  "e25ff81a8204429d": "Rój nie został uruchomiony",
+  "50d7396068e3d8c9": "Wpisz zadanie po /swarm, z jednym modelem, w nowym wątku lub w wątku głównego Commandera."
 }

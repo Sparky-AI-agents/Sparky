@@ -32749,5 +32749,8 @@
         "stopped": "Slutade läsa en design"
       }
     ]
-  ]
+  ],
+  "a522e5f87e642f0f": "Dela upp ett jobb i vågor av parallella trådar",
+  "e25ff81a8204429d": "Svärmen startades inte",
+  "50d7396068e3d8c9": "Skriv jobbet efter /swarm, med en modell, i en ny tråd eller i den ledande Commanderns tråd."
 }

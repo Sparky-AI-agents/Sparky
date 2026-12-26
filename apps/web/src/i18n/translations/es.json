@@ -32819,5 +32819,8 @@
         "stopped": "Detuvo la lectura de un diseño"
       }
     ]
-  ]
+  ],
+  "a522e5f87e642f0f": "Dividir un trabajo en oleadas de hilos paralelos",
+  "e25ff81a8204429d": "Enjambre no iniciado",
+  "50d7396068e3d8c9": "Escribe el trabajo después de /swarm, con un solo modelo, en un hilo nuevo o en el hilo del Commander principal."
 }

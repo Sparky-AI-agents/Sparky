@@ -32787,5 +32787,8 @@
         "stopped": "Lesen eines Designs gestoppt"
       }
     ]
-  ]
+  ],
+  "a522e5f87e642f0f": "Einen Auftrag in Wellen paralleler Threads aufteilen",
+  "e25ff81a8204429d": "Schwarm nicht gestartet",
+  "50d7396068e3d8c9": "Schreibe den Auftrag hinter /swarm, mit einem Modell, in einem neuen Thread oder im Thread des leitenden Commanders."
 }

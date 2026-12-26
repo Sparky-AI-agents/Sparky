@@ -32628,5 +32628,8 @@
         "stopped": "Lecture d'un design arrêtée"
       }
     ]
-  ]
+  ],
+  "a522e5f87e642f0f": "Répartir un travail en vagues de fils parallèles",
+  "e25ff81a8204429d": "Essaim non démarré",
+  "50d7396068e3d8c9": "Écrivez le travail après /swarm, avec un seul modèle, dans un nouveau fil ou dans celui du Commander principal."
 }

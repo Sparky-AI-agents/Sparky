@@ -32786,5 +32786,8 @@
         "stopped": "Parou de ler um design"
       }
     ]
-  ]
+  ],
+  "a522e5f87e642f0f": "Dividir um trabalho em ondas de threads paralelas",
+  "e25ff81a8204429d": "Enxame não iniciado",
+  "50d7396068e3d8c9": "Escreva o trabalho depois de /swarm, com um só modelo, em uma nova thread ou na thread do Commander líder."
 }

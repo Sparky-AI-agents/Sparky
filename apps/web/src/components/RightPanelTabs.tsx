@@ -338,13 +338,13 @@ function surfaceShortcutTargetsTypingContext(
   );
 }
 
-function DisabledReasonTooltip(props: { reason: string; trigger: ReactElement }) {
+function DisabledReasonTooltip(props: { reason: string | undefined; trigger: ReactElement }) {
   return <SharedTooltipTrigger render={props.trigger} label={props.reason} disabled={false} />;
 }
 
 function SurfaceMenuItem(props: {
   available: boolean;
-  disabledReason?: string;
+  disabledReason?: string | undefined;
   shortcut: string;
   onPreload?: () => void;
   onClick: () => void;
