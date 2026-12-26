@@ -112,10 +112,7 @@ export const make = Effect.gen(function* () {
 
   const readMemories = Effect.fnUntraced(function* (file: string) {
     const raw = yield* fileSystem.readFileString(file).pipe(
-      Effect.catchIf(
-        (error) => error.reason._tag === "NotFound",
-        () => Effect.succeed(null),
-      ),
+      Effect.catchIf((error) => error.reason._tag === "NotFound", () => Effect.succeed(null)),
       Effect.mapError(() => new SparkyMemoryError({ message: `Could not read ${file}.` })),
     );
     if (raw === null) return [] as ReadonlyArray<MemoryRecord>;

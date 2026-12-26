@@ -31,9 +31,7 @@ const SaveTool = Tool.make("sparky_memory_save", {
     ),
     scope: Schema.optionalKey(SparkyMemory.MemoryScope),
   }),
-  success: SparkyMemory.MemoryRecord.mapFields(
-    Struct.omit(["created_at", "updated_at", "source"]),
-  ),
+  success: SparkyMemory.MemoryRecord.mapFields(Struct.omit(["created_at", "updated_at", "source"])),
 }).annotate(Tool.Destructive, false);
 
 const ForgetTool = Tool.make("sparky_memory_forget", {
