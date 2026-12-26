@@ -71,8 +71,10 @@ import * as IssueTrackerConnections from "./issue/IssueTrackerConnections.ts";
 import * as IssueTrackerBindings from "./persistence/IssueTrackerBindings.ts";
 import * as IssueTrackerRegistry from "./issue/IssueTrackerRegistry.ts";
 import * as SqlitePersistence from "./persistence/Sqlite.ts";
+import * as PullRequestAutomaticReviews from "./persistence/PullRequestAutomaticReviews.ts";
 import * as PullRequestFilesViewed from "./persistence/PullRequestFilesViewed.ts";
 import * as PullRequestReviewGuides from "./persistence/PullRequestReviewGuides.ts";
+import * as PullRequestAutomaticReviewService from "./pullRequest/PullRequestAutomaticReviewService.ts";
 import * as PullRequestReviewGuideService from "./pullRequest/PullRequestReviewGuideService.ts";
 import * as DesignService from "./design/DesignService.ts";
 import * as ServerLifecycleEvents from "./serverLifecycleEvents.ts";
@@ -666,6 +668,16 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
     Layer.provide(PullRequestWatchReactor.layer),
     Layer.provide(layerPullRequestService),
     Layer.provide(ProjectionStoreV2.layer),
+  ),
+  Layer.effectDiscard(
+    Effect.gen(function* () {
+      const service = yield* PullRequestAutomaticReviewService.PullRequestAutomaticReviewService;
+      yield* service.start();
+    }),
+  ).pipe(
+    Layer.provide(PullRequestAutomaticReviewService.layer),
+    Layer.provide(PullRequestAutomaticReviews.layer),
+    Layer.provide(layerPullRequestService),
   ),
   Layer.effectDiscard(
     Effect.gen(function* () {

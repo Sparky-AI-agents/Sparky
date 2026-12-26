@@ -66,6 +66,16 @@ Turn on **Settings → Source control & issues → Review guides** to add a **Gu
 - On web, select lines in any stop to add review comments or ask an agent about that stop.
 - Agents can also generate guides for multiple PRs when asked. Choose **Rewrite guide** from the PR's **⋯** menu after new pushes.
 
+### Automatic reviews
+
+Off by default, and set for one project at a time. Pick the project in **Settings → Source control & issues**, then turn on **Review pull requests automatically**. Every 2 minutes while your Sparky server is running, it looks for pull requests opened since you turned it on and for new pushes to them. Each pull request gets its own thread, where an agent reviews it, posts its findings as review comments, and lists them for you.
+
+- Reviews are posted from the account you connected to the host. The agent is told only to comment, never to approve, request changes, or merge.
+- The agent uses the project's default model and permissions, and each review uses that provider's quota. Choose a default model first: reviews don't start while it is automatic.
+- Drafts are reviewed once they are marked ready. Pull requests that were already open are not reviewed.
+- Pull requests from forks are skipped, because the agent reads their code with your project's permissions. GitLab, Azure DevOps, and Cursor Origin don't tell Sparky where a pull request comes from, so none are reviewed there.
+- To stop reviews of one pull request, archive its thread.
+
 ### Pull request sharing across environments
 
 Disabled by default. In **Settings → Environments → Pull request sharing**, opt in trusted environments to **Read PRs** or **Read and act** so review reads/actions can route through another connected environment signed into the same account on the same host (credentials never leave their machines). Enable on both source and target environments; only grant **Read and act** to environments you control.

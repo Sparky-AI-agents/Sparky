@@ -475,6 +475,11 @@ const migrationEntries = [
   [163, "ProjectCoordinator", () => import("./Migrations/163_ProjectCoordinator.ts")],
   [164, "ProjectWorkers", () => import("./Migrations/164_ProjectWorkers.ts")],
   [165, "Designs", () => import("./Migrations/165_Designs.ts")],
+  [
+    166,
+    "PullRequestAutomaticReviews",
+    () => import("./Migrations/166_PullRequestAutomaticReviews.ts"),
+  ],
 ] as const;
 
 export const migrationManifest = migrationEntries.map(([id, name]) => [id, name] as const);

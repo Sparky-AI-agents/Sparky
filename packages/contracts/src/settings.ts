@@ -1283,6 +1283,7 @@ export const PROJECT_SCOPED_SERVER_SETTING_KEYS = [
   "sourceControlWriterModelSelection",
   "reviewGuideModelSelection",
   "reviewGuideInstructions",
+  "automaticPullRequestReview",
   "autoApproveCleanPullRequests",
   "autoApproveExcludedPaths",
   "sourceControlWritingStyle",
@@ -1325,6 +1326,7 @@ export const ProjectSettingsOverrides = Schema.Struct({
   sourceControlWriterModelSelection: Schema.optionalKey(Schema.NullOr(ModelSelection)),
   reviewGuideModelSelection: Schema.optionalKey(Schema.NullOr(ModelSelection)),
   reviewGuideInstructions: Schema.optionalKey(TrimmedString),
+  automaticPullRequestReview: Schema.optionalKey(Schema.Boolean),
   autoApproveCleanPullRequests: Schema.optionalKey(Schema.Boolean),
   autoApproveExcludedPaths: Schema.optionalKey(Schema.Array(TrimmedNonEmptyString)),
   sourceControlWritingStyle: Schema.optionalKey(SourceControlWritingStyleSetting),
@@ -1715,6 +1717,9 @@ export const ServerSettings = Schema.Struct({
     Schema.withDecodingDefault(Effect.succeed(null)),
   ),
   reviewGuideInstructions: TrimmedString.pipe(Schema.withDecodingDefault(Effect.succeed(""))),
+  automaticPullRequestReview: Schema.Boolean.pipe(
+    Schema.withDecodingDefault(Effect.succeed(false)),
+  ),
   autoFixOwnPullRequestComments: Schema.Boolean.pipe(
     Schema.withDecodingDefault(Effect.succeed(false)),
   ),
@@ -2447,6 +2452,7 @@ export const ServerSettingsPatch = Schema.Struct({
   reviewGuidesEnabled: Schema.optionalKey(Schema.Boolean),
   reviewGuideModelSelection: Schema.optionalKey(Schema.NullOr(ModelSelection)),
   reviewGuideInstructions: Schema.optionalKey(TrimmedString),
+  automaticPullRequestReview: Schema.optionalKey(Schema.Boolean),
   autoFixOwnPullRequestComments: Schema.optionalKey(Schema.Boolean),
   autoApproveCleanPullRequests: Schema.optionalKey(Schema.Boolean),
   autoApproveExcludedPaths: Schema.optionalKey(Schema.Array(TrimmedNonEmptyString)),
@@ -2527,6 +2533,16 @@ function carriesProjectScripts(patch: ServerSettingsPatch): boolean {
   );
 }
 
+/** Turning reviews on makes the server start agent threads that nobody asked for one by one. */
+function turnsOnAutomaticReview(patch: ServerSettingsPatch): boolean {
+  return (
+    patch.automaticPullRequestReview === true ||
+    Object.values(patch.projectSettingsOverrides ?? {}).some(
+      (overrides) => overrides?.automaticPullRequestReview === true,
+    )
+  );
+}
+
 export function requiredScopesForServerSettingsPatch(
   patch: ServerSettingsPatch,
 ): ReadonlyArray<AuthEnvironmentScope> {
@@ -2571,7 +2587,9 @@ export function requiredScopesForServerSettingsPatch(
     ...(changesProviders ? [AuthProvidersManageScope] : []),
     ...(changesAccess ? [AuthAccessWriteScope] : []),
     // Saving a script is choosing a command for the host to run, wherever the patch carries it.
-    ...(carriesProjectScripts(patch) ? [AuthOrchestrationOperateScope] : []),
+    ...(carriesProjectScripts(patch) || turnsOnAutomaticReview(patch)
+      ? [AuthOrchestrationOperateScope]
+      : []),
   ];
 }
 

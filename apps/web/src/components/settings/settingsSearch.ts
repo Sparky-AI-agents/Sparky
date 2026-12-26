@@ -1440,6 +1440,13 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("pull request merge squash rebase last selected")],
   },
   {
+    id: "automatic-pull-request-review",
+    title: msg("Review pull requests automatically"),
+    to: "/settings/source-control",
+    scope: "project",
+    searchTerms: [msg("code review agent bot opened pushed findings comments")],
+  },
+  {
     id: "issue-trackers",
     title: msg("Issue trackers"),
     to: "/settings/source-control",

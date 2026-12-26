@@ -111,6 +111,7 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
   const mixedAutoPull = useScopedSettingsMixed(["defaultAutoPull"]);
   const mixedAgentCredits = useScopedSettingsMixed(["removeAgentCreditsOnMerge"]);
   const mixedMergeMethod = useScopedSettingsMixed(["pullRequestMergeMethod"]);
+  const mixedAutomaticReview = useScopedSettingsMixed(["automaticPullRequestReview"]);
   const modelSource = useScopedSettingSource(["defaultModelSelection"]);
   const isProjectScope = scope.kind === "project" || scope.kind === "checkout";
   const unavailable = connectedEnvironments.length === 0;
@@ -549,6 +550,32 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
               </Select>
             }
           />
+          {isProjectScope ? (
+            <SettingsRow
+              serverScoped
+              settingKeys={["automaticPullRequestReview"]}
+              mixed={mixedAutomaticReview}
+              {...searchableSetting("automatic-pull-request-review")}
+              description={gt`An agent reviews each pull request opened after you turn this on, and again after new pushes, and posts its findings as comments from your account. Skips drafts and forks.`}
+              status={
+                !mixedAutomaticReview &&
+                settings.automaticPullRequestReview &&
+                settings.defaultModelSelection === null
+                  ? gt`Choose a default model for this project. Reviews don't start while the model is automatic.`
+                  : null
+              }
+              control={
+                <Switch
+                  aria-label={gt`Review pull requests automatically`}
+                  mixed={mixedAutomaticReview}
+                  checked={mixedAutomaticReview ? false : settings.automaticPullRequestReview}
+                  onCheckedChange={(enabled) =>
+                    updateSettings({ automaticPullRequestReview: enabled })
+                  }
+                />
+              }
+            />
+          ) : null}
         </>
       )}
     </SettingsSection>
