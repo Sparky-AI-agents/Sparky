@@ -590,8 +590,9 @@ const launchesThread = McpToolAccess.startsThreads(
           )?.supportedRuntimeModes,
         });
       }
-      // A retry replays the launch it accepted, which already holds its Commander.
-      const commanderId = input.commander;
+      // A retry replays the launch it accepted, which already holds its Commander. A Commander that
+      // names its own persona starts a plain worker, not a copy of itself.
+      const commanderId = input.commander === caller?.commander?.id ? undefined : input.commander;
       const commander =
         commanderId === undefined || replaying
           ? undefined
@@ -670,7 +671,7 @@ const launchesThread = McpToolAccess.startsThreads(
       // A retry leaves the thread's group to the user. One that raced the first call only
       // shows as resumed.
       if (caller !== undefined && !replaying && !result.resumed)
-        yield* SpawnGroup.groupSpawnedThread(scope, context.threads, caller.id, (group) =>
+        yield* SpawnGroup.groupSpawnedThread(context.threads, caller.id, (group) =>
           SpawnGroup.joinSpawnGroup(context.threads, thread.id, group),
         );
       const link = McpInvocationContext.threadLinkFor(scope, thread.id, thread.title);

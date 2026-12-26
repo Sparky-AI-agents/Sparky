@@ -41,12 +41,19 @@ export const canShareGroup = (
 
 /**
  * A new group for an ungrouped thread and the thread it just launched or forked, named after it.
- * Undefined unless the thread can share a group. The id is new each time, so a thread the user
- * took out of a group never rejoins the threads it left there.
+ * A Commander thread leads the group it makes. Undefined unless the thread can share a group. The
+ * id is new each time, so a thread the user took out of a group never rejoins the threads it left.
  */
 export const newGroupFor = (
-  thread: Pick<OrchestrationV2ThreadShell, "title" | "lineage" | "delegatedFrom" | "workflowRun">,
+  thread: Pick<
+    OrchestrationV2ThreadShell,
+    "id" | "title" | "lineage" | "delegatedFrom" | "workflowRun" | "commander"
+  >,
 ): ThreadGroup | undefined =>
   canShareGroup(thread)
-    ? { id: NodeCrypto.randomUUID(), name: groupName(thread.title) }
+    ? {
+        id: NodeCrypto.randomUUID(),
+        name: groupName(thread.title),
+        ...(thread.commander === undefined ? {} : { coverThreadId: thread.id }),
+      }
     : undefined;

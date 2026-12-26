@@ -8,7 +8,6 @@ import * as Exit from "effect/Exit";
 
 import { canShareGroup, newGroupFor } from "../orchestration-v2/threadGroups.ts";
 import type * as ThreadManagement from "../orchestration-v2/ThreadManagementService.ts";
-import type { McpInvocationScope } from "./McpInvocationContext.ts";
 
 type Threads = ThreadManagement.ThreadManagementService["Service"];
 
@@ -92,19 +91,17 @@ const leaveBatch = (threads: Threads, parentId: ThreadId, batch: Batch) =>
   });
 
 /**
- * Groups a thread that `parentId` just launched, while Thread groups is on. An ungrouped parent
+ * Groups a thread that `parentId` just launched. An ungrouped parent
  * joins a new group first, so racing launches share it, and leaves it if no thread joins.
  * Never call it for a retry. A linked launch cannot tell, so it passes `once`, a key that lets
  * the parent's command run one time per launched thread.
  */
 export const groupSpawnedThread = Effect.fn("SpawnGroup.groupSpawnedThread")(function* <E, R>(
-  scope: McpInvocationScope,
   threads: Threads,
   parentId: ThreadId,
   joinChild: (group: ThreadGroup) => Effect.Effect<unknown, E, R>,
   once?: string,
 ) {
-  if (scope.threadGroups !== true) return;
   yield* Effect.acquireUseRelease(
     enterBatch(parentId),
     (batch) => groupInBatch(batch, threads, parentId, joinChild, once),

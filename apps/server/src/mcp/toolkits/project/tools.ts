@@ -170,7 +170,7 @@ const ThreadLaunchTool = Tool.make("sparky_thread_launch", {
     commander: Schema.optional(
       CommanderId.annotate({
         description:
-          "A helper persona for the thread, such as programmer or qa-tester. Omit for a plain thread.",
+          "A different helper persona for the thread, such as qa-tester. Omit for a plain worker. Never pass your own id.",
       }),
     ),
     workspaceStrategy: Schema.optional(

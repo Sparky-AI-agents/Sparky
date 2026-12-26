@@ -188,20 +188,6 @@ const writesThread = <P extends { readonly threadId?: ThreadId | undefined }, A,
   handle: (params: P) => Effect.Effect<A, E, R>,
 ) => McpToolAccess.writesThreads((params: P) => [params.threadId], handle);
 
-// The tool is hidden while the setting is off. A call that still arrives is refused here too.
-const threadGroupsOn = McpInvocationContext.McpInvocationContext.pipe(
-  Effect.flatMap((scope) =>
-    scope.threadGroups === true
-      ? Effect.void
-      : Effect.fail(
-          new OrchestratorMcpFailure({
-            code: "capability_denied",
-            message:
-              "Thread groups is off on this machine. The user can turn it on in its Settings → Labs.",
-          }),
-        ),
-  ),
-);
 
 export const layer = McpToolAccess.toLayer(ThreadToolkit, {
   run_scheduled_task_now: McpToolAccess.writesEnvironment((input) =>
@@ -618,7 +604,6 @@ export const layer = McpToolAccess.toLayer(ThreadToolkit, {
   ),
   sparky_thread_group: writesThread((input) =>
     Effect.gen(function* () {
-      yield* threadGroupsOn;
       const { threads, projection } = yield* readThread(input.threadId);
       const common = { commandId: yield* newCommandId(), threadId: projection.thread.id };
       const current = projection.thread.group ?? null;

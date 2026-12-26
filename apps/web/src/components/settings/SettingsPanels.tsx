@@ -943,6 +943,20 @@ export function GeneralSettingsPanel() {
             />
           }
         />
+        <SettingsRow
+          {...setting("thread-group-tint")}
+          devicePreference
+          description={<T>Tint a thread group and its threads with the group's icon color.</T>}
+          control={
+            <Switch
+              checked={settings.sidebarThreadGroupTint}
+              onCheckedChange={(checked) =>
+                updateSettings({ sidebarThreadGroupTint: Boolean(checked) })
+              }
+              aria-label={gt`Group color background`}
+            />
+          }
+        />
       </SettingsSection>
 
       <SettingsSection id="confirmations" title={gt`Confirmations`}>

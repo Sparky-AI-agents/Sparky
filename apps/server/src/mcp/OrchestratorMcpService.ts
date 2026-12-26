@@ -1136,7 +1136,7 @@ function listItemFromShell(
     ...threadSettlement(shell),
     ...threadSnooze(shell, nowMs),
     pinned: shell.pinnedAt != null,
-    ...(scope.threadGroups === true && shell.group ? { group: shell.group } : {}),
+    ...(shell.group ? { group: shell.group } : {}),
     ...threadBackgroundWork(shell),
     waitingForInput: shell.pendingRuntimeRequest !== null,
     parentThreadId: shell.lineage.parentThreadId,
@@ -1249,7 +1249,7 @@ function threadDetail(
     ...threadSettlement(projection.thread),
     ...threadSnooze(shell, nowMs),
     ...(shell.pinnedAt != null ? { pinned: true } : {}),
-    ...(scope.threadGroups === true && shell.group ? { group: shell.group } : {}),
+    ...(shell.group ? { group: shell.group } : {}),
     ...(backgroundWork.blockedOnThreadWait ? { blockedOnThreadWait: true } : {}),
     ...(pendingBackgroundTasks.length === 0 ? {} : { pendingBackgroundTasks }),
     createdAt: DateTime.formatIso(projection.thread.createdAt),
@@ -3246,7 +3246,7 @@ const make = Effect.gen(function* () {
       if (parent.thread.commander !== undefined) {
         return yield* failure(
           "invalid_request",
-          "A Commander starts its helpers as threads. Use sparky_thread_launch with its commander argument and notifyOnCompletion, not delegate_task.",
+          "A Commander starts its workers as threads. Use sparky_thread_launch with notifyOnCompletion, not delegate_task.",
         );
       }
       if (
@@ -3868,7 +3868,6 @@ const make = Effect.gen(function* () {
               // only shows as a replay.
               if (!isRetryOfAcceptedCreation && !created.replayed)
                 yield* SpawnGroup.groupSpawnedThread(
-                  scope,
                   threadManagement,
                   scope.thread.threadId,
                   (group) => SpawnGroup.joinSpawnGroup(threadManagement, threadId, group),
