@@ -109,6 +109,28 @@ export const SparkyProjectFile = Schema.Struct({
         "Repositories inside the project folder that Sparky should leave out of the project, as paths relative to it, such as vendor/big. They are then neither reviewed on their own nor given worktrees.",
     }),
   ),
+  repositories: Schema.optionalKey(
+    Schema.Array(
+      Schema.Struct({
+        path: trimmedNonEmpty(
+          {
+            description:
+              'Repository path relative to the project folder where the clone goes, such as "vendor/lib".',
+          },
+          SPARKY_PROJECT_FILE_PATH_MAX_LENGTH,
+        ),
+        url: trimmedNonEmpty(
+          {
+            description: "Clone URL of the repository, cloned the first time a thread selects it.",
+          },
+          SPARKY_PROJECT_FILE_PATH_MAX_LENGTH,
+        ),
+      }),
+    ).annotate({
+      description:
+        "Repositories this project declares by URL. A repository not on disk yet is skipped when a thread starts and cloned the first time a thread selects it. One already on disk is used as it is.",
+    }),
+  ),
   worktreeLayout: Schema.optionalKey(
     Schema.Struct({
       create: trimmedNonEmpty(

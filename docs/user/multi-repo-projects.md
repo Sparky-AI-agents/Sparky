@@ -13,6 +13,7 @@ The project folder itself does not need to be a Git repository.
 Sparky automatically discovers every Git repository inside the project folder—one level down, plus one level deeper inside non-repo folders (such as `src/` or `packages/`). Cloned or deleted repos update automatically; worktrees of other repos are ignored. View covered repos in **Settings → Projects → Repositories**.
 
 - **Add external folders**: Use **Add folder** in **Settings → Projects → Repositories** (web/desktop), import entries from a `.code-workspace` file (web/desktop), or run `sparky project add <path> --track <folder>`. Added folders are per machine (up to 128 folders per project); removing one never deletes files.
+- **Declare a repository by URL**: Add `repositories` to `sparky.json` with a `path` inside the project folder and a `url`. A thread starts without a declared repository that is not on disk yet. The first time a thread selects it, Sparky clones it there. One already on disk is used as it is.
 - **Ignore a repository**: Add relative paths to `sparky.json` in the project folder (applies on every machine):
 
 ```json
