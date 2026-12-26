@@ -9,13 +9,6 @@ import * as ToolFailures from "../../ToolFailures.ts";
 import * as OrchestratorMcpService from "../../OrchestratorMcpService.ts";
 import * as ThreadMetadataMcpService from "../../ThreadMetadataMcpService.ts";
 
-// A linked machine with Thread groups on answers with groups; this machine's setting still decides.
-const groupsHidden = Effect.map(
-  McpInvocationContext.McpInvocationContext,
-  (scope) => scope.threadGroups !== true,
-);
-const withoutGroup = <T extends { readonly group?: unknown }>({ group: _, ...thread }: T) => thread;
-
 const UNMATCHED_WAIT_CODES = {
   finished: "task_not_found_finished",
   never_listed: "task_not_found_never_listed",
@@ -185,18 +178,14 @@ const handlers = {
     Effect.gen(function* () {
       const scope = yield* McpInvocationContext.McpInvocationContext;
       const service = yield* OrchestratorMcpService.OrchestratorMcpService;
-      const listed = yield* service.listThreads(scope, input);
-      return (yield* groupsHidden)
-        ? { ...listed, threads: listed.threads.map(withoutGroup) }
-        : listed;
+      return yield* service.listThreads(scope, input);
     }),
   ),
   sparky_thread_read: McpToolAccess.readsHistory((input) =>
     Effect.gen(function* () {
       const scope = yield* McpInvocationContext.McpInvocationContext;
       const service = yield* OrchestratorMcpService.OrchestratorMcpService;
-      const read = yield* service.readThread(scope, input);
-      return (yield* groupsHidden) ? { ...read, thread: withoutGroup(read.thread) } : read;
+      return yield* service.readThread(scope, input);
     }),
   ),
   sparky_thread_update: McpToolAccess.writesThreads(

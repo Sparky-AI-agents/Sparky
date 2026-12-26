@@ -189,7 +189,12 @@ function ThreadGroupDialog({ request, close }: { request: Request; close: () => 
     if (!name.trim() || icon === null) return;
     void apply(
       request.kind === "rename"
-        ? { id: request.group.id, name: name.trim(), ...(icon ? { icon } : {}) }
+        ? {
+            id: request.group.id,
+            name: name.trim(),
+            ...(icon ? { icon } : {}),
+            ...(request.group.coverThreadId ? { coverThreadId: request.group.coverThreadId } : {}),
+          }
         : (namedGroup ?? { id: randomUUID(), name: name.trim() }),
     );
   };

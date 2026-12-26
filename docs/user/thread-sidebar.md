@@ -44,9 +44,9 @@ Enabled by default (**Settings → General → Working section**, per device). U
 
 On web and desktop, drag a thread in **Active** to change its position. When a thread returns from **Working**, it goes to the top of **Active**. The other threads keep their order.
 
-### Thread groups (beta)
+### Thread groups
 
-Enable **Settings → Labs → Thread groups** for each machine. A group keeps threads with a shared goal together in the sidebar. Its threads can be in different projects and on different machines.
+A group keeps threads with a shared goal together in the sidebar. Its threads can be in different projects and on different machines. Groups are always on.
 
 **Add to group** and **Move to group** hide a group once all its threads are settled. Reopen a thread to list the group again. Typing a listed group's name joins it. Typing a settled group's name creates a separate group.
 

@@ -23,6 +23,12 @@ Open the **Subagents** panel in a Commander's thread to see its workers grouped 
 
 The lead is read-only: it does not edit files or run commands itself, so the helpers do the building.
 
+## Workers in the sidebar
+
+The workers a Commander starts join a group that its thread leads. The Commander's row is the group's heading, with its picture, and its workers stay folded under it. The heading shows the count and the most urgent status among its workers, such as one that waits on you or has failed. Click the chevron to open the group, or click the Commander to open its chat.
+
+If the Commander's thread is settled, archived, or filtered out of the sidebar, the group shows an ordinary heading instead. Groups made before this change keep their ordinary heading.
+
 ## Swarms
 
 For a big job, such as a metric to push up or a long batch to work through, type `/swarm` and the job in a new thread's composer. The thread starts as the lead Commander, which splits the job into waves of up to five helper threads that run in parallel. It checks each wave's results before it plans the next one, and stops when the batch is done or the metric stops improving.

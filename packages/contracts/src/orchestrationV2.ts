@@ -585,6 +585,8 @@ export const ThreadGroup = Schema.Struct({
   id: TrimmedNonEmptyString.check(Schema.isMaxLength(64), Schema.isPattern(/^[a-zA-Z0-9_-]+$/)),
   name: TrimmedNonEmptyString.check(Schema.isMaxLength(80), Schema.isPattern(/^[^\p{Cc}]+$/u)),
   icon: Schema.optional(ProjectIconOverride),
+  /** The Commander thread that leads the group: its row becomes the heading, its workers fold under it. Absent: an ordinary group. */
+  coverThreadId: Schema.optional(ThreadId),
 });
 export type ThreadGroup = typeof ThreadGroup.Type;
 
@@ -598,7 +600,11 @@ const iconKey = (icon: ProjectIconOverride | undefined) =>
 export const sameThreadGroup = (
   a: ThreadGroup | null | undefined,
   b: ThreadGroup | null | undefined,
-) => a?.id === b?.id && a?.name === b?.name && iconKey(a?.icon) === iconKey(b?.icon);
+) =>
+  a?.id === b?.id &&
+  a?.name === b?.name &&
+  a?.coverThreadId === b?.coverThreadId &&
+  iconKey(a?.icon) === iconKey(b?.icon);
 
 /** A Claude artifact a thread published, or one of its subagents did. Keyed by `artifactId`. */
 export const ThreadArtifact = Schema.Struct({

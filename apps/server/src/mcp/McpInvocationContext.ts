@@ -170,8 +170,6 @@ export interface McpInvocationScope {
   readonly runtimeModeCeiling?: RuntimeMode | undefined;
   /** True while Labs → Workflows is on here; `/mcp` reads it per request. Unset is off. */
   readonly workflows?: boolean;
-  /** True while Labs → Thread groups is on here; `/mcp` reads it per request. Unset is off. */
-  readonly threadGroups?: boolean;
   /**
    * The origin this `/mcp` request reached, e.g. a Sparky Connect tunnel. Hosted clients cannot
    * see the URL they were configured with, so links they must fetch carry it. Unset in-process.
@@ -253,13 +251,6 @@ export const linkedCallersOnly = (): boolean => {
   const fiber = Fiber.getCurrent();
   const scope = fiber && Context.getOrUndefined(fiber.context, McpInvocationContext);
   return scope?.client?.linked === true;
-};
-
-/** `McpSchema.EnabledWhen` for thread group tools. Discovery only: the handler refuses the call too. */
-export const hiddenWhileThreadGroupsOff = (): boolean => {
-  const fiber = Fiber.getCurrent();
-  const scope = fiber && Context.getOrUndefined(fiber.context, McpInvocationContext);
-  return scope?.threadGroups === true;
 };
 
 /** `McpSchema.EnabledWhen` for agent feedback tools, for every client including `sparky feedback`. */

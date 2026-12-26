@@ -4725,12 +4725,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
 
     const now = yield* DateTime.now;
     const emitEvent = emit(events, command);
-    // Clients hide groups while the setting is off. A thread one still asks to group starts ungrouped.
-    const group =
-      command.group !== undefined &&
-      (yield* serverSettings.getSettings.pipe(Effect.orDie)).threadGroupsEnabled
-        ? command.group
-        : undefined;
+    const group = command.group;
     const thread: OrchestrationV2AppThread = {
       createdBy: command.createdBy,
       creationSource: command.creationSource,
@@ -5118,14 +5113,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       // Older clients drop the icon, so the membership check reads only id and name.
       const sameGroup = (group: ThreadGroup | null | undefined) =>
         group?.id === thread.group?.id && group?.name === thread.group?.name;
-      // Clients hide groups while the setting is off. This refuses one that still writes.
-      if (!(yield* serverSettings.getSettings.pipe(Effect.orDie)).threadGroupsEnabled) {
-        return yield* new OrchestratorDispatchError({
-          commandId: command.commandId,
-          commandType: command.type,
-          cause: "Thread groups is off on this machine. Turn it on in its Settings → Labs.",
-        });
-      }
       if (command.expectedGroup !== undefined && !sameGroup(command.expectedGroup)) {
         return yield* new OrchestratorDispatchError({
           commandId: command.commandId,
@@ -7114,10 +7101,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     // A fork the user sees as its own thread stays with its source's group, and an ungrouped
     // source joins a new one with it. A side chat does not, nor does a fork of a thread listed
     // under another, whose group may be stale. The source's lock is held here.
-    const groupsFork =
-      command.sideChat !== true &&
-      canShareGroup(sourceProjection.thread) &&
-      (yield* serverSettings.getSettings.pipe(Effect.orDie)).threadGroupsEnabled;
+    const groupsFork = command.sideChat !== true && canShareGroup(sourceProjection.thread);
     const sourceGroup = sourceProjection.thread.group ?? undefined;
     const madeGroup =
       groupsFork && sourceGroup === undefined ? newGroupFor(sourceProjection.thread) : undefined;

@@ -3152,13 +3152,6 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
           group,
           expectedGroup,
         });
-      // Clients hide groups while the Labs setting is off. One that still writes is refused.
-      assert.instanceOf(
-        yield* setGroup("lifecycle-group-off").pipe(Effect.flip),
-        Orchestrator.OrchestratorDispatchError,
-      );
-      const settings = yield* ServerSettings.ServerSettingsService;
-      yield* settings.updateSettings({ threadGroupsEnabled: true });
       yield* setGroup("lifecycle-group");
       // The group the thread already has is accepted and changes nothing. Its retry replays.
       const sequence = (yield* orchestrator.getShellSnapshot()).snapshotSequence;
@@ -3312,8 +3305,6 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
       });
       const joiner = (yield* orchestrator.getThreadProjection(joinerId)).thread;
       assert.equal(DateTime.formatIso(joiner.snoozedUntil!), "2099-07-25T09:00:00.000Z");
-      yield* settings.updateSettings({ threadGroupsEnabled: false });
-      assert.isNull(yield* createdGroup("lifecycle-ungrouped-create"));
 
       const preAutoProjection = yield* orchestrator.getThreadProjection(threadId);
       const staleAutoSettle = yield* orchestrator

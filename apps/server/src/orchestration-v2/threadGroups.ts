@@ -45,8 +45,22 @@ export const canShareGroup = (
  * took out of a group never rejoins the threads it left there.
  */
 export const newGroupFor = (
-  thread: Pick<OrchestrationV2ThreadShell, "title" | "lineage" | "delegatedFrom" | "workflowRun">,
+  thread: Pick<
+    OrchestrationV2ThreadShell,
+    "id" | "title" | "lineage" | "delegatedFrom" | "workflowRun" | "commander"
+  >,
 ): ThreadGroup | undefined =>
   canShareGroup(thread)
     ? { id: NodeCrypto.randomUUID(), name: groupName(thread.title) }
     : undefined;
+
+/** The group a launch makes. A Commander that launches leads it, so its own row heads the group. */
+export const newLaunchGroupFor = (
+  thread: Pick<
+    OrchestrationV2ThreadShell,
+    "id" | "title" | "lineage" | "delegatedFrom" | "workflowRun" | "commander"
+  >,
+): ThreadGroup | undefined => {
+  const group = newGroupFor(thread);
+  return group && thread.commander !== undefined ? { ...group, coverThreadId: thread.id } : group;
+};
