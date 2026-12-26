@@ -8,6 +8,7 @@ import {
   canSnooze,
   hasQueuedTurnStart,
   QUEUED_TURN_START_GRACE_MS,
+  threadRowTitle,
 } from "@sparky/client-runtime/state/thread-settled";
 import {
   hasUnseenCompletion,
@@ -169,6 +170,8 @@ function sidebarOutlines(
       const icon = groupIcons.get(groupId);
       const cover = members.find((t) => t.id === group.coverThreadId && t.commander != null);
       const rows = cover ? members.filter((t) => t !== cover) : members;
+      // A Commander with no workers listed here is an ordinary row, not a heading over nothing.
+      if (cover !== undefined && rows.length === 0) continue;
       const outline = {
         id,
         group: icon ? { ...group, icon } : group,
@@ -248,11 +251,11 @@ export function useSidebarOutlines(input: {
     ),
     toggleGroup,
     // A collapsed group still shows the open thread's row, so settling it finds the thread after it.
-    // The Commander's row is the heading, so the key list skips it.
+    // A Commander's heading opens its thread, so its key stays in the list even when folded.
     orderedThreadKeys: threadKeys.filter((key) => {
       if (key === routeKey) return true;
       const outline = outlines.get(key);
-      return !outline?.collapsed && outline?.coverKey !== key;
+      return outline?.coverKey === key || !outline?.collapsed;
     }),
   };
 }
@@ -298,7 +301,7 @@ export function SidebarThreadGroup(props: {
 }) {
   const gt = useGT();
   const { group, active, collapsed, members, id, section, cover } = props.outline;
-  const label = cover?.commander?.name ?? group.name;
+  const label = cover ? threadRowTitle(cover) : group.name;
   const settled = section === "settled";
   const snoozed = section === "snoozed";
   // Pinning promotes snoozed and settled threads, so those sections do not offer it.
@@ -347,10 +350,11 @@ export function SidebarThreadGroup(props: {
   };
   const sharedWake = props.outline.sharedWakeAt;
   const localLastVisitedAtById = useUiStateStore((state) =>
-    collapsed ? state.threadLastVisitedAtById : null,
+    collapsed || cover ? state.threadLastVisitedAtById : null,
   );
+  // Folded: roll up the workers and the Commander. Expanded: the Commander's own status.
   const headingStatus = localLastVisitedAtById
-    ? resolveHeadingStatus(members, localLastVisitedAtById)
+    ? resolveHeadingStatus(cover && !collapsed ? [cover] : members, localLastVisitedAtById)
     : null;
   const status = headingStatus
     ? resolveThreadStatusPresentation(gt, { ...headingStatus, woke: false })
@@ -472,6 +476,11 @@ export function SidebarThreadGroup(props: {
         >
           {label}
         </SharedTooltipTrigger>
+        {cover?.commander ? (
+          <span className="max-w-[40%] shrink-0 truncate text-xs font-normal text-secondary-label">
+            {cover.commander.name}
+          </span>
+        ) : null}
         {sharedWake ? (
           <span className="flex shrink-0 items-center gap-1 text-xs font-normal text-info-foreground">
             <ClockIcon className="size-3" />
@@ -501,7 +510,7 @@ export function SidebarThreadGroup(props: {
             </>
           ) : (
             <>
-              {members.length}
+              {cover ? members.length - 1 : members.length}
               {props.outline.partial ? "+" : null}
             </>
           )}
