@@ -26834,6 +26834,10 @@
   "4b3db949f2222922": "Réinitialiser les instructions des guides de revue à la valeur par défaut",
   "4d26c41ab19b17bb": "Instructions des guides de revue",
   "e9ac4ff71923dfa0": "Montrer les interfaces de service avant les implémentations. Ignorer les fichiers de test sauf s’ils changent le comportement. Limiter les résumés à deux phrases.",
+  "8ef8bdc2805a79f8": "Approve a pull request after its review guide finds no risks. Approvals use your account on the host.",
+  "0a3cea647f047c25": "Folders or files, one per line. A pull request that changes any of them always waits for a person.",
+  "1f166b446260bc88": "apps/server/src/auth",
+  "aa084d083c856f9f": "Agents watch the pull requests they open. New review comments wake them to fix them until the pull request merges, then they report what changed.",
   "a1cdf339b1317c22": "Utilise le modèle de pull request du dépôt quand il en a un.",
   "851cfdd5c0526192": "Réinitialiser les modèles de pull request à la valeur par défaut",
   "1bc708752a0c225c": "Suivre les modèles de pull request",
@@ -28888,6 +28892,12 @@
   "6dcb9d27a381bc78": "pull request pr revue guidée guide visite bêta expérimental",
   "e8e2f9a0ecbe0493": "pull request pr revue guidée guide résumé mainteneur",
   "2188f8c4a49df39f": "pull request pr revue guidée guide préférences goût prompt personnalisé",
+  "60b005d77ff7310b": "Auto-fix review comments on your PRs",
+  "669213785daaf852": "pull request pr review comments feedback fix auto automatic agent watch merge",
+  "fc737a5ded5aeded": "Auto-approve clean pull requests",
+  "4ddced2493d67acc": "pull request pr approve approval review guide clean automatic risk",
+  "14e244f3ff14cf8a": "Paths that are never auto-approved",
+  "dff6ed214e36fa03": "pull request pr approve approval exclude ignore folder file path",
   "fa837fdbe5649031": "dossiers suivis multi dépôt espace de travail code-workspace réanalyser ajouter dossier",
   "f820aa6f07a35735": "Fournisseurs de secrets",
   "59dec694d3e79544": "1password coffre identifiants clé d’api",
@@ -32563,6 +32573,74 @@
   "9b9a651da994c998": "Sécuriser la clé",
   "baa831cf3992c0ba": "Collez une clé ou un mot de passe ; l'agent reçoit un chemin de fichier, pas la valeur.",
   "a31c2029934d1eb4": "Multi-model",
+  "32f47ed89434ad8f": "Design",
+  "6979623cb6b6cd3e": "Maquettes HTML et CSS sur un canevas.",
+  "11ee78217c69074d": "Afficher les designs",
+  "68f760a5e2b53518": "Aucun design pour l'instant. Demandez à un agent d'en créer un.",
+  "2584c75f96e7ab88": "Aucune page pour l'instant.",
+  "5ee8c3553bd660a7": "Ajuster à la fenêtre",
+  "50c803cff7be908e": "Supprimer le design",
+  "87375a9ad29b9a4d": "Supprimer ce design ?",
+  "9d02920470b10492": "Ajouter une variante",
+  "23b0544831d62747": "Supprimer la variante",
+  "616043796b23ec0a": "Supprimer cette variante ?",
+  "f13b9ab4dbe4abb3": "Commenter un élément",
+  "34d3f9eee725f2bc": [
+    "Connecteur de ",
+    [
+      "from"
+    ],
+    " vers ",
+    [
+      "to"
+    ]
+  ],
+  "fad56c974d271bbf": "A travaillé sur un design",
+  "8c86e88246d16ca6": "A tenté de travailler sur un design",
+  "d63cce230145f551": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Design créé",
+        "declined": "Création d'un design refusée",
+        "failed": "Échec de la création d'un design",
+        "inProgress": "Création d'un design",
+        "other": "Création d'un design",
+        "stopped": "Création d'un design arrêtée"
+      }
+    ]
+  ],
+  "918adef82f1938d9": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Page de design dessinée",
+        "declined": "Dessin d'une page de design refusé",
+        "failed": "Échec du dessin d'une page de design",
+        "inProgress": "Dessin d'une page de design",
+        "other": "Dessin d'une page de design",
+        "stopped": "Dessin d'une page de design arrêté"
+      }
+    ]
+  ],
+  "e5b90e99df5206fb": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Design lu",
+        "declined": "Lecture d'un design refusée",
+        "failed": "Échec de la lecture d'un design",
+        "inProgress": "Lecture d'un design",
+        "other": "Lecture d'un design",
+        "stopped": "Lecture d'un design arrêtée"
+      }
+    ]
+  ],
+  "e89787f05057f127": "Loaded skills and MCP servers",
+  "8a6f956f86e753af": "Loaded skills and MCP",
   "a522e5f87e642f0f": "Répartir un travail en vagues de fils parallèles",
   "e25ff81a8204429d": "Essaim non démarré",
   "50d7396068e3d8c9": "Écrivez le travail après /swarm, avec un seul modèle, dans un nouveau fil ou dans celui du Commander principal."

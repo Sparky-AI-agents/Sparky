@@ -136,3 +136,5 @@ spread and writes a floor per metric, and which are too noisy to gate on; pass i
   stall the server event loop on slow disks (especially Windows).
 - Background awareness and settlement work must coalesce per thread and ignore high-frequency
   transcript/tool-output deltas.
+- Unsent draft image bytes live under per-image `localStorage` keys. The draft index holds only
+  their keys, so a typing pause rewrites index text and never image bytes.

@@ -18,7 +18,7 @@ import {
   resolveViewedImageAsset,
   resolveWorkEntryToolPresentation,
   toolGroupAction,
-  workEntryViewedImagePath,
+  workEntryViewedImage,
 } from "@sparky/client-runtime/work-log/presentation";
 import { sparkyToolResultIndicatesFailure } from "@sparky/client-runtime/sparkyToolSummary";
 import {
@@ -369,17 +369,17 @@ export function ViewedImagesTimelineRow({
   if (!threadRef) return null;
   return (
     <div className="flex flex-wrap items-start gap-2 px-0.5" data-image-gallery>
-      {row.images.map(({ path, pending }) => {
-        const image = resolveViewedImageAsset(path, {
+      {row.images.map((viewed) => {
+        const image = resolveViewedImageAsset(viewed, {
           threadId: threadRef.threadId,
           workspaceRoot,
         });
         return image ? (
           <ChatMarkdownAssetImage
-            key={path}
+            key={viewed.key}
             environmentId={threadRef.environmentId}
             resource={image.resource}
-            pending={pending}
+            pending={viewed.pending}
             alt={image.alt}
             srcFragment={image.srcFragment}
             workspaceRoot={workspaceRoot}
@@ -584,7 +584,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
         m,
       ).preview
     : null;
-  const viewedImagePath = workEntryViewedImagePath(workEntry);
+  const openedImage = workEntryViewedImage(workEntry);
   const payload = workEntry.structuredPayload;
   const mcpSignIn =
     payload?.type === "system_notice" &&
@@ -609,8 +609,8 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
       ? (skill.args ?? null)
       : undefined;
   const viewedImage =
-    viewedImagePath && threadRef
-      ? resolveViewedImageAsset(viewedImagePath, {
+    openedImage && threadRef
+      ? resolveViewedImageAsset(openedImage, {
           threadId: threadRef.threadId,
           workspaceRoot,
         })
@@ -618,9 +618,9 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
   const groupViewedImages = groupView?.viewedImages;
   // Images in this entry's expanded body page through the group's viewed images, like its strip.
   const expandImage =
-    viewedImage && groupViewedImages
+    openedImage && viewedImage && groupViewedImages
       ? (preview: ExpandedImagePreview) =>
-          onImageExpand(workGroupImageGallery(groupViewedImages, viewedImagePath, preview))
+          onImageExpand(workGroupImageGallery(groupViewedImages, openedImage.key, preview))
       : onImageExpand;
   const canExpand =
     previewText.trim().length > 0 ||
@@ -640,7 +640,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
             workEntry,
             workspaceRoot,
             previewText,
-            viewedImage ? viewedImagePath : null,
+            viewedImage && openedImage ? openedImage.path : null,
             m,
           )
       : null;

@@ -24001,6 +24001,10 @@
   "4b3db949f2222922": "검토 가이드 지침 기본값으로 재설정",
   "4d26c41ab19b17bb": "검토 가이드 지침",
   "e9ac4ff71923dfa0": "구현보다 서비스 인터페이스를 먼저 보여 주세요. 동작을 바꾸지 않는 테스트 파일은 건너뛰세요. 요약은 두 문장으로 작성하세요.",
+  "8ef8bdc2805a79f8": "Approve a pull request after its review guide finds no risks. Approvals use your account on the host.",
+  "0a3cea647f047c25": "Folders or files, one per line. A pull request that changes any of them always waits for a person.",
+  "1f166b446260bc88": "apps/server/src/auth",
+  "aa084d083c856f9f": "Agents watch the pull requests they open. New review comments wake them to fix them until the pull request merges, then they report what changed.",
   "a1cdf339b1317c22": "저장소에 풀 리퀘스트 템플릿이 있으면 사용합니다.",
   "851cfdd5c0526192": "풀 리퀘스트 템플릿 기본값으로 재설정",
   "1bc708752a0c225c": "풀 리퀘스트 템플릿 따르기",
@@ -25972,6 +25976,12 @@
   "6dcb9d27a381bc78": "풀 리퀘스트 PR 안내 검토 가이드 둘러보기 베타 실험적",
   "e8e2f9a0ecbe0493": "풀 리퀘스트 PR 안내 검토 가이드 요약 관리자",
   "2188f8c4a49df39f": "풀 리퀘스트 PR 안내 검토 가이드 기본 설정 취향 프롬프트 사용자 지정",
+  "60b005d77ff7310b": "Auto-fix review comments on your PRs",
+  "669213785daaf852": "pull request pr review comments feedback fix auto automatic agent watch merge",
+  "fc737a5ded5aeded": "Auto-approve clean pull requests",
+  "4ddced2493d67acc": "pull request pr approve approval review guide clean automatic risk",
+  "14e244f3ff14cf8a": "Paths that are never auto-approved",
+  "dff6ed214e36fa03": "pull request pr approve approval exclude ignore folder file path",
   "fa837fdbe5649031": "추적 폴더 멀티 저장소 작업 영역 code-workspace 다시 스캔 폴더 추가",
   "f820aa6f07a35735": "시크릿 제공자",
   "59dec694d3e79544": "1Password 볼트 자격 증명 API 키",
@@ -29424,6 +29434,74 @@
   "9b9a651da994c998": "키 보호",
   "baa831cf3992c0ba": "키나 비밀번호를 붙여넣으세요. 에이전트는 값이 아니라 파일 경로를 받습니다.",
   "a31c2029934d1eb4": "Multi-model",
+  "32f47ed89434ad8f": "디자인",
+  "6979623cb6b6cd3e": "캔버스 위의 HTML 및 CSS 목업입니다.",
+  "11ee78217c69074d": "디자인 표시",
+  "68f760a5e2b53518": "아직 디자인이 없습니다. 에이전트에게 만들어 달라고 요청하세요.",
+  "2584c75f96e7ab88": "아직 페이지가 없습니다.",
+  "5ee8c3553bd660a7": "화면에 맞추기",
+  "50c803cff7be908e": "디자인 삭제",
+  "87375a9ad29b9a4d": "이 디자인을 삭제할까요?",
+  "9d02920470b10492": "변형 추가",
+  "23b0544831d62747": "변형 삭제",
+  "616043796b23ec0a": "이 변형을 삭제할까요?",
+  "f13b9ab4dbe4abb3": "요소에 댓글 달기",
+  "34d3f9eee725f2bc": [
+    [
+      "from"
+    ],
+    "에서 ",
+    [
+      "to"
+    ],
+    "(으)로 가는 연결선"
+  ],
+  "fad56c974d271bbf": "디자인 작업을 했습니다",
+  "8c86e88246d16ca6": "디자인 작업을 시도했습니다",
+  "d63cce230145f551": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "디자인을 만들었습니다",
+        "declined": "디자인 만들기를 거부했습니다",
+        "failed": "디자인을 만들지 못했습니다",
+        "inProgress": "디자인 만드는 중",
+        "other": "디자인 만드는 중",
+        "stopped": "디자인 만들기를 중지했습니다"
+      }
+    ]
+  ],
+  "918adef82f1938d9": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "디자인 페이지를 그렸습니다",
+        "declined": "디자인 페이지 그리기를 거부했습니다",
+        "failed": "디자인 페이지를 그리지 못했습니다",
+        "inProgress": "디자인 페이지 그리는 중",
+        "other": "디자인 페이지 그리는 중",
+        "stopped": "디자인 페이지 그리기를 중지했습니다"
+      }
+    ]
+  ],
+  "e5b90e99df5206fb": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "디자인을 읽었습니다",
+        "declined": "디자인 읽기를 거부했습니다",
+        "failed": "디자인을 읽지 못했습니다",
+        "inProgress": "디자인 읽는 중",
+        "other": "디자인 읽는 중",
+        "stopped": "디자인 읽기를 중지했습니다"
+      }
+    ]
+  ],
+  "e89787f05057f127": "Loaded skills and MCP servers",
+  "8a6f956f86e753af": "Loaded skills and MCP",
   "a522e5f87e642f0f": "작업을 병렬 스레드 웨이브로 나누기",
   "e25ff81a8204429d": "스웜을 시작하지 못함",
   "50d7396068e3d8c9": "모델 하나를 선택하고, 새 스레드나 리드 Commander의 스레드에서 /swarm 뒤에 작업을 입력하세요."

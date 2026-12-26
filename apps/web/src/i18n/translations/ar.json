@@ -27032,6 +27032,10 @@
   "4b3db949f2222922": "Reset review guide instructions to default",
   "4d26c41ab19b17bb": "Review guide instructions",
   "e9ac4ff71923dfa0": "Show service interfaces before implementations. Skip test files unless they change behavior. Keep summaries to two sentences.",
+  "8ef8bdc2805a79f8": "Approve a pull request after its review guide finds no risks. Approvals use your account on the host.",
+  "0a3cea647f047c25": "Folders or files, one per line. A pull request that changes any of them always waits for a person.",
+  "1f166b446260bc88": "apps/server/src/auth",
+  "aa084d083c856f9f": "Agents watch the pull requests they open. New review comments wake them to fix them until the pull request merges, then they report what changed.",
   "a1cdf339b1317c22": "Use the repository's pull request template when it has one.",
   "851cfdd5c0526192": "Reset pull request templates to default",
   "1bc708752a0c225c": "Follow pull request templates",
@@ -29094,6 +29098,12 @@
   "6dcb9d27a381bc78": "pull request pr guided review guide tour beta experimental",
   "e8e2f9a0ecbe0493": "pull request pr guided review guide brief maintainer",
   "2188f8c4a49df39f": "pull request pr guided review guide preferences taste prompt custom",
+  "60b005d77ff7310b": "Auto-fix review comments on your PRs",
+  "669213785daaf852": "pull request pr review comments feedback fix auto automatic agent watch merge",
+  "fc737a5ded5aeded": "Auto-approve clean pull requests",
+  "4ddced2493d67acc": "pull request pr approve approval review guide clean automatic risk",
+  "14e244f3ff14cf8a": "Paths that are never auto-approved",
+  "dff6ed214e36fa03": "pull request pr approve approval exclude ignore folder file path",
   "fa837fdbe5649031": "tracked folders multi repo workspace code-workspace rescan add folder",
   "f820aa6f07a35735": "Secret providers",
   "59dec694d3e79544": "1password vault credentials api key",
@@ -32789,6 +32799,74 @@
   "9b9a651da994c998": "Secure key",
   "baa831cf3992c0ba": "Paste any key or password; the agent gets a file path, not the value.",
   "a31c2029934d1eb4": "Multi-model",
+  "32f47ed89434ad8f": "التصميم",
+  "6979623cb6b6cd3e": "نماذج HTML وCSS على لوحة.",
+  "11ee78217c69074d": "عرض التصاميم",
+  "68f760a5e2b53518": "لا توجد تصاميم بعد. اطلب من وكيل إنشاء تصميم.",
+  "2584c75f96e7ab88": "لا توجد صفحات بعد.",
+  "5ee8c3553bd660a7": "ملاءمة العرض",
+  "50c803cff7be908e": "حذف التصميم",
+  "87375a9ad29b9a4d": "هل تريد حذف هذا التصميم؟",
+  "9d02920470b10492": "إضافة نسخة بديلة",
+  "23b0544831d62747": "حذف النسخة البديلة",
+  "616043796b23ec0a": "هل تريد حذف هذه النسخة البديلة؟",
+  "f13b9ab4dbe4abb3": "التعليق على عنصر",
+  "34d3f9eee725f2bc": [
+    "رابط من ",
+    [
+      "from"
+    ],
+    " إلى ",
+    [
+      "to"
+    ]
+  ],
+  "fad56c974d271bbf": "عمل على تصميم",
+  "8c86e88246d16ca6": "حاول العمل على تصميم",
+  "d63cce230145f551": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "تم إنشاء تصميم",
+        "declined": "رُفض إنشاء تصميم",
+        "failed": "فشل إنشاء تصميم",
+        "inProgress": "جارٍ إنشاء تصميم",
+        "other": "جارٍ إنشاء تصميم",
+        "stopped": "توقف إنشاء تصميم"
+      }
+    ]
+  ],
+  "918adef82f1938d9": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "تم رسم صفحة تصميم",
+        "declined": "رُفض رسم صفحة تصميم",
+        "failed": "فشل رسم صفحة تصميم",
+        "inProgress": "جارٍ رسم صفحة تصميم",
+        "other": "جارٍ رسم صفحة تصميم",
+        "stopped": "توقف رسم صفحة تصميم"
+      }
+    ]
+  ],
+  "e5b90e99df5206fb": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "تمت قراءة تصميم",
+        "declined": "رُفضت قراءة تصميم",
+        "failed": "فشلت قراءة تصميم",
+        "inProgress": "جارٍ قراءة تصميم",
+        "other": "جارٍ قراءة تصميم",
+        "stopped": "توقفت قراءة تصميم"
+      }
+    ]
+  ],
+  "e89787f05057f127": "Loaded skills and MCP servers",
+  "8a6f956f86e753af": "Loaded skills and MCP",
   "a522e5f87e642f0f": "تقسيم مهمة إلى موجات من المحادثات المتوازية",
   "e25ff81a8204429d": "لم يبدأ السرب",
   "50d7396068e3d8c9": "اكتب المهمة بعد ‎/swarm، بنموذج واحد، في محادثة جديدة أو في محادثة القائد الرئيسي."

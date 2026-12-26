@@ -185,6 +185,11 @@ export function useRightPanelActions(input: RightPanelActionsInput) {
     useRightPanelStore.getState().open(activeThreadRef, "artifacts");
   };
   const addArtifactsSurfaceStable = useStableCallback(addArtifactsSurface);
+  const addDesignSurface = () => {
+    if (!activeThreadRef) return;
+    useRightPanelStore.getState().open(activeThreadRef, "design");
+  };
+  const addDesignSurfaceStable = useStableCallback(addDesignSurface);
   const openFileSurface = (relativePath: string, tabMode?: FileTabMode) => {
     if (!activeThreadRef || !activeProject) return;
     useRightPanelStore.getState().openFile(activeThreadRef, relativePath, undefined, tabMode);
@@ -366,6 +371,7 @@ export function useRightPanelActions(input: RightPanelActionsInput) {
     addPullRequestsSurfaceStable,
     addSubagentsSurfaceStable,
     addArtifactsSurfaceStable,
+    addDesignSurfaceStable,
     closePreviewPanelStable,
     copyRightPanelFilePathStable,
     createBrowserSurface,

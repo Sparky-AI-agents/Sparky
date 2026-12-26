@@ -402,7 +402,7 @@ const afterDoctype = (text: string, from: number) => {
   return -1;
 };
 
-const inlineLocalImages = Effect.fn("HtmlRender.inlineLocalImages")(function* (
+export const inlineLocalImages = Effect.fn("HtmlRender.inlineLocalImages")(function* (
   html: string,
   localImages: boolean,
 ) {

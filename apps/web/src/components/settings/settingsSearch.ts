@@ -1545,6 +1545,33 @@ const SETTINGS_SEARCH_ITEMS = [
     scope: "project-defaults",
   },
   {
+    id: "auto-fix-own-pr-comments",
+    title: msg("Auto-fix review comments on your PRs"),
+    to: "/settings/source-control",
+    searchTerms: [
+      msg("pull request pr review comments feedback fix auto automatic agent watch merge"),
+    ],
+    environmentOnly: true,
+  },
+  {
+    id: "auto-approve-clean-prs",
+    title: msg("Auto-approve clean pull requests"),
+    to: "/settings/source-control",
+    targetId: "review-guides",
+    searchTerms: [msg("pull request pr approve approval review guide clean automatic risk")],
+    environmentOnly: true,
+    scope: "project-defaults",
+  },
+  {
+    id: "auto-approve-excluded-paths",
+    title: msg("Paths that are never auto-approved"),
+    to: "/settings/source-control",
+    targetId: "review-guides",
+    searchTerms: [msg("pull request pr approve approval exclude ignore folder file path")],
+    environmentOnly: true,
+    scope: "project-defaults",
+  },
+  {
     id: "project-actions",
     title: msg("Actions"),
     to: "/settings/projects",

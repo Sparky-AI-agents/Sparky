@@ -125,6 +125,14 @@ export function isWorkspaceImagePreviewPath(path: string): boolean {
   return WORKSPACE_IMAGE_PREVIEW_EXTENSIONS.some((extension) => literalPath.endsWith(extension));
 }
 
+/**
+ * A tool reports the literal path it read, not a markdown destination. Escape what markdown
+ * resolution would decode or split off, so a name like Grok's `sessions/%2FUsers...` survives.
+ */
+export function viewedImageMarkdownSource(path: string): string {
+  return /^file:/i.test(path) ? path : path.replace(/[%#?]/g, encodeURIComponent);
+}
+
 /** The trimmed path a tool's viewed image previews from, when clients can load it. */
 export function viewedImagePreviewPath(path: unknown): string | undefined {
   const trimmed = typeof path === "string" ? path.trim() : "";

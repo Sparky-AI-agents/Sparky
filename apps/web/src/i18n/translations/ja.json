@@ -23971,6 +23971,10 @@
   "4b3db949f2222922": "レビューガイドの指示をデフォルトにリセット",
   "4d26c41ab19b17bb": "レビューガイドの指示",
   "e9ac4ff71923dfa0": "実装より先にサービスのインターフェイスを表示してください。動作を変えない限りテストファイルは省略してください。要約は 2 文以内にしてください。",
+  "8ef8bdc2805a79f8": "Approve a pull request after its review guide finds no risks. Approvals use your account on the host.",
+  "0a3cea647f047c25": "Folders or files, one per line. A pull request that changes any of them always waits for a person.",
+  "1f166b446260bc88": "apps/server/src/auth",
+  "aa084d083c856f9f": "Agents watch the pull requests they open. New review comments wake them to fix them until the pull request merges, then they report what changed.",
   "a1cdf339b1317c22": "リポジトリにプルリクエストのテンプレートがある場合は、それを使用します。",
   "851cfdd5c0526192": "プルリクエストのテンプレートをデフォルトにリセット",
   "1bc708752a0c225c": "プルリクエストのテンプレートに従う",
@@ -25939,6 +25943,12 @@
   "6dcb9d27a381bc78": "プルリクエスト PR ガイド付き レビュー ガイド ツアー ベータ 試験的 review guide",
   "e8e2f9a0ecbe0493": "プルリクエスト PR ガイド付き レビュー ガイド 概要 メンテナー review guide",
   "2188f8c4a49df39f": "プルリクエスト PR ガイド付き レビュー ガイド 好み テイスト プロンプト カスタム review guide",
+  "60b005d77ff7310b": "Auto-fix review comments on your PRs",
+  "669213785daaf852": "pull request pr review comments feedback fix auto automatic agent watch merge",
+  "fc737a5ded5aeded": "Auto-approve clean pull requests",
+  "4ddced2493d67acc": "pull request pr approve approval review guide clean automatic risk",
+  "14e244f3ff14cf8a": "Paths that are never auto-approved",
+  "dff6ed214e36fa03": "pull request pr approve approval exclude ignore folder file path",
   "fa837fdbe5649031": "追跡フォルダー マルチリポジトリ ワークスペース code-workspace 再スキャン フォルダーを追加 tracked folders multi repo",
   "f820aa6f07a35735": "シークレットプロバイダー",
   "59dec694d3e79544": "1Password 保管庫 資格情報 API キー vault",
@@ -29385,6 +29395,74 @@
   "9b9a651da994c998": "キーを保護",
   "baa831cf3992c0ba": "キーやパスワードを貼り付けてください。エージェントが受け取るのは値ではなくファイルパスです。",
   "a31c2029934d1eb4": "Multi-model",
+  "32f47ed89434ad8f": "デザイン",
+  "6979623cb6b6cd3e": "キャンバス上の HTML と CSS のモックアップ。",
+  "11ee78217c69074d": "デザインを表示",
+  "68f760a5e2b53518": "デザインはまだありません。エージェントに作成を依頼してください。",
+  "2584c75f96e7ab88": "ページはまだありません。",
+  "5ee8c3553bd660a7": "全体を表示",
+  "50c803cff7be908e": "デザインを削除",
+  "87375a9ad29b9a4d": "このデザインを削除しますか？",
+  "9d02920470b10492": "バリエーションを追加",
+  "23b0544831d62747": "バリエーションを削除",
+  "616043796b23ec0a": "このバリエーションを削除しますか？",
+  "f13b9ab4dbe4abb3": "要素にコメント",
+  "34d3f9eee725f2bc": [
+    [
+      "from"
+    ],
+    "から",
+    [
+      "to"
+    ],
+    "へのコネクタ"
+  ],
+  "fad56c974d271bbf": "デザインの作業を行いました",
+  "8c86e88246d16ca6": "デザインの作業を試みました",
+  "d63cce230145f551": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "デザインを作成しました",
+        "declined": "デザインの作成を拒否しました",
+        "failed": "デザインを作成できませんでした",
+        "inProgress": "デザインを作成中",
+        "other": "デザインを作成中",
+        "stopped": "デザインの作成を停止しました"
+      }
+    ]
+  ],
+  "918adef82f1938d9": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "デザインページを描画しました",
+        "declined": "デザインページの描画を拒否しました",
+        "failed": "デザインページを描画できませんでした",
+        "inProgress": "デザインページを描画中",
+        "other": "デザインページを描画中",
+        "stopped": "デザインページの描画を停止しました"
+      }
+    ]
+  ],
+  "e5b90e99df5206fb": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "デザインを読み込みました",
+        "declined": "デザインの読み込みを拒否しました",
+        "failed": "デザインを読み込めませんでした",
+        "inProgress": "デザインを読み込み中",
+        "other": "デザインを読み込み中",
+        "stopped": "デザインの読み込みを停止しました"
+      }
+    ]
+  ],
+  "e89787f05057f127": "Loaded skills and MCP servers",
+  "8a6f956f86e753af": "Loaded skills and MCP",
   "a522e5f87e642f0f": "作業を並列スレッドのウェーブに分割する",
   "e25ff81a8204429d": "スウォームを開始できませんでした",
   "50d7396068e3d8c9": "/swarm の後に作業内容を書き、モデルを1つにして、新しいスレッドかリードの Commander のスレッドで実行してください。"

@@ -26976,6 +26976,10 @@
   "4b3db949f2222922": "Återställ instruktioner för granskningsguider till standard",
   "4d26c41ab19b17bb": "Instruktioner för granskningsguider",
   "e9ac4ff71923dfa0": "Visa tjänstegränssnitt före implementationer. Hoppa över testfiler om de inte ändrar beteende. Håll sammanfattningar till två meningar.",
+  "8ef8bdc2805a79f8": "Approve a pull request after its review guide finds no risks. Approvals use your account on the host.",
+  "0a3cea647f047c25": "Folders or files, one per line. A pull request that changes any of them always waits for a person.",
+  "1f166b446260bc88": "apps/server/src/auth",
+  "aa084d083c856f9f": "Agents watch the pull requests they open. New review comments wake them to fix them until the pull request merges, then they report what changed.",
   "a1cdf339b1317c22": "Använd repots mall för pull requests när det har en.",
   "851cfdd5c0526192": "Återställ mallar för pull requests till standard",
   "1bc708752a0c225c": "Följ mallar för pull requests",
@@ -29031,6 +29035,12 @@
   "6dcb9d27a381bc78": "pull request pr guidad granskning guide rundtur beta experimentell",
   "e8e2f9a0ecbe0493": "pull request pr guidad granskning guide sammanfattning underhållare",
   "2188f8c4a49df39f": "pull request pr guidad granskning guide inställningar smak prompt anpassad",
+  "60b005d77ff7310b": "Auto-fix review comments on your PRs",
+  "669213785daaf852": "pull request pr review comments feedback fix auto automatic agent watch merge",
+  "fc737a5ded5aeded": "Auto-approve clean pull requests",
+  "4ddced2493d67acc": "pull request pr approve approval review guide clean automatic risk",
+  "14e244f3ff14cf8a": "Paths that are never auto-approved",
+  "dff6ed214e36fa03": "pull request pr approve approval exclude ignore folder file path",
   "fa837fdbe5649031": "spårade mappar multi repo arbetsyta code-workspace skanna om lägg till mapp",
   "f820aa6f07a35735": "Hemlighetsleverantörer",
   "59dec694d3e79544": "1password valv autentiseringsuppgifter api-nyckel",
@@ -32684,6 +32694,74 @@
   "9b9a651da994c998": "Säkra nyckel",
   "baa831cf3992c0ba": "Klistra in valfri nyckel eller lösenord; agenten får en sökväg till en fil, inte värdet.",
   "a31c2029934d1eb4": "Multi-model",
+  "32f47ed89434ad8f": "Design",
+  "6979623cb6b6cd3e": "HTML- och CSS-skisser på en arbetsyta.",
+  "11ee78217c69074d": "Visa designer",
+  "68f760a5e2b53518": "Inga designer än. Be en agent att skapa en.",
+  "2584c75f96e7ab88": "Inga sidor än.",
+  "5ee8c3553bd660a7": "Anpassa till fönstret",
+  "50c803cff7be908e": "Ta bort design",
+  "87375a9ad29b9a4d": "Ta bort den här designen?",
+  "9d02920470b10492": "Lägg till variant",
+  "23b0544831d62747": "Ta bort variant",
+  "616043796b23ec0a": "Ta bort den här varianten?",
+  "f13b9ab4dbe4abb3": "Kommentera ett element",
+  "34d3f9eee725f2bc": [
+    "Koppling från ",
+    [
+      "from"
+    ],
+    " till ",
+    [
+      "to"
+    ]
+  ],
+  "fad56c974d271bbf": "Arbetade med en design",
+  "8c86e88246d16ca6": "Försökte arbeta med en design",
+  "d63cce230145f551": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Skapade en design",
+        "declined": "Avböjde att skapa en design",
+        "failed": "Kunde inte skapa en design",
+        "inProgress": "Skapar en design",
+        "other": "Skapar en design",
+        "stopped": "Slutade skapa en design"
+      }
+    ]
+  ],
+  "918adef82f1938d9": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Ritade en designsida",
+        "declined": "Avböjde att rita en designsida",
+        "failed": "Kunde inte rita en designsida",
+        "inProgress": "Ritar en designsida",
+        "other": "Ritar en designsida",
+        "stopped": "Slutade rita en designsida"
+      }
+    ]
+  ],
+  "e5b90e99df5206fb": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Läste en design",
+        "declined": "Avböjde att läsa en design",
+        "failed": "Kunde inte läsa en design",
+        "inProgress": "Läser en design",
+        "other": "Läser en design",
+        "stopped": "Slutade läsa en design"
+      }
+    ]
+  ],
+  "e89787f05057f127": "Loaded skills and MCP servers",
+  "8a6f956f86e753af": "Loaded skills and MCP",
   "a522e5f87e642f0f": "Dela upp ett jobb i vågor av parallella trådar",
   "e25ff81a8204429d": "Svärmen startades inte",
   "50d7396068e3d8c9": "Skriv jobbet efter /swarm, med en modell, i en ny tråd eller i den ledande Commanderns tråd."

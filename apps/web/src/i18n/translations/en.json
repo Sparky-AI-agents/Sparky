@@ -27032,6 +27032,10 @@
   "4b3db949f2222922": "Reset review guide instructions to default",
   "4d26c41ab19b17bb": "Review guide instructions",
   "e9ac4ff71923dfa0": "Show service interfaces before implementations. Skip test files unless they change behavior. Keep summaries to two sentences.",
+  "8ef8bdc2805a79f8": "Approve a pull request after its review guide finds no risks. Approvals use your account on the host.",
+  "0a3cea647f047c25": "Folders or files, one per line. A pull request that changes any of them always waits for a person.",
+  "1f166b446260bc88": "apps/server/src/auth",
+  "aa084d083c856f9f": "Agents watch the pull requests they open. New review comments wake them to fix them until the pull request merges, then they report what changed.",
   "a1cdf339b1317c22": "Use the repository's pull request template when it has one.",
   "851cfdd5c0526192": "Reset pull request templates to default",
   "1bc708752a0c225c": "Follow pull request templates",
@@ -29094,6 +29098,12 @@
   "6dcb9d27a381bc78": "pull request pr guided review guide tour beta experimental",
   "e8e2f9a0ecbe0493": "pull request pr guided review guide brief maintainer",
   "2188f8c4a49df39f": "pull request pr guided review guide preferences taste prompt custom",
+  "60b005d77ff7310b": "Auto-fix review comments on your PRs",
+  "669213785daaf852": "pull request pr review comments feedback fix auto automatic agent watch merge",
+  "fc737a5ded5aeded": "Auto-approve clean pull requests",
+  "4ddced2493d67acc": "pull request pr approve approval review guide clean automatic risk",
+  "14e244f3ff14cf8a": "Paths that are never auto-approved",
+  "dff6ed214e36fa03": "pull request pr approve approval exclude ignore folder file path",
   "fa837fdbe5649031": "tracked folders multi repo workspace code-workspace rescan add folder",
   "f820aa6f07a35735": "Secret providers",
   "59dec694d3e79544": "1password vault credentials api key",
@@ -32789,6 +32799,74 @@
   "9b9a651da994c998": "Secure key",
   "baa831cf3992c0ba": "Paste any key or password; the agent gets a file path, not the value.",
   "a31c2029934d1eb4": "Multi-model",
+  "32f47ed89434ad8f": "Design",
+  "6979623cb6b6cd3e": "HTML and CSS mockups on a canvas.",
+  "11ee78217c69074d": "Show designs",
+  "68f760a5e2b53518": "No designs yet. Ask an agent to create one.",
+  "2584c75f96e7ab88": "No pages yet.",
+  "5ee8c3553bd660a7": "Zoom to fit",
+  "50c803cff7be908e": "Delete design",
+  "87375a9ad29b9a4d": "Delete this design?",
+  "9d02920470b10492": "Add variation",
+  "23b0544831d62747": "Delete variation",
+  "616043796b23ec0a": "Delete this variation?",
+  "f13b9ab4dbe4abb3": "Comment on an element",
+  "34d3f9eee725f2bc": [
+    "Connector from ",
+    [
+      "from"
+    ],
+    " to ",
+    [
+      "to"
+    ]
+  ],
+  "fad56c974d271bbf": "Worked on a design",
+  "8c86e88246d16ca6": "Tried to work on a design",
+  "d63cce230145f551": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Created a design",
+        "declined": "Declined to create a design",
+        "failed": "Failed to create a design",
+        "inProgress": "Creating a design",
+        "other": "Creating a design",
+        "stopped": "Stopped creating a design"
+      }
+    ]
+  ],
+  "918adef82f1938d9": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Drew a design page",
+        "declined": "Declined to draw a design page",
+        "failed": "Failed to draw a design page",
+        "inProgress": "Drawing a design page",
+        "other": "Drawing a design page",
+        "stopped": "Stopped drawing a design page"
+      }
+    ]
+  ],
+  "e5b90e99df5206fb": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Read a design",
+        "declined": "Declined to read a design",
+        "failed": "Failed to read a design",
+        "inProgress": "Reading a design",
+        "other": "Reading a design",
+        "stopped": "Stopped reading a design"
+      }
+    ]
+  ],
+  "e89787f05057f127": "Loaded skills and MCP servers",
+  "8a6f956f86e753af": "Loaded skills and MCP",
   "a522e5f87e642f0f": "Split a job into waves of parallel threads",
   "e25ff81a8204429d": "Swarm not started",
   "50d7396068e3d8c9": "Write the job after /swarm, with one model, in a new thread or the lead Commander's thread."

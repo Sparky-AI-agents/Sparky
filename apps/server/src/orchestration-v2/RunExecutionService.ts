@@ -39,6 +39,7 @@ import * as Queue from "effect/Queue";
 import * as Ref from "effect/Ref";
 import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
+import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as SqlError from "effect/sql/SqlError";
 import * as Stream from "effect/Stream";
 
@@ -59,6 +60,8 @@ import * as ProviderAdapter from "@sparky/provider-core/server/ProviderAdapter";
 import { PROVIDER_STOP_REASON_SIGNAL } from "@sparky/provider-core/server/subagentProjection";
 import * as ProviderEventIngestor from "./ProviderEventIngestor.ts";
 import { readMessageMediaSizes } from "../assets/MessageMediaSizes.ts";
+import { snapshotViewedImage } from "../assets/ViewedImageSnapshot.ts";
+import * as ServerConfig from "../config.ts";
 import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
@@ -780,6 +783,14 @@ export class RunExecutionServiceV2 extends Context.Service<
   RunExecutionServiceV2Shape
 >()("sparky/orchestration-v2/RunExecutionService/RunExecutionServiceV2") {}
 
+/** What a read raced against the deadline needs. The layer provides each one. */
+type DeadlineReadServices =
+  | Path.Path
+  | ChildProcessSpawner.ChildProcessSpawner
+  | FileSystem.FileSystem
+  | ServerConfig.ServerConfig
+  | SecureRandom.SecureRandom;
+
 export const layer: Layer.Layer<
   RunExecutionServiceV2,
   never,
@@ -795,9 +806,7 @@ export const layer: Layer.Layer<
   | PreviewAgentActivity.PreviewAgentActivity
   | TurnItemPositionStore.TurnItemPositionStoreV2
   | ThreadCommandExecutor.ThreadCommandExecutor
-  | Path.Path
-  | ChildProcessSpawner.ChildProcessSpawner
-  | FileSystem.FileSystem
+  | DeadlineReadServices
 > = Layer.effect(
   RunExecutionServiceV2,
   Effect.gen(function* () {
@@ -823,24 +832,30 @@ export const layer: Layer.Layer<
     const path = yield* Path.Path;
     const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
     const fileSystem = yield* FileSystem.FileSystem;
+    const serverConfig = yield* ServerConfig.ServerConfig;
+    const random = yield* SecureRandom.SecureRandom;
     // A stalled read (an unresponsive mount) must not hold the run's event stream.
-    const readMediaSizes = (markdown: string, workspaceRoot: string) =>
-      readMessageMediaSizes(markdown, workspaceRoot).pipe(
+    const readWithinDeadline = <A, E>(read: Effect.Effect<A, E, DeadlineReadServices>) =>
+      read.pipe(
         Effect.provideService(Path.Path, path),
         Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
         Effect.provideService(FileSystem.FileSystem, fileSystem),
+        Effect.provideService(ServerConfig.ServerConfig, serverConfig),
+        Effect.provideService(SecureRandom.SecureRandom, random),
         // Detached: a stuck file open finishes uninterruptibly, so the deadline waits on the join.
         Effect.forkDetach,
-        Effect.flatMap((read) =>
-          Fiber.join(read).pipe(
+        Effect.flatMap((fiber) =>
+          Fiber.join(fiber).pipe(
             Effect.timeoutOption("2 seconds"),
-            Effect.tap((sizes) =>
-              Option.isNone(sizes) ? Effect.forkDetach(Fiber.interrupt(read)) : Effect.void,
+            Effect.tap((value) =>
+              Option.isNone(value) ? Effect.forkDetach(Fiber.interrupt(fiber)) : Effect.void,
             ),
           ),
         ),
         Effect.map(Option.getOrUndefined),
       );
+    const readMediaSizes = (markdown: string, workspaceRoot: string) =>
+      readWithinDeadline(readMessageMediaSizes(markdown, workspaceRoot));
 
     const writeFinalRunEvents = Effect.fn("RunExecutionService.writeFinalRunEvents")(
       function* (input: {
@@ -1893,6 +1908,39 @@ export const layer: Layer.Layer<
           }
           return event;
         });
+        // Keeps the picture each finished read showed, so a later overwrite leaves it unchanged.
+        const withViewedImageSnapshot = Effect.fnUntraced(function* (
+          event: ProviderAdapter.ProviderAdapterEvent,
+        ) {
+          if (
+            event.type !== "turn_item.updated" ||
+            event.turnItem.type !== "dynamic_tool" ||
+            event.turnItem.status !== "completed" ||
+            event.turnItem.viewedImagePath === undefined ||
+            event.turnItem.viewedImageSnapshotId !== undefined
+          ) {
+            return event;
+          }
+          const { threadId, viewedImagePath, output, startedAt } = event.turnItem;
+          const viewedImageSnapshotId = yield* readWithinDeadline(
+            snapshotViewedImage({
+              threadId,
+              viewedPath: viewedImagePath,
+              output,
+              startedAt,
+              workspaceRoot: input.checkpointScope.cwd,
+            }),
+          ).pipe(
+            Effect.catch((cause) =>
+              Effect.logWarning("Could not keep a copy of a viewed image.", { cause }).pipe(
+                Effect.as(undefined),
+              ),
+            ),
+          );
+          return viewedImageSnapshotId === undefined
+            ? event
+            : { ...event, turnItem: { ...event.turnItem, viewedImageSnapshotId } };
+        });
         const routeEvent = Effect.fnUntraced(function* (
           event: ProviderAdapter.ProviderAdapterEvent,
         ) {
@@ -2318,6 +2366,7 @@ export const layer: Layer.Layer<
             // Image reads happen here, before an event can join the shared provider commit.
             eventSubscription.events.pipe(
               Stream.mapEffect(withMessageMediaSizes),
+              Stream.mapEffect(withViewedImageSnapshot),
               Stream.merge(Stream.fromQueue(idleFlushTicks), { haltStrategy: "left" }),
             ),
             (event) =>
