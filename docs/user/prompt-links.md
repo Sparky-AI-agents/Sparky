@@ -39,3 +39,5 @@ Sparky strips invisible characters (such as zero-width and hidden tag characters
 ## Share a thread
 
 **Copy thread** copies a link (`https://app.sparky.invalid/threads/<environment>/<thread>`) that opens in Sparky on desktop or web and pastes into any composer as a thread chip. Only someone connected to the machine running that thread can view it.
+
+**Copy link** in the Design tab copies the same kind of link, which also opens that design beside the thread.
