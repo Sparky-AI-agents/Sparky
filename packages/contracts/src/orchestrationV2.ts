@@ -2460,6 +2460,8 @@ function turnItemSchema<T extends Schema.DateTimeUtc | Schema.DateTimeUtcFromStr
       type: Schema.Literal("dynamic_tool"),
       toolName: Schema.NullOr(TrimmedNonEmptyString),
       viewedImagePath: Schema.optional(TrimmedNonEmptyString),
+      /** The server's copy of the picture the read showed, so later overwrites do not change it. */
+      viewedImageSnapshotId: Schema.optional(TrimmedNonEmptyString),
       input: Schema.Unknown,
       output: Schema.optional(Schema.Unknown),
       /** Set on the wire when output was withheld; fetch it with getTurnItem. */
