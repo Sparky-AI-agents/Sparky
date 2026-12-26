@@ -64,6 +64,7 @@ import { useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 import {
   AppWindowIcon,
   ArrowLeftIcon,
+  BellIcon,
   BotIcon,
   BugIcon,
   CheckIcon,
@@ -159,13 +160,19 @@ import {
   useAnyEnvironmentHiding,
   useHiddenThreadKeys,
   useEnvironmentThreadRefs,
+  usePaletteThreadShells,
+  useDelegatedUnderParent,
   useProjects,
   useServerConfigs,
   useThreadHasSubagents,
   waitForProject,
 } from "../state/entities";
+import { useUiStateStore } from "../uiStateStore";
+import { resolveThreadLastVisitedAt } from "./Sidebar.logic";
+import { NEXT_THREAD_NEEDING_YOU_EVENT, threadNeedsYou } from "./sidebar/nextThreadNeedingYou";
 import { visibleLinkedThreads } from "@sparky/client-runtime/state/threads";
 import { filterSearchableThreads } from "@sparky/client-runtime/state/thread-search";
+import { filterVisibleThreadListThreads } from "@sparky/client-runtime/state/thread-list";
 import {
   resolveThreadActionProjectRef,
   startNewThreadFromContext,
@@ -575,6 +582,9 @@ function OpenCommandPaletteDialog(props: {
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const primarySettings = usePrimarySettings();
   const settingsSearchItems = useCommandPaletteSettingsItems(deferredQuery.trim().length > 0);
+  const paletteThreadShells = usePaletteThreadShells();
+  const delegatedUnderParent = useDelegatedUnderParent();
+  const threadLastVisitedAtById = useUiStateStore((store) => store.threadLastVisitedAtById);
   const { activeDraftThread, activeThread, defaultProjectRef, handleNewThread } =
     useHandleNewThread();
   const paletteRouteTarget = useThreadRouteTarget();
@@ -1899,6 +1909,49 @@ function OpenCommandPaletteDialog(props: {
   }
 
   actionItems.push(...currentThreadActionItems);
+
+  // The sidebar picks the thread; this only asks whether another one needs the user.
+  const nextThreadNeedingYouAvailable = (() => {
+    const now = new Date().toISOString();
+    const activeKey = activeThread
+      ? scopedThreadKey(scopeThreadRef(activeThread.environmentId, activeThread.id))
+      : null;
+    const listed = filterVisibleThreadListThreads(paletteThreadShells, { delegatedUnderParent });
+    return listed.some((thread) => {
+      const key = scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id));
+      return (
+        key !== activeKey &&
+        thread.settledOverride !== "settled" &&
+        !effectiveSnoozed(thread, { now }) &&
+        threadNeedsYou(
+          thread,
+          resolveThreadLastVisitedAt(thread.lastVisitedAt, threadLastVisitedAtById[key]),
+        )
+      );
+    });
+  })();
+  if (nextThreadNeedingYouAvailable) {
+    actionItems.push({
+      kind: "action",
+      value: "action:next-thread-needing-you",
+      searchTerms: [
+        "next thread",
+        "needs you",
+        "needing you",
+        "waiting",
+        "question",
+        "approval",
+        "failed",
+        "unread",
+      ],
+      title: gt`Next thread that needs you`,
+      icon: <BellIcon className={ITEM_ICON_CLASS} />,
+      shortcutCommand: "thread.nextNeedingYou",
+      run: () => {
+        window.dispatchEvent(new Event(NEXT_THREAD_NEEDING_YOU_EVENT));
+      },
+    });
+  }
 
   actionItems.push({
     kind: "action",

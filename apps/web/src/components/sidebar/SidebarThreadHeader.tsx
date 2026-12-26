@@ -1,5 +1,5 @@
 import { useGT } from "gt-react";
-import { SearchIcon, SquarePenIcon, XIcon } from "lucide-react";
+import { BellIcon, SearchIcon, SquarePenIcon, XIcon } from "lucide-react";
 import {
   type ComponentProps,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -22,6 +22,9 @@ export interface SidebarThreadHeaderProps {
   newThreadShortcutLabel: string | null | undefined;
   newThreadInProjectShortcutLabel: string | null | undefined;
   showNewThreadInProjectHint: boolean;
+  /** Null hides the button, which is when no other thread needs the user. */
+  onNextThreadNeedingYou: (() => void) | null;
+  nextThreadNeedingYouShortcutLabel: string | null | undefined;
   searchInputRef: RefObject<HTMLInputElement | null>;
   searchQuery: string;
   onSearchQueryChange: (value: string) => void;
@@ -41,6 +44,8 @@ export function SidebarThreadHeader({
   newThreadShortcutLabel,
   newThreadInProjectShortcutLabel,
   showNewThreadInProjectHint,
+  onNextThreadNeedingYou,
+  nextThreadNeedingYouShortcutLabel,
   searchInputRef,
   searchQuery,
   onSearchQueryChange,
@@ -104,6 +109,19 @@ export function SidebarThreadHeader({
       </div>
       <div className="flex shrink-0 items-center">
         {hasProjects ? projectScope : null}
+        {onNextThreadNeedingYou ? (
+          <SidebarHeaderIconButton
+            label={gt`Next thread that needs you`}
+            tooltip={
+              nextThreadNeedingYouShortcutLabel
+                ? gt`Next thread that needs you (${{ shortcut: nextThreadNeedingYouShortcutLabel }})`
+                : gt`Next thread that needs you`
+            }
+            onClick={onNextThreadNeedingYou}
+          >
+            <BellIcon />
+          </SidebarHeaderIconButton>
+        ) : null}
         <SidebarHeaderIconButton
           label={gt`New thread`}
           tooltip={
