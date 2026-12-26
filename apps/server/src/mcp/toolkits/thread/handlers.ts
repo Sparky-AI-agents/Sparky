@@ -627,7 +627,11 @@ export const layer = McpToolAccess.toLayer(ThreadToolkit, {
             ? {
                 ...common,
                 type: "thread.group.set",
-                group: { ...input.group, ...(icon ? { icon } : {}) },
+                group: {
+                  ...input.group,
+                  ...(icon ? { icon } : {}),
+                  ...(current?.coverThreadId ? { coverThreadId: current.coverThreadId } : {}),
+                },
                 expectedGroup: current,
               }
             : { ...common, type: "thread.group.set", group: null },

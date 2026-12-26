@@ -27,6 +27,7 @@ import {
 } from "@sparky/contracts";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Schema from "effect/Schema";
+import * as Struct from "effect/Struct";
 import { McpSchema, Tool, Toolkit } from "effect/ai";
 
 import * as ThreadSearch from "../../../orchestration-v2/ThreadSearch.ts";
@@ -87,7 +88,7 @@ const ThreadGroupTool = Tool.make("sparky_thread_group", {
   parameters: Schema.Struct({
     threadId: Schema.optional(ThreadId),
     action: Schema.Literals(["group", "ungroup"]),
-    group: Schema.optional(ThreadGroup),
+    group: Schema.optional(ThreadGroup.mapFields(Struct.omit(["coverThreadId"]))),
   }),
 })
   .annotate(Tool.Title, "Group a thread")

@@ -168,7 +168,7 @@ function sidebarOutlines(
       const id = `group:${section}:${groupId}`;
       const group = members[0]!.group!;
       const icon = groupIcons.get(groupId);
-      const cover = members.find((t) => t.id === group.coverThreadId && t.commander != null);
+      const cover = members.find((t) => t.group?.coverThreadId === t.id && t.commander != null);
       const rows = cover ? members.filter((t) => t !== cover) : members;
       // A Commander with no workers listed here is an ordinary row, not a heading over nothing.
       if (cover !== undefined && rows.length === 0) continue;
