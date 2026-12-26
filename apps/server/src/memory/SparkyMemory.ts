@@ -179,9 +179,7 @@ export const make = Effect.gen(function* () {
       ] satisfies AppContext;
     },
     Effect.catch((cause) =>
-      Effect.logWarning("Failed to read Sparky memory.", { cause }).pipe(
-        Effect.as<AppContext>([]),
-      ),
+      Effect.logWarning("Failed to read Sparky memory.", { cause }).pipe(Effect.as<AppContext>([])),
     ),
   );
 
