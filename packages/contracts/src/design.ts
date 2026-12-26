@@ -3,8 +3,8 @@ import * as Schema from "effect/Schema";
 
 import { IsoDateTime, ProjectId, TrimmedNonEmptyString } from "./baseSchemas.ts";
 
-const makeDesignId = <Brand extends string>(brand: Brand) =>
-  TrimmedNonEmptyString.pipe(Schema.brand(brand));
+const makeDesignId = <Brand extends string>(brand: Parameters<typeof Schema.brand<Brand>>[0]) =>
+  TrimmedNonEmptyString.pipe(Schema.brand<Brand>(brand));
 
 export const DesignId = makeDesignId("DesignId");
 export type DesignId = typeof DesignId.Type;
@@ -126,5 +126,9 @@ export class DesignStorageError extends Schema.TaggedError<DesignStorageError>()
   }
 }
 
-export const DesignError = Schema.Union([DesignNotFoundError, DesignLimitError, DesignStorageError]);
+export const DesignError = Schema.Union([
+  DesignNotFoundError,
+  DesignLimitError,
+  DesignStorageError,
+]);
 export type DesignError = typeof DesignError.Type;

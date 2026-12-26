@@ -170,19 +170,17 @@ function OpenDesign({
                     onComment={
                       canEdit
                         ? (element, comment) =>
-                            useComposerDraftStore
-                              .getState()
-                              .addPreviewAnnotation(
+                            useComposerDraftStore.getState().addPreviewAnnotation(
+                              threadRef,
+                              designAnnotation({
                                 threadRef,
-                                designAnnotation({
-                                  threadRef,
-                                  designId,
-                                  page,
-                                  variation,
-                                  element,
-                                  comment,
-                                }),
-                              )
+                                designId,
+                                page,
+                                variation,
+                                element,
+                                comment,
+                              }),
+                            )
                         : undefined
                     }
                   />
