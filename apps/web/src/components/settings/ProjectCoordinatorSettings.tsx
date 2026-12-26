@@ -24,6 +24,7 @@ import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../
 import { Switch } from "../ui/switch";
 import { Textarea } from "../ui/textarea";
 import { toastManager } from "../ui/toast";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { SettingsRow, SettingsSection } from "./settingsLayout";
 
 const DEFAULT_ROLLOVER_TOKENS = 150_000;
@@ -248,9 +249,12 @@ function MemoryEditor({ member, disabled }: CheckoutProps) {
     <SettingsRow
       title={<T context="project coordinator">Instructions and memory</T>}
       description={
-        <code className="block max-w-full truncate font-mono" title={stored?.path}>
-          {stored?.path}
-        </code>
+        <Tooltip>
+          <TooltipTrigger render={<code className="block max-w-full truncate font-mono" />}>
+            {stored?.path}
+          </TooltipTrigger>
+          <TooltipPopup variant="path">{stored?.path}</TooltipPopup>
+        </Tooltip>
       }
       status={query.error}
       control={

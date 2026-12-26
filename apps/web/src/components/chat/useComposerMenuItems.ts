@@ -62,6 +62,7 @@ const COMPOSER_PULL_REQUEST_RESULT_LIMIT = 12;
 // React Compiler will not cache `items` around inline gt`` calls, which re-rendered every row per keypress.
 const MODEL_COMMAND_DESCRIPTION = msg("Switch response model for this thread");
 const COMMANDER_COMMAND_DESCRIPTION = msg("Create a Commander");
+const SWARM_COMMAND_DESCRIPTION = msg("Split a job into waves of parallel threads");
 const SIDE_COMMAND_DESCRIPTION = msg("Ask a side question in a new side chat");
 const BTW_COMMAND_DESCRIPTION = msg("Same as /side");
 const CLEAR_COMMAND_DESCRIPTION = msg("Start a fresh session; earlier messages stay visible");
@@ -81,6 +82,7 @@ export function useComposerMenuItems({
   sideChatAvailable,
   sideChatDisabledReason,
   freshSessionAvailable,
+  swarmAvailable,
   compactSlashCommandAvailable,
   slashCommandAtPromptStart,
   selectedProvider,
@@ -103,6 +105,7 @@ export function useComposerMenuItems({
   readonly sideChatAvailable: boolean;
   readonly sideChatDisabledReason: string | null;
   readonly freshSessionAvailable: boolean;
+  readonly swarmAvailable: boolean;
   readonly compactSlashCommandAvailable: boolean;
   readonly slashCommandAtPromptStart: boolean;
   readonly selectedProvider: ProviderDriverKind;
@@ -305,6 +308,17 @@ export function useComposerMenuItems({
           label: "/commander",
           description: messages(COMMANDER_COMMAND_DESCRIPTION),
         },
+        ...(swarmAvailable
+          ? ([
+              {
+                id: "slash:swarm",
+                type: "slash-command",
+                command: "swarm",
+                label: "/swarm",
+                description: messages(SWARM_COMMAND_DESCRIPTION),
+              },
+            ] as const)
+          : []),
         ...(sideChatAvailable
           ? ([
               {
@@ -364,11 +378,12 @@ export function useComposerMenuItems({
           skill.description ??
           (skill.scope ? gt`${{ scope: skill.scope }} skill` : ""),
       }));
-      // Sparky's `/clear` replaces the provider's, which would clear a session Sparky still treats as live.
+      // Sparky's `/clear` and `/swarm` replace a provider's: its `/clear` would clear a session Sparky still treats as live.
       const visibleProviderSlashCommandItems = providerSlashCommandItems.filter(
         (item) =>
           (item.command.name !== "compact" || compactSlashCommandAvailable) &&
-          (item.command.name !== "clear" || !freshSessionAvailable),
+          (item.command.name !== "clear" || !freshSessionAvailable) &&
+          (item.command.name !== "swarm" || !swarmAvailable),
       );
       const slashCommandItems = slashCommandItemsForPromptPosition(
         [...builtInSlashCommandItems, ...visibleProviderSlashCommandItems, ...skillItems],

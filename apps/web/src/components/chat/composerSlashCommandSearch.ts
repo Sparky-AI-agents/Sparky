@@ -12,7 +12,7 @@ type SlashSearchItem = Extract<
   { type: "slash-command" | "provider-slash-command" | "skill" }
 >;
 
-/** Provider commands, `/side`, `/btw`, `/clear` and `/commander` work only at the message start. */
+/** Provider commands, `/side`, `/btw`, `/clear`, `/commander` and `/swarm` work only at the message start. */
 export function slashCommandItemsForPromptPosition(
   items: ReadonlyArray<SlashSearchItem>,
   isAtPromptStart: boolean,
@@ -27,7 +27,8 @@ export function slashCommandItemsForPromptPosition(
         item.command !== "side" &&
         item.command !== "btw" &&
         item.command !== "clear" &&
-        item.command !== "commander"),
+        item.command !== "commander" &&
+        item.command !== "swarm"),
   );
 }
 

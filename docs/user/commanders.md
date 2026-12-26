@@ -23,6 +23,12 @@ Open the **Subagents** panel in a Commander's thread to see its workers grouped 
 
 The lead is read-only: it does not edit files or run commands itself, so the helpers do the building.
 
+## Swarms
+
+For a big job, such as a metric to push up or a long batch to work through, type `/swarm` and the job in a new thread's composer. The thread starts as the lead Commander, which splits the job into waves of up to five helper threads that run in parallel. It checks each wave's results before it plans the next one, and stops when the batch is done or the metric stops improving.
+
+`/swarm` also works in a thread that already is the lead Commander's. It runs on one model, so turn off multiple models first. A swarm starts many threads and can use a lot of your provider's limits.
+
 ## Your own Commanders
 
 Open **Settings → Commanders** to see the built-ins and your own.
