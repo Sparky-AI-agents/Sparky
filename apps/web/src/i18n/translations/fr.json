@@ -10288,6 +10288,7 @@
   "2d3d7b18b952105e": "Redémarrer la session de l’agent",
   "9f8126ae246984b2": "La session de l’agent va redémarrer",
   "d9bbb9ad8b910a4f": "Votre prochain message redémarre l’agent. Cette conversation est conservée.",
+  "52772a1472f6d8da": "Prochain fil qui a besoin de vous",
   "8253bf01dd74b3f5": "Aller au fichier",
   "a98430e73239726f": "Ajouter un projet",
   "5e80a98bcdfca4b7": "Ouvrir un dossier WSL",
@@ -23632,6 +23633,7 @@
   "b81f5fc9003057ee": "Fil : tour précédent",
   "173fd40dfa216f55": "Fil : tour suivant",
   "30d79ff11cedf981": "Fil : Basculer entre lu et non lu",
+  "7c51f24eaefff8cf": "Fil : Prochain qui a besoin de vous",
   "f3d8f81de0f3f663": "Fil : clore",
   "81af34b9e2bb4ed7": "Fil : épingler",
   "7631250dc81c5da7": "Thread: Snooze",
@@ -29111,6 +29113,13 @@
   "ec7b0cdfbad3781b": "Recherches récentes",
   "864ca44018ff0359": "Effacer l'historique de recherche",
   "fb3e47fd490abb12": "Effacer la recherche de fils",
+  "ad71dc756b1eaaee": [
+    "Prochain fil qui a besoin de vous (",
+    [
+      "shortcut"
+    ],
+    ")"
+  ],
   "dc86c8aff6df73a3": [
     "Nouveau fil dans le projet actuel : Shift+clic (",
     [

@@ -14371,6 +14371,7 @@
   "2d3d7b18b952105e": "Uruchom ponownie sesję agenta",
   "9f8126ae246984b2": "Sesja agenta zostanie uruchomiona ponownie",
   "d9bbb9ad8b910a4f": "Twoja następna wiadomość zrestartuje agenta. Ta rozmowa zostanie zachowana.",
+  "52772a1472f6d8da": "Następny wątek, który cię potrzebuje",
   "8253bf01dd74b3f5": "Przejdź do pliku",
   "a98430e73239726f": "Dodaj projekt",
   "5e80a98bcdfca4b7": "Otwórz folder WSL",
@@ -29615,6 +29616,7 @@
   "b81f5fc9003057ee": "Wątek: Poprzednia tura",
   "173fd40dfa216f55": "Wątek: Następna tura",
   "30d79ff11cedf981": "Wątek: Przełącz stan przeczytania",
+  "7c51f24eaefff8cf": "Wątek: Następny, który cię potrzebuje",
   "f3d8f81de0f3f663": "Wątek: Dokończ",
   "81af34b9e2bb4ed7": "Wątek: Przypnij",
   "7631250dc81c5da7": "Thread: Snooze",
@@ -35556,6 +35558,13 @@
   "ec7b0cdfbad3781b": "Ostatnie wyszukiwania",
   "864ca44018ff0359": "Wyczyść historię wyszukiwania",
   "fb3e47fd490abb12": "Wyczyść wyszukiwanie wątków",
+  "ad71dc756b1eaaee": [
+    "Następny wątek, który cię potrzebuje (",
+    [
+      "shortcut"
+    ],
+    ")"
+  ],
   "dc86c8aff6df73a3": [
     "Nowy wątek w bieżącym projekcie: Shift+klik (",
     [

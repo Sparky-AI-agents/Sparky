@@ -10302,6 +10302,7 @@
   "2d3d7b18b952105e": "Agentensitzung neu starten",
   "9f8126ae246984b2": "Die Agentensitzung wird neu gestartet",
   "d9bbb9ad8b910a4f": "Deine nächste Nachricht startet den Agenten neu. Diese Unterhaltung bleibt erhalten.",
+  "52772a1472f6d8da": "Nächster Thread, der dich braucht",
   "8253bf01dd74b3f5": "Gehe zu Datei",
   "a98430e73239726f": "Projekt hinzufügen",
   "5e80a98bcdfca4b7": "WSL-Ordner öffnen",
@@ -23808,6 +23809,7 @@
   "b81f5fc9003057ee": "Thread: Vorherige Runde",
   "173fd40dfa216f55": "Thread: Nächste Runde",
   "30d79ff11cedf981": "Thread: Zwischen gelesen und ungelesen wechseln",
+  "7c51f24eaefff8cf": "Thread: Nächster, der dich braucht",
   "f3d8f81de0f3f663": "Thread: Erledigen",
   "81af34b9e2bb4ed7": "Thread: Anheften",
   "7631250dc81c5da7": "Thread: Snooze",
@@ -29277,6 +29279,13 @@
   "ec7b0cdfbad3781b": "Letzte Suchanfragen",
   "864ca44018ff0359": "Suchverlauf löschen",
   "fb3e47fd490abb12": "Thread-Suche leeren",
+  "ad71dc756b1eaaee": [
+    "Nächster Thread, der dich braucht (",
+    [
+      "shortcut"
+    ],
+    ")"
+  ],
   "dc86c8aff6df73a3": [
     "Neuer Thread im aktuellen Projekt: Shift+Klick (",
     [

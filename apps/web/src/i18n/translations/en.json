@@ -10398,6 +10398,7 @@
   "2d3d7b18b952105e": "Restart agent session",
   "9f8126ae246984b2": "Agent session will restart",
   "d9bbb9ad8b910a4f": "Your next message restarts the agent. This conversation is kept.",
+  "52772a1472f6d8da": "Next thread that needs you",
   "8253bf01dd74b3f5": "Go to file",
   "a98430e73239726f": "Add project",
   "5e80a98bcdfca4b7": "Open WSL folder",
@@ -23824,6 +23825,7 @@
   "b81f5fc9003057ee": "Thread: Previous Turn",
   "173fd40dfa216f55": "Thread: Next Turn",
   "30d79ff11cedf981": "Thread: Toggle Read/Unread",
+  "7c51f24eaefff8cf": "Thread: Next Needing You",
   "f3d8f81de0f3f663": "Thread: Settle",
   "81af34b9e2bb4ed7": "Thread: Pin",
   "7631250dc81c5da7": "Thread: Snooze",
@@ -29316,6 +29318,13 @@
   "ec7b0cdfbad3781b": "Recent searches",
   "864ca44018ff0359": "Clear search history",
   "fb3e47fd490abb12": "Clear thread search",
+  "ad71dc756b1eaaee": [
+    "Next thread that needs you (",
+    [
+      "shortcut"
+    ],
+    ")"
+  ],
   "dc86c8aff6df73a3": [
     "New thread in current project: Shift+click (",
     [

@@ -2,15 +2,18 @@ import {
   hasUnseenCompletion,
   resolveThreadListRowStatus,
 } from "@sparky/client-runtime/state/thread-status";
+import { Atom } from "effect/reactivity";
 import type { SidebarThreadSummary } from "~/types";
 
-/** Sent to the window by the palette; the sidebar, which owns sidebar order, answers it. */
-export const NEXT_THREAD_NEEDING_YOU_EVENT = "sparky:next-thread-needing-you";
+/** Set by the mounted sidebar, which owns the order. Null when no other thread needs the user. */
+export const openNextThreadNeedingYouAtom = Atom.make<{ readonly run: () => void } | null>(
+  null,
+).pipe(Atom.keepAlive);
 
 /**
- * Whether a thread's own state asks the user to act: an answer, an approval, a failure they have
- * not seen, or a finished result they have not read. Callers drop archived, settled and snoozed
- * threads, which the sidebar lists already leave out.
+ * Whether a thread's row asks the user to act: an answer, an approval, a step outside the thread,
+ * a failure they have not seen, or a finished result they have not read. Callers drop archived,
+ * settled and snoozed threads, which the sidebar lists already leave out.
  */
 export function threadNeedsYou(
   thread: SidebarThreadSummary,
@@ -21,8 +24,9 @@ export function threadNeedsYou(
   return (
     status === "approval" ||
     status === "input" ||
+    status === "action" ||
     status === "failed" ||
-    hasUnseenCompletion(row)
+    (status === "ready" && hasUnseenCompletion(row))
   );
 }
 

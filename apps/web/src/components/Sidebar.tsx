@@ -11,7 +11,7 @@ import {
 } from "./chat/threadContextDrag";
 import { discardComposerDraft } from "../lib/discardComposerDraft";
 import { requestCustomSnooze } from "./customSnoozeDialogStore";
-import { useAtomValue } from "@effect/atom-react";
+import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import * as Option from "effect/Option";
 import { Atom } from "effect/reactivity";
 import * as Schema from "effect/Schema";
@@ -273,7 +273,7 @@ import { onNavigationBlocked } from "../lib/navigationBlockers";
 import { restoreFocusOnThreadReenter } from "../lib/terminalFocus";
 import { SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
 import {
-  NEXT_THREAD_NEEDING_YOU_EVENT,
+  openNextThreadNeedingYouAtom,
   resolveNextThreadNeedingYou,
   threadNeedsYou,
 } from "./sidebar/nextThreadNeedingYou";
@@ -3593,13 +3593,20 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       handleThreadContextMenu(threadRef, position, source, true),
   );
 
-  // The palette event and the key both run this, so they always agree on the next thread.
   const goToNextThreadNeedingYou = useStableCallback(() => {
     const next = resolveNextThreadNeedingYou(nextNeedingYouRows, routeRowThreadKey);
     if (!next) return false;
     navigateToThread(scopeThreadRef(next.environmentId, next.id));
     return true;
   });
+  const hasNextThreadNeedingYou =
+    resolveNextThreadNeedingYou(nextNeedingYouRows, routeRowThreadKey) !== null;
+  const setOpenNextThreadNeedingYou = useAtomSet(openNextThreadNeedingYouAtom);
+  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- shares the sidebar's answer with the palette while the sidebar is mounted
+  useEffect(() => {
+    setOpenNextThreadNeedingYou(hasNextThreadNeedingYou ? { run: goToNextThreadNeedingYou } : null);
+    return () => setOpenNextThreadNeedingYou(null);
+  }, [goToNextThreadNeedingYou, hasNextThreadNeedingYou, setOpenNextThreadNeedingYou]);
 
   // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- subscribes to window keydown for thread navigation shortcuts using the current thread list
   useEffect(() => {
@@ -3659,16 +3666,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     };
     const onCaptureKeyDown = (event: KeyboardEvent) => onWindowKeyDown(event, true);
     const onBubbleKeyDown = (event: KeyboardEvent) => onWindowKeyDown(event, false);
-    const onNextNeedingYouRequest = () => {
-      goToNextThreadNeedingYou();
-    };
     window.addEventListener("keydown", onCaptureKeyDown, true);
     window.addEventListener("keydown", onBubbleKeyDown);
-    window.addEventListener(NEXT_THREAD_NEEDING_YOU_EVENT, onNextNeedingYouRequest);
     return () => {
       window.removeEventListener("keydown", onCaptureKeyDown, true);
       window.removeEventListener("keydown", onBubbleKeyDown);
-      window.removeEventListener(NEXT_THREAD_NEEDING_YOU_EVENT, onNextNeedingYouRequest);
     };
   }, [
     draftIdByRowKey,
@@ -3733,8 +3735,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       ? shortcutLabelForCommand(keybindings, "chat.newLocal")
       : undefined);
   const newThreadInProjectShortcutLabel = shortcutLabelForCommand(keybindings, "chat.newLocal");
-  const hasNextThreadNeedingYou =
-    resolveNextThreadNeedingYou(nextNeedingYouRows, routeRowThreadKey) !== null;
   const nextThreadNeedingYouShortcutLabel = shortcutLabelForCommand(
     keybindings,
     "thread.nextNeedingYou",
