@@ -85,6 +85,7 @@ vi.mock("../state/entities", async (original) => ({
   ...(await original<typeof import("../state/entities")>()),
   readEnvironmentServerConfigLoaded: () => true,
   readThreadShell: () => (shellLoaded.current ? threadShell : null),
+  subscribeThreadShell: () => () => {},
   waitForThreadShell,
 }));
 vi.mock("../state/use-atom-command", () => ({
