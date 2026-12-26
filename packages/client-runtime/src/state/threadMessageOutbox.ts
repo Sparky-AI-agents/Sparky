@@ -74,18 +74,18 @@ export function startTurnInputOf({ commandId, input }: QueuedThreadMessage): Sta
  * Messages sent while an environment is unreachable: kept on the device, shown until they are
  * sent, and sent in the order they were typed once the environment's shell is live again.
  */
-export const makeThreadMessageOutbox = Effect.fn("ThreadMessageOutbox.make")(function* <SendError>(
-  input: {
-    readonly shells: EnvironmentShells["Service"];
-    /** Runs a send inside the thread's command lane, so a cancel cannot race it. */
-    readonly runInLane: <A, E, R>(
-      thread: ScopedThreadRef,
-      effect: Effect.Effect<A, E, R>,
-    ) => Effect.Effect<A, E, R>;
-    /** Sends the message under its command id, which the server answers only once. */
-    readonly send: (entry: QueuedThreadMessage) => Effect.Effect<unknown, SendError>;
-  },
-) {
+export const makeThreadMessageOutbox = Effect.fn("ThreadMessageOutbox.make")(function* <
+  SendError,
+>(input: {
+  readonly shells: EnvironmentShells["Service"];
+  /** Runs a send inside the thread's command lane, so a cancel cannot race it. */
+  readonly runInLane: <A, E, R>(
+    thread: ScopedThreadRef,
+    effect: Effect.Effect<A, E, R>,
+  ) => Effect.Effect<A, E, R>;
+  /** Sends the message under its command id, which the server answers only once. */
+  readonly send: (entry: QueuedThreadMessage) => Effect.Effect<unknown, SendError>;
+}) {
   const store = yield* ThreadMessageOutboxStore;
   const random = yield* SecureRandom.SecureRandom;
   const { update, read, forget, changesFor } = yield* makeOutboxEntries(store);
