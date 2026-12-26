@@ -2450,32 +2450,28 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         const outline = outlines.get(key);
         if (!outline) return [{ kind: "thread", key, section }];
         const group = outline.group.id;
-        return [
-          ...(outline.members[0] === thread
-            ? [
-                {
-                  kind: "group" as const,
-                  key: outline.id,
-                  section,
-                  group,
-                  ...(outline.collapsed ? { collapsed: true as const } : {}),
-                },
-              ]
-            : []),
-          // A Commander heads its group, so its own row is not listed again under the heading.
-          ...(outline.cover === thread
-            ? []
-            : [
-                {
-                  kind: "thread" as const,
-                  key,
-                  section,
-                  group,
-                  // A collapsed group keeps the open thread's row, so the user can see where they are.
-                  ...(outline.collapsed && key !== routeRowThreadKey ? { hidden: true } : {}),
-                },
-              ]),
-        ];
+        const rows: SidebarListItem[] = [];
+        if (outline.members[0] === thread) {
+          rows.push({
+            kind: "group",
+            key: outline.id,
+            section,
+            group,
+            ...(outline.collapsed ? { collapsed: true } : {}),
+          });
+        }
+        // A Commander heads its group, so its own row is not listed again under the heading.
+        if (outline.cover !== thread) {
+          rows.push({
+            kind: "thread",
+            key,
+            section,
+            group,
+            // A collapsed group keeps the open thread's row, so the user can see where they are.
+            ...(outline.collapsed && key !== routeRowThreadKey ? { hidden: true } : {}),
+          });
+        }
+        return rows;
       });
     // Boring mode keeps a pinned open project or one the user filtered to, so it can start a thread.
     if (
