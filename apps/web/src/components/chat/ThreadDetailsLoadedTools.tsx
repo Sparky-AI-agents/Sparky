@@ -5,8 +5,8 @@ import type {
   ProviderInstanceId,
   ThreadId,
 } from "@sparky/contracts";
-import { BotIcon, ChevronDownIcon } from "lucide-react";
 import { useGT } from "gt-react";
+import { BotIcon, ChevronDownIcon } from "lucide-react";
 import { useState } from "react";
 
 import { cn } from "../../lib/utils";
@@ -184,9 +184,7 @@ export function ThreadDetailsLoadedTools(props: {
               </span>
             </CollapsibleTrigger>
             <CollapsiblePanel>
-              <ul
-                className="mx-px flex max-h-60 flex-col gap-0.5 overflow-y-auto overscroll-contain px-2.5 pt-0.5"
-              >
+              <ul className="mx-px flex max-h-60 flex-col gap-0.5 overflow-y-auto overscroll-contain px-2.5 pt-0.5">
                 {group.skills.map((skill) => (
                   <li
                     key={skill.name}
@@ -247,9 +245,7 @@ export function ThreadDetailsLoadedTools(props: {
               </span>
             </CollapsibleTrigger>
             <CollapsiblePanel>
-              <ul
-                className="mx-px flex max-h-60 flex-col gap-0.5 overflow-y-auto overscroll-contain px-2.5 pt-0.5"
-              >
+              <ul className="mx-px flex max-h-60 flex-col gap-0.5 overflow-y-auto overscroll-contain px-2.5 pt-0.5">
                 {mcpServers.map((server) => (
                   <li
                     key={server.name}
