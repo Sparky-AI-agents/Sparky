@@ -105,7 +105,7 @@ export const makeOutboxEntries = Effect.fnUntraced(function* <Entry extends Outb
   const changesFor = (environmentId: EnvironmentId) =>
     SubscriptionRef.changes(entries).pipe(
       Stream.map((current) => current.filter((entry) => entry.environmentId === environmentId)),
-      Stream.changesWith(sameEntries),
+      Stream.changesWith((a, b) => sameEntries(a, b)),
     );
   return { entries, update, read, forget, changesFor };
 });
@@ -414,9 +414,7 @@ export const makeThreadTriageOutbox = Effect.fn("ThreadTriageOutbox.make")(funct
 
   /** The environment's queued changes, then each change; they are sent while its shell is live. */
   const queued = (environmentId: EnvironmentId) =>
-    Stream.unwrap(
-      Effect.as(RcMap.get(syncs, environmentId), changesFor(environmentId)),
-    );
+    Stream.unwrap(Effect.as(RcMap.get(syncs, environmentId), changesFor(environmentId)));
 
   return { queueWhenOffline, cancelQueued, queued };
 });
