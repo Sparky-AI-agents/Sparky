@@ -10,6 +10,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
+import * as Semaphore from "effect/Semaphore";
 
 // Same files as the native agent's sparky_memory crate, so both read one store.
 const MEMORY_FILE_NAME = "memories.json";
@@ -101,6 +102,8 @@ export const make = Effect.gen(function* () {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const random = yield* SecureRandom.SecureRandom;
+  // Serializes read-modify-write so two saves or forgets cannot overwrite each other.
+  const writeLock = yield* Semaphore.make(1);
 
   /** The global store, then the project's when there is one. */
   const filesFor = Effect.fnUntraced(function* (projectRoot: string | undefined) {
@@ -160,7 +163,7 @@ export const make = Effect.gen(function* () {
       let latest = "";
       for (const memory of ordered.slice(0, MAX_RECALLED)) {
         const line = `- [${memory.category}] ${memory.title} (id ${memory.id}): ${memory.content}`;
-        if (used + line.length > MAX_RECALLED_CHARS) break;
+        if (used + line.length > MAX_RECALLED_CHARS) continue;
         used += line.length + 1;
         lines.push(line);
         if (memory.updated_at > latest) latest = memory.updated_at;
@@ -209,7 +212,6 @@ export const make = Effect.gen(function* () {
         message: "Project memory needs a project thread; save with scope global instead.",
       });
     }
-    const existing = yield* readMemories(file);
     const now = DateTime.formatIso(yield* DateTime.now);
     const memory: MemoryRecord = {
       id: yield* random.uuidV4(),
@@ -221,7 +223,10 @@ export const make = Effect.gen(function* () {
       created_at: now,
       updated_at: now,
     };
-    yield* writeMemories(file, [...existing, memory]);
+    yield* readMemories(file).pipe(
+      Effect.flatMap((existing) => writeMemories(file, [...existing, memory])),
+      writeLock.withPermits(1),
+    );
     return memory;
   });
 
@@ -237,7 +242,7 @@ export const make = Effect.gen(function* () {
       }
     }
     return false;
-  });
+  }, writeLock.withPermits(1));
 
   return { recall, save, forget } satisfies SparkyMemoryShape;
 });
