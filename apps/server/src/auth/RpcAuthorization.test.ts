@@ -356,6 +356,7 @@ describe("settings mutation authorization", () => {
         { defaultProjectScripts: scripts },
         { projectScriptOverrides: { [projectId]: scripts } },
         { projectSettingsOverrides: { [projectId]: { defaultProjectScripts: scripts } } },
+        { projectSettingsOverrides: { [projectId]: { automaticPullRequestReview: true } } },
       ];
 
       const settingsOnly = yield* update([AuthSettingsWriteScope]);
