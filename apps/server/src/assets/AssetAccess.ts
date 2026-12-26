@@ -47,7 +47,12 @@ import * as Stream from "effect/Stream";
 import { base64UrlDecodeUtf8, base64UrlEncode } from "../auth/utils.ts";
 import * as AssetSigner from "./AssetSigner.ts";
 import { makeIsServerInternalPath } from "../auth/serverInternalPaths.ts";
-import { parseAttachmentFileExtension, resolveAttachmentPathById } from "../attachmentStore.ts";
+import {
+  parseAttachmentFileExtension,
+  parseThreadSegmentFromAttachmentId,
+  resolveAttachmentPathById,
+  toSafeThreadAttachmentSegment,
+} from "../attachmentStore.ts";
 import * as ServerConfig from "../config.ts";
 import { findThemeBackground } from "../environmentTheme.ts";
 import * as Orchestrator from "../orchestration-v2/Orchestrator.ts";
@@ -642,6 +647,36 @@ export const issueAssetUrl = Effect.fn("AssetAccess.issueAssetUrl")(function* (i
 
   switch (input.resource._tag) {
     case "media-file": {
+      const { snapshotId } = input.resource;
+      // Only this thread's image copies qualify. A file attachment's id names an extension,
+      // and those can be documents.
+      const snapshotPath =
+        snapshotId === undefined ||
+        parseAttachmentFileExtension(snapshotId) !== null ||
+        parseThreadSegmentFromAttachmentId(snapshotId) !==
+          toSafeThreadAttachmentSegment(input.resource.threadId)
+          ? null
+          : resolveAttachmentPathById({
+              attachmentsDir: (yield* ServerConfig.ServerConfig).attachmentsDir,
+              attachmentId: snapshotId,
+            });
+      if (snapshotId !== undefined && snapshotPath !== null) {
+        fileName = `${path.parse(input.resource.path).name}${path.extname(snapshotPath)}`;
+        claims = {
+          version: 1,
+          kind: "attachment",
+          attachmentId: snapshotId,
+          fileName,
+          ...(input.resource.disposition === "attachment" ? { download: true } : {}),
+          expiresAt,
+        };
+        imageDimensions = yield* fileSystem.realPath(snapshotPath).pipe(
+          Effect.flatMap(readImageDimensionsFromHeader),
+          Effect.orElseSucceed(() => null),
+        );
+        fileRevision = snapshotId;
+        break;
+      }
       let requestedPath = expandHomePath(
         yield* toHostDrivePath(input.resource.path),
         yield* HostProcess.HomeDirectory,

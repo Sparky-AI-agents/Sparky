@@ -1284,6 +1284,8 @@ export const PROJECT_SCOPED_SERVER_SETTING_KEYS = [
   "reviewGuideModelSelection",
   "reviewGuideInstructions",
   "automaticPullRequestReview",
+  "autoApproveCleanPullRequests",
+  "autoApproveExcludedPaths",
   "sourceControlWritingStyle",
   "removeAgentCreditsOnMerge",
   "branchNamingMode",
@@ -1325,6 +1327,8 @@ export const ProjectSettingsOverrides = Schema.Struct({
   reviewGuideModelSelection: Schema.optionalKey(Schema.NullOr(ModelSelection)),
   reviewGuideInstructions: Schema.optionalKey(TrimmedString),
   automaticPullRequestReview: Schema.optionalKey(Schema.Boolean),
+  autoApproveCleanPullRequests: Schema.optionalKey(Schema.Boolean),
+  autoApproveExcludedPaths: Schema.optionalKey(Schema.Array(TrimmedNonEmptyString)),
   sourceControlWritingStyle: Schema.optionalKey(SourceControlWritingStyleSetting),
   removeAgentCreditsOnMerge: Schema.optionalKey(Schema.Boolean),
   branchNamingMode: Schema.optionalKey(BranchNamingMode),
@@ -1715,6 +1719,12 @@ export const ServerSettings = Schema.Struct({
   reviewGuideInstructions: TrimmedString.pipe(Schema.withDecodingDefault(Effect.succeed(""))),
   automaticPullRequestReview: Schema.Boolean.pipe(
     Schema.withDecodingDefault(Effect.succeed(false)),
+  ),
+  autoApproveCleanPullRequests: Schema.Boolean.pipe(
+    Schema.withDecodingDefault(Effect.succeed(false)),
+  ),
+  autoApproveExcludedPaths: Schema.Array(TrimmedNonEmptyString).pipe(
+    Schema.withDecodingDefault(Effect.succeed([])),
   ),
 
   pullRequestMergeMethod: Schema.NullOr(PullRequestMergeMethod).pipe(
@@ -2440,6 +2450,8 @@ export const ServerSettingsPatch = Schema.Struct({
   reviewGuideModelSelection: Schema.optionalKey(Schema.NullOr(ModelSelection)),
   reviewGuideInstructions: Schema.optionalKey(TrimmedString),
   automaticPullRequestReview: Schema.optionalKey(Schema.Boolean),
+  autoApproveCleanPullRequests: Schema.optionalKey(Schema.Boolean),
+  autoApproveExcludedPaths: Schema.optionalKey(Schema.Array(TrimmedNonEmptyString)),
   pullRequestMergeMethod: Schema.optionalKey(Schema.NullOr(PullRequestMergeMethod)),
   observability: Schema.optionalKey(
     Schema.Struct({

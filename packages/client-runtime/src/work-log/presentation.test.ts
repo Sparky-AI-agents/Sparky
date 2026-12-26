@@ -205,15 +205,15 @@ describe("workEntriesViewedImages", () => {
         read("again", "/repo/a.png", "inProgress"),
       ]),
     ).toEqual([
-      { path: "/repo/a.png", pending: false },
-      { path: "/repo/b.png", pending: true },
+      { key: "/repo/a.png", path: "/repo/a.png", pending: false },
+      { key: "/repo/b.png", path: "/repo/b.png", pending: true },
     ]);
     expect(
       workEntriesViewedImages([
         read("running", "/repo/b.png", "inProgress"),
         read("done", "/repo/b.png", "completed"),
       ]),
-    ).toEqual([{ path: "/repo/b.png", pending: false }]);
+    ).toEqual([{ key: "/repo/b.png", path: "/repo/b.png", pending: false }]);
   });
 });
 
