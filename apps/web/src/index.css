@@ -684,6 +684,19 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(sparky-m
   will-change: var(--visible-animation-will-change, auto);
 }
 
+.design-canvas-dots {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--foreground) 16%, transparent) 1px,
+    transparent 1px
+  );
+}
+
+/* A frame's edge stays one pixel on screen: the canvas scales frames by --zoom. */
+.design-frame-edge {
+  box-shadow: 0 0 0 calc(1px / var(--zoom)) var(--border);
+}
+
 /* The Working indicator: a 4x4 dot grid with a diagonal sweep. Only each dot's ::after changes
    opacity. Size comes from --size; the dot and gap math scales with it. */
 .working-dots {

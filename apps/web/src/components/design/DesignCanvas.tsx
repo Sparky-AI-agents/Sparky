@@ -9,6 +9,8 @@ import {
   useState,
 } from "react";
 
+import { observeResize } from "~/lib/observeResize";
+
 import { Button } from "../ui/button";
 import type { Point } from "./connectorRoutes";
 
@@ -80,11 +82,9 @@ export function DesignCanvas({ actions, children }: { actions: ReactNode; childr
     const node = canvas.current;
     const inner = content.current;
     if (!node || !inner) return;
-    const observer = new ResizeObserver(() => {
+    const stopResizing = observeResize([node, inner], () => {
       if (!moved.current) setView(fitView(node, inner));
     });
-    observer.observe(node);
-    observer.observe(inner);
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
       moved.current = true;
@@ -101,7 +101,7 @@ export function DesignCanvas({ actions, children }: { actions: ReactNode; childr
     };
     node.addEventListener("wheel", onWheel, { passive: false });
     return () => {
-      observer.disconnect();
+      stopResizing();
       node.removeEventListener("wheel", onWheel);
     };
   }, []);
@@ -146,7 +146,7 @@ export function DesignCanvas({ actions, children }: { actions: ReactNode; childr
     <div className="relative min-h-0 flex-1">
       <div
         ref={canvas}
-        className="absolute inset-0 cursor-grab touch-none overflow-hidden bg-background bg-[radial-gradient(circle,color-mix(in_srgb,var(--foreground)_16%,transparent)_1px,transparent_1px)] select-none active:cursor-grabbing"
+        className="absolute inset-0 cursor-grab touch-none overflow-hidden bg-background design-canvas-dots select-none active:cursor-grabbing"
         style={{
           backgroundSize: `${step}px ${step}px`,
           backgroundPosition: `${view.x}px ${view.y}px`,

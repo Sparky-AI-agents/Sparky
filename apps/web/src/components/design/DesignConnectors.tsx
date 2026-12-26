@@ -35,7 +35,7 @@ export function ConnectorHandle({ variationId }: { variationId: DesignVariationI
       data-connect-from={variationId}
       className="absolute top-1/2 left-full z-10 flex size-6 -translate-1/2 cursor-crosshair items-center justify-center opacity-0 [scale:calc(1/var(--zoom))] group-hover/frame:opacity-100 pointer-coarse:opacity-100"
     >
-      <div className="size-2.5 rounded-full border-2 border-blue-500 bg-background" />
+      <div className="size-2.5 rounded-full border-2 border-primary bg-background" />
     </div>
   );
 }
@@ -164,7 +164,7 @@ function Connector({
       aria-label={label}
       aria-keyshortcuts={onDelete ? "Delete Backspace" : undefined}
       tabIndex={onDelete ? 0 : undefined}
-      className="text-muted-foreground outline-none [--line:1.5px] hover:text-foreground hover:[--line:2.5px] focus:text-blue-500 focus:[--line:2.5px]"
+      className="text-muted-foreground outline-none [--line:1.5px] hover:text-foreground hover:[--line:2.5px] focus:text-primary focus:[--line:2.5px]"
       onKeyDown={(event) => {
         if (!onDelete || (event.key !== "Delete" && event.key !== "Backspace")) return;
         event.preventDefault();

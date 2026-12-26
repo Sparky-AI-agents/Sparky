@@ -1,6 +1,13 @@
 import type { DesignId, DesignVariation, EnvironmentId } from "@sparky/contracts";
 import { T, useGT } from "gt-react";
-import { type MouseEvent, useEffect, useEffectEvent, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type MouseEvent,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 
 import { useOwnerWindow } from "~/lib/ownerWindow";
 import { randomUUID } from "~/lib/utils";
@@ -19,9 +26,9 @@ import {
 } from "./designDocument";
 import { useKept } from "./useKept";
 
-const OUTLINE = "pointer-events-none absolute outline-blue-500";
+const OUTLINE = "pointer-events-none absolute outline-primary";
 // The canvas scales its frames, so an outline divides that scale out to stay two pixels wide.
-const outlineStyle = (rect: FrameRect) => ({
+const outlineStyle = (rect: FrameRect): CSSProperties => ({
   left: rect.x,
   top: rect.y,
   width: rect.width,
@@ -91,11 +98,11 @@ export function DesignFrame({
 
   return (
     <div
-      className="relative bg-white shadow-[0_0_0_calc(1px/var(--zoom))_var(--border)]"
+      className="design-frame-edge relative bg-white"
       style={{ width: variation.width, height: variation.height }}
     >
       {srcDoc === undefined ? (
-        <p className="p-8 text-4xl text-neutral-500">{query.error}</p>
+        <p className="p-8 text-4xl text-muted-foreground">{query.error}</p>
       ) : (
         // Scripts are allowed for the picker alone; without allow-same-origin the page cannot
         // reach this app, and the document's policy blocks every script of its own.
@@ -148,7 +155,7 @@ export function DesignFrame({
       {picked ? (
         <div
           ref={anchor}
-          className={`${OUTLINE} bg-blue-500/10`}
+          className={`${OUTLINE} bg-primary/10`}
           style={outlineStyle(
             picked.element?.rect ?? {
               x: 0,
