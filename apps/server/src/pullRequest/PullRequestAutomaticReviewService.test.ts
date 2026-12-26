@@ -122,8 +122,7 @@ it.effect("reviews each head once, only where it is on and never for a fork", ()
             truncated: false,
             nextCursors: {},
           })),
-        detail: ({ number }: { readonly number: number }) =>
-          Effect.sync(() => open.get(number)!),
+        detail: ({ number }: { readonly number: number }) => Effect.sync(() => open.get(number)!),
       } as unknown as PullRequestService.PullRequestService["Service"]),
       Layer.succeed(ThreadManagement.ThreadManagementService, {
         getThreadShell: (threadId: ThreadId) =>
