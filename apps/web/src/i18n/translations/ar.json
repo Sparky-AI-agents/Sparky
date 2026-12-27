@@ -13804,6 +13804,16 @@
     "\"?"
   ],
   "6695b76e97426e7a": "This will move the thread out of your pinned section.",
+  "9862d5105f84204c": [
+    "هل تريد أيضًا حذف القائد \"",
+    [
+      "name"
+    ],
+    "\" من الإعدادات؟"
+  ],
+  "383249c2bbc14cb5": "هل تريد أيضًا حذف هؤلاء القادة من الإعدادات؟",
+  "aafdd94d14203ca8": "يؤدي حذف القائد إلى تحرير اسمه وإزالة تعليماته المحفوظة. وتحتفظ المحادثات التي تستخدمه بنسختها.",
+  "ccf53a03fea3a07b": "تعذّر حذف القائد",
   "705d2c620bd5c963": "Thread deleted, but navigation failed",
   "e7948a6f2bea1555": "Failed to undo archive",
   "99a1e8b0fadf39c2": "This thread is the only one linked to this worktree:",

@@ -109,7 +109,7 @@ export function useThreadActionMenu(input: {
     confirmAndUnpinThread,
     setThreadAutoSettle,
     archiveThread,
-    deleteThread,
+    deleteThreadAndOfferCommanderRemoval,
     markThreadUnread,
     turnThreadIntoProject,
   } = useThreadActions();
@@ -438,7 +438,7 @@ export function useThreadActionMenu(input: {
             );
             if (confirmed._tag === "Failure" || !confirmed.value) return;
           }
-          const deleted = await deleteThread(threadRef);
+          const deleted = await deleteThreadAndOfferCommanderRemoval(threadRef);
           if (
             deleted._tag === "Failure" &&
             !isAtomCommandInterrupted(deleted) &&

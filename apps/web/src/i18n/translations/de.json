@@ -13794,6 +13794,16 @@
     "“ loslösen?"
   ],
   "6695b76e97426e7a": "Dadurch wird der Thread aus deinem Bereich „Angeheftet“ entfernt.",
+  "9862d5105f84204c": [
+    "Den Kommandanten „",
+    [
+      "name"
+    ],
+    "“ auch aus den Einstellungen löschen?"
+  ],
+  "383249c2bbc14cb5": "Diese Kommandanten auch aus den Einstellungen löschen?",
+  "aafdd94d14203ca8": "Beim Löschen eines Kommandanten wird sein Name frei und seine gespeicherten Anweisungen werden entfernt. Threads, die ihn bereits verwenden, behalten ihre Kopie.",
+  "ccf53a03fea3a07b": "Kommandant konnte nicht gelöscht werden",
   "705d2c620bd5c963": "Thread gelöscht, aber die Navigation ist fehlgeschlagen",
   "e7948a6f2bea1555": "Archivieren konnte nicht rückgängig gemacht werden",
   "99a1e8b0fadf39c2": "Dieser Thread ist der einzige, der mit diesem Worktree verknüpft ist:",

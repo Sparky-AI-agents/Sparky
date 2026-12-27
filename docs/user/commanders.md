@@ -43,6 +43,7 @@ Open **Settings → Commanders** to see the built-ins and your own.
 - **Overriding.** A Commander with the same id as another replaces it in that scope. A project's Commander with the same id as one in the environment list replaces it for that project. Overriding a built-in works the same way, and **Reset** puts the built-in back.
 - **Create and edit.** Give each Commander a name, a one-line role, one of the sixteen pictures and its instructions. Read-only is on for any Commander that should plan and delegate without editing.
 - **Delete.** Deleting a Commander removes it from the list. Threads that already wear it keep their copy.
+- **Deleting a thread.** When you delete a thread that wears a custom Commander, and no other thread still wears it, Sparky asks whether to delete that Commander from Settings too. Deleting it frees its name and removes its saved instructions. Choose to keep it if you may use it again. Built-in Commanders are never removed this way.
 
 ## Commanders messaging each other
 

@@ -13800,6 +13800,16 @@
     "”?"
   ],
   "6695b76e97426e7a": "Det här flyttar tråden från dina fästa trådar.",
+  "9862d5105f84204c": [
+    "Ta även bort befälhavaren ”",
+    [
+      "name"
+    ],
+    "” från Inställningar?"
+  ],
+  "383249c2bbc14cb5": "Ta även bort de här befälhavarna från Inställningar?",
+  "aafdd94d14203ca8": "När en befälhavare tas bort blir namnet ledigt och de sparade instruktionerna raderas. Trådar som redan använder den behåller sin kopia.",
+  "ccf53a03fea3a07b": "Det gick inte att ta bort befälhavaren",
   "705d2c620bd5c963": "Tråden togs bort, men navigeringen misslyckades",
   "e7948a6f2bea1555": "Det gick inte att ångra arkiveringen",
   "99a1e8b0fadf39c2": "Den här tråden är den enda som är länkad till den här worktree:n:",

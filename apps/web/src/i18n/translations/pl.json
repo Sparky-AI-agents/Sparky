@@ -18295,6 +18295,16 @@
     "\\\"?"
   ],
   "6695b76e97426e7a": "To przeniesie wątek poza sekcję przypiętych.",
+  "9862d5105f84204c": [
+    "Usunąć też dowódcę „",
+    [
+      "name"
+    ],
+    "” z Ustawień?"
+  ],
+  "383249c2bbc14cb5": "Usunąć też tych dowódców z Ustawień?",
+  "aafdd94d14203ca8": "Usunięcie dowódcy zwalnia jego nazwę i usuwa zapisane instrukcje. Wątki, które już go używają, zachowują swoją kopię.",
+  "ccf53a03fea3a07b": "Nie udało się usunąć dowódcy",
   "705d2c620bd5c963": "Wątek usunięty, ale nawigacja nie powiodła się",
   "e7948a6f2bea1555": "Nie udało się cofnąć archiwizacji",
   "99a1e8b0fadf39c2": "Ten wątek jest jedynym powiązanym z tym worktree:",
