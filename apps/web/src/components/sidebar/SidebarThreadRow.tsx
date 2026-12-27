@@ -49,6 +49,7 @@ import {
   ArrowRightLeftIcon,
   BotIcon,
   CheckIcon,
+  ChevronDownIcon,
   CircleAlertIcon,
   CircleCheckIcon,
   CircleDotDashedIcon,
@@ -66,6 +67,7 @@ import {
 import {
   memo,
   Fragment,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -624,9 +626,32 @@ export function sidebarCardHeightRem(input: {
  * writes it in the commit that moves it, so the group moves in one frame. On the list, each move
  * would restyle every row.
  */
-export const SIDEBAR_GROUP_DRAG_OFFSET = "--sidebar-group-drag-y";
+const SIDEBAR_GROUP_DRAG_OFFSET = "--sidebar-group-drag-y";
 export const SIDEBAR_SORTABLE_DRAG_DISABLED = { draggable: true } as const;
 export const SIDEBAR_SORTABLE_DRAG_ENABLED = { draggable: false } as const;
+
+/** Moves the rows under a lifted heading with it. `offset` is null while it is not dragged. */
+export function useGroupDragOffset(
+  heading: { readonly current: HTMLElement | null },
+  members: readonly SidebarThreadSummary[] | undefined,
+  offset: number | null,
+) {
+  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- publishes the lifted heading's offset to its member rows, so they move in the same frame
+  useLayoutEffect(() => {
+    if (members === undefined) return;
+    const keys = new Set(
+      members.map((t) => scopedThreadKey(scopeThreadRef(t.environmentId, t.id))),
+    );
+    for (
+      let row = heading.current?.nextElementSibling;
+      row instanceof HTMLElement && keys.has(row.dataset.threadItem ?? "");
+      row = row.nextElementSibling
+    ) {
+      if (offset === null) row.style.removeProperty(SIDEBAR_GROUP_DRAG_OFFSET);
+      else row.style.setProperty(SIDEBAR_GROUP_DRAG_OFFSET, `${offset}px`);
+    }
+  }, [members, heading, offset]);
+}
 
 // Takes the row's props rather than a render function: a closure from the
 // sidebar body is new on every sidebar render, which rebuilt the bag and
@@ -636,14 +661,16 @@ export function SortableThreadRow(
     sortableId: string;
     sortableDisabled: boolean;
     contextDrag: boolean;
+    /** A Commander row that heads a group: the group's threads, which its drag moves. */
+    groupMembers?: readonly SidebarThreadSummary[] | undefined;
   },
 ) {
-  const { sortableId, sortableDisabled, contextDrag, ...rowProps } = props;
+  const { sortableId, sortableDisabled, contextDrag, groupMembers, ...rowProps } = props;
   const canOperateThread = useEnvironmentScope(
     rowProps.thread.environmentId,
     AuthOrchestrationOperateScope,
   );
-  const { listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+  const { listeners, node, setNodeRef, transform, transition, isDragging } = useSortable({
     id: sortableId,
     disabled:
       sortableDisabled || !canOperateThread
@@ -651,6 +678,7 @@ export function SortableThreadRow(
         : SIDEBAR_SORTABLE_DRAG_ENABLED,
     animateLayoutChanges: animateSidebarLayoutChanges,
   });
+  useGroupDragOffset(node, groupMembers, isDragging && !contextDrag ? (transform?.y ?? 0) : null);
   // dnd-kit memoizes each field but not the bag, so the memoized row would
   // rerender on every shell update without this.
   const bag = {
@@ -891,6 +919,13 @@ type SidebarThreadRowProps = {
   // "folder-multiline" adds the card's top and bottom line items under it.
   // "outline" is a row under a thread group.
   variant: "card" | "slim" | "folder" | "folder-multiline" | "outline";
+  /** A Commander row that heads a group: whether its workers are folded under it. */
+  groupFolded?: boolean | undefined;
+  onToggleGroup?: ((threadRef: ScopedThreadRef) => void) | undefined;
+  /** A folded Commander row: the worker whose status it shows in place of its own. */
+  statusThread?: SidebarThreadSummary | undefined;
+  /** Outline rows: the first row under a Commander starts the group's color. */
+  startsTint?: boolean | undefined;
   /** Outline rows: the last row ends the group's connector line. */
   lastInGroup?: boolean | undefined;
   /** The heading of this row's group is being dragged, and the row moves with it. */
@@ -1041,6 +1076,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     onActionSweepStart,
     onSnooze,
     onStartRename,
+    onToggleGroup,
     onThreadActivate,
     onThreadClick,
     onUnsettle,
@@ -1049,6 +1085,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     onAcknowledgeWoke,
     readOpensPullRequestsInRightPanel,
     renamingTitle,
+    statusThread,
     thread,
     variant,
     variantAction,
@@ -1132,12 +1169,29 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     ? resolveThreadCurrentPullRequestLink(thread.pullRequests)
     : null;
 
-  const { isUnread, status, isWoke, topStatus } = resolveSidebarThreadStatus(
-    thread,
-    lastVisitedAt,
-    props.wokeAt,
-    gt,
+  const ownStatus = resolveSidebarThreadStatus(thread, lastVisitedAt, props.wokeAt, gt);
+  const { isUnread, status, isWoke } = ownStatus;
+  const statusThreadVisitedAt = useUiStateStore((state) =>
+    statusThread
+      ? state.threadLastVisitedAtById[
+          scopedThreadKey(scopeThreadRef(statusThread.environmentId, statusThread.id))
+        ]
+      : undefined,
   );
+  const workerStatus = statusThread
+    ? resolveSidebarThreadStatus(
+        statusThread,
+        resolveThreadLastVisitedAt(statusThread.lastVisitedAt, statusThreadVisitedAt),
+        null,
+        gt,
+      )
+    : null;
+  // Only the status label rolls up. The row's emphasis stays the Commander's own.
+  const shownStatus =
+    statusThread && workerStatus?.topStatus
+      ? { ...workerStatus, thread: statusThread }
+      : { ...ownStatus, thread };
+  const { topStatus } = shownStatus;
   // A working Commander keeps full contrast; idle Commanders recede like any other row.
   const commanderWorking =
     Boolean(thread.commander) && (status === "preparing" || status === "working");
@@ -1263,6 +1317,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     event.preventDefault();
     event.stopPropagation();
     onUnsnooze(threadRef);
+  };
+  const handleToggleGroupClick = (event: ReactMouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    onToggleGroup?.(threadRef);
   };
   const handleUnpinClick = (event: ReactMouseEvent) => {
     event.preventDefault();
@@ -1662,7 +1721,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   const statusNode = pendingSync ? (
     <PendingSyncLabel />
   ) : topStatus ? (
-    <ThreadTopStatusLabel topStatus={topStatus} status={status} thread={thread} />
+    <ThreadTopStatusLabel
+      topStatus={topStatus}
+      status={shownStatus.status}
+      thread={shownStatus.thread}
+    />
   ) : null;
   const itemNode = (token: SidebarRowToken): ReactNode => {
     switch (token.id) {
@@ -1912,6 +1975,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             props.dragInGroup == null &&
             cn(
               "isolate before:absolute before:inset-x-0 before:-top-px before:bottom-0 before:-z-10",
+              props.startsTint && "before:rounded-t-md",
               props.lastInGroup && "before:rounded-b-md",
               projectIconTintClassName(props.groupTint),
             ),
@@ -2221,12 +2285,28 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             className={cn(thread.commander ? "flex h-full min-w-0 items-start gap-2" : "contents")}
           >
             {thread.commander ? (
-              <CommanderAvatar
-                picture={thread.commander.picture}
-                name={thread.commander.name}
-                size={40}
-                className="mt-px shrink-0 self-start"
-              />
+              <span className="relative mt-px max-h-full shrink-0 self-start">
+                <CommanderAvatar
+                  picture={thread.commander.picture}
+                  name={thread.commander.name}
+                  size={40}
+                />
+                {props.groupFolded === undefined ? null : (
+                  // On the picture's corner, so the chevron takes no room from the row's lines.
+                  <button
+                    type="button"
+                    aria-expanded={!props.groupFolded}
+                    aria-label={props.groupFolded ? gt`Expand group` : gt`Collapse group`}
+                    onClick={handleToggleGroupClick}
+                    className="absolute -end-1 -bottom-1 flex size-5 cursor-pointer items-center justify-center rounded-full bg-sidebar text-icon-muted outline-none ring-1 ring-sidebar-border hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-ring any-pointer-coarse:after:absolute any-pointer-coarse:after:-inset-2"
+                  >
+                    <ChevronDownIcon
+                      aria-hidden
+                      className={cn("size-3", props.groupFolded && "-rotate-90")}
+                    />
+                  </button>
+                )}
+              </span>
             ) : null}
             <div className={cn(thread.commander ? "flex min-w-0 flex-1 flex-col" : "contents")}>
               <div

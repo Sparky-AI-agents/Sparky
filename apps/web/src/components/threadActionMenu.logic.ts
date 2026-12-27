@@ -21,6 +21,7 @@ export type ThreadActionMenuId =
   | `snooze:${string}`
   | "unsnooze"
   | GroupMenuId
+  | ThreadGroupMenuId
   | "rename"
   | "regenerate-title"
   | "mark-unread"
@@ -38,6 +39,9 @@ export type ThreadActionMenuId =
 
 /** `group` opens the dialog. `group:<id>` joins that group. `groups` is the submenu itself. */
 export type GroupMenuId = "groups" | "group" | `group:${string}` | "ungroup";
+
+/** Acts on the whole group a Commander's row heads. `thread-group` is the submenu itself. */
+export type ThreadGroupMenuId = "thread-group" | `thread-group:${string}`;
 
 export type DraftActionMenuId =
   | "copy"
@@ -151,6 +155,8 @@ export type SidebarThreadMenuState = Omit<
   readonly supports: Omit<ThreadActionMenuState["supports"], "autoSettleOptOut">;
   /** Delete asks first only while the confirm setting is on, so only then does it read Delete…. */
   readonly confirmsDelete: boolean;
+  /** Set on the row of a Commander that heads a group. */
+  readonly threadGroup?: ThreadGroupMenuState | undefined;
 };
 
 /**
@@ -348,6 +354,8 @@ function lockForReadOnly(
   canTriage: boolean,
 ): ReadonlyArray<ContextMenuItem<ThreadActionMenuId>> {
   return items.map((item) => {
+    // The group can span machines, so its submenu already carries its own permissions.
+    if (item.id === "thread-group") return item;
     const locked =
       threadActionRequiresOperate(item.id) && !(canTriage && isThreadTriageAction(item.id));
     if (locked) {
@@ -367,10 +375,84 @@ function lockForReadOnly(
   });
 }
 
+interface ThreadGroupMenuState {
+  /** Where a new thread in the group can start. */
+  readonly destinations: ReadonlyArray<{
+    readonly projectLabel: string;
+    readonly environmentLabel: string | null;
+  }>;
+  readonly isPinned: boolean;
+  readonly canPin: boolean;
+  readonly canSettle: boolean;
+  readonly canSnooze: boolean;
+  readonly canEdit: boolean;
+  readonly snoozePresets: ReadonlyArray<SnoozePreset>;
+}
+
+/** The actions an ordinary group has in its heading's menu, for a group a Commander's row heads. */
+function threadGroupMenuItem(
+  state: ThreadGroupMenuState,
+  resolve: MessageResolver,
+): ContextMenuItem<ThreadActionMenuId> {
+  const { destinations } = state;
+  return {
+    id: "thread-group",
+    label: resolve(msg({ context: "submenu, actions on the whole thread group" })`Group`),
+    children: [
+      {
+        id: destinations.length > 1 ? "thread-group:new" : "thread-group:new:0",
+        label: resolve(msg("New thread in group")),
+        disabled: destinations.length === 0,
+        ...(destinations.length > 1
+          ? {
+              children: destinations.map(({ projectLabel, environmentLabel }, index) => ({
+                id: `thread-group:new:${index}` as const,
+                label: projectLabel,
+                ...(environmentLabel ? { detail: environmentLabel } : {}),
+              })),
+            }
+          : {}),
+      },
+      {
+        id: "thread-group:pin",
+        label: state.isPinned ? resolve(msg("Unpin group")) : resolve(msg("Pin group")),
+        disabled: !state.canPin,
+        separatorBefore: true,
+      },
+      {
+        id: "thread-group:settle",
+        label: resolve(msg("Settle group")),
+        disabled: !state.canSettle,
+      },
+      {
+        id: "thread-group:snooze",
+        label: resolve(msg("Snooze group")),
+        disabled: !state.canSnooze,
+        children: snoozeChildren(state.snoozePresets, resolve).map((item) => ({
+          ...item,
+          id: `thread-group:${item.id}` as const,
+        })),
+      },
+      {
+        id: "thread-group:rename",
+        label: resolve(msg("Edit group")),
+        disabled: !state.canEdit,
+        separatorBefore: true,
+      },
+      {
+        id: "thread-group:dissolve",
+        label: resolve(msg("Ungroup threads")),
+        disabled: !state.canEdit,
+      },
+    ],
+  };
+}
+
 /**
  * The sidebar row menu: text only, in four groups (status, edit and organize, transfer and copy,
- * remove). Header-only actions such as New thread on branch and Auto-settle stay in the thread
- * header and command palette, and project settings and filters stay in the project controls.
+ * remove). A Commander that heads a group also gets the Group submenu. Header-only actions such as
+ * New thread on branch and Auto-settle stay in the thread header and command palette, and project
+ * settings and filters stay in the project controls.
  */
 export function buildSidebarThreadMenuItems(
   state: SidebarThreadMenuState,
@@ -477,6 +559,7 @@ export function buildSidebarThreadMenuItems(
         organize,
       ),
     ],
+    state.threadGroup ? [threadGroupMenuItem(state.threadGroup, resolve)] : [],
     [
       ...(state.canPopout
         ? [

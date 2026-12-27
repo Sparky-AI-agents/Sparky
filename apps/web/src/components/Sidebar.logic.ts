@@ -243,6 +243,8 @@ export type SidebarListItem =
       readonly section: SidebarSection;
       readonly group: string;
       readonly collapsed?: true;
+      /** The Commander thread whose row is the heading, when it also sorts first in the group. */
+      readonly cover?: string;
     }
   | { readonly kind: "marker"; readonly marker: SidebarListMarker };
 
@@ -289,6 +291,9 @@ const inGroup = (item: SidebarListItem | undefined, group: string) =>
   item?.kind === "thread" && item.group === group;
 const hiddenIn = (item: SidebarListItem | undefined, group: string) =>
   item?.kind === "thread" && item.group === group && item.hidden === true;
+
+const coverOf = (item: SidebarListItem | undefined) =>
+  item?.kind === "group" ? item.cover : undefined;
 
 /**
  * Where a drag over `overId` puts the dragged row. A thread dropped under a group's heading or
@@ -353,7 +358,11 @@ export function resolveSidebarDropTarget(
     (currentSection === "pinned" ? pinnedRows : activeRows).push(item.key);
     if (item.kind === "thread")
       (currentSection === "pinned" ? pinnedOrder : activeOrder).push(item.key);
-    else if (currentSection === section) listsGroup = true;
+    else {
+      if (item.cover !== undefined)
+        (currentSection === "pinned" ? pinnedOrder : activeOrder).push(item.cover);
+      if (currentSection === section) listsGroup = true;
+    }
   }
   const before = moved[at - 1];
   const after = moved[at + block.length];
@@ -375,7 +384,9 @@ export function resolveSidebarDropTarget(
     .find((item, index, rest) =>
       item.kind === "marker"
         ? !item.marker.endsWith("-placeholder")
-        : item.kind === "thread" || inGroup(rest[index + 1], item.group),
+        : item.kind === "thread" ||
+          item.cover !== undefined ||
+          inGroup(rest[index + 1], item.group),
     );
   // Active lists groups before ungrouped threads, so a row cannot land on the other side of that line.
   const crosses =
@@ -399,6 +410,8 @@ export function resolveSidebarDropTarget(
     if (loose(item)) return item.key;
     let first = index;
     while (inGroup(moved[first - 1], item.group!)) first -= 1;
+    const leader = coverOf(item.kind === "group" ? item : moved[first - 1]);
+    if (leader !== undefined) return leader;
     if (item.kind === "group") first += 1;
     const member = moved[first];
     // A heading that lost its only member to this drag has no unit.
@@ -410,15 +423,24 @@ export function resolveSidebarDropTarget(
     active.kind === "thread" &&
     active.group !== undefined &&
     items[activeIndex - 1]?.kind === "group" &&
+    coverOf(items[activeIndex - 1]) === undefined &&
     inGroup(next, active.group) &&
     !(group === active.group && before?.kind === "group")
       ? sidebarListItemId(next!)
       : undefined;
   let top = at;
   if (joins) while (inGroup(moved[top - 1], group)) top -= 1;
+  const cover = joins ? coverOf(moved[top - 1]) : undefined;
   return {
     ...(heir === undefined ? {} : { heir }),
-    ...(joins ? { above: moved.slice(top, at).map(sidebarListItemId) } : {}),
+    ...(joins
+      ? {
+          above: [
+            ...(cover === undefined ? [] : [cover]),
+            ...moved.slice(top, at).map(sidebarListItemId),
+          ],
+        }
+      : {}),
     ...(at === activeIndex && group === own ? { stays: true as const } : {}),
     section,
     pinnedOrder,
@@ -429,7 +451,9 @@ export function resolveSidebarDropTarget(
       ? {
           bounds: {
             before:
-              joins && before?.kind === "thread" ? before.key : lead(at - (joins ? 2 : 1), -1),
+              joins && before?.kind === "thread"
+                ? before.key
+                : (cover ?? lead(at - (joins ? 2 : 1), -1)),
             after: joins
               ? inGroup(after, group)
                 ? sidebarListItemId(after!)
