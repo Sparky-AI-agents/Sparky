@@ -846,6 +846,14 @@ export function resolveThreadStatusPresentation(
                       : null;
 }
 
+/** Plain "Working" shows only its dots. "Setting up" and "Goal" keep their word, which the dots don't say. */
+export function isDotsOnlyStatus(
+  status: ThreadListStatus,
+  thread: Pick<SidebarThreadSummary, "goal">,
+) {
+  return status === "working" && thread.goal?.status !== "active";
+}
+
 /** Resolves a thread row's status and top-right badge; null `topStatus` leaves the slot to time. */
 export function resolveSidebarThreadStatus(
   thread: SidebarThreadSummary,
@@ -885,7 +893,7 @@ export function resolveSidebarThreadStatus(
 export function ThreadTopStatusLabel(props: {
   topStatus: NonNullable<ReturnType<typeof resolveSidebarThreadStatus>["topStatus"]>;
   status: ThreadListStatus;
-  thread: Pick<SidebarThreadSummary, "environmentId" | "latestRun" | "runtime">;
+  thread: Pick<SidebarThreadSummary, "environmentId" | "goal" | "latestRun" | "runtime">;
 }) {
   const { topStatus, status, thread } = props;
   const durationStart =
@@ -903,7 +911,7 @@ export function ThreadTopStatusLabel(props: {
       {/* Not a live region: a collapsed sidebar is inert, so
           BackgroundThreadAnnouncer and the open thread's
           timeline speak status changes instead. */}
-      {topStatus.label}
+      {isDotsOnlyStatus(status, thread) ? null : topStatus.label}
       {durationStart !== null ? (
         <span aria-hidden>
           <WorkingDuration environmentId={thread.environmentId} startedAt={durationStart} />
@@ -2151,7 +2159,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                       )}
                     >
                       <TopStatusIcon icon={topStatus.icon} />
-                      {outline ? null : topStatus.label}
+                      {outline || isDotsOnlyStatus(shownStatus.status, shownStatus.thread)
+                        ? null
+                        : topStatus.label}
                     </span>
                   ) : outline ? null : (
                     <span className="text-xs">
