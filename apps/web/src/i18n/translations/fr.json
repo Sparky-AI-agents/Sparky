@@ -13677,6 +13677,16 @@
     " » ?"
   ],
   "6695b76e97426e7a": "Le fil sera retiré de votre section des épinglés.",
+  "9862d5105f84204c": [
+    "Supprimer aussi le commandant « ",
+    [
+      "name"
+    ],
+    " » des Paramètres ?"
+  ],
+  "383249c2bbc14cb5": "Supprimer aussi ces commandants des Paramètres ?",
+  "aafdd94d14203ca8": "Supprimer un commandant libère son nom et efface ses instructions enregistrées. Les fils qui l’utilisent déjà gardent leur copie.",
+  "ccf53a03fea3a07b": "Échec de la suppression du commandant",
   "705d2c620bd5c963": "Fil supprimé, mais la navigation a échoué",
   "e7948a6f2bea1555": "Échec de l’annulation de l’archivage",
   "99a1e8b0fadf39c2": "Ce fil est le seul associé à ce worktree :",

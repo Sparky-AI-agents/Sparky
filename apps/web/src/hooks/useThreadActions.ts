@@ -377,7 +377,7 @@ function commanderRemovalPatch(settings: ServerSettings, removals: readonly Comm
   const overrides = { ...settings.projectSettingsOverrides };
   for (const removal of removals) {
     if (removal.projectId === null) continue;
-    const entry = settings.projectSettingsOverrides[removal.projectId];
+    const entry = overrides[removal.projectId];
     overrides[removal.projectId] = {
       ...entry,
       commanders: (entry?.commanders ?? []).filter(
@@ -1306,37 +1306,6 @@ export function useThreadActions() {
     );
   };
 
-  const confirmAndDeleteThread = async (target: ScopedThreadRef, knownTitle?: string) => {
-    const permissionFailure = threadOperationFailure(target, m);
-    if (permissionFailure) return permissionFailure;
-    const localApi = readLocalApi();
-    const resolved = resolveThreadTarget(target);
-
-    if (confirmThreadDelete && localApi) {
-      const title =
-        resolved?.thread.title ?? knownTitle ?? readArchivedThreadShell(target)?.title ?? null;
-      const confirmationResult = await settlePromise(() =>
-        localApi.dialogs.confirm(
-          [
-            title === null
-              ? m(msg('Delete thread "this thread"?'))
-              : m(msg`Delete thread "${{ title }}"?`),
-            m(msg("This permanently clears conversation history for this thread.")),
-          ].join("\n"),
-          { variant: "destructive" },
-        ),
-      );
-      if (confirmationResult._tag === "Failure") {
-        return confirmationResult;
-      }
-      if (!confirmationResult.value) {
-        return AsyncResult.success(undefined);
-      }
-    }
-
-    return deleteThreadAndOfferCommanderRemoval(target);
-  };
-
   const updateServerSettings = useAtomCommand(serverEnvironment.updateSettings, {
     reportFailure: false,
   });
@@ -1463,6 +1432,37 @@ export function useThreadActions() {
       await offerCommanderRemovals(commanders, new Set([scopedThreadKey(target)]));
     }
     return result;
+  };
+
+  const confirmAndDeleteThread = async (target: ScopedThreadRef, knownTitle?: string) => {
+    const permissionFailure = threadOperationFailure(target, m);
+    if (permissionFailure) return permissionFailure;
+    const localApi = readLocalApi();
+    const resolved = resolveThreadTarget(target);
+
+    if (confirmThreadDelete && localApi) {
+      const title =
+        resolved?.thread.title ?? knownTitle ?? readArchivedThreadShell(target)?.title ?? null;
+      const confirmationResult = await settlePromise(() =>
+        localApi.dialogs.confirm(
+          [
+            title === null
+              ? m(msg('Delete thread "this thread"?'))
+              : m(msg`Delete thread "${{ title }}"?`),
+            m(msg("This permanently clears conversation history for this thread.")),
+          ].join("\n"),
+          { variant: "destructive" },
+        ),
+      );
+      if (confirmationResult._tag === "Failure") {
+        return confirmationResult;
+      }
+      if (!confirmationResult.value) {
+        return AsyncResult.success(undefined);
+      }
+    }
+
+    return deleteThreadAndOfferCommanderRemoval(target);
   };
 
   return {

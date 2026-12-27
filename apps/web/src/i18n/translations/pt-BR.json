@@ -13811,6 +13811,16 @@
     "\"?"
   ],
   "6695b76e97426e7a": "A thread sairá da seção de fixadas.",
+  "9862d5105f84204c": [
+    "Excluir também o comandante \"",
+    [
+      "name"
+    ],
+    "\" das Configurações?"
+  ],
+  "383249c2bbc14cb5": "Excluir também estes comandantes das Configurações?",
+  "aafdd94d14203ca8": "Excluir um comandante libera o nome e remove as instruções salvas. As threads que já o usam mantêm a própria cópia.",
+  "ccf53a03fea3a07b": "Falha ao excluir o comandante",
   "705d2c620bd5c963": "Thread excluída, mas a navegação falhou",
   "e7948a6f2bea1555": "Falha ao desfazer o arquivamento",
   "99a1e8b0fadf39c2": "Esta é a única thread vinculada a este worktree:",

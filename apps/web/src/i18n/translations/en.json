@@ -13804,6 +13804,16 @@
     "\"?"
   ],
   "6695b76e97426e7a": "This will move the thread out of your pinned section.",
+  "9862d5105f84204c": [
+    "Also delete the Commander \"",
+    [
+      "name"
+    ],
+    "\" from Settings?"
+  ],
+  "383249c2bbc14cb5": "Also delete these Commanders from Settings?",
+  "aafdd94d14203ca8": "Deleting a Commander frees its name and removes its saved instructions. Threads that already wear it keep their copy.",
+  "ccf53a03fea3a07b": "Failed to delete Commander",
   "705d2c620bd5c963": "Thread deleted, but navigation failed",
   "e7948a6f2bea1555": "Failed to undo archive",
   "99a1e8b0fadf39c2": "This thread is the only one linked to this worktree:",
