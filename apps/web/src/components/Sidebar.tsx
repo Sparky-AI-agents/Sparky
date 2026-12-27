@@ -262,8 +262,10 @@ import {
   useSetThreadGroups,
 } from "./ThreadGroupDialog";
 import {
+  foldedStatusThread,
   outlineGroupId,
   outlineSection,
+  type Outline,
   SidebarThreadGroup,
   useSidebarOutlines,
   withoutCoverPersona,
@@ -1525,10 +1527,18 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const pinnedThreadsByGroup = threadGroups(
     threads.filter((thread) => thread.archivedAt === null && thread.pinnedAt != null),
   );
-  const groupPinTargets = (outline: Parameters<typeof SidebarThreadGroup>[0]["outline"]) =>
+  const groupPinTargets = (outline: Outline) =>
     outline.section === "pinned"
       ? (pinnedThreadsByGroup.get(outline.group.id) ?? EMPTY_THREADS)
       : outline.members;
+  const canPinThreadGroup = (outline: Outline) => {
+    const targets = groupPinTargets(outline);
+    return (
+      targets.length > 0 &&
+      targets.every((member) => serverConfigs.has(member.environmentId)) &&
+      canOperateThreads(targets)
+    );
+  };
   // Ranked across environments as the palette ranks them, so one
   // environment's list does not sit above another's better matches; rows
   // lock in place once multi-environment responses settle or the user navigates.
@@ -2343,6 +2353,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       for (const ref of refs.toReversed()) attemptPin(ref);
     }
   });
+  const toggleCommanderGroup = useStableCallback((threadRef: ScopedThreadRef) => {
+    const outline = outlines.get(scopedThreadKey(threadRef));
+    if (outline) toggleGroup(outline.section, outline.group.id);
+  });
 
   const handleThreadDragStart = (event: DragStartEvent) => {
     const activeKey = String(event.active.id);
@@ -2386,8 +2400,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     } else {
       dragLabelOffsetRef.current = 0;
     }
+    const headingRow = groupOutlines.get(activeKey)?.coverKey ?? activeKey;
     const heading = draggedGroup
-      ? list?.querySelector(`[data-sidebar-row="${CSS.escape(activeKey)}"]`)?.closest("li")
+      ? list?.querySelector(`[data-sidebar-row="${CSS.escape(headingRow)}"]`)?.closest("li")
       : null;
     let carried = null;
     if (heading && viewport) {
@@ -2490,9 +2505,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             section,
             group,
             ...(outline.collapsed ? { collapsed: true } : {}),
+            ...(outline.coverKey === key ? { cover: key } : {}),
           });
         }
-        // A Commander heads its group, so its own row is not listed again under the heading.
+        // A Commander's row is its group's heading, so it is not listed again under it.
         if (outline.cover !== thread) {
           rows.push({
             kind: "thread",
@@ -2548,8 +2564,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           item.key +
           (item.kind === "thread" && item.group
             ? ":" + item.group + (item.hidden ? ":hidden" : "")
-            : item.kind === "group" && item.collapsed
-              ? ":collapsed"
+            : item.kind === "group"
+              ? (item.collapsed ? ":collapsed" : "") + (item.cover ? ":" + item.cover : "")
               : ""),
     )
     .join("\n");
@@ -3333,6 +3349,43 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     },
   );
 
+  const newThreadDestinations = (outline: Outline) =>
+    threadGroupDestinations({
+      members: threads.filter((t) => t.group?.id === outline.group.id && t.archivedAt === null),
+      projectLabel: (projectRef) => {
+        const key = `${projectRef.environmentId}:${projectRef.projectId}` as const;
+        const project = projectByKey.get(key);
+        return project &&
+          project.archivedAt == null &&
+          connectedEnvironmentIds.includes(projectRef.environmentId) &&
+          readEnvironmentThreadGroupsEnabled(projectRef.environmentId) &&
+          readEnvironmentScope(projectRef.environmentId, AuthOrchestrationOperateScope)
+          ? (projectDisplayNameByKey.get(key) ?? project.title)
+          : null;
+      },
+      environmentLabel: (environmentId) => environmentLabelById.get(environmentId) ?? null,
+    });
+  const startThreadInGroup = (outline: Outline, projectRef: ScopedProjectRef) => {
+    if (isMobile) setOpenMobile(false);
+    void handleNewThread(projectRef, { group: outline.group });
+  };
+  const settleThreadGroup = (outline: Outline) => {
+    if (!checkThreadOperations(outline.members, true, messages)) return;
+    if (outline.section === "settled") {
+      for (const member of outline.members)
+        attemptUnsettle(scopeThreadRef(member.environmentId, member.id));
+    } else {
+      settleThreads(outline.members.map(threadShellKey));
+    }
+  };
+  const editThreadGroup = (outline: Outline, kind: "rename" | "dissolve") => {
+    const members = threads.filter(
+      (t) => t.group?.id === outline.group.id && t.archivedAt === null,
+    );
+    if (checkThreadOperations(members, undefined, messages))
+      openThreadGroupDialog({ kind, group: outline.group, threads: members });
+  };
+
   const handleThreadContextMenu = useStableCallback(
     (
       threadRef: ScopedThreadRef,
@@ -3368,10 +3421,19 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         const isSettled = settledThreadKeysRef.current.has(threadKey);
         const isSnoozed = snoozedThreadKeysRef.current.has(threadKey);
         const isPinned = thread.pinnedAt != null;
+        const timeSnoozePresets = resolveSnoozePresets(
+          new Date(),
+          timestampFormat,
+          thread.environmentId,
+          messages,
+        );
         const snoozePresets = [
-          ...resolveSnoozePresets(new Date(), timestampFormat, thread.environmentId, messages),
+          ...timeSnoozePresets,
           ...pullRequestSnoozePresets(thread, new Date(), messages),
         ];
+        const outline = fromSearch ? undefined : outlines.get(threadKey);
+        const headedGroup = outline?.coverKey === threadKey ? outline : undefined;
+        const groupDestinations = headedGroup ? newThreadDestinations(headedGroup) : [];
         // The menu item the user reads decides the action, also when the pop-out closes meanwhile.
         const wasPoppedOut = isThreadPoppedOut(threadRef);
         const clicked = await settlePromise(() =>
@@ -3411,6 +3473,23 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 },
                 snoozePresets,
                 confirmsDelete: confirmThreadDelete,
+                ...(headedGroup
+                  ? {
+                      threadGroup: {
+                        destinations: groupDestinations,
+                        isPinned: headedGroup.section === "pinned",
+                        canPin: canPinThreadGroup(headedGroup),
+                        canSettle: canOperateThreads(headedGroup.members, true),
+                        canSnooze:
+                          canOperateThreads(headedGroup.members, true) &&
+                          headedGroup.members.every((member) =>
+                            canSnooze(member, { now: new Date().toISOString() }),
+                          ),
+                        canEdit: canOperateThreads(headedGroup.members),
+                        snoozePresets: timeSnoozePresets,
+                      },
+                    }
+                  : {}),
               },
               messages,
             ),
@@ -3420,6 +3499,30 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           ),
         );
         if (clicked._tag === "Failure" || clicked.value === null) return;
+        if (headedGroup && clicked.value.startsWith("thread-group:")) {
+          const action = clicked.value.slice("thread-group:".length);
+          if (action === "pin") pinThreadGroup(headedGroup.id);
+          else if (action === "settle") settleThreadGroup(headedGroup);
+          else if (action === "rename" || action === "dissolve")
+            editThreadGroup(headedGroup, action);
+          else if (action.startsWith("new:")) {
+            const destination = groupDestinations[Number(action.slice("new:".length))];
+            if (destination) startThreadInGroup(headedGroup, destination.projectRef);
+          } else if (action.startsWith("snooze:")) {
+            const preset =
+              action === "snooze:custom"
+                ? await requestCustomSnooze()
+                : pickSnoozePreset(
+                    timeSnoozePresets,
+                    action.slice("snooze:".length),
+                    timestampFormat,
+                    thread.environmentId,
+                    messages,
+                  );
+            if (preset) await snoozeThreads(headedGroup.members, preset);
+          }
+          return;
+        }
         if (
           threadActionRequiresOperate(clicked.value) &&
           !checkThreadOperations([thread], isThreadTriageAction(clicked.value), messages)
@@ -4086,19 +4189,32 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       const isCard =
                         section === "active" || section === "pinned" || section === "working";
                       const outline = outlines.get(threadKey);
-                      const rowVariant = outline
-                        ? "outline"
-                        : folderRow
-                          ? folderRowsMultiline
-                            ? "folder-multiline"
-                            : "folder"
-                          : isCard
-                            ? "card"
-                            : "slim";
+                      // A Commander's row heads its group. It stays an ordinary row that adds the
+                      // fold control and drags as the group.
+                      const headsGroup = outline !== undefined && outline.cover === thread;
+                      const rowId = headsGroup ? outline.id : threadKey;
+                      const rowVariant =
+                        outline && !headsGroup
+                          ? "outline"
+                          : folderRow
+                            ? folderRowsMultiline
+                              ? "folder-multiline"
+                              : "folder"
+                            : isCard
+                              ? "card"
+                              : "slim";
                       return (
                         <MemoSortableThreadRow
                           key={threadKey}
-                          sortableId={threadKey}
+                          sortableId={rowId}
+                          groupMembers={headsGroup ? outline.members : undefined}
+                          groupFolded={headsGroup ? outline.collapsed : undefined}
+                          onToggleGroup={toggleCommanderGroup}
+                          statusThread={
+                            headsGroup
+                              ? foldedStatusThread(outline, threadLastVisitedAtById)
+                              : undefined
+                          }
                           contextDrag={isContextDrag}
                           sortableDisabled={
                             renamingThreadKey === threadKey ||
@@ -4108,9 +4224,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           thread={withoutCoverPersona(thread, outline)}
                           variant={rowVariant}
                           lastInGroup={outline?.collapsed === true || outline?.lastRow === thread}
-                          followsGroupDrag={outline !== undefined && outline === draggedOutline}
+                          startsTint={
+                            outline?.cover !== undefined &&
+                            (outline.collapsed || outline.firstRow === thread)
+                          }
+                          followsGroupDrag={
+                            outline !== undefined && !headsGroup && outline === draggedOutline
+                          }
                           dragInGroup={
-                            dragState?.activeKey === threadKey && !isContextDrag
+                            dragState?.activeKey === threadKey && !headsGroup && !isContextDrag
                               ? dragState.targetSection !== "settled" &&
                                 dragState.targetGroup !== null
                               : null
@@ -4122,7 +4244,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           layout={rowLayout}
                           section={section}
                           navigationParent={
-                            outline?.id ??
+                            (headsGroup ? undefined : (outline?.coverKey ?? outline?.id)) ??
                             folderRow ??
                             (section === "working" || section === "snoozed" || section === "settled"
                               ? `shelf:${section}`
@@ -4145,12 +4267,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           multiplePullRequestsSupported={serverConfigs.has(thread.environmentId)}
                           isPinned={thread.pinnedAt != null}
                           dropVerb={
-                            dragState?.activeKey === threadKey
+                            dragState?.activeKey === rowId
                               ? resolveSidebarDropVerb(dragState.activeSection, dragTargetSection)
                               : null
                           }
                           dragOverPinned={
-                            dragState?.activeKey === threadKey && dragTargetSection === "pinned"
+                            dragState?.activeKey === rowId && dragTargetSection === "pinned"
                           }
                           sweepAction={actionSweep?.keys.has(threadKey) ? actionSweep.action : null}
                           snoozedUntil={
@@ -4232,7 +4354,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       if (item.kind === "group") {
                         const outline = groupOutlines.get(item.key);
                         if (!outline) continue;
-                        const pinTargets = groupPinTargets(outline);
+                        if (outline.cover) {
+                          items.push(renderThreadRow(outline.cover, outline.section));
+                          continue;
+                        }
                         items.push(
                           <SidebarThreadGroup
                             key={outline.id}
@@ -4240,13 +4365,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             tint={groupTintEnabled ? groupIconColor(outline.group.icon) : undefined}
                             canEdit={canOperateThreads(outline.members)}
                             canSettle={canOperateThreads(outline.members, true)}
-                            canPin={
-                              pinTargets.length > 0 &&
-                              pinTargets.every((member) =>
-                                serverConfigs.has(member.environmentId),
-                              ) &&
-                              canOperateThreads(pinTargets)
-                            }
+                            canPin={canPinThreadGroup(outline)}
                             onPin={pinThreadGroup}
                             contextDrag={isContextDrag}
                             draggable={
@@ -4261,59 +4380,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                 attemptUnsnooze(scopeThreadRef(member.environmentId, member.id));
                             }}
                             onToggle={() => toggleGroup(outline.section, outline.group.id)}
-                            onOpenCover={() => {
-                              const cover = outline.cover;
-                              if (cover)
-                                navigateToThread(scopeThreadRef(cover.environmentId, cover.id));
-                            }}
-                            onSettle={() => {
-                              if (!checkThreadOperations(outline.members, true, messages)) return;
-                              if (outline.section === "settled") {
-                                for (const member of outline.members)
-                                  attemptUnsettle(scopeThreadRef(member.environmentId, member.id));
-                              } else {
-                                settleThreads(outline.members.map(threadShellKey));
-                              }
-                            }}
-                            newThreadDestinations={() =>
-                              threadGroupDestinations({
-                                members: threads.filter(
-                                  (t) => t.group?.id === outline.group.id && t.archivedAt === null,
-                                ),
-                                projectLabel: (projectRef) => {
-                                  const key =
-                                    `${projectRef.environmentId}:${projectRef.projectId}` as const;
-                                  const project = projectByKey.get(key);
-                                  return project &&
-                                    project.archivedAt == null &&
-                                    connectedEnvironmentIds.includes(projectRef.environmentId) &&
-                                    readEnvironmentThreadGroupsEnabled(projectRef.environmentId) &&
-                                    readEnvironmentScope(
-                                      projectRef.environmentId,
-                                      AuthOrchestrationOperateScope,
-                                    )
-                                    ? (projectDisplayNameByKey.get(key) ?? project.title)
-                                    : null;
-                                },
-                                environmentLabel: (environmentId) =>
-                                  environmentLabelById.get(environmentId) ?? null,
-                              })
-                            }
-                            onNewThread={(projectRef) => {
-                              if (isMobile) setOpenMobile(false);
-                              void handleNewThread(projectRef, { group: outline.group });
-                            }}
-                            onEdit={(kind) => {
-                              const members = threads.filter(
-                                (t) => t.group?.id === outline.group.id && t.archivedAt === null,
-                              );
-                              if (checkThreadOperations(members, undefined, messages))
-                                openThreadGroupDialog({
-                                  kind,
-                                  group: outline.group,
-                                  threads: members,
-                                });
-                            }}
+                            onSettle={() => settleThreadGroup(outline)}
+                            newThreadDestinations={() => newThreadDestinations(outline)}
+                            onNewThread={(projectRef) => startThreadInGroup(outline, projectRef)}
+                            onEdit={(kind) => editThreadGroup(outline, kind)}
                           />,
                         );
                         continue;

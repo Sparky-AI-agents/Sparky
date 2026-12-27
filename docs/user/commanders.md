@@ -25,7 +25,9 @@ The lead is read-only: it does not edit files or run commands itself, so the hel
 
 ## Workers in the sidebar
 
-The workers a Commander starts join a group that its thread leads. The Commander's row is the group's heading, with its picture, and its workers stay folded under it. The heading shows the count and the most urgent status among its workers, such as one that waits on you or has failed. Click the chevron to open the group, or click the Commander to open its chat.
+The workers a Commander starts join a group that its thread leads. The Commander keeps its normal thread row, and its workers stay folded under it. While they are folded, the row shows the most urgent status among the Commander and its workers, such as one that waits on you or has failed. Click the chevron on the Commander's picture to show or hide the workers, or click the row to open its chat.
+
+Right-click the row for the thread's usual menu. Everything there acts on the Commander's thread only, except the **Group** submenu, which acts on the Commander and its workers together. Drag the row to move the whole group.
 
 If the Commander's thread is settled, archived, or filtered out of the sidebar, the group shows an ordinary heading instead. Groups made before this change keep their ordinary heading.
 

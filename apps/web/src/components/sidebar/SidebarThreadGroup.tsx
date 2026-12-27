@@ -8,7 +8,6 @@ import {
   canSnooze,
   hasQueuedTurnStart,
   QUEUED_TURN_START_GRACE_MS,
-  threadRowTitle,
 } from "@sparky/client-runtime/state/thread-settled";
 import {
   hasUnseenCompletion,
@@ -19,7 +18,7 @@ import type { TimestampFormat } from "@sparky/contracts/settings";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import * as Schema from "effect/Schema";
-import { useLayoutEffect, useState } from "react";
+import { useState } from "react";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { useDeadlinePassed } from "../../hooks/useDeadline";
 import { observeResize } from "~/lib/observeResize";
@@ -44,7 +43,6 @@ import {
 import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
 import { ThreadGroupIcon } from "../ProjectFavicon";
-import { CommanderAvatar } from "../CommanderAvatar";
 import { projectIconTintClassName } from "../../projectIconColors";
 import {
   animateSidebarLayoutChanges,
@@ -53,12 +51,12 @@ import {
   type ThreadGroupDestination,
 } from "../Sidebar.logic";
 import {
-  SIDEBAR_GROUP_DRAG_OFFSET,
   SIDEBAR_SORTABLE_DRAG_DISABLED,
   SIDEBAR_SORTABLE_DRAG_ENABLED,
   SnoozeWakeLabel,
   TopStatusIcon,
   resolveThreadStatusPresentation,
+  useGroupDragOffset,
 } from "./SidebarThreadRow";
 import { Button } from "../ui/button";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -76,7 +74,7 @@ import {
 } from "../ui/menu";
 
 type Thread = EnvironmentThreadShell;
-interface Outline {
+export interface Outline {
   readonly id: string;
   readonly group: ThreadGroup;
   readonly members: readonly Thread[];
@@ -86,10 +84,11 @@ interface Outline {
   readonly active: boolean;
   readonly collapsed: boolean;
   readonly sharedWakeAt: string | null;
-  /** The group's Commander thread, when it is in this section. It heads the group instead of a name. */
+  /** The group's Commander thread, when it is in this section. Its own row heads the group. */
   readonly cover: Thread | undefined;
   readonly coverKey: string | undefined;
-  /** The last row under the heading, which is not the cover. */
+  /** The first and last rows under the heading, which are not the cover. */
+  readonly firstRow: Thread | undefined;
   readonly lastRow: Thread | undefined;
 }
 
@@ -111,8 +110,13 @@ function resolveHeadingStatus(
   members: readonly Thread[],
   localLastVisitedAtById: Readonly<Record<string, string>>,
 ) {
-  let best: { status: ThreadListStatus; unread: boolean; goal: boolean; rank: number } | null =
-    null;
+  let best: {
+    thread: Thread;
+    status: ThreadListStatus;
+    unread: boolean;
+    goal: boolean;
+    rank: number;
+  } | null = null;
   for (const thread of members) {
     const lastVisitedAt = resolveThreadLastVisitedAt(
       thread.lastVisitedAt,
@@ -124,10 +128,27 @@ function resolveHeadingStatus(
     const rank =
       status === "ready" ? (unread ? UNREAD_DONE_RANK : undefined) : HEADING_STATUS_RANK[status];
     if (rank !== undefined && (best === null || rank < best.rank)) {
-      best = { status, unread, goal: thread.goal?.status === "active", rank };
+      best = { thread, status, unread, goal: thread.goal?.status === "active", rank };
     }
   }
   return best;
+}
+
+/**
+ * The worker whose status a folded Commander row shows. Undefined when the row keeps the
+ * Commander's own, which also wins a tie.
+ */
+export function foldedStatusThread(
+  { cover, collapsed, members }: Outline,
+  localLastVisitedAtById: Readonly<Record<string, string>>,
+): Thread | undefined {
+  if (!cover || !collapsed) return undefined;
+  const threads = [cover, ...members];
+  // Headings give "Needs you" no rank, but a row shows it, so a busy worker must not hide it.
+  const urgent =
+    threads.find((thread) => resolveThreadListRowStatus(thread) === "action") ??
+    resolveHeadingStatus(threads, localLastVisitedAtById)?.thread;
+  return urgent === cover ? undefined : urgent;
 }
 
 /** The group of a heading's row id. Undefined for a thread row. */
@@ -179,6 +200,7 @@ function sidebarOutlines(
         members,
         cover,
         coverKey: cover && scopedThreadKey(scopeThreadRef(cover.environmentId, cover.id)),
+        firstRow: rows[0],
         lastRow: rows.at(-1),
         partial:
           section === "settled" && (settledGroups.get(groupId)?.length ?? 0) > members.length,
@@ -251,7 +273,7 @@ export function useSidebarOutlines(input: {
     ),
     toggleGroup,
     // A collapsed group still shows the open thread's row, so settling it finds the thread after it.
-    // A Commander's heading opens its thread, so its key stays in the list even when folded.
+    // A Commander's row heads its group, so its key stays in the list even when folded.
     orderedThreadKeys: threadKeys.filter((key) => {
       if (key === routeKey) return true;
       const outline = outlines.get(key);
@@ -295,13 +317,11 @@ export function SidebarThreadGroup(props: {
   /** Read when the menu opens: the projects and machines a new thread in the group can start in. */
   newThreadDestinations: () => readonly ThreadGroupDestination[];
   onNewThread: (projectRef: ScopedProjectRef) => void;
-  /** Opens the group's Commander thread, when the heading is one. */
-  onOpenCover: () => void;
   tint: ProjectIconColor | undefined;
 }) {
   const gt = useGT();
-  const { group, active, collapsed, members, id, section, cover } = props.outline;
-  const label = cover ? threadRowTitle(cover) : group.name;
+  const { group, active, collapsed, members, id, section } = props.outline;
+  const label = group.name;
   const settled = section === "settled";
   const snoozed = section === "snoozed";
   // Pinning promotes snoozed and settled threads, so those sections do not offer it.
@@ -350,11 +370,10 @@ export function SidebarThreadGroup(props: {
   };
   const sharedWake = props.outline.sharedWakeAt;
   const localLastVisitedAtById = useUiStateStore((state) =>
-    collapsed || cover ? state.threadLastVisitedAtById : null,
+    collapsed ? state.threadLastVisitedAtById : null,
   );
-  // Folded: roll up the workers and the Commander. Expanded: the Commander's own status.
   const headingStatus = localLastVisitedAtById
-    ? resolveHeadingStatus(cover && !collapsed ? [cover] : members, localLastVisitedAtById)
+    ? resolveHeadingStatus(members, localLastVisitedAtById)
     : null;
   const status = headingStatus
     ? resolveThreadStatusPresentation(gt, { ...headingStatus, woke: false })
@@ -368,21 +387,7 @@ export function SidebarThreadGroup(props: {
   });
   const [cutOffName, setCutOffName] = useState<string | null>(null);
   const dragging = isDragging && !props.contextDrag;
-  const offset = dragging ? (transform?.y ?? 0) : null;
-  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- publishes the lifted heading's offset to its member rows, so they move in the same frame
-  useLayoutEffect(() => {
-    const keys = new Set(
-      members.map((t) => scopedThreadKey(scopeThreadRef(t.environmentId, t.id))),
-    );
-    for (
-      let row = node.current?.nextElementSibling;
-      row instanceof HTMLElement && keys.has(row.dataset.threadItem ?? "");
-      row = row.nextElementSibling
-    ) {
-      if (offset === null) row.style.removeProperty(SIDEBAR_GROUP_DRAG_OFFSET);
-      else row.style.setProperty(SIDEBAR_GROUP_DRAG_OFFSET, `${offset}px`);
-    }
-  }, [members, node, offset]);
+  useGroupDragOffset(node, members, dragging ? (transform?.y ?? 0) : null);
   return (
     <li
       ref={setNodeRef}
@@ -420,25 +425,14 @@ export function SidebarThreadGroup(props: {
         setMenuOpen(true);
       }}
     >
-      {cover ? (
-        <button
-          type="button"
-          aria-expanded={!collapsed}
-          aria-label={collapsed ? gt`Expand group` : gt`Collapse group`}
-          onClick={props.onToggle}
-          className="flex h-full shrink-0 cursor-pointer items-center ps-1.5 pe-0.5 rounded-md text-icon-muted outline-none hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-        >
-          <ChevronDownIcon className={cn("size-3", collapsed && "-rotate-90")} />
-        </button>
-      ) : null}
       <button
         type="button"
         data-sidebar-row={id}
         data-sidebar-parent={
           section === "active" || section === "pinned" ? undefined : `shelf:${section}`
         }
-        aria-expanded={cover ? undefined : !collapsed}
-        onClick={cover ? props.onOpenCover : props.onToggle}
+        aria-expanded={!collapsed}
+        onClick={props.onToggle}
         className={cn(
           // The count ends where the rows' status icons end. A touch screen shows the menu button beside it.
           "flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md ps-1.5 pe-2.5 any-pointer-coarse:pe-9 text-left text-sm font-medium outline-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
@@ -447,20 +441,10 @@ export function SidebarThreadGroup(props: {
             : "text-sidebar-foreground/75 hover:text-sidebar-foreground",
         )}
       >
-        {cover ? null : (
-          <ChevronDownIcon
-            className={cn("size-3 shrink-0 text-icon-muted", collapsed && "-rotate-90")}
-          />
-        )}
-        {cover?.commander ? (
-          <CommanderAvatar
-            picture={cover.commander.picture}
-            name={cover.commander.name}
-            size={16}
-          />
-        ) : group.icon ? (
-          <ThreadGroupIcon icon={group.icon} className="size-4 shrink-0" />
-        ) : null}
+        <ChevronDownIcon
+          className={cn("size-3 shrink-0 text-icon-muted", collapsed && "-rotate-90")}
+        />
+        {group.icon ? <ThreadGroupIcon icon={group.icon} className="size-4 shrink-0" /> : null}
         <SharedTooltipTrigger
           render={
             <span
@@ -480,11 +464,6 @@ export function SidebarThreadGroup(props: {
         >
           {label}
         </SharedTooltipTrigger>
-        {cover?.commander ? (
-          <span className="max-w-[40%] shrink-0 truncate text-xs font-normal text-secondary-label">
-            {cover.commander.name}
-          </span>
-        ) : null}
         {sharedWake ? (
           <span className="flex shrink-0 items-center gap-1 text-xs font-normal text-info-foreground">
             <ClockIcon className="size-3" />
@@ -514,7 +493,7 @@ export function SidebarThreadGroup(props: {
             </>
           ) : (
             <>
-              {cover ? members.length - 1 : members.length}
+              {members.length}
               {props.outline.partial ? "+" : null}
             </>
           )}
