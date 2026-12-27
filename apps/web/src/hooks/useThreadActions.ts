@@ -14,13 +14,17 @@ import { canSnooze, threadWokeAt } from "@sparky/client-runtime/state/thread-set
 import { threadRuntimeCanArchive } from "@sparky/client-runtime/state/models";
 import {
   AuthOrchestrationOperateScope,
+  AuthSettingsWriteScope,
   AuthSourceControlWriteScope,
   EnvironmentAuthorizationError,
   EnvironmentId,
+  type ProjectId,
   type ScopedThreadRef,
+  type ServerSettings,
   ThreadId,
   sessionGrantsScope,
 } from "@sparky/contracts";
+import { BUILTIN_COMMANDERS } from "@sparky/shared/commanders";
 import { resolveWorktreeCleanup } from "@sparky/shared/projectSettings";
 import * as Cause from "effect/Cause";
 import * as Schema from "effect/Schema";
@@ -32,7 +36,8 @@ import { getFallbackThreadIdAfterDelete, pinOrderKeyBetween } from "../component
 import { useComposerDraftStore } from "../composerDraftStore";
 import { environmentSession, readEnvironmentScope } from "../state/session";
 import { appAtomRegistry } from "../rpc/atomRegistry";
-import { environmentServerConfigsAtom } from "../state/server";
+import { environmentServerConfigsAtom, serverEnvironment } from "../state/server";
+import { readEnvironment } from "../state/environments";
 import { isScratchProject } from "@sparky/client-runtime/state/projects";
 import { orchestrationEnvironment } from "../state/orchestration";
 import { projectEnvironment } from "../state/projects";
@@ -342,6 +347,72 @@ function threadOperationFailure(target: ScopedThreadRef, m: M) {
           }),
         ),
       );
+}
+
+const BUILTIN_COMMANDER_IDS: ReadonlySet<string> = new Set(
+  BUILTIN_COMMANDERS.map((commander) => commander.id),
+);
+
+export type CommanderLeftBehind = {
+  readonly threadKey: string;
+  readonly environmentId: EnvironmentId;
+  readonly projectId: ProjectId;
+  readonly commanderId: string;
+  readonly name: string;
+};
+
+type CommanderRemoval = {
+  readonly environmentId: EnvironmentId;
+  /** The project whose list defines the Commander, or null for the environment's list. */
+  readonly projectId: ProjectId | null;
+  readonly commanderId: string;
+  readonly name: string;
+};
+
+/** Drops each removed Commander from the list that defines it, and nothing else. */
+function commanderRemovalPatch(settings: ServerSettings, removals: readonly CommanderRemoval[]) {
+  const environmentIds = new Set(
+    removals.filter((removal) => removal.projectId === null).map((removal) => removal.commanderId),
+  );
+  const overrides = { ...settings.projectSettingsOverrides };
+  for (const removal of removals) {
+    if (removal.projectId === null) continue;
+    const entry = settings.projectSettingsOverrides[removal.projectId];
+    overrides[removal.projectId] = {
+      ...entry,
+      commanders: (entry?.commanders ?? []).filter(
+        (commander) => commander.id !== removal.commanderId,
+      ),
+    };
+  }
+  return {
+    ...(environmentIds.size > 0
+      ? {
+          commanders: settings.commanders.filter((commander) => !environmentIds.has(commander.id)),
+        }
+      : {}),
+    ...(removals.some((removal) => removal.projectId !== null)
+      ? { projectSettingsOverrides: overrides }
+      : {}),
+  };
+}
+
+/** Read before the threads are deleted. Built-ins, and overrides of them, are never offered. */
+export function readCommanderLeftBehind(refs: readonly ScopedThreadRef[]): CommanderLeftBehind[] {
+  return refs.flatMap((ref) => {
+    const thread = readThreadShell(ref) ?? readArchivedThreadShell(ref);
+    const commander = thread?.commander;
+    if (!thread || !commander || BUILTIN_COMMANDER_IDS.has(commander.id)) return [];
+    return [
+      {
+        threadKey: scopedThreadKey(ref),
+        environmentId: ref.environmentId,
+        projectId: thread.projectId,
+        commanderId: commander.id,
+        name: commander.name,
+      },
+    ];
+  });
 }
 
 export function useThreadActions() {
@@ -1263,13 +1334,143 @@ export function useThreadActions() {
       }
     }
 
-    return deleteThread(target);
+    return deleteThreadAndOfferCommanderRemoval(target);
+  };
+
+  const updateServerSettings = useAtomCommand(serverEnvironment.updateSettings, {
+    reportFailure: false,
+  });
+
+  /**
+   * Asks once, after the threads are gone, whether to delete the custom Commanders that no other
+   * thread in the environment still wears. Settings are read again at the moment of removal.
+   */
+  const offerCommanderRemovals = async (
+    candidates: readonly CommanderLeftBehind[],
+    deletedThreadKeys: ReadonlySet<string>,
+  ) => {
+    const removals: CommanderRemoval[] = [];
+    const environmentIds = new Set(
+      candidates
+        .filter((candidate) => deletedThreadKeys.has(candidate.threadKey))
+        .map((candidate) => candidate.environmentId),
+    );
+    for (const environmentId of environmentIds) {
+      if (!readEnvironmentServerConfigLoaded(environmentId)) continue;
+      if (!readEnvironmentScope(environmentId, AuthSettingsWriteScope)) continue;
+      // The client may not hold every archived thread, so the server's snapshot decides.
+      const archived = await loadArchivedShellSnapshot({ environmentId, input: {} });
+      const settings = readEnvironment(environmentId)?.serverConfig?.settings;
+      if (archived._tag !== "Success" || !settings) continue;
+      const liveShells = readEnvironmentThreadRefs(environmentId).flatMap((ref) => {
+        const shell = readThreadShell(ref);
+        return shell === null ? [] : [shell];
+      });
+      const wearers = new Set<string>();
+      for (const shell of [...liveShells, ...archived.value.threads]) {
+        if (!shell.commander) continue;
+        if (deletedThreadKeys.has(scopedThreadKey(scopeThreadRef(environmentId, shell.id)))) {
+          continue;
+        }
+        wearers.add(shell.commander.id);
+      }
+      for (const candidate of candidates) {
+        if (
+          candidate.environmentId !== environmentId ||
+          !deletedThreadKeys.has(candidate.threadKey) ||
+          wearers.has(candidate.commanderId)
+        ) {
+          continue;
+        }
+        const inProject =
+          settings.projectSettingsOverrides[candidate.projectId]?.commanders?.some(
+            (commander) => commander.id === candidate.commanderId,
+          ) === true;
+        const inEnvironment = settings.commanders.some(
+          (commander) => commander.id === candidate.commanderId,
+        );
+        if (!inProject && !inEnvironment) continue;
+        const projectId = inProject ? candidate.projectId : null;
+        const alreadyOffered = removals.some(
+          (removal) =>
+            removal.environmentId === environmentId &&
+            removal.projectId === projectId &&
+            removal.commanderId === candidate.commanderId,
+        );
+        if (alreadyOffered) continue;
+        removals.push({
+          environmentId,
+          projectId,
+          commanderId: candidate.commanderId,
+          name: candidate.name,
+        });
+      }
+    }
+    if (removals.length === 0) return;
+    const localApi = readLocalApi();
+    if (!localApi) return;
+
+    const messages = await getMessages();
+    const names = [...new Set(removals.map((removal) => removal.name))];
+    const [firstName = "", ...otherNames] = names;
+    const confirmed = await settlePromise(() =>
+      localApi.dialogs.confirm(
+        [
+          otherNames.length === 0
+            ? messages(msg`Also delete the Commander "${{ name: firstName }}" from Settings?`)
+            : messages(msg("Also delete these Commanders from Settings?")),
+          ...(otherNames.length === 0 ? [] : names),
+          messages(
+            msg(
+              "Deleting a Commander frees its name and removes its saved instructions. Threads that already wear it keep their copy.",
+            ),
+          ),
+        ].join("\n"),
+        { variant: "destructive" },
+      ),
+    );
+    if (confirmed._tag === "Failure" || !confirmed.value) return;
+
+    for (const environmentId of new Set(removals.map((removal) => removal.environmentId))) {
+      const mine = removals.filter((removal) => removal.environmentId === environmentId);
+      // Settings are read here, not when the question was asked, so a concurrent edit survives.
+      const latest = readEnvironment(environmentId)?.serverConfig?.settings;
+      const result = latest
+        ? await updateServerSettings({
+            environmentId,
+            input: { patch: commanderRemovalPatch(latest, mine) },
+          })
+        : null;
+      if (result !== null && result._tag === "Success") continue;
+      const error = result?._tag === "Failure" ? squashAtomCommandFailure(result) : null;
+      toastManager.add(
+        stackedThreadToast({
+          type: "error",
+          title: messages(msg("Failed to delete Commander")),
+          description:
+            (error === null ? null : thrownErrorMessage(error, messages)) ??
+            messages(msg("An error occurred.")),
+        }),
+      );
+    }
+  };
+
+  /** Deletes one thread, then offers to remove the custom Commander it was the last to wear. */
+  const deleteThreadAndOfferCommanderRemoval = async (target: ScopedThreadRef) => {
+    const commanders = readCommanderLeftBehind([target]);
+    const result = await deleteThread(target);
+    if (result._tag === "Success") {
+      await offerCommanderRemovals(commanders, new Set([scopedThreadKey(target)]));
+    }
+    return result;
   };
 
   return {
     archiveThread,
     unarchiveThread,
     deleteThread,
+    deleteThreadAndOfferCommanderRemoval,
+    offerCommanderRemovals,
     confirmAndDeleteThread,
     settleThread,
     unsettleThread,

@@ -134,6 +134,7 @@ import {
 } from "../threadSelectionStore";
 import {
   canTurnThreadIntoProject,
+  readCommanderLeftBehind,
   useMarkThreadVisited,
   useThreadActions,
 } from "../hooks/useThreadActions";
@@ -1056,6 +1057,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     markThreadUnread,
     archiveThread,
     deleteThread,
+    deleteThreadAndOfferCommanderRemoval,
+    offerCommanderRemovals,
   } = useThreadActions();
   const updateThreadMetadata = useOrchestrationCommand(threadEnvironment.updateMetadata, {
     reportFailure: false,
@@ -3239,6 +3242,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         )
       )
         return;
+      const commandersLeftBehind = readCommanderLeftBehind(
+        threadKeys.flatMap((threadKey) => {
+          const ref = parseScopedThreadKey(threadKey);
+          return ref ? [ref] : [];
+        }),
+      );
       const { deletedThreadKeys, firstFailure } = await deleteSelectedThreadEntries({
         entries: threadKeys.map((threadKey) => ({ threadKey })),
         delete: async ({ threadKey }, deletedThreadKeys) => {
@@ -3259,6 +3268,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           }),
         );
       }
+      await offerCommanderRemovals(commandersLeftBehind, deletedThreadKeys);
       removeFromSelection(
         getThreadKeysToDeselectAfterDelete(selectedThreadKeys, deletedThreadKeys, (threadKey) => {
           const threadRef = parseScopedThreadKey(threadKey);
@@ -3568,7 +3578,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               );
               if (confirmed._tag === "Failure" || !confirmed.value) return;
             }
-            const result = await deleteThread(threadRef);
+            const result = await deleteThreadAndOfferCommanderRemoval(threadRef);
             if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
               const error = squashAtomCommandFailure(result);
               toastManager.add(
