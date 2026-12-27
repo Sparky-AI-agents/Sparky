@@ -847,10 +847,7 @@ export function resolveThreadStatusPresentation(
 }
 
 /** Plain "Working" shows only its dots. "Setting up" and "Goal" keep their word, which the dots don't say. */
-export function isDotsOnlyStatus(
-  status: ThreadListStatus,
-  thread: Pick<SidebarThreadSummary, "goal">,
-) {
+function isDotsOnlyStatus(status: ThreadListStatus, thread: Pick<SidebarThreadSummary, "goal">) {
   return status === "working" && thread.goal?.status !== "active";
 }
 
