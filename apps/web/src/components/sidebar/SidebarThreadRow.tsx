@@ -1930,6 +1930,35 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   })}rem`;
   const shows = (id: SidebarRowItemId) => !layout.hidden.some((token) => token.id === id);
 
+  const commanderPicture = (size: 20 | 40) =>
+    thread.commander ? (
+      <span className="relative block shrink-0">
+        <CommanderAvatar
+          picture={thread.commander.picture}
+          name={thread.commander.name}
+          size={size}
+        />
+        {props.groupFolded === undefined ? null : (
+          // On the picture's corner, so the chevron takes no room from the row's lines.
+          <button
+            type="button"
+            aria-expanded={!props.groupFolded}
+            aria-label={props.groupFolded ? gt`Expand group` : gt`Collapse group`}
+            onClick={handleToggleGroupClick}
+            className={cn(
+              "absolute -end-1 -bottom-1 flex cursor-pointer items-center justify-center rounded-full bg-sidebar text-icon-muted outline-none ring-1 ring-sidebar-border hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-ring any-pointer-coarse:after:absolute any-pointer-coarse:after:-inset-2",
+              size === 40 ? "size-5" : "size-3.5",
+            )}
+          >
+            <ChevronDownIcon
+              aria-hidden
+              className={cn(size === 40 ? "size-3" : "size-2.5", props.groupFolded && "-rotate-90")}
+            />
+          </button>
+        )}
+      </span>
+    ) : null;
+
   if (variant !== "card") {
     const outline = variant === "outline";
     const multiline = variant === "folder-multiline" || outline;
@@ -2059,13 +2088,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             )}
             {outline && !thread.commander ? projectFavicon : null}
             {draftIndicator}
-            {thread.commander ? (
-              <CommanderAvatar
-                picture={thread.commander.picture}
-                name={thread.commander.name}
-                size={20}
-              />
-            ) : null}
+            {commanderPicture(20)}
             {title}
             {outline ? (
               // The title keeps most of the line: a long machine name truncates first.
@@ -2285,28 +2308,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             className={cn(thread.commander ? "flex h-full min-w-0 items-start gap-2" : "contents")}
           >
             {thread.commander ? (
-              <span className="relative mt-px max-h-full shrink-0 self-start">
-                <CommanderAvatar
-                  picture={thread.commander.picture}
-                  name={thread.commander.name}
-                  size={40}
-                />
-                {props.groupFolded === undefined ? null : (
-                  // On the picture's corner, so the chevron takes no room from the row's lines.
-                  <button
-                    type="button"
-                    aria-expanded={!props.groupFolded}
-                    aria-label={props.groupFolded ? gt`Expand group` : gt`Collapse group`}
-                    onClick={handleToggleGroupClick}
-                    className="absolute -end-1 -bottom-1 flex size-5 cursor-pointer items-center justify-center rounded-full bg-sidebar text-icon-muted outline-none ring-1 ring-sidebar-border hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-ring any-pointer-coarse:after:absolute any-pointer-coarse:after:-inset-2"
-                  >
-                    <ChevronDownIcon
-                      aria-hidden
-                      className={cn("size-3", props.groupFolded && "-rotate-90")}
-                    />
-                  </button>
-                )}
-              </span>
+              <span className="mt-px max-h-full shrink-0 self-start">{commanderPicture(40)}</span>
             ) : null}
             <div className={cn(thread.commander ? "flex min-w-0 flex-1 flex-col" : "contents")}>
               <div
