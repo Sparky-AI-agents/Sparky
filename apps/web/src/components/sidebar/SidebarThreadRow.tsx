@@ -1946,7 +1946,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             aria-label={props.groupFolded ? gt`Expand group` : gt`Collapse group`}
             onClick={handleToggleGroupClick}
             className={cn(
-              "absolute -end-1 -bottom-1 flex cursor-pointer items-center justify-center rounded-full bg-sidebar text-icon-muted outline-none ring-1 ring-sidebar-border hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-ring any-pointer-coarse:after:absolute any-pointer-coarse:after:-inset-2",
+              "absolute -end-1 -bottom-1 flex cursor-pointer items-center justify-center rounded-full bg-sidebar text-icon-muted outline-none ring-1 ring-sidebar-border hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring any-pointer-coarse:after:absolute any-pointer-coarse:after:-inset-2",
               size === 40 ? "size-5" : "size-3.5",
             )}
           >
