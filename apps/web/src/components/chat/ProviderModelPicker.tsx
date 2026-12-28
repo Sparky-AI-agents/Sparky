@@ -436,7 +436,8 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(
   const triggerContent = (
     <>
       <span className="flex min-w-0 flex-1 items-center gap-2">
-        {ActiveModelProviderIcon ? (
+        {/* The composer names the model in plain text; a tinted account keeps its badge. */}
+        {props.isComposerOwned && !activeEntry?.accentColor ? null : ActiveModelProviderIcon ? (
           <ActiveModelProviderIcon
             className={cn("size-4 shrink-0", props.activeProviderIconClassName)}
             aria-hidden
@@ -469,7 +470,9 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(
         </Tooltip>
         {props.triggerSuffix ?? (primaryTraitLabel ? <span>{primaryTraitLabel}</span> : null)}
       </span>
-      <ChevronDownIcon aria-hidden="true" className="!ms-0 !-me-1 size-3 shrink-0 opacity-60" />
+      {props.isComposerOwned ? null : (
+        <ChevronDownIcon aria-hidden="true" className="!ms-0 !-me-1 size-3 shrink-0 opacity-60" />
+      )}
       {selectedModel?.isUnavailable && !selectedEntries ? (
         <Badge variant="outline" size="sm">
           <T context="badge on a model that cannot be selected">Unavailable</T>

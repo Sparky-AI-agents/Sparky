@@ -165,7 +165,7 @@ import {
 } from "./composerContextUndo";
 import { ComposerBanner } from "./ComposerBanner";
 import { ReadAloudBar } from "./ReadAloudBar";
-import { composerMainSurfaceClassName } from "./ComposerSurface";
+import { composerCardClassName } from "./ComposerSurface";
 import { CollapsedComposerPromptPreview } from "./CollapsedComposerPromptPreview";
 import { ComposerBannerStack, type ComposerBannerStackItem } from "./ComposerBannerStack";
 import {
@@ -5010,7 +5010,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       <div className="relative">
         <div
           data-chat-composer-main-surface="true"
-          className={composerMainSurfaceClassName(composerProviderState.composerFrameClassName)}
+          className="group relative z-10 flex flex-col"
           ref={composerMainSurfaceRef}
           data-inline-resting-controls="true"
         >
@@ -5019,9 +5019,10 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
             data-chat-composer-surface="true"
             data-chat-composer-mobile-collapsed={isComposerCollapsedMobile ? "true" : "false"}
             className={cn(
-              "rounded-2xl transition-[background-color] duration-200",
-              "in-data-[thread-context-over]:bg-accent/45 in-data-[thread-context-over]:ring-1 in-data-[thread-context-over]:ring-inset in-data-[thread-context-over]:ring-primary/70",
-              isDragOverComposer ? "bg-accent/45 ring-1 ring-inset ring-primary/70" : null,
+              composerCardClassName(composerProviderState.composerFrameClassName),
+              "transition-[background-color] duration-200",
+              "in-data-[thread-context-over]:bg-accent in-data-[thread-context-over]:ring-1 in-data-[thread-context-over]:ring-inset in-data-[thread-context-over]:ring-primary/70",
+              isDragOverComposer ? "bg-accent ring-1 ring-inset ring-primary/70" : null,
               projectSelectionRequired ? "opacity-75" : null,
               composerProviderState.composerSurfaceClassName,
             )}
@@ -5120,11 +5121,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                 };
               }}
               data-chat-composer-body="true"
-              className={cn(
-                "relative px-4 pb-2",
-                "pt-3.5 sm:pt-4",
-                isComposerCollapsedMobile && "hidden",
-              )}
+              className={cn("relative px-4 py-2.5", isComposerCollapsedMobile && "hidden")}
             >
               {isStashMenuOpen && !composerMenuOpen && (
                 <ComposerCommandMenuLayer anchor={composerMenuAnchor} canOverflowTop>
@@ -5360,132 +5357,129 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
             <ComposerPromptLengthValidation
               message={providerInputSubmissionError?.message ?? composerSubmissionError}
             />
-
-            {isComposerCollapsedMobile &&
-            speechInput.state.phase === "idle" &&
-            // A model download reports in this footer, and its failure opens the setup dialog from it.
-            speechDownload === null &&
-            !speechInput.setup.open ? null : (
-              <div
-                data-chat-composer-footer="true"
-                className={cn(
-                  "flex min-w-0 flex-nowrap items-center overflow-visible px-2 pb-2",
-                  pendingUserInputs.length > 0 && "pt-2",
-                  showMobilePendingAnswerActions &&
-                    keys.length === 0 &&
-                    speechInput.state.phase === "idle" &&
-                    "hidden sm:flex",
-                )}
-              >
-                {composerAttachButton ? <div className="me-2">{composerAttachButton}</div> : null}
-                {keys.length > 0 ? (
-                  <Button
-                    type="button"
-                    size="xs"
-                    disabled={
-                      duplicateNames ||
-                      !canStorePastedSecrets ||
-                      savingKeys ||
-                      !keys.every(isSecurableKey)
-                    }
-                    onClick={secureKeysStable}
-                  >
-                    {keys.length === 1
-                      ? gt`Secure key`
-                      : gt`Secure all (${{ count: keys.length }})`}
-                  </Button>
-                ) : null}
-                <div
-                  data-chat-composer-actions="right"
-                  data-chat-composer-transition-actions="true"
-                  data-chat-composer-primary-actions-compact={
-                    isComposerPrimaryActionsCompact ? "true" : "false"
-                  }
-                  className="relative flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-2"
-                >
-                  <div
-                    ref={attachExpandedComposerControls}
-                    data-chat-composer-controls="footer"
-                    data-chat-composer-footer-controls="true"
-                    className={cn("relative flex min-w-0 flex-1 items-center justify-end gap-0.5")}
-                  >
-                    {composerControls}
-                  </div>
-                  <ComposerFooterPrimaryActions
-                    // Stop state belongs to one thread; the composer stays mounted across threads.
-                    key={`${environmentId}:${activeThreadId ?? "new"}`}
-                    compact={isComposerPrimaryActionsCompact}
-                    canOperateThread={canOperateThread}
-                    pendingAction={pendingPrimaryAction}
-                    isRunning={(phase === "running" || phase === "connecting") && !draftRunsLocally}
-                    canInterrupt={canInterrupt}
-                    runId={activeThread?.runtime?.activeRunId ?? null}
-                    followUpBehavior={followUpBehavior}
-                    canSteer={canSteer}
-                    alternateShortcutLabel={alternateSendShortcutLabel}
-                    stopShortcutLabel={stopShortcutLabel}
-                    voiceInputActive={voiceInputActive}
-                    isSendBusy={isSendBusy}
-                    isSendHeld={composerSendHeld}
-                    sendDisabledReason={primaryActionSendDisabledReason}
-                    isEnvironmentUnavailable={primaryActionEnvironmentUnavailable}
-                    isPreparingWorktree={isPreparingWorktree}
-                    hasSendableContent={hasMessageToSend || voiceInputActive}
-                    canResume={showResumeAction}
-                    preserveComposerFocusOnPointerDown={isMobileViewport}
-                    isEditingQueuedMessage={isEditingQueuedMessage}
-                    onSubmitMessage={handleSubmitMessageStable}
-                    onResume={onResume}
-                    onPreviousPendingQuestion={onPreviousActivePendingUserInputQuestion}
-                    onInterrupt={handleInterruptPrimaryActionStable}
-                    stopRef={footerStopRef}
-                    compactBeforeSendTokens={props.resumeCompactionTokens}
-                    hideCompactToggle={false}
-                    keepFullHistory={props.keepFullHistory}
-                    onToggleKeepFullHistory={props.onToggleKeepFullHistory}
-                  >
-                    {speechControls}
-                    <VoiceInputSetup
-                      environmentId={speechInput.transcriptionEnvironmentId}
-                      open={speechInput.setup.open}
-                      step={speechInput.setup.step}
-                      status={speechInput.status}
-                      model={speechInput.setup.model}
-                      language={speechInput.setup.language}
-                      downloading={speechInput.setup.downloading}
-                      error={speechInput.setup.error}
-                      onOpenChange={speechInput.setup.setOpen}
-                      onRetryCatalog={speechInput.setup.retryCatalog}
-                      onDownload={() => void speechInput.setup.download()}
-                      onCancelDownload={() => void speechInput.setup.cancelDownload()}
-                      onStartRecording={() => void speechInput.setup.startRecording()}
-                    />
-                  </ComposerFooterPrimaryActions>
-                </div>
-              </div>
-            )}
-            {showInlineRestingControls ? (
-              <div className="h-8">
-                <div
-                  ref={setInlineRestingControlsHost}
-                  className="absolute bottom-2 inset-x-4 min-w-0"
-                >
-                  <div
-                    ref={attachRestingComposerControls}
-                    data-chat-composer-resting-controls="true"
-                    aria-hidden={restingControlsVisible ? undefined : true}
-                    inert={restingControlsVisible ? undefined : true}
-                    className={cn(
-                      "relative flex w-max min-w-0 max-w-full items-center gap-1 text-muted-foreground/70 [&_button]:text-xs!",
-                      !restingControlsVisible && "invisible",
-                    )}
-                  >
-                    {composerControls}
-                  </div>
-                </div>
-              </div>
-            ) : null}
           </div>
+
+          {isComposerCollapsedMobile &&
+          speechInput.state.phase === "idle" &&
+          // A model download reports in this footer, and its failure opens the setup dialog from it.
+          speechDownload === null &&
+          !speechInput.setup.open ? null : (
+            <div
+              data-chat-composer-footer="true"
+              className={cn(
+                "flex min-w-0 flex-nowrap items-center overflow-visible bg-background px-2.5 py-1",
+                showMobilePendingAnswerActions &&
+                  keys.length === 0 &&
+                  speechInput.state.phase === "idle" &&
+                  "hidden sm:flex",
+              )}
+            >
+              {keys.length > 0 ? (
+                <Button
+                  type="button"
+                  size="xs"
+                  disabled={
+                    duplicateNames ||
+                    !canStorePastedSecrets ||
+                    savingKeys ||
+                    !keys.every(isSecurableKey)
+                  }
+                  onClick={secureKeysStable}
+                >
+                  {keys.length === 1 ? gt`Secure key` : gt`Secure all (${{ count: keys.length }})`}
+                </Button>
+              ) : null}
+              <div
+                data-chat-composer-actions="right"
+                data-chat-composer-transition-actions="true"
+                data-chat-composer-primary-actions-compact={
+                  isComposerPrimaryActionsCompact ? "true" : "false"
+                }
+                className="relative flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-2"
+              >
+                <div
+                  ref={attachExpandedComposerControls}
+                  data-chat-composer-controls="footer"
+                  data-chat-composer-footer-controls="true"
+                  className={cn("relative flex min-w-0 flex-1 items-center justify-end gap-0.5")}
+                >
+                  {composerControls}
+                </div>
+                <ComposerFooterPrimaryActions
+                  // Stop state belongs to one thread; the composer stays mounted across threads.
+                  key={`${environmentId}:${activeThreadId ?? "new"}`}
+                  compact={isComposerPrimaryActionsCompact}
+                  canOperateThread={canOperateThread}
+                  pendingAction={pendingPrimaryAction}
+                  isRunning={(phase === "running" || phase === "connecting") && !draftRunsLocally}
+                  canInterrupt={canInterrupt}
+                  runId={activeThread?.runtime?.activeRunId ?? null}
+                  followUpBehavior={followUpBehavior}
+                  canSteer={canSteer}
+                  alternateShortcutLabel={alternateSendShortcutLabel}
+                  stopShortcutLabel={stopShortcutLabel}
+                  voiceInputActive={voiceInputActive}
+                  isSendBusy={isSendBusy}
+                  isSendHeld={composerSendHeld}
+                  sendDisabledReason={primaryActionSendDisabledReason}
+                  isEnvironmentUnavailable={primaryActionEnvironmentUnavailable}
+                  isPreparingWorktree={isPreparingWorktree}
+                  hasSendableContent={hasMessageToSend || voiceInputActive}
+                  canResume={showResumeAction}
+                  preserveComposerFocusOnPointerDown={isMobileViewport}
+                  isEditingQueuedMessage={isEditingQueuedMessage}
+                  onSubmitMessage={handleSubmitMessageStable}
+                  onResume={onResume}
+                  onPreviousPendingQuestion={onPreviousActivePendingUserInputQuestion}
+                  onInterrupt={handleInterruptPrimaryActionStable}
+                  stopRef={footerStopRef}
+                  compactBeforeSendTokens={props.resumeCompactionTokens}
+                  hideCompactToggle={false}
+                  keepFullHistory={props.keepFullHistory}
+                  onToggleKeepFullHistory={props.onToggleKeepFullHistory}
+                >
+                  {composerAttachButton}
+                  {speechControls}
+                  <VoiceInputSetup
+                    environmentId={speechInput.transcriptionEnvironmentId}
+                    open={speechInput.setup.open}
+                    step={speechInput.setup.step}
+                    status={speechInput.status}
+                    model={speechInput.setup.model}
+                    language={speechInput.setup.language}
+                    downloading={speechInput.setup.downloading}
+                    error={speechInput.setup.error}
+                    onOpenChange={speechInput.setup.setOpen}
+                    onRetryCatalog={speechInput.setup.retryCatalog}
+                    onDownload={() => void speechInput.setup.download()}
+                    onCancelDownload={() => void speechInput.setup.cancelDownload()}
+                    onStartRecording={() => void speechInput.setup.startRecording()}
+                  />
+                </ComposerFooterPrimaryActions>
+              </div>
+            </div>
+          )}
+          {showInlineRestingControls ? (
+            <div className="h-8 bg-background">
+              <div
+                ref={setInlineRestingControlsHost}
+                className="absolute bottom-1 inset-x-2.5 min-w-0"
+              >
+                <div
+                  ref={attachRestingComposerControls}
+                  data-chat-composer-resting-controls="true"
+                  aria-hidden={restingControlsVisible ? undefined : true}
+                  inert={restingControlsVisible ? undefined : true}
+                  className={cn(
+                    "relative flex w-max min-w-0 max-w-full items-center gap-1 text-muted-foreground/70 [&_button]:text-xs!",
+                    !restingControlsVisible && "invisible",
+                  )}
+                >
+                  {composerControls}
+                </div>
+              </div>
+            </div>
+          ) : null}
         </div>
       </div>
     </form>

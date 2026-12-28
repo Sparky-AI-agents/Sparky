@@ -1,7 +1,7 @@
 import type { ModelSelection, ProviderInstanceId, RuntimeMode } from "@sparky/contracts";
 import { createModelSelection } from "@sparky/shared/model";
 import { useGT, useMessages } from "gt-react";
-import { CheckIcon, ChevronDownIcon } from "lucide-react";
+import { CheckIcon } from "lucide-react";
 import { type ComponentProps, memo, use, useId, useRef } from "react";
 
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
@@ -69,25 +69,28 @@ export const ComposerFooterModeControls = memo(function ComposerFooterModeContro
             />
           }
         >
-          <ComposerControlIcon
-            icon={RuntimeModeIcon}
-            size={size}
-            // Match the label, not full foreground: the chip's presence already marks the mode.
-            {...(props.emphasized ? { className: "text-current" } : {})}
-          />
+          {/* Plain text until the footer runs out of room; then the icon stands in for the label. */}
+          <span
+            {...(accessDisplay === "icon"
+              ? { className: "flex" }
+              : {
+                  "data-composer-control-compact-icon": true,
+                  className: "pointer-events-none invisible absolute flex",
+                })}
+          >
+            <ComposerControlIcon
+              icon={RuntimeModeIcon}
+              size={size}
+              // Match the label, not full foreground: the chip's presence already marks the mode.
+              {...(props.emphasized ? { className: "text-current" } : {})}
+            />
+          </span>
           <span
             data-composer-control-label
             className={accessDisplay === "icon" ? "sr-only" : undefined}
           >
             {runtimeModeOption.label}
           </span>
-          {accessDisplay === "icon" ? null : (
-            <ChevronDownIcon
-              aria-hidden="true"
-              data-composer-control-chevron
-              className="size-3 opacity-60"
-            />
-          )}
         </TooltipTrigger>
         <TooltipPopup side="top">{permissionsTooltip}</TooltipPopup>
       </Tooltip>

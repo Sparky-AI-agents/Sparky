@@ -55,17 +55,10 @@ export function useComposerRestingTransition(
 
   const clearTransitionStyles = () => {
     const element = elementRef.current;
-    const footer = element?.querySelector<HTMLElement>('[data-chat-composer-footer="true"]');
     element?.style.removeProperty("overflow");
     element
       ?.querySelector<HTMLElement>('[data-chat-composer-surface="true"]')
-      ?.style.removeProperty("height");
-    footer?.style.removeProperty("position");
-    footer?.style.removeProperty("top");
-    footer?.style.removeProperty("bottom");
-    footer?.style.removeProperty("left");
-    footer?.style.removeProperty("right");
-    footer?.style.removeProperty("height");
+      ?.style.removeProperty("overflow");
     clearOverlayPin();
   };
 
@@ -89,7 +82,6 @@ export function useComposerRestingTransition(
       '[data-composer-prompt-surface="true"], [data-chat-composer-transition-prompt="true"]',
     );
     const action = visibleTransitionElement('[data-chat-composer-transition-actions="true"]');
-    const footer = element.querySelector<HTMLElement>('[data-chat-composer-footer="true"]');
     const continuousControls = element.dataset.inlineRestingControls === "true";
     const controls = nextIsCollapsed
       ? restingControlsRef.current
@@ -146,7 +138,6 @@ export function useComposerRestingTransition(
     const nextActionTop = action?.getBoundingClientRect().top ?? null;
     const nextControlsRect = controls?.getBoundingClientRect() ?? null;
     const nextControlsTop = nextControlsRect?.top ?? null;
-    const footerBottom = footer ? nextRect.bottom - footer.getBoundingClientRect().bottom : 1;
     const previousHeight = interruptedHeight ?? previousHeightRef.current;
     const targetChanged =
       interruptedTargetHeight === null || Math.abs(interruptedTargetHeight - nextHeight) >= 0.5;
@@ -169,7 +160,8 @@ export function useComposerRestingTransition(
       const duration =
         interruptedHeight !== null && !targetChanged ? remainingDuration : animationDurationMs;
       element.style.overflow = "clip";
-      surface.style.height = "100%";
+      // A growing box is shorter than its content; keep the text from running over the controls.
+      if (!nextIsCollapsed) surface.style.overflow = "clip";
 
       if (overlay && overlayHeight !== null) {
         overlay.style.height = `${String(overlayHeight)}px`;
@@ -177,20 +169,6 @@ export function useComposerRestingTransition(
         overlay.style.flexDirection = "column";
         overlay.style.justifyContent = "flex-end";
         pinnedOverlayRef.current = overlay;
-      }
-
-      if (footer) {
-        footer.style.position = "absolute";
-        footer.style.top = "auto";
-        footer.style.bottom = `${String(footerBottom)}px`;
-        footer.style.height = "3rem";
-        if (nextIsCollapsed) {
-          footer.style.left = "auto";
-          footer.style.right = "1px";
-        } else {
-          footer.style.left = "1px";
-          footer.style.right = "1px";
-        }
       }
 
       const animation = element.animate(
