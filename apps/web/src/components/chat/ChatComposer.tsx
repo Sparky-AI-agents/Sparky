@@ -5240,7 +5240,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
 
               <div className="flex items-end gap-1.5">
                 {/* The slot outlives the button while dictation freezes the editor, so text stays put. */}
-                {showComposerAttachAction ? (
+                {showComposerAttachAction && !isComposerCollapsedMobile ? (
                   <div className="-my-1 -ms-[7px] flex h-8 w-7 shrink-0 items-center justify-center">
                     {composerAttachButton}
                   </div>
