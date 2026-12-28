@@ -42,6 +42,7 @@ import {
   type ServerProvider,
   type ThreadId,
 } from "@sparky/contracts";
+import { markdownPreviewText } from "@sparky/shared/markdownPreviewText";
 import { deriveSubagentElapsedMs } from "@sparky/shared/orchestrationTiming";
 import { useNavigate } from "@tanstack/react-router";
 import * as DateTime from "effect/DateTime";
@@ -382,7 +383,7 @@ function SubagentRowLayout(props: {
 
 function latestReply(shell: OrchestrationV2ThreadShell | null): string | null {
   const message = shell?.latestVisibleMessage;
-  return message?.role === "assistant" ? message.text : null;
+  return message?.role === "assistant" ? markdownPreviewText(message.text) : null;
 }
 
 function RemoteSubagentRow(props: {

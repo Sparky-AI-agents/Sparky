@@ -27,6 +27,7 @@ import { environmentThreadShells } from "~/state/threads";
 import { textDirection } from "~/textDirection";
 
 import { threadLinkCandidates, threadLinkMatcher } from "./ThreadLinkPicker.logic";
+import { ThreadRowTitle } from "./ThreadRowTitle";
 import { Command, CommandInput, CommandItem, CommandList } from "./ui/command";
 import { PickerRowContent } from "./ui/picker-row-content";
 
@@ -183,7 +184,11 @@ export function ThreadLinkPicker({
                   icon={<MessageSquareIcon aria-hidden className="size-4 shrink-0" />}
                   title={
                     <span className="truncate" dir={textDirection(threadRowTitle(thread))}>
-                      {threadRowTitle(thread) || gt`Untitled thread`}
+                      {threadRowTitle(thread) ? (
+                        <ThreadRowTitle thread={thread} />
+                      ) : (
+                        gt`Untitled thread`
+                      )}
                     </span>
                   }
                   description={
