@@ -164,6 +164,7 @@ import {
   type ThreadId,
   resolveIdleCompaction,
   isDelegatedAppThread,
+  type OrchestrationV2ProviderTurnTokenUsage,
 } from "@sparky/contracts";
 
 import { FILE_HEADERS_ONLY, formatPatch, structuredPatch } from "diff";
@@ -2316,6 +2317,19 @@ export const makeClaudeQueryRunner = (
           }).pipe(
             Effect.timeout("5 seconds"),
             Effect.orElseSucceed(() => false),
+          ),
+        ),
+        contextCategories: Effect.tryPromise({
+          try: () => queryRuntime.getContextUsage({ detail: "summary" }),
+          catch: (cause) => queryRunnerError(cause, "getContextUsage"),
+        }).pipe(
+          Effect.map((usage) =>
+            usage.categories.map(({ id, name, tokens, kind }) => ({
+              ...(id === undefined ? {} : { id }),
+              name,
+              tokens: Math.max(0, Math.round(tokens)),
+              kind,
+            })),
           ),
         ),
         // The summary answers from the last response and local estimates, without API calls.
@@ -7727,6 +7741,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
           context: ActiveClaudeTurnContext,
           usage: ClaudeMessageUsage | number,
           requestStarted = false,
+          categories?: OrchestrationV2ProviderTurnTokenUsage["categories"],
         ) {
           const now = yield* DateTime.now;
           // Only message_start marks the request start; an assistant snapshot
@@ -7820,7 +7835,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
               status: "running",
               startedAt: context.startedAt,
               completedAt: null,
-              tokenUsage,
+              tokenUsage: categories === undefined ? tokenUsage : { ...tokenUsage, categories },
               ...(context.executedModel === undefined ? {} : { model: context.executedModel }),
             },
           });
@@ -14150,8 +14165,20 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
               yield* reportMcpStartupFailures(liveQuery, context);
             }
             const contextUsage = context.streamUsage?.usage ?? context.compactionTokens;
-            if (resultsReportingNewContextWindow.has(message) && contextUsage !== undefined) {
-              yield* emitContextUsage(context, contextUsage);
+            // The context split is read once, when the reply ends.
+            const live = yield* Ref.get(queryContext);
+            const categories =
+              live?.query.contextCategories === undefined
+                ? undefined
+                : yield* live.query.contextCategories.pipe(
+                    Effect.timeout("3 seconds"),
+                    Effect.orElseSucceed(() => undefined),
+                  );
+            if (
+              contextUsage !== undefined &&
+              (categories !== undefined || resultsReportingNewContextWindow.has(message))
+            ) {
+              yield* emitContextUsage(context, contextUsage, false, categories);
             }
             const completedAt = yield* DateTime.now;
             const interrupted = (yield* Ref.get(interruptedTurns)).has(context.providerTurnId);

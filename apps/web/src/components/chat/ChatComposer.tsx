@@ -166,6 +166,8 @@ import {
 import { ComposerBanner } from "./ComposerBanner";
 import { ReadAloudBar } from "./ReadAloudBar";
 import { composerCardClassName } from "./ComposerSurface";
+import { ComposerContextUsage, type ContextCategories } from "./ComposerContextUsage";
+import type { ContextWindowSnapshot } from "@sparky/client-runtime/state/context-window";
 import type { ComposerContextPopover } from "../ui/popover";
 import { CollapsedComposerPromptPreview } from "./CollapsedComposerPromptPreview";
 import { ComposerBannerStack, type ComposerBannerStackItem } from "./ComposerBannerStack";
@@ -494,6 +496,8 @@ export interface ChatComposerHandle {
 }
 
 export interface ChatComposerProps {
+  contextUsage?: ContextWindowSnapshot | null | undefined;
+  contextCategories?: ContextCategories | undefined;
   contextPopover?: ComposerContextPopover | null | undefined;
   composerDraftTarget: ScopedThreadRef | DraftId;
   environmentId: EnvironmentId;
@@ -5466,6 +5470,10 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                 >
                   {composerControls}
                 </div>
+                <ComposerContextUsage
+                  usage={props.contextUsage ?? null}
+                  categories={props.contextCategories}
+                />
                 {composerAttachButton}
                 {actionsInBox ? null : primaryActions}
                 <VoiceInputSetup
