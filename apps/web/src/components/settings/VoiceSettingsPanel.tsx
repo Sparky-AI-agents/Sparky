@@ -96,6 +96,7 @@ import { EMPTY_SERVER_PROVIDERS } from "../../state/server";
 import {
   useEnvironmentSpeechInput,
   APPLE_SPEECH_LABEL,
+  publishSpeechStatus,
   useVoiceTranscriptionDestination,
 } from "../../speech/useEnvironmentSpeechInput";
 import { ComposerSpeechControls } from "../chat/ComposerSpeechButton";
@@ -706,6 +707,7 @@ function useVoiceModels(prepared: PreparedConnection | null) {
         ]);
         if (current !== epoch.current || revision !== refreshRevision.current) return;
         setStatus(nextStatus);
+        publishSpeechStatus(connection, nextStatus);
         setModels((previous) => {
           if (mode === "foreground") return nextModels.models;
           const benchmarks = new Map(previous.map((model) => [model.id, model.benchmark]));

@@ -7,6 +7,8 @@ import { OpenPopupRegistration, PopupActionsProvider, usePopupActionsRef } from 
 import { usePortalContainer } from "./portal-container";
 
 const PopoverCreateHandle = PopoverPrimitive.createHandle;
+/** Links the composer's branch button to the popover that BranchToolbar renders. */
+type ComposerContextPopover = PopoverPrimitive.Handle<unknown>;
 
 function Popover<Payload = unknown>(props: PopoverPrimitive.Root.Props<Payload>) {
   const actionsRef = usePopupActionsRef(props.actionsRef);
@@ -159,6 +161,7 @@ function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
 }
 
 export {
+  type ComposerContextPopover,
   PopoverCreateHandle,
   Popover,
   PopoverTrigger,

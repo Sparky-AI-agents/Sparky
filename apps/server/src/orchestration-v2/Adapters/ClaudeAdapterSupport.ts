@@ -16,6 +16,7 @@ import {
   type OrchestrationV2ProviderCapabilities,
   type OrchestrationV2ProviderSession,
   type ThreadId,
+  type OrchestrationV2ProviderTurnTokenUsage,
 } from "@sparky/contracts";
 import type * as IdAllocator from "@sparky/provider-core/server/IdAllocator";
 import type * as McpProviderSessions from "@sparky/provider-core/server/McpProviderSessions";
@@ -235,6 +236,10 @@ export interface ClaudeAgentSdkQuerySession {
   /** Where Claude auto-compacts this session, or undefined with auto-compaction off. */
   readonly autoCompactThreshold?: Effect.Effect<number | undefined, ClaudeAgentSdkQueryRunnerError>;
   readonly claimBackgroundCompaction?: Effect.Effect<boolean>;
+  readonly contextCategories?: Effect.Effect<
+    OrchestrationV2ProviderTurnTokenUsage["categories"],
+    ClaudeAgentSdkQueryRunnerError
+  >;
   readonly listPermissionRules: Effect.Effect<
     ReadonlyArray<ClaudePermissionRule>,
     ClaudeAgentSdkQueryRunnerError

@@ -845,6 +845,7 @@ export default function ChatView(props: ChatViewProps) {
   const composerFilesRef = useRef<ComposerFileAttachment[]>([]);
   const composerTerminalContextsRef = useRef<TerminalContextDraft[]>([]);
   const branchToolbarRef = useRef<BranchToolbarHandle>(null);
+  const [composerContextPopover] = useState(PopoverCreateHandle);
   const citeAssistantText = (
     citation: AssistantCitation,
     sourceAnchor: AssistantCitationSourceAnchor,
@@ -1872,6 +1873,12 @@ export default function ChatView(props: ChatViewProps) {
     activeThreadLiveTokenUsage,
     activeProviderThread,
   );
+  // Claude reports the split when a reply ends, so a running turn keeps the last one.
+  const activeContextCategories = (
+    serverProjection ? keptProviderTurns(serverProjection) : []
+  ).findLast(
+    (turn) => turn.providerThreadId === activeProviderThread?.id && turn.tokenUsage?.categories,
+  )?.tokenUsage?.categories;
   const pendingBackgroundTasks = deriveThreadPendingBackgroundTasks(
     serverProjection,
     serverThreadShell,
@@ -4420,7 +4427,7 @@ export default function ChatView(props: ChatViewProps) {
                   >
                     <ChildThreadApprovals threadRef={activeThreadRef} />
                     <div className="relative">
-                      <ComposerSurface.Shell contextRow={showComposerContextStrip}>
+                      <ComposerSurface.Shell>
                         <ComposerSurface.Host
                           inert={queuedRunEdit.isSaving}
                           aria-busy={queuedRunEdit.isSaving}
@@ -4455,6 +4462,9 @@ export default function ChatView(props: ChatViewProps) {
                                 canOperateThread={canOperateThread}
                                 reportedModelSelection={reportedModelSelection}
                                 multipleModelSelections={multipleModelSelections}
+                                contextPopover={
+                                  showComposerContextStrip ? composerContextPopover : null
+                                }
                                 supportsMultipleModels={
                                   serverConfig?.environment.capabilities
                                     .requiredWorktreeBootstrap === true
@@ -4520,6 +4530,8 @@ export default function ChatView(props: ChatViewProps) {
                                     : composerBannerItems
                                 }
                                 resumeCompactionTokens={resumeCompactionTokens}
+                                contextUsage={activeContextWindow}
+                                contextCategories={activeContextCategories}
                                 keepFullHistory={keepFullHistory}
                                 onToggleKeepFullHistory={toggleKeepFullHistoryStable}
                                 sideChatAvailable={sideChat.available}
@@ -4633,6 +4645,7 @@ export default function ChatView(props: ChatViewProps) {
                                 <BranchToolbar
                                   forceNewWorktree={multipleModelSelections !== null}
                                   ref={branchToolbarRef}
+                                  popover={composerContextPopover}
                                   environmentId={activeThread.environmentId}
                                   threadId={activeThread.id}
                                   projectId={activeThread.projectId}
