@@ -436,8 +436,7 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(
   const triggerContent = (
     <>
       <span className="flex min-w-0 flex-1 items-center gap-2">
-        {/* The composer names the model in plain text; a tinted account keeps its badge. */}
-        {props.isComposerOwned && !activeEntry?.accentColor ? null : ActiveModelProviderIcon ? (
+        {ActiveModelProviderIcon ? (
           <ActiveModelProviderIcon
             className={cn("size-4 shrink-0", props.activeProviderIconClassName)}
             aria-hidden

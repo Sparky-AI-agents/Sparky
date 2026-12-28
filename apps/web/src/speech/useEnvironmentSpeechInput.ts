@@ -73,6 +73,12 @@ const INITIAL_SETUP = {
 
 // Every mounted editor shares one status probe per destination; starting a recording refreshes it.
 const statusProbes = new WeakMap<PreparedConnection, Promise<EnvironmentSpeechStatus>>();
+const statusListeners = new Set<() => void>();
+/** Voice settings reports what it reads, so a mounted editor learns a model arrived or left. */
+export function publishSpeechStatus(prepared: PreparedConnection, value: EnvironmentSpeechStatus) {
+  statusProbes.set(prepared, Promise.resolve(value));
+  for (const listener of statusListeners) listener();
+}
 function probeSpeechStatus(prepared: PreparedConnection, refresh = false) {
   const cached = refresh ? undefined : statusProbes.get(prepared);
   if (cached) return cached;
@@ -174,7 +180,15 @@ export function useVoiceTranscriptionDestination() {
     environment?.serverConfig?.environment.capabilities[
       provider ? "cloudVoiceTranscription" : "voiceTranscription"
     ] === true;
+  const localDefaultConnection = Option.getOrNull(
+    usePreparedConnection(
+      hydrated && choice === null && primaryIsClientHost && primaryTranscribes
+        ? primaryEnvironmentId
+        : null,
+    ),
+  );
   return {
+    ...(localDefaultConnection ? { localDefaultConnection } : {}),
     ...(hydrated && choice === null ? { offerFirstRunSetup: true } : {}),
     ...(hydrated && choice === null && primaryIsClientHost && primaryTranscribes
       ? { localDefaultEnvironmentId: primaryEnvironmentId }
@@ -319,21 +333,27 @@ export function useEnvironmentSpeechInput(input: HookInput) {
     [input.ownerKey, input.presented],
   );
 
+  // Before a grant exists, the environment on this machine is the one a press would use.
+  const statusTarget = prepared ?? destination.localDefaultConnection ?? null;
   // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- probes the chosen environment's speech status once its connection is available
   useEffect(() => {
-    if (rawAudio || !prepared || cloudProvider) return;
+    if (rawAudio || !statusTarget || cloudProvider) return;
     let disposed = false;
-    void probeSpeechStatus(prepared)
-      .then((value) => {
-        if (!disposed) setStatus({ prepared, value });
-      })
-      .catch(() => {
-        if (!disposed) setStatus({ prepared, value: null });
-      });
+    const read = () =>
+      void probeSpeechStatus(statusTarget)
+        .then((value) => {
+          if (!disposed) setStatus({ prepared: statusTarget, value });
+        })
+        .catch(() => {
+          if (!disposed) setStatus({ prepared: statusTarget, value: null });
+        });
+    read();
+    statusListeners.add(read);
     return () => {
       disposed = true;
+      statusListeners.delete(read);
     };
-  }, [prepared, cloudProvider, rawAudio]);
+  }, [statusTarget, cloudProvider, rawAudio]);
   const currentStatus = !cloudProvider && status?.prepared === prepared ? status.value : null;
   const setupModelId = setup.model?.id;
 
@@ -715,6 +735,15 @@ export function useEnvironmentSpeechInput(input: HookInput) {
             (status?.prepared === prepared && status.value?.supported !== false)));
   const { inline: inlineSetup, ...setupState } = setup;
   return {
+    // Whether a press records at once, with no transcription model left to download.
+    modelReady:
+      rawAudio ||
+      onDevice ||
+      cloudProvider !== undefined ||
+      (statusTarget !== null &&
+        status?.prepared === statusTarget &&
+        status.value?.supported === true &&
+        status.value.state !== "missing-model"),
     available:
       (rawAudio || destinationReady) &&
       !busyElsewhere &&

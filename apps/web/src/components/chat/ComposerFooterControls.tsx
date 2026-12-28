@@ -69,22 +69,12 @@ export const ComposerFooterModeControls = memo(function ComposerFooterModeContro
             />
           }
         >
-          {/* Plain text until the footer runs out of room; then the icon stands in for the label. */}
-          <span
-            {...(accessDisplay === "icon"
-              ? { className: "flex" }
-              : {
-                  "data-composer-control-compact-icon": true,
-                  className: "pointer-events-none invisible absolute flex",
-                })}
-          >
-            <ComposerControlIcon
-              icon={RuntimeModeIcon}
-              size={size}
-              // Match the label, not full foreground: the chip's presence already marks the mode.
-              {...(props.emphasized ? { className: "text-current" } : {})}
-            />
-          </span>
+          <ComposerControlIcon
+            icon={RuntimeModeIcon}
+            size={size}
+            // Match the label, not full foreground: the chip's presence already marks the mode.
+            {...(props.emphasized ? { className: "text-current" } : {})}
+          />
           <span
             data-composer-control-label
             className={accessDisplay === "icon" ? "sr-only" : undefined}
@@ -196,6 +186,7 @@ export const ComposerFooterPrimaryActions = memo(function ComposerFooterPrimaryA
   sendDisabledReason: string | null;
   isEnvironmentUnavailable: boolean;
   hasSendableContent: boolean;
+  micReplacesIdleSend?: boolean;
   canResume: boolean;
   preserveComposerFocusOnPointerDown?: boolean;
   isEditingQueuedMessage: boolean;
@@ -229,6 +220,7 @@ export const ComposerFooterPrimaryActions = memo(function ComposerFooterPrimaryA
         isEnvironmentUnavailable={props.isEnvironmentUnavailable}
         isPreparingWorktree={props.isPreparingWorktree}
         hasSendableContent={props.hasSendableContent}
+        micReplacesIdleSend={props.micReplacesIdleSend ?? false}
         canResume={props.canResume}
         preserveComposerFocusOnPointerDown={props.preserveComposerFocusOnPointerDown ?? false}
         isEditingQueuedMessage={props.isEditingQueuedMessage}
