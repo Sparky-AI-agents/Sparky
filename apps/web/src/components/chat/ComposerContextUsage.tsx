@@ -25,6 +25,32 @@ function swatchClassName(category: ContextCategories[number]) {
   return CATEGORY_COLORS[category.id ?? ""] ?? "bg-muted-foreground";
 }
 
+/** A circle that fills clockwise from the top. */
+function ContextRing({ used }: { used: number }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      className={cn(
+        "-rotate-90",
+        used >= 90 ? "text-error" : used >= 80 ? "text-warning" : "text-muted-foreground",
+      )}
+      strokeWidth="2"
+    >
+      <circle cx="8" cy="8" r="6" className="stroke-muted-foreground/30" />
+      <circle
+        cx="8"
+        cy="8"
+        r="6"
+        stroke="currentColor"
+        pathLength="100"
+        strokeDasharray={`${used} 100`}
+      />
+    </svg>
+  );
+}
+
 /** How full the thread's context window is, opening to what fills it. */
 export function ComposerContextUsage(props: {
   usage: ContextWindowSnapshot | null;
@@ -46,10 +72,10 @@ export function ComposerContextUsage(props: {
     <Popover>
       <PopoverTrigger
         render={<ComposerControl size="sm" />}
-        className="shrink-0 tabular-nums"
+        className="w-7 shrink-0 justify-center px-0"
         aria-label={gt`Context: ${{ used }}% used`}
       >
-        {used}%
+        <ContextRing used={used} />
       </PopoverTrigger>
       <PopoverPopup side="top" align="end" width="md" {...composerMenuProps}>
         <div className="flex flex-col gap-2 text-sm">

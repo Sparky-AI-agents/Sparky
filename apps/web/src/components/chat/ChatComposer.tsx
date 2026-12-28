@@ -5238,7 +5238,13 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                 {composerAttachmentFileList}
               </div>
 
-              <div className="flex items-end gap-2">
+              <div className="flex items-end gap-1.5">
+                {/* The slot outlives the button while dictation freezes the editor, so text stays put. */}
+                {showComposerAttachAction ? (
+                  <div className="-my-1 -ms-[7px] flex h-8 w-7 shrink-0 items-center justify-center">
+                    {composerAttachButton}
+                  </div>
+                ) : null}
                 <div
                   className={cn(
                     "relative min-w-0 flex-1 transition-opacity duration-150",
@@ -5396,7 +5402,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                   <div
                     data-chat-composer-transition-actions="true"
                     // Taller than a line of text, so the negative margins keep a one-line box slim.
-                    className="relative -my-1 -me-2 flex h-8 shrink-0 items-center gap-1"
+                    className="relative -my-1 -me-[7px] flex h-8 min-w-7 shrink-0 items-center justify-center gap-1"
                   >
                     {primaryActions}
                   </div>
@@ -5432,7 +5438,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
             <div
               data-chat-composer-footer="true"
               className={cn(
-                "flex min-w-0 flex-nowrap items-center overflow-visible bg-background px-2.5 py-1",
+                "flex min-w-0 flex-nowrap items-center overflow-visible bg-background px-2.5 pt-1.5 pb-1 [&_button]:font-normal! [&_button_svg]:size-3.5!",
                 showMobilePendingAnswerActions &&
                   keys.length === 0 &&
                   speechInput.state.phase === "idle" &&
@@ -5460,7 +5466,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                 data-chat-composer-primary-actions-compact={
                   isComposerPrimaryActionsCompact ? "true" : "false"
                 }
-                className="relative flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-2"
+                className="relative flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-0.5"
               >
                 <div
                   ref={attachExpandedComposerControls}
@@ -5474,7 +5480,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                   usage={props.contextUsage ?? null}
                   categories={props.contextCategories}
                 />
-                {composerAttachButton}
                 {actionsInBox ? null : primaryActions}
                 <VoiceInputSetup
                   environmentId={speechInput.transcriptionEnvironmentId}
