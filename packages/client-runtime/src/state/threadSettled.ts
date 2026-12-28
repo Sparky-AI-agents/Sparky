@@ -5,6 +5,7 @@ import {
   INDEFINITE_SNOOZE_UNTIL,
   type SnoozePresetSetting,
 } from "@sparky/contracts/settings";
+import { markdownPreviewText } from "@sparky/shared/markdownPreviewText";
 
 import type { EnvironmentThreadShell, PendingSubagentRequest } from "./models.ts";
 import { mSource, msg, plural, part } from "gt-i18n";
@@ -83,10 +84,8 @@ export function isCommanderThread(thread: { readonly commander?: object | null |
  * title stays the rename default and shows until a message exists.
  */
 export function threadRowTitle(thread: EnvironmentThreadShell): string {
-  const preview = isCommanderThread(thread)
-    ? thread.source.latestVisibleMessage?.text.replace(/\s+/g, " ").trim()
-    : undefined;
-  return preview ? preview : thread.title;
+  const message = isCommanderThread(thread) ? thread.source.latestVisibleMessage : null;
+  return (message && markdownPreviewText(message.text)) || thread.title;
 }
 
 export interface ThreadSnoozeShell extends QueuedThreadShell {
