@@ -38,6 +38,7 @@ import {
 import { useUiStateStore } from "../../uiStateStore";
 import { useProjectLookups } from "../CommandPaletteLookups";
 import { ProjectFavicon } from "../ProjectFavicon";
+import { ThreadRowTitle } from "../ThreadRowTitle";
 import { sidebarProviderEntriesAtom } from "../Sidebar";
 import { resolveThreadLastVisitedAt, threadShortcutContext } from "../Sidebar.logic";
 import {
@@ -400,7 +401,9 @@ function RecentThreadRow(props: {
       {project ? <ProjectFavicon project={project} className="size-4 shrink-0" /> : null}
       <span aria-hidden="true" className="flex min-w-0 flex-1 flex-col">
         <span className="flex h-5 min-w-0 items-center gap-1.5">
-          <span className="min-w-0 flex-1 truncate font-medium">{rowTitle}</span>
+          <span className="min-w-0 flex-1 truncate font-medium">
+            <ThreadRowTitle thread={thread} />
+          </span>
           <span className="flex shrink-0 items-center text-muted-foreground text-xs tabular-nums">
             {topStatus ? (
               <ThreadTopStatusLabel topStatus={topStatus} status={status} thread={thread} />

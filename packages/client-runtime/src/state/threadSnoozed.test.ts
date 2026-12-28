@@ -4,7 +4,7 @@ import { RunId, RuntimeRequestId } from "@sparky/contracts";
 import { ThreadId } from "@sparky/contracts";
 import { TurnId } from "@sparky/contracts";
 import type { SnoozePresetSetting } from "@sparky/contracts/settings";
-import { markdownPreviewText } from "@sparky/shared/markdownPreviewText";
+import { markdownPreviewParts, markdownPreviewText } from "@sparky/shared/markdownPreviewText";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import {
@@ -73,7 +73,7 @@ describe("Commander row preview", () => {
   it.each([
     [
       "**Voice dictation ad**\n\n![Sparky voice dictation ad](E:\\Promotions\\Sparky-Voice-Ad.mp4)",
-      "Voice dictation ad",
+      "Voice dictation ad Sparky voice dictation ad",
     ],
     ["![Sparky voice dictation ad](E:\\Promotions\\ad.mp4)", "Sparky voice dictation ad"],
     [
@@ -86,7 +86,7 @@ describe("Commander row preview", () => {
     ],
     ["See [the plan](https://example.com/very/lo", "See the plan"],
     ["See [the pl", "See the pl"],
-    ["Ready ![Sparky vo", "Ready"],
+    ["Ready ![Sparky vo", "Ready Sparky vo"],
     ["**Voice dictation", "Voice dictation"],
     ["**Voice dictation*", "Voice dictation"],
     ["Run `vp te", "Run vp te"],
@@ -98,6 +98,33 @@ describe("Commander row preview", () => {
     ["---\n", ""],
   ])("reads %j as plain words", (markdown, expected) => {
     expect(markdownPreviewText(markdown)).toBe(expected);
+  });
+
+  it.each([
+    [
+      "**Voice dictation ad**\n\n![Sparky voice dictation ad](E:\\Promotions\\ad.mp4)",
+      [
+        { text: "Voice dictation ad", bold: true },
+        { text: " " },
+        { text: "Sparky voice dictation ad", link: true },
+      ],
+    ],
+    [
+      "*a* ~~b~~ `c` [**d**](https://example.com) [e]",
+      [
+        { text: "a", italic: true },
+        { text: " " },
+        { text: "b", strike: true },
+        { text: " " },
+        { text: "c", code: true },
+        { text: " " },
+        { text: "d", bold: true, link: true },
+        { text: " [e]" },
+      ],
+    ],
+    ["Now **cut off", [{ text: "Now " }, { text: "cut off", bold: true }]],
+  ])("keeps the styles of %j", (markdown, expected) => {
+    expect(markdownPreviewParts(markdown)).toEqual(expected);
   });
 });
 

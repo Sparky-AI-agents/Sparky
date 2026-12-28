@@ -173,6 +173,7 @@ import {
   type SidebarRowToken,
 } from "./sidebarRowLayout";
 import { ActivityShimmerOverlay } from "../chat/TimelineRowParts";
+import { ThreadRowTitle } from "../ThreadRowTitle";
 import { observeVisibleAnimation } from "~/lib/visibleAnimation";
 import { useThreadHasUnsentDraft } from "../../composerDraftStore";
 import { useThreadIntentPrefetch } from "./useThreadIntentPrefetch";
@@ -1510,9 +1511,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       )}
       dir={textDirection(rowTitle)}
     >
-      {rowTitle}
+      <ThreadRowTitle thread={thread} />
       {isRegeneratingTitle ? (
-        <ActivityShimmerOverlay className="truncate">{rowTitle}</ActivityShimmerOverlay>
+        <ActivityShimmerOverlay className="truncate">
+          <ThreadRowTitle thread={thread} />
+        </ActivityShimmerOverlay>
       ) : null}
     </span>
   );
