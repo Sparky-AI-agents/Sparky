@@ -2,15 +2,10 @@ import type { ComponentProps } from "react";
 
 import { cn } from "~/lib/utils";
 
-function Shell({
-  contextRow = false,
-  className,
-  ...props
-}: ComponentProps<"div"> & { contextRow?: boolean }) {
+function Shell({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="composer-shell"
-      data-context-row={contextRow || undefined}
       className={cn(
         "@container/composer-surface group/composer-surface relative isolate mx-auto w-full max-w-(--chat-content-max-width)",
         "[--chat-composer-drawer-inset:1.375rem] [--chat-composer-glass-surface:var(--card)] [--chat-composer-outline:rgb(0_0_0/8%)] [--chat-composer-contrast-outline:color-mix(in_srgb,var(--chat-composer-outline),var(--foreground)_var(--appearance-contrast-border-boost))]",
@@ -22,8 +17,6 @@ function Shell({
         "not-supports-[((backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px)))]:before:bg-(--chat-composer-glass-surface)",
         // The chat composer draws its own box, so its controls sit bare below it.
         "has-data-[chat-composer-main-surface=true]:before:hidden",
-        // With a context row below, the card paints its own glass (see Host) so the row stays bare.
-        "data-context-row:before:hidden",
         className,
       )}
       {...props}
@@ -40,7 +33,6 @@ function Host({ className, ...props }: ComponentProps<"div">) {
       data-slot="composer-host"
       className={cn(
         "relative z-10 w-full rounded-3xl shadow-composer after:z-1 dark:shadow-none",
-        "group-data-context-row/composer-surface:before:pointer-events-none group-data-context-row/composer-surface:before:absolute group-data-context-row/composer-surface:before:inset-0 group-data-context-row/composer-surface:before:-z-1 group-data-context-row/composer-surface:before:rounded-3xl group-data-context-row/composer-surface:before:bg-(--chat-composer-glass-surface)/(--glass-opacity) group-data-context-row/composer-surface:before:backdrop-blur-(--glass-blur) group-data-context-row/composer-surface:before:backdrop-saturate-(--glass-saturation)",
         outlineClasses,
         "group-has-data-[chat-composer-main-surface=true]/composer-surface:shadow-none group-has-data-[chat-composer-main-surface=true]/composer-surface:before:hidden group-has-data-[chat-composer-main-surface=true]/composer-surface:after:hidden",
         className,
@@ -62,13 +54,13 @@ export function composerCardClassName(className?: string) {
   );
 }
 
-/** A bare row (worktree, branch) under the controls; its page fill hides the timeline behind it. */
+/** The worktree and branch row, shown in the composer's branch popover. */
 function ContextStrip({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="composer-context-strip"
       className={cn(
-        "group/composer-context relative flex w-full items-center gap-2 overflow-x-clip bg-background ps-2.5 pe-1 pb-1 text-muted-foreground",
+        "group/composer-context relative flex w-full items-center gap-2 overflow-x-clip text-muted-foreground",
         className,
       )}
       {...props}

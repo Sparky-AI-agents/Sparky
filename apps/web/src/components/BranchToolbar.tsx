@@ -85,6 +85,7 @@ import {
 import { Separator } from "./ui/separator";
 import { MiddleTruncate } from "./ui/middle-truncate";
 import { ComposerSurface } from "./chat/ComposerSurface";
+import { Popover, PopoverPopup, type ComposerContextPopover } from "./ui/popover";
 import { useComposerMenuProps } from "./chat/composerEventScope";
 import { cn } from "~/lib/utils";
 
@@ -161,6 +162,8 @@ interface BranchToolbarProps {
   composerTarget?: ComposerThreadTarget | undefined;
   /** Shown at the end of the composer strip, such as the new thread's permissions. */
   trailing?: ReactNode;
+  /** The composer layout is a popover opened by the composer's branch button. */
+  popover?: ComposerContextPopover | undefined;
   availableEnvironments?: readonly EnvironmentOption[];
   onEnvironmentChange?: (environmentId: EnvironmentId) => void;
 }
@@ -722,9 +725,12 @@ export const BranchToolbar = memo(function BranchToolbar({
   availableEnvironments,
   onEnvironmentChange,
   trailing,
+  popover,
 }: BranchToolbarProps) {
   const m = useMessages();
   const branchSelectorRef = useRef<BranchToolbarBranchSelectorHandle>(null);
+  const markerRef = useRef<HTMLSpanElement>(null);
+  const composerMenuProps = useComposerMenuProps();
   const threadRef = scopeThreadRef(environmentId, threadId);
   const setDraftThreadContext = useComposerDraftStore((store) => store.setDraftThreadContext);
   // The composer retains resolved thread details while bootstrap cleanup can remove its shell.
@@ -758,7 +764,19 @@ export const BranchToolbar = memo(function BranchToolbar({
   useImperativeHandle(
     ref,
     () => ({
-      openBranchPicker: () => branchSelectorRef.current?.open(),
+      openBranchPicker: () => {
+        // The picker is anchored inside the popover, so that has to be open first.
+        const trigger = Array.from(
+          markerRef.current
+            ?.closest('[data-slot="composer-shell"]')
+            ?.querySelectorAll<HTMLButtonElement>("button[data-composer-context-trigger]") ?? [],
+        ).find(
+          (element) =>
+            !element.closest("[inert]") && element.checkVisibility({ visibilityProperty: true }),
+        );
+        if (trigger && trigger.getAttribute("aria-expanded") !== "true") trigger.click();
+        branchSelectorRef.current?.open();
+      },
       usePreviousWorktree: () => {
         if (!showGitControls || !canUsePreviousWorktree || !previousWorktreeSeed) return;
         onUsePreviousWorktree();
@@ -863,7 +881,7 @@ export const BranchToolbar = memo(function BranchToolbar({
     );
   }
 
-  return (
+  const strip = (
     <ComposerSurface.ContextStrip
       ref={attachStrip}
       data-compact={labelsOverflow ? "" : undefined}
@@ -956,5 +974,30 @@ export const BranchToolbar = memo(function BranchToolbar({
       )}
       {trailing}
     </ComposerSurface.ContextStrip>
+  );
+
+  return (
+    <>
+      <span ref={markerRef} hidden />
+      <Popover handle={popover}>
+        {/* Kept mounted: the branch picker fills in a new worktree's base branch when it loads. */}
+        <PopoverPopup
+          keepMounted
+          side="top"
+          padding="compact"
+          // Spans the prompt box and sits above it, rather than over the text.
+          anchor={() =>
+            markerRef.current
+              ?.closest('[data-slot="composer-shell"]')
+              ?.querySelector('[data-chat-composer-main-surface="true"]') ?? null
+          }
+          {...composerMenuProps}
+        >
+          <div className="@container/composer-surface w-[calc(var(--anchor-width)-2rem)]">
+            {strip}
+          </div>
+        </PopoverPopup>
+      </Popover>
+    </>
   );
 });

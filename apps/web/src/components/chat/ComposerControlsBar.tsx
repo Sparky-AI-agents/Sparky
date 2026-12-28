@@ -3,7 +3,8 @@ import type { PromptUltrathink } from "./TraitsPicker";
 import type { ProviderInstanceEntry } from "../../providerInstances";
 import { type AppModelOption } from "../../modelSelection";
 import { useGT, useMessages } from "gt-react";
-import { CircleAlertIcon } from "lucide-react";
+import { CircleAlertIcon, GitBranchIcon } from "lucide-react";
+import { PopoverTrigger, type ComposerContextPopover } from "../ui/popover";
 import { CompactComposerControlsMenu } from "./CompactComposerControlsMenu";
 import { ComposerControl } from "./ComposerControl";
 import {
@@ -57,6 +58,8 @@ export function ComposerControlsBar(props: {
   handleRuntimeModeChange: (mode: RuntimeMode) => void;
   composerControlsCollapsed: boolean;
   composerControlsHidden: boolean;
+  /** Opens the branch and worktree controls; absent when the composer offers none. */
+  contextPopover?: ComposerContextPopover | null | undefined;
   restingHiddenBlockCount: number;
   iconOnlyBlockCount: number;
   showProviderUnavailable: boolean;
@@ -244,21 +247,37 @@ export function ComposerControlsBar(props: {
       {...(onAddProvider ? { onAddProvider } : {})}
     />
   );
-  return showProviderUnavailable ? (
-    <ComposerControl
-      type="button"
-      disabled={!providerSetupInstanceId}
-      onClick={() => {
-        if (providerSetupInstanceId) {
-          onOpenProviderSetup(providerSetupInstanceId);
-        }
-      }}
-      data-chat-provider-unavailable="true"
+  const contextTrigger = props.contextPopover ? (
+    <PopoverTrigger
+      handle={props.contextPopover}
+      render={<ComposerControl size={controlSize} />}
       className="shrink-0"
+      aria-label={gt`Branch and workspace`}
+      data-composer-context-trigger
+      data-composer-context-control
+      data-composer-shortcut="composer.host composer.workspace"
     >
-      <CircleAlertIcon className="size-4" />
-      {providerSetupInstanceId ? gt`Open provider settings` : gt`No provider available`}
-    </ComposerControl>
+      <GitBranchIcon />
+    </PopoverTrigger>
+  ) : null;
+  return showProviderUnavailable ? (
+    <>
+      <ComposerControl
+        type="button"
+        disabled={!providerSetupInstanceId}
+        onClick={() => {
+          if (providerSetupInstanceId) {
+            onOpenProviderSetup(providerSetupInstanceId);
+          }
+        }}
+        data-chat-provider-unavailable="true"
+        className="shrink-0"
+      >
+        <CircleAlertIcon className="size-4" />
+        {providerSetupInstanceId ? gt`Open provider settings` : gt`No provider available`}
+      </ComposerControl>
+      {contextTrigger}
+    </>
   ) : (
     <>
       {/* Permissions lead on the left and the model sits by Send, as in the original Sparky. */}
@@ -304,6 +323,7 @@ export function ComposerControlsBar(props: {
             onRuntimeModeChange={handleRuntimeModeChange}
           />
         </div>
+        {contextTrigger}
       </div>
       {composerModelPicker}
     </>
