@@ -210,9 +210,10 @@ const make = Effect.gen(function* () {
       send(session.owner, { type: "picture-wanted", requestId: nextRequestId });
       return;
     }
-    const image = yield* Effect.tryPromise(() => guest.capturePage()).pipe(
-      Effect.timeout("1 second"),
-    );
+    const image = yield* Effect.tryPromise({
+      try: () => guest.capturePage(),
+      catch: (cause) => new GameModeError({ operation: "capture", cause }),
+    }).pipe(Effect.timeout("1 second"));
     if (image.isEmpty() || session.privateField) return;
     const small =
       image.getSize().width > PICTURE_WIDTH
