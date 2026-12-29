@@ -1,10 +1,13 @@
-import type { EnvironmentId } from "@sparky/contracts";
+import type { EnvironmentThreadShell } from "@sparky/client-runtime/state/shell";
+import {
+  backgroundWorkHoldsCompletion,
+  isPullRequestWatchTask,
+} from "@sparky/shared/orchestrationV2PendingBackgroundWork";
 import { Atom } from "effect/reactivity";
 
-import { isDesktopLocalConnectionTarget } from "../connection/desktopLocal";
-import { environmentPresentations } from "./presentation";
+import { environmentCatalog } from "../connection/catalog";
 import { liveShellEnvironmentIdsAtom } from "./shell";
-import { environmentThreadShells } from "./threads";
+import { environmentThreadShells, localKeepAliveEnvironmentIds } from "./threads";
 
 /** The version the user chose to install once agents finish, or null. */
 export const desktopUpdateInstallWaitAtom = Atom.make<string | null>(null);
@@ -17,34 +20,27 @@ const WORKING_RUN_STATUSES: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * `waiting` covers a run waiting on the user or on another thread, so it does not count. The
- * subagent count covers a parent that has finished its turn while its subagents still run.
+ * `waiting` covers a run waiting on the user or on another thread, so it does not count. A parent
+ * that has finished its turn still works while its subagents or awaited background work run. A
+ * pull request watch is the server's and survives a restart.
  */
-function threadIsWorking(thread: {
-  readonly runtime: { readonly status: string } | null;
-  readonly blockedOnThreadWait?: boolean;
-  readonly runningSubagentCount?: number;
-}): boolean {
+function threadIsWorking(thread: EnvironmentThreadShell): boolean {
   if ((thread.runningSubagentCount ?? 0) > 0) return true;
+  const restartKills = thread.pendingBackgroundTasks.filter(
+    (task) => !task.needsUserAction && !isPullRequestWatchTask(task),
+  );
+  if (backgroundWorkHoldsCompletion(restartKills)) return true;
   if (thread.blockedOnThreadWait === true) return false;
   return thread.runtime !== null && WORKING_RUN_STATUSES.has(thread.runtime.status);
 }
 
-/**
- * Whether agents on this machine are working. "unknown" when a machine-local environment is not
- * live.
- */
+/** Whether agents on this machine are working. "unknown" when a local environment is not live. */
 export const localAgentStateAtom = Atom.make((get): "working" | "idle" | "unknown" => {
   const live = get(liveShellEnvironmentIdsAtom);
-  const localIds = new Set<EnvironmentId>();
-  for (const [environmentId, presentation] of get(environmentPresentations.presentationsAtom)) {
-    const target = presentation.entry.target;
-    if (target._tag === "PrimaryConnectionTarget" || isDesktopLocalConnectionTarget(target)) {
-      localIds.add(environmentId);
-    }
-  }
+  const localIds = new Set(localKeepAliveEnvironmentIds(get(environmentCatalog.catalogValueAtom)));
   if (localIds.size === 0 || [...localIds].some((id) => !live.has(id))) return "unknown";
-  const working = get(environmentThreadShells.quietThreadShellsAtom).some(
+  // Every thread, including those a tag filter hides from lists.
+  const working = get(environmentThreadShells.threadShellsAtom).some(
     (thread) => localIds.has(thread.environmentId) && threadIsWorking(thread),
   );
   return working ? "working" : "idle";
