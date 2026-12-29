@@ -480,6 +480,7 @@ const migrationEntries = [
     "PullRequestAutomaticReviews",
     () => import("./Migrations/166_PullRequestAutomaticReviews.ts"),
   ],
+  [167, "ScheduledTaskChatMessage", () => import("./Migrations/167_ScheduledTaskChatMessage.ts")],
 ] as const;
 
 export const migrationManifest = migrationEntries.map(([id, name]) => [id, name] as const);

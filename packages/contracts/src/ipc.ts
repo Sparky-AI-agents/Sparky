@@ -949,6 +949,8 @@ export interface PreviewAnnotationPayload {
   styleChanges: ReadonlyArray<PreviewAnnotationStyleChange>;
   screenshot: PreviewAnnotationScreenshot | null;
   createdAt: string;
+  /** Set for a moment marked in a video; `pageUrl` then names the video file. */
+  videoTimeSeconds?: number;
 }
 
 export const PreviewAnnotationPayloadSchema: Schema.Codec<PreviewAnnotationPayload> = Schema.Struct(
@@ -963,6 +965,7 @@ export const PreviewAnnotationPayloadSchema: Schema.Codec<PreviewAnnotationPaylo
     styleChanges: Schema.Array(PreviewAnnotationStyleChangeSchema),
     screenshot: Schema.NullOr(PreviewAnnotationScreenshotSchema),
     createdAt: Schema.String,
+    videoTimeSeconds: Schema.optionalKey(Schema.Number),
   },
 );
 

@@ -271,12 +271,15 @@ export function ImageAnnotationOverlay({
   onStatusChange,
   onSaved,
   onExit,
+  onUnchanged = onExit,
 }: {
   readonly target: ImageAnnotationTarget;
   readonly onStatusChange: (status: ImageAnnotationStatus) => void;
   readonly onSaved: (edited: EditedImage) => void;
   /** Leaves edit mode without changing the image. */
   readonly onExit: () => void;
+  /** Done with nothing drawn, for a caller that goes on with the original. */
+  readonly onUnchanged?: () => void;
 }) {
   const gt = useGT();
   const ownerDocument = useOwnerWindow().document;
@@ -347,7 +350,7 @@ export function ImageAnnotationOverlay({
     if (saving || activeStrokeRef.current) return;
     const next = finishLabel();
     if (next.length === 0) {
-      onExit();
+      onUnchanged();
       return;
     }
     setSaving(true);

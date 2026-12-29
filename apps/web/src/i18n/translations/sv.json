@@ -10551,6 +10551,20 @@
     " (lokal)"
   ],
   "7160327ea6c0726c": "Öppna i webbläsaren",
+  "99976d93552123b3": "Markera det här ögonblicket",
+  "8df503087c73020e": "Det gick inte att markera ögonblicket",
+  "b5333bb95275b410": "Videon har inte läst in den här bildrutan än.",
+  "b9d75c8454cce07e": "Videon kommer från en annan webbplats, så dess bildrutor kan inte fångas.",
+  "e800d20446fd0592": "Bildrutan kunde inte fångas.",
+  "863d44bd26b4b66b": [
+    [
+      "time"
+    ],
+    " har lagts till i meddelandet"
+  ],
+  "4e19bca5d6bea0e6": "Meddelanderutan kan inte ta emot bilagan just nu.",
+  "45001d580cea5a95": "Anteckning om ögonblicket",
+  "2b32ca48c990923c": "Lägg till en anteckning (valfritt)",
   "f844c41fac2d339c": "Aktuellt",
   "69154433587763c0": "Inga matchande åtgärder.",
   "90c3a382ecefa0ce": "Inga matchande kommandon, projekt eller trådar.",
@@ -10582,18 +10596,22 @@
   "ab1925265e8f195c": "Minuter",
   "1f3c5326013a2ef9": "Timmar",
   "fa0ad46087381b40": "Dagar",
+  "474b4a14e46c5efa": "Skicka senare",
   "f6d726d56ccfbc87": "Anpassad snooze",
+  "28705b647eec03c6": "Välj när meddelandet ska skickas till chatten.",
   "0b2f3c24621a97aa": "Välj när snoozade trådar kommer tillbaka till inkorgen.",
   "698572b38331f588": "Datum och tid",
   "eb146ff3df3d7caf": "Varaktighet",
   "81af3d2f7e49ea5b": "Datum",
   "4e847f9c1811718f": "Tid",
+  "ae04d6b024132940": "Skicka om",
   "8d363ef3b1559819": "Snooza i",
   "3ec2048efef51b7b": "Enhet",
   "a7476472bdebf44b": "Minuter",
   "14cd6f85bcc8f391": "Timmar",
   "909d75a87db4ea85": "Dagar",
   "a91dd8bf0432d8e7": "Redigera snooze-alternativ",
+  "3689c3ada66b1199": "Schemalägg",
   "8637f52504a3e1d3": "Snooza",
   "696e95c6606be836": "Replay behöver en utvecklingsserver med ett projekt och leverantören Replay (dev).",
   "76f973099c6a6d74": [
@@ -12891,6 +12909,7 @@
       }
     ]
   ],
+  "b5f3d7fe1600c090": "Videoögonblick",
   "293377eb25ebdf48": "Anteckning i förhandsvisning",
   "9ffc2b5860b3aaa4": "uppladdningen misslyckades",
   "5b472f57107b9a40": "bifoga igen",
@@ -15165,6 +15184,12 @@
   "e1f48e1e3fde408a": "Teckningen kunde inte sparas. Försök igen eller avbryt.",
   "d2a1bf41151c3ed6": "Klistra in koden",
   "a5d211c810f56b07": "Avböj",
+  "8b5a3487d71c1339": "Om 15 minuter",
+  "6dba8348e45e074d": "Om 1 timme",
+  "62fde31652a8cc6b": "I kväll",
+  "b47a90e426c63007": "I morgon bitti",
+  "048f4f62515dbaa0": "Skicka senare",
+  "cc4b6d8e0b0f80ea": "Välj en tid…",
   "0014ce0aaf1bd68a": "Skrivskyddad",
   "40feda290b02e463": [
     "Språk: ",
@@ -16786,6 +16811,13 @@
       "label"
     ]
   ],
+  "b8a3cb2f3cdd7973": [
+    "Schemalagt till ",
+    [
+      "time"
+    ],
+    ", skickat sent"
+  ],
   "071df873d735b899": "Agent",
   "a15d535be88d2ed9": "Ögonblicksbilden är för stor för att kopieras.",
   "dfcaa7a8efd41b6e": "Du",
@@ -17126,12 +17158,22 @@
       "label"
     ]
   ],
+  "611927563161767e": [
+    "Videoögonblick, ",
+    [
+      "label"
+    ]
+  ],
   "3fc4f947ff015722": [
     "Webbläsarflik, ",
     [
       "title"
     ]
   ],
+  "b6fd3db23253ec07": "Skriv ett meddelande att skicka senare.",
+  "d58accb8805626b8": "Filer och kontext kan inte skickas senare än. Skicka dem nu.",
+  "833e4e13046fb7fd": "Kommandon kan inte skickas senare än.",
+  "bc4feff9552fb001": "Det gick inte att skicka senare",
   "cebc83d08a9ca1ac": "Utdata är inte längre tillgängliga.",
   "9a96cfddf03ad9f6": "Bild från verktygsutdata",
   "518ab3d00c796a64": "Sökresultat",
@@ -17413,6 +17455,24 @@
     ],
     "."
   ],
+  "b9eaaa744ceb48ad": "Schemalagda meddelanden",
+  "68e0659cf15860dd": "Det gick inte att skicka meddelandet",
+  "e3c4176c55be536d": "Det gick inte att avbryta meddelandet",
+  "3dc87739c7bec663": "Det gick inte att redigera meddelandet",
+  "ac5d49f80442fba6": [
+    "Inte skickat: ",
+    [
+      "reason"
+    ]
+  ],
+  "e132866f4a6019e2": [
+    "Skickas ",
+    [
+      "time"
+    ]
+  ],
+  "22dedec2b77004c2": "Redigera schemalagt meddelande",
+  "e35ccf217bc130ab": "Avbryt schemalagt meddelande",
   "d7cb45af5c78b157": "Lokal utcheckning eller worktree",
   "4a5b2fa42b4f00e5": "Gren och pull request",
   "aa3c0b142e86e0b7": "Ändringar",

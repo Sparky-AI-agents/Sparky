@@ -10544,6 +10544,20 @@
     " (local)"
   ],
   "7160327ea6c0726c": "Abrir no navegador",
+  "99976d93552123b3": "Marcar este momento",
+  "8df503087c73020e": "Não foi possível marcar este momento",
+  "b5333bb95275b410": "O vídeo ainda não carregou este quadro.",
+  "b9d75c8454cce07e": "Este vídeo vem de outro site, então não é possível capturar seus quadros.",
+  "e800d20446fd0592": "Não foi possível capturar este quadro.",
+  "863d44bd26b4b66b": [
+    [
+      "time"
+    ],
+    " adicionado à sua mensagem"
+  ],
+  "4e19bca5d6bea0e6": "A caixa de mensagem não pode receber este anexo agora.",
+  "45001d580cea5a95": "Nota sobre este momento",
+  "2b32ca48c990923c": "Adicionar uma nota (opcional)",
   "f844c41fac2d339c": "Atual",
   "69154433587763c0": "Nenhuma ação correspondente.",
   "90c3a382ecefa0ce": "Nenhum comando, projeto ou thread correspondente.",
@@ -10575,18 +10589,22 @@
   "ab1925265e8f195c": "Minutos",
   "1f3c5326013a2ef9": "Horas",
   "fa0ad46087381b40": "Dias",
+  "474b4a14e46c5efa": "Enviar mais tarde",
   "f6d726d56ccfbc87": "Adiamento personalizado",
+  "28705b647eec03c6": "Escolha quando esta mensagem será enviada ao chat.",
   "0b2f3c24621a97aa": "Escolha quando as threads adiadas voltam para a caixa de entrada.",
   "698572b38331f588": "Data e hora",
   "eb146ff3df3d7caf": "Duração",
   "81af3d2f7e49ea5b": "Data",
   "4e847f9c1811718f": "Hora",
+  "ae04d6b024132940": "Enviar em",
   "8d363ef3b1559819": "Adiar por",
   "3ec2048efef51b7b": "Unidade",
   "a7476472bdebf44b": "Minutos",
   "14cd6f85bcc8f391": "Horas",
   "909d75a87db4ea85": "Dias",
   "a91dd8bf0432d8e7": "Editar opções de adiamento",
+  "3689c3ada66b1199": "Agendar",
   "8637f52504a3e1d3": "Adiar",
   "696e95c6606be836": "O replay precisa de um servidor de desenvolvimento com um projeto e o provedor Replay (dev).",
   "76f973099c6a6d74": [
@@ -12909,6 +12927,7 @@
       }
     ]
   ],
+  "b5f3d7fe1600c090": "Momento do vídeo",
   "293377eb25ebdf48": "Anotação da pré-visualização",
   "9ffc2b5860b3aaa4": "falha no upload",
   "5b472f57107b9a40": "anexar novamente",
@@ -15176,6 +15195,12 @@
   "e1f48e1e3fde408a": "Não foi possível salvar o desenho. Tente novamente ou cancele.",
   "d2a1bf41151c3ed6": "Cole o código",
   "a5d211c810f56b07": "Recusar",
+  "8b5a3487d71c1339": "Em 15 minutos",
+  "6dba8348e45e074d": "Em 1 hora",
+  "62fde31652a8cc6b": "Hoje à noite",
+  "b47a90e426c63007": "Amanhã de manhã",
+  "048f4f62515dbaa0": "Enviar mais tarde",
+  "cc4b6d8e0b0f80ea": "Escolher um horário…",
   "0014ce0aaf1bd68a": "Somente leitura",
   "40feda290b02e463": [
     "Linguagem: ",
@@ -16789,6 +16814,13 @@
       "label"
     ]
   ],
+  "b8a3cb2f3cdd7973": [
+    "Agendada para ",
+    [
+      "time"
+    ],
+    ", enviada com atraso"
+  ],
   "071df873d735b899": "Agente",
   "a15d535be88d2ed9": "O snapshot é grande demais para copiar.",
   "dfcaa7a8efd41b6e": "Você",
@@ -17129,12 +17161,22 @@
       "label"
     ]
   ],
+  "611927563161767e": [
+    "Momento do vídeo, ",
+    [
+      "label"
+    ]
+  ],
   "3fc4f947ff015722": [
     "Aba do navegador, ",
     [
       "title"
     ]
   ],
+  "b6fd3db23253ec07": "Escreva uma mensagem para enviar mais tarde.",
+  "d58accb8805626b8": "Arquivos e contexto ainda não podem ser enviados mais tarde. Envie-os agora.",
+  "833e4e13046fb7fd": "Comandos ainda não podem ser enviados mais tarde.",
+  "bc4feff9552fb001": "Não foi possível agendar o envio",
   "cebc83d08a9ca1ac": "A saída não está mais disponível.",
   "9a96cfddf03ad9f6": "Imagem da saída da ferramenta",
   "518ab3d00c796a64": "Resultado da pesquisa",
@@ -17417,6 +17459,24 @@
     ],
     "."
   ],
+  "b9eaaa744ceb48ad": "Mensagens agendadas",
+  "68e0659cf15860dd": "Não foi possível enviar a mensagem",
+  "e3c4176c55be536d": "Não foi possível cancelar a mensagem",
+  "3dc87739c7bec663": "Não foi possível editar a mensagem",
+  "ac5d49f80442fba6": [
+    "Não enviada: ",
+    [
+      "reason"
+    ]
+  ],
+  "e132866f4a6019e2": [
+    "Envio: ",
+    [
+      "time"
+    ]
+  ],
+  "22dedec2b77004c2": "Editar mensagem agendada",
+  "e35ccf217bc130ab": "Cancelar mensagem agendada",
   "d7cb45af5c78b157": "Checkout local ou worktree",
   "4a5b2fa42b4f00e5": "Branch e pull request",
   "aa3c0b142e86e0b7": "Alterações",

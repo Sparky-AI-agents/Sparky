@@ -47,6 +47,7 @@ import {
   PULL_REQUEST_CHIP_KINDS,
   PullRequestChip,
   UnresolvedChip,
+  VideoMomentChipIcon,
 } from "../contextChipParts";
 import {
   isPullRequestSummaryContext,
@@ -55,7 +56,10 @@ import {
   pullRequestContextKindLabel,
   reviewCommentContextLabel,
 } from "~/lib/composerContextRecords";
-import { formatComposerContextReference } from "@sparky/shared/composerContextReferences";
+import {
+  formatComposerContextReference,
+  formatVideoTime,
+} from "@sparky/shared/composerContextReferences";
 import { ContextChip, ContextChipLabel, type ContextChipKind } from "../ContextChip";
 import { createContextPresentationRegistry } from "../contextPresentationRegistry";
 import type { ChatMarkdownContextReference } from "../ChatMarkdown";
@@ -256,8 +260,11 @@ function UserMessagePreviewAnnotationDetails(props: {
   const messages = useMessages();
   const visibleElements = props.record.elements ?? [];
   const targetText = previewAnnotationTargetText(props.record, messages);
+  const source = props.record.pageTitle?.trim() || props.record.pageUrl || gt`Preview annotation`;
   const pageLabel =
-    props.record.pageTitle?.trim() || props.record.pageUrl || gt`Preview annotation`;
+    props.record.videoTimeSeconds === undefined
+      ? source
+      : `${source} · ${formatVideoTime(props.record.videoTimeSeconds)}`;
   return (
     <div className="max-w-full overflow-hidden rounded-lg border border-border/70 bg-background/70">
       {props.image?.previewUrl ? (
@@ -654,9 +661,19 @@ const userMessageContextPresentationRegistry = createContextPresentationRegistry
         record.kind === "preview-annotation" ? (
           <UserMessageContextPopover
             copyMarkdown={context.copyMarkdown}
-            accessibleLabel={context.m(msg`Preview annotation, ${{ label: record.label }}`)}
+            accessibleLabel={
+              record.videoTimeSeconds === undefined
+                ? context.m(msg`Preview annotation, ${{ label: record.label }}`)
+                : context.m(msg`Video moment, ${{ label: record.label }}`)
+            }
             kind="preview-annotation"
-            icon={<MousePointerClickIcon />}
+            icon={
+              record.videoTimeSeconds === undefined ? (
+                <MousePointerClickIcon />
+              ) : (
+                <VideoMomentChipIcon src={context.annotationImage?.previewUrl} />
+              )
+            }
             label={record.label}
           >
             <UserMessagePreviewAnnotationDetails record={record} image={context.annotationImage} />

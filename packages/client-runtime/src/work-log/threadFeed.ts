@@ -160,6 +160,7 @@ export interface ThreadFeedMessage {
   readonly createdBy?: OrchestrationV2Actor;
   readonly creationSource?: OrchestrationV2CreationSource;
   readonly scheduledTaskId?: ScheduledTaskId;
+  readonly scheduledFor?: string;
   readonly senderThreadId?: ThreadId;
   readonly linkedSender?: import("@sparky/contracts").OrchestrationV2LinkedSender;
   readonly idleCompaction?: import("@sparky/contracts").OrchestrationV2IdleCompaction;
@@ -3549,6 +3550,7 @@ export function buildThreadFeed(
                 createdBy: item.createdBy,
                 creationSource: item.creationSource,
                 ...(item.scheduledTaskId ? { scheduledTaskId: item.scheduledTaskId } : {}),
+                ...(item.scheduledFor ? { scheduledFor: item.scheduledFor } : {}),
                 ...(item.senderThreadId ? { senderThreadId: item.senderThreadId } : {}),
                 ...(item.linkedSender ? { linkedSender: item.linkedSender } : {}),
                 ...(item.idleCompaction ? { idleCompaction: item.idleCompaction } : {}),

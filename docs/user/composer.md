@@ -156,9 +156,25 @@ Queued messages appear at the end of the thread. From a queued message you can:
 
 If you stop the agent or the server restarts, queued messages pause in order. Click **Resume** in an empty composer (or send a new message) to continue. When the provider supports native continuation, **Resume** continues without sending a new prompt.
 
+## Send a message later
+
+Next to Send, the clock button sends the message into the same chat later: in 15 minutes, in 1 hour, tonight, tomorrow morning, or at a time you pick. Times use this computer's clock and time zone.
+
+The message waits above the composer with its time. From there you can:
+
+- **Send now**: Sends it immediately.
+- **Edit**: Cancels the scheduled send and puts the text back in the composer, after anything you already typed.
+- **Cancel**: Removes it.
+
+When the time comes, it goes out as a normal message from you, and waits in the queue if the agent is busy. If Sparky was closed then, it goes out when Sparky opens again, and the message says it was sent late. If the chat was archived by then, nothing is sent, and the message stays above the composer marked as not sent, so you can edit or cancel it. If the chat was deleted, its scheduled messages go with it. A chat that was settled or snoozed comes back, like any new message.
+
+Text only, for now. The clock button is off while the draft has files, images or context attached, and for slash commands. Scheduled messages do not appear in **Scheduled tasks** in Settings.
+
 ## Commands and skills
 
 Type `/` for commands or `$` for skills from the selected environment and provider.
+
+`/shorten` asks the agent to rewrite its last reply in a few plain sentences; add text after it to shorten that instead. A skill or command with the same name from your provider replaces it.
 
 Type `:skill-name` to use the same skill picker as a text expander on web or desktop. Choosing a local skill inserts its instructions into your draft, without the YAML metadata. Edit or remove the text before sending; the skill file stays available for reuse. Unreadable or truncated files leave your draft unchanged. Remote-only skills still use `$` invocation.
 
@@ -201,6 +217,7 @@ When a preview asks for a file password, enter it and select **Unlock**. Sparky 
 Select an image or video attachment or link to preview it.
 
 - **Web and desktop**: Right-click media to save it or copy its path/URL.
+- **Web and desktop**: To give feedback on a video, open it large or in the file viewer and select **Mark this moment**. Draw on the frame if you like, add a note, and add it to your message. The agent gets the picture, the video, the time and your note. Videos from other sites may not allow it, and videos playing inside a message need to be opened first.
 
 File links point to the file on the environment's machine, so moving or deleting the original breaks the preview—save a copy if you need to keep it.
 

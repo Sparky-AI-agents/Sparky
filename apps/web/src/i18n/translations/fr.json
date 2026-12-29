@@ -10443,6 +10443,20 @@
     " (local)"
   ],
   "7160327ea6c0726c": "Ouvrir dans le navigateur",
+  "99976d93552123b3": "Marquer ce moment",
+  "8df503087c73020e": "Impossible de marquer ce moment",
+  "b5333bb95275b410": "La vidéo n’a pas encore chargé cette image.",
+  "b9d75c8454cce07e": "Cette vidéo provient d’un autre site, ses images ne peuvent donc pas être capturées.",
+  "e800d20446fd0592": "Impossible de capturer cette image.",
+  "863d44bd26b4b66b": [
+    [
+      "time"
+    ],
+    " ajouté à votre message"
+  ],
+  "4e19bca5d6bea0e6": "La zone de message ne peut pas accepter cette pièce jointe pour le moment.",
+  "45001d580cea5a95": "Note sur ce moment",
+  "2b32ca48c990923c": "Ajouter une note (facultatif)",
   "f844c41fac2d339c": "Actuel",
   "69154433587763c0": "Aucune action correspondante.",
   "90c3a382ecefa0ce": "Aucune commande, aucun projet ni aucun fil correspondant.",
@@ -10474,18 +10488,22 @@
   "ab1925265e8f195c": "Minutes",
   "1f3c5326013a2ef9": "Heures",
   "fa0ad46087381b40": "Jours",
+  "474b4a14e46c5efa": "Envoyer plus tard",
   "f6d726d56ccfbc87": "Report personnalisé",
+  "28705b647eec03c6": "Choisissez quand ce message est envoyé dans la discussion.",
   "0b2f3c24621a97aa": "Choisissez quand les fils reportés reviennent dans votre boîte de réception.",
   "698572b38331f588": "Date et heure",
   "eb146ff3df3d7caf": "Durée",
   "81af3d2f7e49ea5b": "Date",
   "4e847f9c1811718f": "Heure",
+  "ae04d6b024132940": "Envoyer dans",
   "8d363ef3b1559819": "Reporter de",
   "3ec2048efef51b7b": "Unité",
   "a7476472bdebf44b": "Minutes",
   "14cd6f85bcc8f391": "Heures",
   "909d75a87db4ea85": "Jours",
   "a91dd8bf0432d8e7": "Modifier les options de report",
+  "3689c3ada66b1199": "Programmer",
   "8637f52504a3e1d3": "Reporter",
   "696e95c6606be836": "Replay nécessite un serveur de dev avec un projet et le fournisseur Replay (dev).",
   "76f973099c6a6d74": [
@@ -12781,6 +12799,7 @@
       }
     ]
   ],
+  "b5f3d7fe1600c090": "Moment de la vidéo",
   "293377eb25ebdf48": "Annotation de l’aperçu",
   "9ffc2b5860b3aaa4": "échec de l’envoi",
   "5b472f57107b9a40": "joindre à nouveau",
@@ -15041,6 +15060,12 @@
   "e1f48e1e3fde408a": "Le dessin n'a pas pu être enregistré. Réessayez ou annulez.",
   "d2a1bf41151c3ed6": "Collez le code",
   "a5d211c810f56b07": "Refuser",
+  "8b5a3487d71c1339": "Dans 15 minutes",
+  "6dba8348e45e074d": "Dans 1 heure",
+  "62fde31652a8cc6b": "Ce soir",
+  "b47a90e426c63007": "Demain matin",
+  "048f4f62515dbaa0": "Envoyer plus tard",
+  "cc4b6d8e0b0f80ea": "Choisir une heure…",
   "0014ce0aaf1bd68a": "Lecture seule",
   "40feda290b02e463": [
     "Langage : ",
@@ -16658,6 +16683,13 @@
       "label"
     ]
   ],
+  "b8a3cb2f3cdd7973": [
+    "Programmé pour ",
+    [
+      "time"
+    ],
+    ", envoyé en retard"
+  ],
   "071df873d735b899": "Agent",
   "a15d535be88d2ed9": "L’instantané est trop volumineux pour être copié.",
   "dfcaa7a8efd41b6e": "Vous",
@@ -16998,12 +17030,22 @@
       "label"
     ]
   ],
+  "611927563161767e": [
+    "Moment de la vidéo, ",
+    [
+      "label"
+    ]
+  ],
   "3fc4f947ff015722": [
     "Onglet du navigateur, ",
     [
       "title"
     ]
   ],
+  "b6fd3db23253ec07": "Écrivez un message à envoyer plus tard.",
+  "d58accb8805626b8": "Les fichiers et le contexte ne peuvent pas encore être envoyés plus tard. Envoyez-les maintenant.",
+  "833e4e13046fb7fd": "Les commandes ne peuvent pas encore être envoyées plus tard.",
+  "bc4feff9552fb001": "Impossible de programmer l’envoi",
   "cebc83d08a9ca1ac": "La sortie n’est plus disponible.",
   "9a96cfddf03ad9f6": "Image de sortie de l’outil",
   "518ab3d00c796a64": "Résultat de recherche",
@@ -17286,6 +17328,24 @@
     ],
     "."
   ],
+  "b9eaaa744ceb48ad": "Messages programmés",
+  "68e0659cf15860dd": "Impossible d’envoyer le message",
+  "e3c4176c55be536d": "Impossible d’annuler le message",
+  "3dc87739c7bec663": "Impossible de modifier le message",
+  "ac5d49f80442fba6": [
+    "Non envoyé : ",
+    [
+      "reason"
+    ]
+  ],
+  "e132866f4a6019e2": [
+    "Envoi : ",
+    [
+      "time"
+    ]
+  ],
+  "22dedec2b77004c2": "Modifier le message programmé",
+  "e35ccf217bc130ab": "Annuler le message programmé",
   "d7cb45af5c78b157": "Checkout local ou worktree",
   "4a5b2fa42b4f00e5": "Branche et pull request",
   "aa3c0b142e86e0b7": "Modifications",
