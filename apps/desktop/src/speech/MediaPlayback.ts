@@ -146,8 +146,7 @@ const parseWindowsPlayers = (stdout: string): Player[] => {
 
 /** A number from a command's output, or null when it is missing or not a number. */
 const parseNumber = (value: string | undefined): number | null => {
-  if (value === undefined || value.trim() === "") return null;
-  const number = Number(value);
+  const number = value?.trim() ? Number(value) : NaN;
   return Number.isFinite(number) ? number : null;
 };
 

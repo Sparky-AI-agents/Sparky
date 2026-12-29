@@ -18,10 +18,7 @@ export function pauseMediaForDictation(): () => void {
   const playback = window.desktopBridge?.mediaPlayback;
   if (!playback) return noop;
   const token = inOrder(() => playback.pause()).catch(() => null);
-  let released = false;
   return () => {
-    if (released) return;
-    released = true;
     void inOrder(async () => {
       const id = await token;
       if (id !== null) await playback.resume(id);

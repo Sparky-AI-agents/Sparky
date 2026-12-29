@@ -474,9 +474,8 @@ export class VoiceInputSession {
   }
 
   private releaseMediaPause(): void {
-    const stop = this.stopMediaPause;
+    this.stopMediaPause?.();
     this.stopMediaPause = null;
-    stop?.();
   }
 
   private publish(snapshot: VoiceInputSessionSnapshot): void {
