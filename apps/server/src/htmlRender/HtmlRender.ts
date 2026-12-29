@@ -356,36 +356,24 @@ const MEDIA_TAG_SCAN = new RegExp(
   String.raw`<!--(?:-?>|[\s\S]*?(?:--!?>|$))|<(script|style|textarea|title|xmp|iframe|noembed|noframes|noscript)(?=[\s/>])${HTML_TAG_END}[\s\S]*?(?:</\1(?=[\s/>])${HTML_TAG_END}|$)|(<(?:video|audio|source)(?=[\s/>])${HTML_TAG_END})`,
   "gi",
 );
-const unquotedAttribute = (value: string) => {
-  const quote = value[0];
-  return quote === '"' || quote === "'"
-    ? value.slice(1, value.endsWith(quote) && value.length > 1 ? -1 : undefined)
-    : value;
-};
-
 // Each local media `src` becomes `data-sparky-src="<index>"`, where the index names the file in the
 // reference's media list. The page asks the host for a URL, so the bytes stay on disk and load
 // only when the reader scrolls to them.
 const rewriteLocalMedia = (html: string) => {
   const paths: string[] = [];
-  let rewritten = "";
-  let cursor = 0;
-  for (const match of html.matchAll(MEDIA_TAG_SCAN)) {
-    const tag = match[2];
-    if (tag === undefined) continue;
-    for (const attribute of tag.matchAll(HTML_TAG_ATTR)) {
-      const [text, name, value] = attribute;
-      if (name?.toLowerCase() !== "src" || value === undefined) continue;
-      const path = decodeHtmlAttribute(unquotedAttribute(value), true);
-      if (!LOCAL_MEDIA_PATH.test(path)) continue;
-      let index = paths.indexOf(path);
-      if (index === -1) index = paths.push(path) - 1;
-      const start = match.index + attribute.index;
-      rewritten += html.slice(cursor, start) + `data-sparky-src="${index}"`;
-      cursor = start + (text?.length ?? 0);
-    }
-  }
-  return { html: rewritten + html.slice(cursor), paths };
+  const rewriteAttribute = (text: string, name: string, value?: string) => {
+    if (name.toLowerCase() !== "src" || value === undefined) return text;
+    const path = decodeHtmlAttribute(value.replace(/^(["'])([\s\S]*?)\1?$/, "$2"), true);
+    if (!LOCAL_MEDIA_PATH.test(path)) return text;
+    if (!paths.includes(path)) paths.push(path);
+    return `data-sparky-src="${paths.indexOf(path)}"`;
+  };
+  const rewritten = html.replace(
+    MEDIA_TAG_SCAN,
+    (match: string, _rawTag: string | undefined, tag: string | undefined) =>
+      tag === undefined ? match : tag.replace(HTML_TAG_ATTR, rewriteAttribute),
+  );
+  return { html: rewritten, paths };
 };
 
 const dataUriPrefix = (path: string) =>

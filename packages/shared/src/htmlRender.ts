@@ -20,7 +20,6 @@ import {
   FILE_PREVIEW_SCROLL_RESTORED_METHOD,
   SUBMIT_METHOD,
   SUBMIT_STATE_METHOD,
-  MEDIA_URL_METHOD,
 } from "./htmlRender/protocol.ts";
 import {
   base as baseCss,
@@ -28,7 +27,7 @@ import {
   escape,
   filePreviewScroll,
 } from "./htmlRender/assets.generated.ts";
-import { HTML_RENDER_MEDIA_SCRIPT } from "./htmlRender/media.ts";
+import { HTML_RENDER_MEDIA_SCRIPT, MEDIA_URL_METHOD } from "./htmlRender/media.ts";
 import { graphemeCutIndex } from "./String.ts";
 
 export const HTML_RENDER_TOOL_NAME = "html_render";
@@ -93,24 +92,20 @@ export function readHtmlRenderReference(value: unknown): HtmlRenderReference | u
     return undefined;
   }
   const measured = readMeasuredHeights(heights);
-  const mediaPaths = readMediaPaths(media);
   return {
     attachmentId,
     title: title.trim().slice(0, HTML_RENDER_MAX_TITLE_LENGTH) || "HTML",
     height: clampHtmlRenderHeight(height),
     ...(measured === undefined ? {} : { heights: measured }),
     ...(isHtmlAppId(app) ? { app } : {}),
-    ...(mediaPaths === undefined ? {} : { media: mediaPaths }),
+    ...(isMediaPaths(media) ? { media } : {}),
   };
 }
 
-function readMediaPaths(value: unknown): ReadonlyArray<string> | undefined {
-  if (!Array.isArray(value) || value.length === 0) return undefined;
-  const paths = value.filter(
-    (entry): entry is string => typeof entry === "string" && entry.length > 0,
-  );
-  return paths.length === value.length ? paths : undefined;
-}
+const isMediaPaths = (value: unknown): value is ReadonlyArray<string> =>
+  Array.isArray(value) &&
+  value.length > 0 &&
+  value.every((path) => typeof path === "string" && path.length > 0);
 
 export function htmlRenderReferencesEqual(left: HtmlRenderReference, right: HtmlRenderReference) {
   return (

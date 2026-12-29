@@ -1,4 +1,5 @@
-import { MEDIA_URL_METHOD } from "./protocol.ts";
+// Declared here because protocol.ts feeds the generated page assets, which would need rebuilding.
+export const MEDIA_URL_METHOD = "sparky/media/url";
 
 // Runs inside the sandboxed page, where nothing from this package exists, so it is plain JavaScript
 // kept as a string. A local media element names its file by index (`data-sparky-src`); the host
@@ -9,7 +10,6 @@ const BODY = String.raw`
   if (window.parent === window) return;
   var sequence = 0;
   var requests = new Map();
-  var pending = new Map();
   window.addEventListener("message", function (event) {
     var request = event.source === window.parent && event.data && requests.get(event.data.id);
     if (!request) return;
@@ -32,44 +32,46 @@ const BODY = String.raw`
     note.style.fontSize = "0.875rem";
     media.replaceWith(note);
   }
-  function attach(element, retried, resumeAt) {
+  function attach(element) {
     var media = element.localName === "source" ? element.parentElement : element;
+    var failedAt = -1;
+    var resumeAt = 0;
     media.removeAttribute("autoplay");
-    mediaUrl(Number(element.getAttribute("data-sparky-src"))).then(function (url) {
-      element.addEventListener("error", function onError() {
-        element.removeEventListener("error", onError);
-        if (!retried) attach(element, true, media.currentTime);
+    media.preload = "metadata";
+    function load() {
+      mediaUrl(Number(element.getAttribute("data-sparky-src"))).then(function (url) {
+        element.setAttribute("src", url);
+        if (media !== element) media.load();
+      }, function (error) {
+        unavailable(media, error.message);
       });
-      if (resumeAt > 0) {
-        media.addEventListener("loadedmetadata", function seek() {
-          media.removeEventListener("loadedmetadata", seek);
-          media.currentTime = resumeAt;
-        });
-      }
-      element.setAttribute("src", url);
-      if (media !== element) media.load();
-    }, function (error) {
-      unavailable(media, error.message);
+    }
+    // Capture also hears a failing <source> child. An expired URL gets a fresh one, once per position.
+    media.addEventListener("error", function (event) {
+      if (event.target !== element && event.target !== media) return;
+      if (!element.hasAttribute("src") || media.currentTime === failedAt) return;
+      failedAt = media.currentTime;
+      resumeAt = failedAt || resumeAt;
+      load();
+    }, true);
+    media.addEventListener("loadedmetadata", function () {
+      if (resumeAt > 0) media.currentTime = resumeAt;
+      resumeAt = 0;
     });
+    load();
   }
-  var observer = "IntersectionObserver" in window
-    ? new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (!entry.isIntersecting) return;
-          observer.unobserve(entry.target);
-          attach(pending.get(entry.target), false, 0);
-        });
-      })
-    : null;
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      observer.unobserve(entry.target);
+      [entry.target].concat(Array.from(entry.target.children)).forEach(function (element) {
+        if (element.hasAttribute("data-sparky-src")) attach(element);
+      });
+    });
+  });
   document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll("[data-sparky-src]").forEach(function (element) {
-      var media = element.localName === "source" ? element.parentElement : element;
-      if (observer) {
-        pending.set(media, element);
-        observer.observe(media);
-      } else {
-        attach(element, false, 0);
-      }
+      observer.observe(element.localName === "source" ? element.parentElement : element);
     });
   });
   document.addEventListener("play", function (event) {
