@@ -98,4 +98,13 @@ The last matching rule in `keybindings.json` wins, even across different command
 
 ## Desktop quit shortcut
 
-`Cmd+Q` (macOS) or `Ctrl+Q` (Windows/Linux) defaults to **Hold** mode: hold for 1.2 seconds or press twice within 500 ms. Change this in **Settings → General → Confirmations → Quit shortcut** to **Direct** or **Double press**. Quitting from the application menu always exits immediately.
+`Cmd+Q` (macOS) or `Ctrl+Q` (Windows/Linux) defaults to **Hold** mode: hold for 1.2 seconds or press twice within 500 ms. Change this in **Settings → General → Confirmations → Quit shortcut** to **Direct** or **Double press**. The application menu quits without the hold or second press. If agents are working, Sparky asks first; see [Quit while agents are working](#quit-while-agents-are-working).
+
+## Quit while agents are working
+
+Quitting the desktop app, or closing its window on Windows/Linux, while agents work on this computer asks whether to keep them working or stop them.
+
+- **Keep working** hides Sparky's windows and leaves an icon in the system tray (menu bar on macOS) that shows how many agents are working, with **Open Sparky** and **Stop and quit**. Sparky quits by itself shortly after the last one finishes; open Sparky again to get the window back.
+- **Stop them** quits right away.
+
+An agent waiting for your answer or approval doesn't count as working, so it doesn't keep Sparky open. Installing an update, shutting down or logging out never asks.

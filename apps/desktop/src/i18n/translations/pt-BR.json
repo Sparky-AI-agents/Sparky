@@ -21,6 +21,22 @@
   "be9c862bf6362cf6": "Digite o caminho completo de uma pasta de compilação com index.html.",
   "2fcf62b16083c240": "Não foi possível salvar a preferência da interface",
   "e65bbe9fcd576a10": "OK",
+  "2867c0e78729d8b8": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " agente está trabalhando"],
+        "other": [["count"], " agentes estão trabalhando"]
+      }
+    ]
+  ],
+  "daa8723dde4fdd8b": "Abrir o Sparky",
+  "2b6a7f44ba018271": "Parar e sair",
+  "c1bdf995a4b08c7b": "Você quer manter seus agentes trabalhando ou pará-los?",
+  "5fbeab7548427eed": "Se eles continuarem trabalhando, o Sparky fica aberto em segundo plano e é encerrado quando terminarem.",
+  "95fd42799321a5c4": "Continuar trabalhando",
+  "9f7b72eda19271bf": "Pará-los",
   "0d4569fb5cff90e0": "Verificando se há uma versão mais recente…",
   "be924a534cb8ecc5": ["A versão ", ["version"], " está disponível. Ela pode conter uma correção."],
   "72dea87608e4858d": ["Atualizar para ", ["version"]],

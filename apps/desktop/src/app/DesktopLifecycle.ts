@@ -16,6 +16,7 @@ import * as DesktopEnvironment from "./DesktopEnvironment.ts";
 import { START_HIDDEN_ARG } from "./launchAtLogin.ts";
 import { stopChildProcessesBeforeExit, stopZygotesBeforeExit } from "./DesktopExitChildren.ts";
 import { makeComponentLogger } from "./DesktopObservability.ts";
+import * as DesktopQuitGuard from "./DesktopQuitGuard.ts";
 import * as DesktopShutdown from "./DesktopShutdown.ts";
 import * as ElectronApp from "../electron/ElectronApp.ts";
 import * as ElectronProtocol from "../electron/ElectronProtocol.ts";
@@ -46,10 +47,11 @@ export type DesktopLifecycleRuntimeServices =
 
 type DesktopLifecycleRegistrationServices =
   | DesktopLifecycleRuntimeServices
+  | DesktopQuitGuard.DesktopQuitGuard
   | ElectronWindow.ElectronWindow;
 
 /**
- * @effect-expect-leaking DesktopEnvironment | DesktopShutdown | DesktopState | DesktopWindow | ElectronApp | ElectronTheme | ElectronWindow
+ * @effect-expect-leaking DesktopEnvironment | DesktopQuitGuard | DesktopShutdown | DesktopState | DesktopWindow | ElectronApp | ElectronTheme | ElectronWindow
  */
 export class DesktopLifecycle extends Context.Service<
   DesktopLifecycle,
@@ -111,7 +113,7 @@ const requestDesktopShutdownAndWait = Effect.fn("desktop.lifecycle.requestShutdo
 );
 
 interface QuitState {
-  phase: "running" | "waiting" | "allowed";
+  phase: "running" | "asking" | "waiting" | "allowed";
   waitingSinceNanos: bigint;
 }
 
@@ -169,9 +171,23 @@ function handleBeforeQuit(
     void runEffect(exitIfShutdownStalled(quit, "before-quit"));
     return;
   }
+  if (quit.phase === "asking") return;
+  quit.phase = "asking";
+  let shuttingDown = false;
   void runEffect(
     Effect.gen(function* () {
       const state = yield* DesktopState.DesktopState;
+      const quitGuard = yield* DesktopQuitGuard.DesktopQuitGuard;
+      const proceed =
+        (yield* Ref.get(state.quitting)) ||
+        (yield* quitGuard.confirmQuit.pipe(Effect.catchCause(() => Effect.succeed(true))));
+      // A signal or the updater may have taken over while the question was open.
+      if (quit.phase !== "asking") return;
+      if (!proceed) {
+        quit.phase = "running";
+        return;
+      }
+      shuttingDown = true;
       const electronWindow = yield* ElectronWindow.ElectronWindow;
       yield* startWaitingForShutdown(quit);
       yield* Ref.set(state.quitting, true);
@@ -185,6 +201,7 @@ function handleBeforeQuit(
       );
     }).pipe(Effect.withSpan("desktop.lifecycle.beforeQuit")),
   ).finally(() => {
+    if (!shuttingDown) return;
     quit.phase = "allowed";
     void runEffect(
       Effect.gen(function* () {
@@ -304,6 +321,39 @@ export const make = DesktopLifecycle.of({
     yield* electronApp.on("before-quit", (event: Electron.Event) => {
       handleBeforeQuit(event, runEffect, quit);
     });
+    if (environment.platform !== "darwin") {
+      yield* electronApp.on(
+        "browser-window-created",
+        (_event: Electron.Event, window: Electron.BrowserWindow) => {
+          let allowed = false;
+          window.on("close", (event: Electron.Event) => {
+            if (allowed || quit.phase === "waiting" || quit.phase === "allowed") return;
+            const isCurrentMain = Effect.runSyncWith(context)(
+              Effect.gen(function* () {
+                const state = yield* DesktopState.DesktopState;
+                const main = yield* electronWindow.main;
+                return (
+                  !(yield* Ref.get(state.quitting)) && Option.isSome(main) && main.value === window
+                );
+              }),
+            );
+            if (!isCurrentMain) return;
+            event.preventDefault();
+            void runEffect(
+              Effect.gen(function* () {
+                const quitGuard = yield* DesktopQuitGuard.DesktopQuitGuard;
+                if (yield* quitGuard.mayCloseMainWindow) {
+                  allowed = true;
+                  if (!window.isDestroyed()) window.close();
+                  return;
+                }
+                yield* electronApp.quit;
+              }).pipe(Effect.withSpan("desktop.lifecycle.mainWindowClose")),
+            );
+          });
+        },
+      );
+    }
     yield* electronApp.on("activate", () => {
       void runEffect(
         Effect.gen(function* () {

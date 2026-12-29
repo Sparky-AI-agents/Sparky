@@ -27,9 +27,14 @@ import {
   DESKTOP_READINESS_PROOF_PATH,
   desktopReadinessProof,
 } from "@sparky/shared/desktopReadinessProof";
+import {
+  DESKTOP_WORKING_AGENTS_PATH,
+  isValidDesktopBootstrapToken,
+} from "@sparky/shared/desktopBootstrapToken";
 import { decodeOtlpTraceRecords } from "@sparky/shared/observability";
 import * as HttpObservability from "@sparky/shared/httpObservability";
 import * as ByteSize from "effect/ByteSize";
+import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Digest from "effect/crypto/Digest";
 import * as Effect from "effect/Effect";
@@ -58,6 +63,7 @@ import * as HttpIncomingMessage from "effect/http/HttpIncomingMessage";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 import { OtlpTracer, OtlpSerialization } from "effect/observability";
 
+import * as KeepAwake from "./background/KeepAwake.ts";
 import * as ServerConfig from "./config.ts";
 import { ASSET_ROUTE_PREFIX, readMcpAppHtml, resolveAsset } from "./assets/AssetAccess.ts";
 import { sourceControlMediaResponse } from "./assets/sourceControlMediaResponse.ts";
@@ -677,6 +683,28 @@ export const layerDesktopReadinessProofRoute = HttpRouter.add(
       return HttpServerResponse.empty({ status: 404 });
     }
     return HttpServerResponse.text(yield* desktopReadinessProof(secret, challenge));
+  }),
+);
+
+export const layerDesktopWorkingAgentsRoute = HttpRouter.add(
+  "GET",
+  DESKTOP_WORKING_AGENTS_PATH,
+  Effect.gen(function* () {
+    const config = yield* ServerConfig.ServerConfig;
+    const request = yield* HttpServerRequest.HttpServerRequest;
+    const secret = config.desktopBootstrapSecret;
+    const token = EnvironmentAuth.parseBearerToken(request);
+    if (
+      secret === undefined ||
+      token === null ||
+      !(yield* isValidDesktopBootstrapToken(secret, token, yield* Clock.currentTimeMillis))
+    ) {
+      return HttpServerResponse.empty({ status: 404 });
+    }
+    return yield* KeepAwake.countWorkingAgents.pipe(
+      Effect.map((count) => HttpServerResponse.text(String(count))),
+      Effect.orElseSucceed(() => HttpServerResponse.empty({ status: 500 })),
+    );
   }),
 );
 

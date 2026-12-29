@@ -21,6 +21,22 @@
   "be9c862bf6362cf6": "Introduce la ruta completa de una carpeta de compilación que contenga index.html.",
   "2fcf62b16083c240": "No se pudo guardar la preferencia de interfaz",
   "e65bbe9fcd576a10": "Aceptar",
+  "2867c0e78729d8b8": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " agente está trabajando"],
+        "other": [["count"], " agentes están trabajando"]
+      }
+    ]
+  ],
+  "daa8723dde4fdd8b": "Abrir Sparky",
+  "2b6a7f44ba018271": "Detener y salir",
+  "c1bdf995a4b08c7b": "¿Quieres que tus agentes sigan trabajando o detenerlos?",
+  "5fbeab7548427eed": "Si siguen trabajando, Sparky permanece abierto en segundo plano y se cierra cuando terminan.",
+  "95fd42799321a5c4": "Seguir trabajando",
+  "9f7b72eda19271bf": "Detenerlos",
   "0d4569fb5cff90e0": "Buscando una versión más reciente…",
   "be924a534cb8ecc5": [
     "La versión ",
