@@ -11,6 +11,7 @@ import { Atom } from "effect/reactivity";
 import { shallow } from "zustand/shallow";
 
 import { environmentCatalog } from "../connection/catalog";
+import { primaryEnvironmentIdAtom } from "./primaryEnvironment";
 import { environmentServerConfigsAtom, serverEnvironment } from "./server";
 import { expectsPrimaryEnvironment } from "./shell";
 
@@ -71,6 +72,14 @@ export const environmentSummaries = createEnvironmentSummaryAtoms({
   catalogValueAtom: environmentCatalog.catalogValueAtom,
   presentationAtom: environmentPresentations.presentationAtom,
 });
+
+/** The page lists the primary environment, so only its capability counts. */
+export const madeForYouSupportedAtom = Atom.make((get) => {
+  const environmentId = get(primaryEnvironmentIdAtom);
+  if (environmentId === null) return false;
+  const presentation = get(environmentPresentations.presentationAtom(environmentId));
+  return presentation?.serverConfig?.environment.capabilities.madeForYou === true;
+}).pipe(Atom.withLabel("web-made-for-you-supported"));
 
 const EMPTY_ENVIRONMENT_PRESENTATION_ATOM = Atom.make<EnvironmentPresentation | null>(null).pipe(
   Atom.withLabel("web-environment-presentation:empty"),

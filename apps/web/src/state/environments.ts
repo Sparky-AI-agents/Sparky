@@ -11,6 +11,7 @@ import { appAtomRegistry } from "../rpc/atomRegistry";
 import {
   environmentPresentations,
   environmentSummaries,
+  madeForYouSupportedAtom,
   useEnvironmentPresentation,
 } from "./presentation";
 import { primaryEnvironmentIdAtom } from "./primaryEnvironment";
@@ -112,9 +113,8 @@ export function useIssuesSupported() {
   return useAtomValue(environmentSummaries.issuesSupportedAtom);
 }
 
-/** The page lists the primary environment, so only its capability counts. */
 export function useMadeForYouSupported() {
-  return usePrimaryEnvironment()?.serverConfig?.environment.capabilities.madeForYou === true;
+  return useAtomValue(madeForYouSupportedAtom);
 }
 
 export function useEnvironmentMachines() {
