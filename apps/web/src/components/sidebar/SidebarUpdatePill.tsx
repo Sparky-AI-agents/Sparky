@@ -218,19 +218,17 @@ export async function confirmAndInstallLocalUpdate(
     );
     return;
   }
-  if (waitsForAgents) {
-    appAtomRegistry.set(desktopUpdateInstallWaitAtom, version);
-    return;
-  }
-  await installLocalUpdate(bridge, version);
+  if (waitsForAgents) appAtomRegistry.set(desktopUpdateInstallWaitAtom, version);
+  else await installLocalUpdate(bridge, version);
 }
 
 const INSTALL_AFTER_AGENTS_QUIET_MS = 5_000;
 
-function installWaitingUpdate(registry: AtomRegistry.AtomRegistry, version: string) {
-  registry.set(desktopUpdateInstallWaitAtom, null);
+function installWaitingUpdate(registry: AtomRegistry.AtomRegistry) {
+  const version = registry.get(desktopUpdateInstallWaitAtom);
   const bridge = window.desktopBridge;
-  if (bridge) void installLocalUpdate(bridge, version);
+  registry.set(desktopUpdateInstallWaitAtom, null);
+  if (version !== null && bridge) void installLocalUpdate(bridge, version);
 }
 
 /**
@@ -239,24 +237,16 @@ function installWaitingUpdate(registry: AtomRegistry.AtomRegistry, version: stri
  */
 export function startDesktopUpdateInstallWaiter(registry: AtomRegistry.AtomRegistry): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const stopTimer = () => {
-    clearTimeout(timer);
-    timer = undefined;
-  };
   const update = () => {
-    const version = registry.get(desktopUpdateInstallWaitAtom);
-    const agents = registry.get(localAgentStateAtom);
-    if (version === null || agents !== "idle") {
-      stopTimer();
+    if (
+      registry.get(desktopUpdateInstallWaitAtom) === null ||
+      registry.get(localAgentStateAtom) !== "idle"
+    ) {
+      clearTimeout(timer);
+      timer = undefined;
       return;
     }
-    if (timer === undefined) {
-      timer = setTimeout(() => {
-        timer = undefined;
-        const current = registry.get(desktopUpdateInstallWaitAtom);
-        if (current !== null) installWaitingUpdate(registry, current);
-      }, INSTALL_AFTER_AGENTS_QUIET_MS);
-    }
+    timer ??= setTimeout(() => installWaitingUpdate(registry), INSTALL_AFTER_AGENTS_QUIET_MS);
   };
   const unsubscribes = [
     registry.subscribe(desktopUpdateInstallWaitAtom, update),
@@ -264,12 +254,12 @@ export function startDesktopUpdateInstallWaiter(registry: AtomRegistry.AtomRegis
   ];
   update();
   return () => {
-    stopTimer();
+    clearTimeout(timer);
     for (const unsubscribe of unsubscribes) unsubscribe();
   };
 }
 
-function InstallWaitingNotice({ version }: { readonly version: string }) {
+function InstallWaitingNotice() {
   const gt = useGT();
   return (
     <SidebarMenuItem data-sidebar-update="" className="ms-auto shrink-0">
@@ -300,7 +290,7 @@ function InstallWaitingNotice({ version }: { readonly version: string }) {
             >
               <T>Cancel</T>
             </Button>
-            <Button size="sm" onClick={() => installWaitingUpdate(appAtomRegistry, version)}>
+            <Button size="sm" onClick={() => installWaitingUpdate(appAtomRegistry)}>
               <T>Restart now</T>
             </Button>
           </div>
@@ -656,7 +646,7 @@ function SidebarUpdateControl() {
       {manualVersion && state ? (
         <ManualUpdateNotice version={manualVersion} channel={state.channel} />
       ) : null}
-      {waitingVersion !== null ? <InstallWaitingNotice version={waitingVersion} /> : control}
+      {waitingVersion !== null ? <InstallWaitingNotice /> : control}
     </>
   );
 }
