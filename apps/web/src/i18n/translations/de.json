@@ -13131,6 +13131,7 @@
   "acddde18cffaf642": "In Gruppe verschieben",
   "f5abe37d221769d7": "Neue Gruppe…",
   "8b6b79702f5776bd": "Thread umbenennen",
+  "86632a707b4b587e": "In die Hauptliste verschieben",
   "3c857a9759c68dc6": "Wird neu erzeugt…",
   "a63790d180d14271": "Titel neu erzeugen",
   "9d28d58651b90271": "Als ungelesen markieren",
@@ -13723,6 +13724,7 @@
     ],
     " ändern."
   ],
+  "602215863dae9563": "Nebenchat konnte nicht in die Hauptliste verschoben werden",
   "3dbc99316ad469fa": "Der Pull Request ist in dieser Umgebung nicht verfügbar.",
   "57f3d7b112a367d4": "Diese Umgebung unterstützt das Verknüpfen dieses Pull Requests nicht.",
   "9133f5853fb54758": "Aktualisierung der Verknüpfung unterbrochen.",
@@ -15824,9 +15826,11 @@
   "a64b88f40d61fcbb": "Dadurch wird sein Gesprächsverlauf dauerhaft gelöscht.",
   "a35ead4a249eb413": "Der Nebenchat konnte nicht gelöscht werden",
   "1c6364f171ad0ff0": "Fügt diesen Nebenchat der nächsten Nachricht des Haupt-Threads hinzu.",
+  "40d7e4740d4611f5": "Zeigt diesen Nebenchat mit Verlauf und laufender Arbeit in der Hauptliste an.",
   "45c215da3febd92d": "Nebenchat löschen",
   "62f78eb2a68beddf": "Nebenchat schließen",
   "a5e57fdfde50aade": "Zum Chat hinzufügen",
+  "d52428ed73ab5bf0": "In die Hauptliste verschieben",
   "492a438bf9dbd45d": "Dieser Nebenchat wurde gelöscht.",
   "255a537ab23ddd2d": "Dieser Thread ist nicht mehr verfügbar.",
   "40e1974e273b1144": [

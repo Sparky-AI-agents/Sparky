@@ -13027,6 +13027,7 @@
   "acddde18cffaf642": "Déplacer vers un groupe",
   "f5abe37d221769d7": "Nouveau groupe…",
   "8b6b79702f5776bd": "Renommer le fil",
+  "86632a707b4b587e": "Déplacer vers la liste principale",
   "3c857a9759c68dc6": "Régénération…",
   "a63790d180d14271": "Régénérer le titre",
   "9d28d58651b90271": "Marquer comme non lu",
@@ -13606,6 +13607,7 @@
     ],
     "."
   ],
+  "602215863dae9563": "Impossible de déplacer la discussion annexe vers la liste principale",
   "3dbc99316ad469fa": "La pull request n’est pas disponible dans cet environnement.",
   "57f3d7b112a367d4": "Cet environnement ne permet pas d’associer cette pull request.",
   "9133f5853fb54758": "Mise à jour de l’association interrompue.",
@@ -15696,9 +15698,11 @@
   "a64b88f40d61fcbb": "Cela efface définitivement son historique de conversation.",
   "a35ead4a249eb413": "Impossible de supprimer la discussion annexe",
   "1c6364f171ad0ff0": "Ajoute cette discussion annexe au prochain message du fil principal.",
+  "40d7e4740d4611f5": "Affiche cette discussion annexe dans la liste principale, avec son historique et le travail en cours.",
   "45c215da3febd92d": "Supprimer la discussion annexe",
   "62f78eb2a68beddf": "Fermer la discussion annexe",
   "a5e57fdfde50aade": "Ajouter à la discussion",
+  "d52428ed73ab5bf0": "Déplacer vers la liste principale",
   "492a438bf9dbd45d": "Cette discussion annexe a été supprimée.",
   "255a537ab23ddd2d": "Ce fil n’est plus disponible.",
   "40e1974e273b1144": [

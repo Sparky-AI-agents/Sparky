@@ -13141,6 +13141,7 @@
   "acddde18cffaf642": "Move to group",
   "f5abe37d221769d7": "New group…",
   "8b6b79702f5776bd": "Rename thread",
+  "86632a707b4b587e": "نقل إلى القائمة الرئيسية",
   "3c857a9759c68dc6": "Regenerating…",
   "a63790d180d14271": "Regenerate title",
   "9d28d58651b90271": "Mark unread",
@@ -13733,6 +13734,7 @@
     ],
     "."
   ],
+  "602215863dae9563": "تعذّر نقل المحادثة الجانبية إلى القائمة الرئيسية",
   "3dbc99316ad469fa": "The pull request is not available in this environment.",
   "57f3d7b112a367d4": "This environment does not support linking this pull request.",
   "9133f5853fb54758": "Link update interrupted.",
@@ -15834,9 +15836,11 @@
   "a64b88f40d61fcbb": "This permanently clears its conversation history.",
   "a35ead4a249eb413": "Could not delete the side chat",
   "1c6364f171ad0ff0": "Adds this side chat to the main thread's next message.",
+  "40d7e4740d4611f5": "تُدرج هذه المحادثة الجانبية في القائمة الرئيسية مع سجلها والعمل الجاري فيها.",
   "45c215da3febd92d": "Delete side chat",
   "62f78eb2a68beddf": "Close side chat",
   "a5e57fdfde50aade": "إضافة إلى الدردشة",
+  "d52428ed73ab5bf0": "نقل إلى القائمة الرئيسية",
   "492a438bf9dbd45d": "This side chat was deleted.",
   "255a537ab23ddd2d": "This thread is no longer available.",
   "40e1974e273b1144": [

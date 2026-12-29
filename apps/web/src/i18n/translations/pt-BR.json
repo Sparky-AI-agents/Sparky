@@ -13155,6 +13155,7 @@
   "acddde18cffaf642": "Mover para o grupo",
   "f5abe37d221769d7": "Novo grupo…",
   "8b6b79702f5776bd": "Renomear thread",
+  "86632a707b4b587e": "Mover para a lista principal",
   "3c857a9759c68dc6": "Gerando novamente…",
   "a63790d180d14271": "Gerar título novamente",
   "9d28d58651b90271": "Marcar como não lida",
@@ -13740,6 +13741,7 @@
     ],
     "."
   ],
+  "602215863dae9563": "Não foi possível mover o chat paralelo para a lista principal",
   "3dbc99316ad469fa": "O pull request não está disponível neste ambiente.",
   "57f3d7b112a367d4": "Este ambiente não permite vincular este pull request.",
   "9133f5853fb54758": "Atualização do vínculo interrompida.",
@@ -15829,9 +15831,11 @@
   "a64b88f40d61fcbb": "Isso apaga permanentemente o histórico dele.",
   "a35ead4a249eb413": "Não foi possível excluir o chat paralelo",
   "1c6364f171ad0ff0": "Adiciona este chat paralelo à próxima mensagem da thread principal.",
+  "40d7e4740d4611f5": "Mostra este chat paralelo na lista principal, com o histórico e o trabalho em andamento.",
   "45c215da3febd92d": "Excluir chat paralelo",
   "62f78eb2a68beddf": "Fechar chat paralelo",
   "a5e57fdfde50aade": "Adicionar ao chat",
+  "d52428ed73ab5bf0": "Mover para a lista principal",
   "492a438bf9dbd45d": "Este chat paralelo foi excluído.",
   "255a537ab23ddd2d": "Esta thread não está mais disponível.",
   "40e1974e273b1144": [

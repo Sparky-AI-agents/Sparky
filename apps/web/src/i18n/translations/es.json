@@ -13151,6 +13151,7 @@
   "acddde18cffaf642": "Mover a un grupo",
   "f5abe37d221769d7": "Nuevo grupo…",
   "8b6b79702f5776bd": "Cambiar nombre del hilo",
+  "86632a707b4b587e": "Mover a la lista principal",
   "3c857a9759c68dc6": "Regenerando…",
   "a63790d180d14271": "Regenerar título",
   "9d28d58651b90271": "Marcar como no leído",
@@ -13752,6 +13753,7 @@
     ],
     "."
   ],
+  "602215863dae9563": "No se pudo mover el chat lateral a la lista principal",
   "3dbc99316ad469fa": "La pull request no está disponible en este entorno.",
   "57f3d7b112a367d4": "Este entorno no permite vincular esta pull request.",
   "9133f5853fb54758": "Se interrumpió la actualización del vínculo.",
@@ -15848,9 +15850,11 @@
   "a64b88f40d61fcbb": "Esto borra de forma permanente su historial de conversación.",
   "a35ead4a249eb413": "No se pudo eliminar el chat lateral",
   "1c6364f171ad0ff0": "Añade este chat lateral al próximo mensaje del hilo principal.",
+  "40d7e4740d4611f5": "Muestra este chat lateral en la lista principal, con su historial y el trabajo en curso.",
   "45c215da3febd92d": "Eliminar chat lateral",
   "62f78eb2a68beddf": "Cerrar chat lateral",
   "a5e57fdfde50aade": "Añadir al chat",
+  "d52428ed73ab5bf0": "Mover a la lista principal",
   "492a438bf9dbd45d": "Este chat lateral se eliminó.",
   "255a537ab23ddd2d": "Este hilo ya no está disponible.",
   "40e1974e273b1144": [

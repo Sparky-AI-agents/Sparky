@@ -17513,6 +17513,7 @@
   "acddde18cffaf642": "Przenieś do grupy",
   "f5abe37d221769d7": "Nowa grupa…",
   "8b6b79702f5776bd": "Zmień nazwę wątku",
+  "86632a707b4b587e": "Przenieś na główną listę",
   "3c857a9759c68dc6": "Ponowne generowanie…",
   "a63790d180d14271": "Wygeneruj ponownie tytuł",
   "9d28d58651b90271": "Oznacz jako nieprzeczytane",
@@ -18224,6 +18225,7 @@
     ],
     "."
   ],
+  "602215863dae9563": "Nie udało się przenieść czatu bocznego na główną listę",
   "3dbc99316ad469fa": "Pull request nie jest dostępny w tym środowisku.",
   "57f3d7b112a367d4": "To środowisko nie obsługuje powiązania tego pull requesta.",
   "9133f5853fb54758": "Aktualizacja powiązania przerwana.",
@@ -20567,9 +20569,11 @@
   "a64b88f40d61fcbb": "To trwale wyczyści jego historię rozmowy.",
   "a35ead4a249eb413": "Nie udało się usunąć czatu bocznego",
   "1c6364f171ad0ff0": "Dodaje ten czat boczny do następnej wiadomości głównego wątku.",
+  "40d7e4740d4611f5": "Pokazuje ten czat boczny na głównej liście wraz z historią i trwającą pracą.",
   "45c215da3febd92d": "Usuń czat boczny",
   "62f78eb2a68beddf": "Zamknij czat boczny",
   "a5e57fdfde50aade": "Dodaj do czatu",
+  "d52428ed73ab5bf0": "Przenieś na główną listę",
   "492a438bf9dbd45d": "Ten czat boczny został usunięty.",
   "255a537ab23ddd2d": "Ten wątek nie jest już dostępny.",
   "40e1974e273b1144": [
