@@ -3,7 +3,18 @@ import type { ScopedThreadRef } from "@sparky/contracts";
 import { classifyMarkdownImageSource } from "@sparky/client-runtime/markdown-images";
 import { LegendList, type LegendListRef } from "@legendapp/list/react";
 import type { Nodes } from "hast";
+import { useMessages } from "gt-react";
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
+import { type DraftId, useComposerDraftStore } from "~/composerDraftStore";
+import { buildFileReviewComment } from "~/reviewCommentContext";
+import { DiffCommentAnnotation } from "../diffs/DiffCommentAnnotation";
+import { formatFileCommentRange, nextFileCommentId } from "./fileCommentAnnotations";
+import {
+  type FileLineSelectionRange,
+  FileSelectionToolbar,
+  type ResolvedFileSelection,
+  resolveVisibleSelectionPlacement,
+} from "./FileSelectionToolbar";
 
 import {
   decodeMarkdownFragmentId,
@@ -438,6 +449,37 @@ function useSelectedRowIndices(container: HTMLElement | null) {
   return span ? Array.from({ length: span[1] - span[0] + 1 }, (_, i) => span[0] + i) : undefined;
 }
 
+const LINE_BREAK_RUN = /\r\n|\r|\n/g;
+
+function lineBreakCount(text: string): number {
+  return text.match(LINE_BREAK_RUN)?.length ?? 0;
+}
+
+/**
+ * The 1-based file line holding `offset` in a piece's prepared text, where `firstLine0` is the
+ * 0-based line the piece starts at. Definitions and footnote stubs prepended to the piece are not
+ * in the file, so an offset inside them has no line.
+ */
+function pieceFileLine(
+  prepared: string,
+  pieceText: string,
+  offset: number,
+  firstLine0: number,
+): number | null {
+  const prefixBreaks = lineBreakCount(prepared) - lineBreakCount(pieceText);
+  const line = lineBreakCount(prepared.slice(0, offset)) - prefixBreaks;
+  return line < 0 ? null : firstLine0 + line + 1;
+}
+
+interface CommentDraft {
+  /** The piece row whose end the comment box sits under. */
+  readonly row: number;
+  readonly startLine: number;
+  readonly endLine: number;
+  /** The words the user selected, which the comment quotes in place of whole lines. */
+  readonly selectedText: string;
+}
+
 /** Renders Markdown pieces in a virtualized list; task offsets are file offsets. */
 export function ChunkedMarkdown(props: {
   readonly chunks: readonly MarkdownChunk[];
@@ -454,13 +496,18 @@ export function ChunkedMarkdown(props: {
   readonly onTaskListChange?:
     | ((input: { readonly markerOffset: number; readonly checked: boolean }) => void)
     | undefined;
+  /** Where a comment on a selection goes. Without it the view offers no comment action. */
+  readonly commentTarget?: ScopedThreadRef | DraftId | undefined;
 }) {
   const { chunks, onTaskListChange } = props;
   const items: ChunkItem[] = [];
+  // Each piece's first file line, 0-based; a piece's line count includes its line break.
+  const firstLines: number[] = [];
   let start = 0;
   let lines = 0;
   for (const [index, chunk] of chunks.entries()) {
     items.push({ kind: "chunk", index, start, chunk });
+    firstLines.push(lines);
     lines += chunk.lines;
     start += chunk.text.length + 1;
   }
@@ -473,6 +520,9 @@ export function ChunkedMarkdown(props: {
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const selectedRows = useSelectedRowIndices(container);
   const listRef = useRef<LegendListRef | null>(null);
+  const [draft, setDraft] = useState<CommentDraft | null>(null);
+  const addReviewComment = useComposerDraftStore((store) => store.addReviewComment);
+  const messages = useMessages();
   const math = useClientSettings((settings) => settings.mathRenderingEnabled);
   const configAtom = serverEnvironment.configValueAtom(props.threadRef.environmentId);
   const homeDirectory = useAtomValue(configAtom, (config) => config?.homeDirectory);
@@ -553,6 +603,95 @@ export function ChunkedMarkdown(props: {
     return fragments;
   };
 
+  const commentable = props.commentTarget !== undefined;
+  // A draft whose row the list no longer has cannot be shown, so it must not hold the toolbar.
+  const activeDraft = draft !== null && draft.row < items.length ? draft : null;
+
+  /** The piece row and file lines a selection end sits in, or null where lines are unknown. */
+  const sourceBlockAt = (node: Node | null) => {
+    const element =
+      node?.nodeType === Node.ELEMENT_NODE ? (node as Element) : (node?.parentElement ?? null);
+    const block = element?.closest<HTMLElement>("[data-source-start]");
+    const row = block?.closest<HTMLElement>("[data-markdown-find-row]");
+    const index = Number(row?.dataset.markdownFindRow);
+    const item = items[index];
+    if (!block || item?.kind !== "chunk") return null;
+    const { text } = prepareMarkdownChunk(
+      item.chunk.text,
+      index,
+      props.definitions,
+      props.footnotes,
+    );
+    const firstLine0 = firstLines[index] ?? 0;
+    const startLine = pieceFileLine(
+      text,
+      item.chunk.text,
+      Number(block.dataset.sourceStart),
+      firstLine0,
+    );
+    const endLine = pieceFileLine(
+      text,
+      item.chunk.text,
+      Number(block.dataset.sourceEnd),
+      firstLine0,
+    );
+    return startLine === null || endLine === null ? null : { row: index, startLine, endLine };
+  };
+
+  const resolveRenderedSelection = (): ResolvedFileSelection | null => {
+    const selection = container?.ownerDocument.getSelection();
+    if (!container || !selection || selection.isCollapsed || selection.rangeCount === 0) {
+      return null;
+    }
+    const range = selection.getRangeAt(0);
+    const first = sourceBlockAt(range.startContainer);
+    const last = sourceBlockAt(range.endContainer);
+    if (!first || !last) return null;
+    const placement = resolveVisibleSelectionPlacement(
+      container.getBoundingClientRect(),
+      Array.from(range.getClientRects()),
+    );
+    if (!placement) return null;
+    return {
+      range: {
+        startLine: Math.min(first.startLine, last.startLine),
+        endLine: Math.max(first.endLine, last.endLine),
+      },
+      placement,
+    };
+  };
+
+  const openCommentDraft = ({ startLine, endLine }: FileLineSelectionRange) => {
+    const selection = container?.ownerDocument.getSelection();
+    const selectedText = selection?.toString().trim() ?? "";
+    const end =
+      selection && selection.rangeCount > 0
+        ? sourceBlockAt(selection.getRangeAt(0).endContainer)
+        : null;
+    selection?.removeAllRanges();
+    if (!end || selectedText === "") return;
+    setDraft({ row: end.row, startLine, endLine, selectedText });
+    void listRef.current?.scrollToIndex({ index: end.row, viewPosition: 1, animated: false });
+  };
+
+  const submitCommentDraft = (text: string) => {
+    const target = props.commentTarget;
+    if (activeDraft === null || target === undefined) return;
+    addReviewComment(target, {
+      ...buildFileReviewComment({
+        id: nextFileCommentId(),
+        filePath: props.relativePath,
+        startLine: activeDraft.startLine,
+        endLine: activeDraft.endLine,
+        text,
+        contents: joinMarkdownChunks(chunks),
+      }),
+      // The comment quotes the words selected, not the whole lines they sit on.
+      diff: activeDraft.selectedText,
+    });
+    setDraft(null);
+  };
+
   const handleFragmentClickCapture = (event: ReactMouseEvent<HTMLDivElement>) => {
     if (
       event.defaultPrevented ||
@@ -629,7 +768,7 @@ export function ChunkedMarkdown(props: {
     props.footnotes
       ? `${props.definitions}\0${props.footnotes.stubs}\0${props.footnotes.definitions}\0${props.footnotes.chunkRefs.map((refs) => refs.join(",")).join("|")}`
       : props.definitions
-  }`;
+  }\0${activeDraft?.row ?? ""}`;
 
   const list = (
     <div
@@ -733,6 +872,7 @@ export function ChunkedMarkdown(props: {
                 workspaceMutationId={props.workspaceMutationId}
                 className="mx-auto max-w-4xl px-6"
                 extensions={chunkExtensions(prepared.footnotesMode)}
+                sourceOffsets={commentable}
                 onTaskListChange={
                   onTaskListChange &&
                   ((input) =>
@@ -742,10 +882,35 @@ export function ChunkedMarkdown(props: {
                     }))
                 }
               />
+              {activeDraft !== null && activeDraft.row === item.index ? (
+                <div className="mx-auto max-w-4xl px-6 pt-3" data-thread-find-ignore="true">
+                  <DiffCommentAnnotation
+                    kind="draft"
+                    rangeLabel={formatFileCommentRange(
+                      activeDraft.startLine,
+                      activeDraft.endLine,
+                      messages,
+                    )}
+                    text=""
+                    onCancel={() => setDraft(null)}
+                    onComment={submitCommentDraft}
+                  />
+                </div>
+              ) : null}
             </div>
           );
         }}
       />
+      {commentable ? (
+        <FileSelectionToolbar
+          container={container}
+          disabled={activeDraft !== null}
+          resetKey={positionKey}
+          watchKeyboard
+          resolveSelection={resolveRenderedSelection}
+          onComment={openCommentDraft}
+        />
+      ) : null}
     </div>
   );
 

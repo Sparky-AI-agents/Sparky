@@ -75,7 +75,42 @@ export interface WordsHastOptions {
   readonly escapeHtml: boolean;
   /** `★ Insight ───` blocks render as insight callouts. */
   readonly insights: boolean;
+  /** Blocks carry their UTF-16 source offsets as `data-source-start` and `data-source-end`. */
+  readonly sourceOffsets?: boolean;
   readonly extensions: MarkdownExtensions;
+}
+
+const SOURCE_OFFSET_BLOCK_TAGS = new Set([
+  "blockquote",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "hr",
+  "li",
+  "ol",
+  "p",
+  "pre",
+  "table",
+  "td",
+  "th",
+  "ul",
+]);
+
+function markBlockSourceOffsets(node: Root | Element) {
+  for (const child of node.children) {
+    if (child.type !== "element") continue;
+    const { position } = child;
+    if (position && SOURCE_OFFSET_BLOCK_TAGS.has(child.tagName)) {
+      if (position.start.offset !== undefined && position.end.offset !== undefined) {
+        child.properties.dataSourceStart = position.start.offset;
+        child.properties.dataSourceEnd = position.end.offset;
+      }
+    }
+    markBlockSourceOffsets(child);
+  }
 }
 
 const CODEX_DIRECTIVES = ["codex-file-citation", "codex-followup", "artifact-template"];
@@ -1620,6 +1655,7 @@ export function wordsHast(text: string, options: WordsHastOptions): Root {
   if (walk.math.size > 0) restoreMath(hast, walk.math);
   if (extensions.footnotes) applyFootnoteMode(hast, extensions.footnotes);
   if (extensions.inert) makeInert(hast);
+  if (options.sourceOffsets) markBlockSourceOffsets(hast);
   const covered = (root: Root) => {
     if (options.privateInfo) coverPrivateInfoInTree(root);
     return root;

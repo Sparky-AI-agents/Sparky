@@ -24,7 +24,7 @@ Open files from agent file links, the file picker, or the Diff pane to read or e
 
 ## Inline review comments
 
-Select lines in any diff or workspace file to leave a review comment. Comments attach to your composer as inline context chips so you can collect feedback across multiple files and send it to the agent in one message.
+Select lines in any diff or workspace file to leave a review comment. Comments attach to your composer as inline context chips so you can collect feedback across multiple files and send it to the agent in one message. In a rendered Markdown file, select the words you mean instead; the comment quotes them with their source lines.
 
 ## Diff settings
 
