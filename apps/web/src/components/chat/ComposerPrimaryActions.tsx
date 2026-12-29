@@ -44,6 +44,8 @@ interface PendingActionState {
 interface ComposerPrimaryActionsProps {
   /** Footer controls (dictation) that always sit right before the primary button. */
   children?: ReactNode;
+  /** Sits beside Send, before it: the menu that sends the message later. */
+  sendLaterMenu?: ReactNode;
   compact: boolean;
   canOperateThread: boolean;
   pendingAction: PendingActionState | null;
@@ -272,6 +274,7 @@ export function CollapsedComposerStopAction({
 
 export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
   children,
+  sendLaterMenu,
   compact,
   canOperateThread,
   pendingAction,
@@ -548,6 +551,7 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
     return withStopButton(
       <>
         {children}
+        {sendLaterMenu}
         {submit}
       </>,
     );
@@ -589,6 +593,7 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
         <span className="text-muted-foreground">{compactTokens}</span>
       </SharedTooltipTrigger>
       {children}
+      {sendLaterMenu}
       {submit}
     </div>,
   );

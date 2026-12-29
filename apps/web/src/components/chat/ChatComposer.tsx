@@ -393,6 +393,9 @@ import {
   useComposerAttachmentIntake,
 } from "./useComposerAttachmentIntake";
 import { isQueuedFileAttachment, isQueuedImageAttachment } from "./queuedMessageEdit";
+import { ScheduledChatMessages } from "./ScheduledChatMessages";
+import { SendLaterMenu } from "./SendLaterMenu";
+import { useSendLater } from "./useSendLater";
 import {
   cancelHeldComposerSend,
   composerAttachmentCancelGeneration,
@@ -900,6 +903,16 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     composerDraftTargetKeyRef.current = composerDraftTargetKey;
     committedComposerDraftTargetRef.current = composerDraftTarget;
   });
+  // A scheduled send or edit changed a thread's draft; follow it if that thread is still shown.
+  const syncScheduledDraft = useStableCallback((threadRef: ScopedThreadRef) => {
+    const shown = committedComposerDraftTargetRef.current;
+    if (composerTargetKey(shown) !== composerTargetKey(threadRef)) return false;
+    promptRef.current = readComposerDraftPrompt(threadRef) ?? "";
+    composerRef.current?.resetCursorState({ prompt: promptRef.current });
+    return true;
+  });
+  const sendLater = useSendLater({ draftTarget: composerDraftTarget, onSent: syncScheduledDraft });
+  const scheduledThreadRef = sendLater.threadRef;
   const questionAttachmentTarget =
     pendingUserInputs[0] && activePendingProgress?.activeQuestion
       ? questionAttachmentDraftId(
@@ -5066,6 +5079,13 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       });
   // Answering a question needs wider buttons, and a resting phone composer has its own.
   const actionsInBox = pendingPrimaryAction === null && !isComposerCollapsedMobile;
+  const sendLaterMenu =
+    sendLater.threadRef !== null && pendingPrimaryAction === null && !isEditingQueuedMessage ? (
+      <SendLaterMenu
+        blockedReason={sendLater.blockedReason}
+        onSchedule={(runAt) => void sendLater.schedule(runAt)}
+      />
+    ) : null;
   const primaryActions = (
     <ComposerFooterPrimaryActions
       // Stop state belongs to one thread; the composer stays mounted across threads.
@@ -5091,6 +5111,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       canResume={showResumeAction}
       preserveComposerFocusOnPointerDown={isMobileViewport}
       isEditingQueuedMessage={isEditingQueuedMessage}
+      sendLaterMenu={sendLaterMenu}
       onSubmitMessage={handleSubmitMessageStable}
       onResume={onResume}
       onPreviousPendingQuestion={onPreviousActivePendingUserInputQuestion}
@@ -5693,8 +5714,22 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       </div>
     </form>
   );
+  // Edit puts the text back after what is typed. The box may show another thread by now.
+  const restoreScheduledText = useStableCallback((threadRef: ScopedThreadRef, text: string) => {
+    const store = useComposerDraftStore.getState();
+    const current = store.getComposerDraft(threadRef)?.prompt;
+    store.setPrompt(threadRef, current?.trim() ? `${current}\n\n${text}` : text);
+    if (syncScheduledDraft(threadRef)) composerRef.current?.focusAtEnd();
+  });
   return (
     <>
+      {scheduledThreadRef === null ? null : (
+        <ScheduledChatMessages
+          environmentId={scheduledThreadRef.environmentId}
+          threadId={scheduledThreadRef.threadId}
+          onRestore={(text) => restoreScheduledText(scheduledThreadRef, text)}
+        />
+      )}
       {composerForm}
       {addProviderRequest ? (
         <Suspense fallback={null}>

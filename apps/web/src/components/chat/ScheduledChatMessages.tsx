@@ -1,0 +1,149 @@
+import type { EnvironmentId, ScheduledTask, ThreadId } from "@sparky/contracts";
+import { errorDisplayMessage } from "@sparky/client-runtime/errors";
+import {
+  type AtomCommandResult,
+  isAtomCommandInterrupted,
+  squashAtomCommandFailure,
+} from "@sparky/client-runtime/state/runtime";
+import { msg, T, useGT, useMessages } from "gt-react";
+import { ArrowUpIcon, ClockIcon, PencilIcon, XIcon } from "lucide-react";
+import { memo, useState } from "react";
+
+import { useClientSettings } from "../../hooks/useSettings";
+import { useEnvironmentQuery } from "../../state/query";
+import { serverEnvironment } from "../../state/server";
+import { useAtomCommand } from "../../state/use-atom-command";
+import { formatUpcomingTimestamp } from "../../timestampFormat";
+import { Button } from "../ui/button";
+import { toastManager } from "../ui/toast";
+
+/** Messages a chat has scheduled and not yet sent, above its composer. */
+export const ScheduledChatMessages = memo(function ScheduledChatMessages(props: {
+  environmentId: EnvironmentId;
+  threadId: ThreadId;
+  onRestore: (text: string) => void;
+}) {
+  const gt = useGT();
+  const messages = useMessages();
+  const tasksQuery = useEnvironmentQuery(
+    serverEnvironment.scheduledTasksLive({ environmentId: props.environmentId, input: {} }),
+    messages,
+  );
+  const waiting = (tasksQuery.data?.tasks ?? [])
+    // A sent message's entry is removed; a running one is on its way and can't be changed.
+    .filter(
+      (task) =>
+        task.threadId === props.threadId &&
+        task.chatMessage === true &&
+        task.lastRunStatus !== "running",
+    )
+    .sort((left, right) => (left.nextRunAt ?? "").localeCompare(right.nextRunAt ?? ""));
+  if (waiting.length === 0) return null;
+  return (
+    <section
+      aria-label={gt`Scheduled messages`}
+      data-scheduled-chat-messages="true"
+      className="mx-auto flex w-full max-w-(--chat-content-max-width) flex-col items-end gap-3 pb-3"
+    >
+      {waiting.map((task) => (
+        <ScheduledChatMessage
+          key={task.id}
+          environmentId={props.environmentId}
+          task={task}
+          onRestore={props.onRestore}
+        />
+      ))}
+    </section>
+  );
+});
+
+function ScheduledChatMessage(props: {
+  readonly environmentId: EnvironmentId;
+  readonly task: ScheduledTask;
+  readonly onRestore: (text: string) => void;
+}) {
+  const gt = useGT();
+  const messages = useMessages();
+  const timestampFormat = useClientSettings((settings) => settings.timestampFormat);
+  const runNow = useAtomCommand(serverEnvironment.runScheduledTaskNow, {
+    label: "scheduled chat message send now",
+    reportFailure: false,
+  });
+  const remove = useAtomCommand(serverEnvironment.deleteScheduledTask, {
+    label: "scheduled chat message cancel",
+    reportFailure: false,
+  });
+  const [busy, setBusy] = useState(false);
+  const { task } = props;
+  const failed = task.lastRunStatus === "failed";
+  const when = task.nextRunAt
+    ? formatUpcomingTimestamp(task.nextRunAt, timestampFormat, undefined, undefined, messages)
+    : "";
+
+  const attempt = async (
+    command: () => Promise<AtomCommandResult<unknown, unknown>>,
+    failureTitle: string,
+  ) => {
+    setBusy(true);
+    const result = await command();
+    setBusy(false);
+    if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
+      toastManager.add({
+        type: "error",
+        title: failureTitle,
+        description:
+          errorDisplayMessage(squashAtomCommandFailure(result), messages) ??
+          messages(msg("An error occurred.")),
+      });
+    }
+    return result._tag === "Success";
+  };
+  const target = { environmentId: props.environmentId, input: { id: task.id } };
+  const sendNow = () => attempt(() => runNow(target), gt`Could not send message`);
+  const cancel = () => attempt(() => remove(target), gt`Could not cancel message`);
+  // Edit cancels the scheduled send first, so the text cannot go out twice.
+  const edit = async () => {
+    if (await attempt(() => remove(target), gt`Could not edit message`)) {
+      props.onRestore(task.prompt);
+    }
+  };
+
+  return (
+    <div className="flex w-full flex-col items-end gap-1">
+      {/* Dashed and unfilled, like a queued message: it has not been sent yet. */}
+      <div className="flex min-w-0 max-w-[80%] flex-col rounded-2xl border border-dashed border-muted-foreground/40 px-3 py-2 text-sm text-muted-foreground">
+        <p className="whitespace-pre-wrap wrap-anywhere">{task.prompt}</p>
+      </div>
+      <div className="flex items-center gap-0.5 pe-1 text-xs text-muted-foreground">
+        <span className="flex items-center gap-1 px-1">
+          <ClockIcon aria-hidden className="size-3" />
+          {failed
+            ? gt`Not sent: ${{ reason: task.lastRunError ?? "" }}`
+            : gt`Sends ${{ time: when }}`}
+        </span>
+        <Button size="xs" variant="ghost-muted" disabled={busy} onClick={() => void sendNow()}>
+          <ArrowUpIcon />
+          <T>Send now</T>
+        </Button>
+        <Button
+          size="icon-xs"
+          variant="ghost-muted"
+          aria-label={gt`Edit scheduled message`}
+          disabled={busy}
+          onClick={() => void edit()}
+        >
+          <PencilIcon />
+        </Button>
+        <Button
+          size="icon-xs"
+          variant="ghost-muted"
+          aria-label={gt`Cancel scheduled message`}
+          disabled={busy}
+          onClick={() => void cancel()}
+        >
+          <XIcon />
+        </Button>
+      </div>
+    </div>
+  );
+}

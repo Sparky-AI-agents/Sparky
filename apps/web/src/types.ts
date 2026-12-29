@@ -84,6 +84,8 @@ export interface ChatMessage {
   readonly createdBy?: OrchestrationV2Actor;
   readonly creationSource?: OrchestrationV2CreationSource;
   readonly scheduledTaskId?: ScheduledTaskId;
+  /** A chat message scheduled for this time that went out after it. */
+  readonly scheduledFor?: string;
   readonly senderThreadId?: ThreadId;
   readonly linkedSender?: OrchestrationV2LinkedSender;
   readonly idleCompaction?: import("@sparky/contracts").OrchestrationV2IdleCompaction;

@@ -156,6 +156,20 @@ Queued messages appear at the end of the thread. From a queued message you can:
 
 If you stop the agent or the server restarts, queued messages pause in order. Click **Resume** in an empty composer (or send a new message) to continue. When the provider supports native continuation, **Resume** continues without sending a new prompt.
 
+## Send a message later
+
+Next to Send, the clock button sends the message into the same chat later: in 15 minutes, in 1 hour, tonight, tomorrow morning, or at a time you pick. Times use this computer's clock and time zone.
+
+The message waits above the composer with its time. From there you can:
+
+- **Send now**: Sends it immediately.
+- **Edit**: Cancels the scheduled send and puts the text back in the composer, after anything you already typed.
+- **Cancel**: Removes it.
+
+When the time comes, it goes out as a normal message from you, and waits in the queue if the agent is busy. If Sparky was closed then, it goes out when Sparky opens again, and the message says it was sent late. If the chat was archived by then, nothing is sent, and the message stays above the composer marked as not sent, so you can edit or cancel it. If the chat was deleted, its scheduled messages go with it. A chat that was settled or snoozed comes back, like any new message.
+
+Text only, for now. The clock button is off while the draft has files, images or context attached, and for slash commands. Scheduled messages do not appear in **Scheduled tasks** in Settings.
+
 ## Commands and skills
 
 Type `/` for commands or `$` for skills from the selected environment and provider.
