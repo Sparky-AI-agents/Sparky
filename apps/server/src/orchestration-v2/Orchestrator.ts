@@ -2,6 +2,7 @@ import { graphemeSegmenter } from "../utils/graphemePrefix.ts";
 
 import type {
   OrchestrationV2ThreadLinkMetadata,
+  OrchestrationV2ThreadTokenUsage,
   OrchestrationV2SearchThreadInput,
   OrchestrationV2SearchThreadResult,
   OrchestrationV2ThreadHistoryPage,
@@ -117,6 +118,7 @@ import {
 import { isPlaceholderThreadTitle } from "./placeholderThreadTitle.ts";
 import { combinePullRequestWatchWakes, type PullRequestWatchWake } from "./pullRequestWatch.ts";
 import { outputRequestProblem } from "./runOutput.ts";
+import { summarizeThreadTokenUsage } from "./threadTokenUsage.ts";
 import { userFacingDispatchErrorMessage } from "./UserFacingErrors.ts";
 import * as WorktreeSetupTracker from "../project/WorktreeSetupTracker.ts";
 import { withoutParentSpan } from "../serverActivation.ts";
@@ -652,6 +654,10 @@ export interface OrchestratorV2Shape {
   readonly getThreadShell: (
     threadId: ThreadId,
   ) => Effect.Effect<OrchestrationV2ThreadShell | null, OrchestratorV2Error>;
+  /** The tokens a chat used, its subagents included, summed from its stored turns. */
+  readonly getThreadTokenUsage: (
+    threadId: ThreadId,
+  ) => Effect.Effect<OrchestrationV2ThreadTokenUsage, OrchestratorV2Error>;
   /** Titles of the given threads that exist, archived ones included. */
   readonly getThreadLinkMetadata: (
     threadIds: ReadonlyArray<ThreadId>,
@@ -20332,6 +20338,12 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       return projectionStore
         .getThreadShell(threadId)
         .pipe(Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })));
+    }),
+    getThreadTokenUsage: Effect.fn("OrchestratorV2.getThreadTokenUsage")(function (threadId) {
+      return projectionStore.getThreadTokenUsageSources(threadId).pipe(
+        Effect.map((sources) => summarizeThreadTokenUsage(sources)),
+        Effect.mapError(shellProjectionError),
+      );
     }),
     getThreadLinkMetadata: Effect.fn("OrchestratorV2.getThreadLinkMetadata")(function (threadIds) {
       return projectionStore

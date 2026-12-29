@@ -21,6 +21,7 @@ import { useState, type ComponentProps, type ReactNode } from "react";
 import { ThreadDetailsCard } from "./ThreadDetailsCard";
 import { OpenInPicker } from "./OpenInPicker";
 import { ThreadDetailsMachineLoad } from "./ThreadDetailsMachineLoad";
+import { ThreadDetailsTokenUsage } from "./ThreadDetailsTokenUsage";
 import { ThreadAutomationsPanel } from "./ThreadAutomationsPanel";
 import { ThreadRelationshipsPanel } from "./ThreadRelationshipsControl";
 import { ThreadRepositorySections } from "./ThreadRepositorySections";
@@ -359,6 +360,15 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
           machineLoad: visible.machineLoad ? (
             <ThreadDetailsMachineLoad environmentId={props.environmentId} />
           ) : null,
+          tokens:
+            visible.tokens && !props.draftId ? (
+              <ThreadDetailsTokenUsage
+                environmentId={props.environmentId}
+                threadId={props.threadId}
+                // The context size moves as each turn reports, so a finished turn reads again.
+                revision={String(props.usage.contextWindow?.usedTokens ?? 0)}
+              />
+            ) : null,
         };
         return (
           <>

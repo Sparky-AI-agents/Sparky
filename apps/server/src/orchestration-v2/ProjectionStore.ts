@@ -99,6 +99,7 @@ import {
   ProjectId,
   ProviderInstanceId,
 } from "@sparky/contracts";
+import type { TokenUsageSubagent, TokenUsageTurn } from "./threadTokenUsage.ts";
 import {
   createOrchestrationV2TurnItemVisibility,
   withPreviousProviderTurnUsage,
@@ -892,6 +893,14 @@ export interface ProjectionStoreV2Shape {
     threadId?: ThreadId,
     options?: { readonly includeArchived?: boolean },
   ) => Effect.Effect<ReadonlyArray<ProjectionThreadPullRequests>, ProjectionStoreV2Error>;
+  /** The chat's subagent tree and each stored turn of it, for its token usage. */
+  readonly getThreadTokenUsageSources: (threadId: ThreadId) => Effect.Effect<
+    {
+      readonly turns: ReadonlyArray<TokenUsageTurn>;
+      readonly subagents: ReadonlyArray<TokenUsageSubagent>;
+    },
+    ProjectionStoreV2Error
+  >;
   /** Titles of the given threads that exist, archived ones included. */
   readonly getThreadLinkMetadata: (
     threadIds: ReadonlyArray<ThreadId>,
@@ -13359,6 +13368,54 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       );
     }, Effect.mapError(shellSnapshotReadError));
 
+    // Each subagent's own turns live on its child thread; the parent's native-subagent tokens come
+    // in as `otherUsage` on the parent turn, so no child turn is counted twice.
+    const getThreadTokenUsageSources = Effect.fn("ProjectionStore.getThreadTokenUsageSources")(
+      function* (threadId: ThreadId) {
+        const subagents: TokenUsageSubagent[] = [];
+        let frontier: ReadonlyArray<ThreadId> = [threadId];
+        while (frontier.length > 0) {
+          const rows = yield* sql<{
+            readonly subagent_id: NodeId;
+            readonly child_thread_id: ThreadId | null;
+            readonly title: string | null;
+          }>`
+            SELECT subagent_id, child_thread_id, json_extract(payload_json, '$.title') AS title
+            FROM orchestration_v2_projection_subagents
+            WHERE thread_id IN ${sql.in(frontier)}
+          `;
+          frontier = rows.flatMap((row) =>
+            row.child_thread_id === null ? [] : [row.child_thread_id],
+          );
+          for (const row of rows) {
+            subagents.push({
+              subagentId: row.subagent_id,
+              childThreadId: row.child_thread_id,
+              title: row.title,
+            });
+          }
+        }
+        const threadIds = [
+          threadId,
+          ...subagents.flatMap((subagent) =>
+            subagent.childThreadId === null ? [] : [subagent.childThreadId],
+          ),
+        ];
+        const rows = yield* sql<{ readonly thread_id: ThreadId; readonly payload_json: string }>`
+          SELECT thread_id, payload_json
+          FROM orchestration_v2_projection_provider_turns
+          WHERE thread_id IN ${sql.in(threadIds)}
+        `;
+        const turns = yield* Effect.forEach(rows, (row) =>
+          decodeProviderTurnPayload(row.payload_json).pipe(
+            Effect.map((turn) => ({ threadId: row.thread_id, usage: turn.turnTokenUsage })),
+          ),
+        );
+        return { turns, subagents };
+      },
+      Effect.mapError(shellSnapshotReadError),
+    );
+
     const getThreadTitles = Effect.fn("ProjectionStore.getThreadTitles")(function* (
       threadIds: ReadonlyArray<ThreadId>,
     ) {
@@ -13487,6 +13544,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       getThreadsWithPullRequests: readOnReader(getThreadsWithPullRequests),
       getThreadTitles: readOnReader(getThreadTitles),
       getThreadLinkMetadata: readOnReader(getThreadLinkMetadata),
+      getThreadTokenUsageSources: readOnReader(getThreadTokenUsageSources),
       getThreadWorktreePaths: readOnReader(getThreadWorktreePaths),
       getOpenRemoteDelegatedTasks: getOpenRemoteDelegatedTasks.pipe(NodeSqliteClient.readOnly),
       getThreadProjection: readOnReader(getThreadProjection),

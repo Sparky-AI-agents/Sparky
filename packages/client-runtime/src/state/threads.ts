@@ -43,6 +43,7 @@ export type { ThreadHistoryLoadEarlierResult } from "./threadHistoryController.t
 export * from "./threadHistoryAutoLoad.ts";
 export * from "./threadHistoryMerge.ts";
 export * from "./threadSnapshotHttp.ts";
+export * from "./threadTokenUsage.ts";
 export * from "./composerPathSearch.ts";
 export * from "./threadCommands.ts";
 export * from "./threadFeedback.ts";

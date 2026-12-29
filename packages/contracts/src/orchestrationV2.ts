@@ -4490,6 +4490,7 @@ export const ORCHESTRATION_V2_WS_METHODS = {
   getThreadFamily: "orchestration.getThreadFamily",
   getThreadTitles: "orchestration.getThreadTitles",
   getThreadLinkMetadata: "orchestration.getThreadLinkMetadata",
+  getThreadTokenUsage: "orchestration.getThreadTokenUsage",
   getWorktreeThreadIds: "orchestration.getWorktreeThreadIds",
   getOlderSettledThreads: "orchestration.getOlderSettledThreads",
   getThreadProjection: "orchestration.getThreadProjection",
@@ -4683,6 +4684,52 @@ export const OrchestrationV2GetThreadFamilyInput = Schema.Struct({
   compactIds: Schema.optionalKey(Schema.Boolean),
 });
 export type OrchestrationV2GetThreadFamilyInput = typeof OrchestrationV2GetThreadFamilyInput.Type;
+
+export const OrchestrationV2TokenUsageStatus = Schema.Literals([
+  "complete",
+  "partial",
+  "unavailable",
+]);
+export type OrchestrationV2TokenUsageStatus = typeof OrchestrationV2TokenUsageStatus.Type;
+
+export const OrchestrationV2TokenUsageSplit = Schema.Struct({
+  /** Input read without the cache, including cache writes, which providers bill as new input. */
+  newInputTokens: NonNegativeInt,
+  cachedInputTokens: NonNegativeInt,
+  outputTokens: NonNegativeInt,
+});
+export type OrchestrationV2TokenUsageSplit = typeof OrchestrationV2TokenUsageSplit.Type;
+
+/** A chat's tokens summed from its stored turns, including the subagents it started. */
+export const OrchestrationV2ThreadTokenUsage = Schema.Struct({
+  status: OrchestrationV2TokenUsageStatus,
+  total: NonNegativeInt,
+  /** Native subagent and compaction tokens the provider reports only as a total. */
+  unattributedTokens: NonNegativeInt,
+  models: Schema.Array(
+    Schema.Struct({
+      /** Null when no stored turn names its model. */
+      model: Schema.NullOr(TrimmedNonEmptyString),
+      status: OrchestrationV2TokenUsageStatus,
+      usage: OrchestrationV2TokenUsageSplit,
+    }),
+  ),
+  subagents: Schema.Array(
+    Schema.Struct({
+      subagentId: NodeId,
+      title: Schema.NullOr(Schema.String),
+      status: OrchestrationV2TokenUsageStatus,
+      usage: OrchestrationV2TokenUsageSplit,
+    }),
+  ),
+});
+export type OrchestrationV2ThreadTokenUsage = typeof OrchestrationV2ThreadTokenUsage.Type;
+
+export const OrchestrationV2GetThreadTokenUsageInput = Schema.Struct({
+  threadId: ThreadId,
+});
+export type OrchestrationV2GetThreadTokenUsageInput =
+  typeof OrchestrationV2GetThreadTokenUsageInput.Type;
 
 /**
  * The active threads that share the requested thread's `lineage.rootThreadId`: the root, its
@@ -5335,6 +5382,10 @@ export const OrchestrationV2RpcSchemas = {
   getThreadTitles: {
     input: OrchestrationV2GetThreadTitlesInput,
     output: OrchestrationV2ThreadTitles,
+  },
+  getThreadTokenUsage: {
+    input: OrchestrationV2GetThreadTokenUsageInput,
+    output: OrchestrationV2ThreadTokenUsage,
   },
   getThreadLinkMetadata: {
     input: OrchestrationV2GetThreadTitlesInput,

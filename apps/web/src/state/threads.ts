@@ -14,6 +14,7 @@ import {
   createOlderSettledThreadAtoms,
   createThreadEnvironmentAtoms,
   createThreadFamilyAtoms,
+  createThreadTokenUsageAtoms,
 } from "@sparky/client-runtime/state/threads";
 import { isBranchPullRequestLinkedElsewhere } from "@sparky/client-runtime/thread-pull-requests";
 import type { EnvironmentThreadShell } from "@sparky/client-runtime/state/shell";
@@ -34,6 +35,7 @@ export const threadFamilies = createThreadFamilyAtoms(
   connectionAtomRuntime,
   environmentShell.stateAtom,
 );
+export const threadTokenUsage = createThreadTokenUsageAtoms(connectionAtomRuntime);
 export const olderSettledThreads = createOlderSettledThreadAtoms(
   connectionAtomRuntime,
   environmentShell.stateAtom,
