@@ -13,6 +13,8 @@ const MAX_DISTINCT_ERRORS = 200;
 const MAX_INTERVAL_PICTURES = 240;
 const MAX_EVENT_PICTURES = 60;
 const MAX_UPLOAD_PICTURES = 6;
+/** The message lists the first pages only; the log keeps every change. */
+const MAX_PAGES = 10;
 const MAX_MESSAGE_SPEECH_CHARS = 2_000;
 
 const DATA_WARNING =
@@ -81,6 +83,7 @@ export function makeGameSessionLog(
 
   const start = subject.kind === "tab" ? safePageUrl(subject.url) : null;
   if (start) pages.push(start);
+  let lastPage = start;
 
   const add = (kind: Entry["kind"], atMs: number, text: string, value = 0): Entry | null => {
     if (entries.length >= MAX_ENTRIES) {
@@ -164,8 +167,9 @@ export function makeGameSessionLog(
     },
     page(atMs: number, url: string): void {
       const page = safePageUrl(url);
-      if (pages.at(-1) === page) return;
-      pages.push(page);
+      if (page === lastPage) return;
+      lastPage = page;
+      if (pages.length < MAX_PAGES) pages.push(page);
       open.clear();
       add("page", atMs, `page changed to ${page}`);
     },

@@ -97,7 +97,11 @@ export function installGameRecorder(
     emit({ type: "private", active: next });
   };
   // Focus has not landed yet while focusout runs.
-  const focusChanged = () => window.setTimeout(reportPrivate, 0);
+  let focusTimer: number | undefined;
+  const focusChanged = () => {
+    window.clearTimeout(focusTimer);
+    focusTimer = window.setTimeout(reportPrivate, 0);
+  };
 
   let frame = 0;
   let previous: number | null = null;
@@ -140,6 +144,7 @@ export function installGameRecorder(
   return () => {
     releaseAll();
     window.cancelAnimationFrame(frame);
+    window.clearTimeout(focusTimer);
     window.removeEventListener("keydown", keyDown, true);
     window.removeEventListener("keyup", keyUp, true);
     window.removeEventListener("pointerdown", pointerDown, true);

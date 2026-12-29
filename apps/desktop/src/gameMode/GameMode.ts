@@ -294,8 +294,11 @@ const make = Effect.gen(function* () {
         const file = details.sourceId.split(/[?#]/)[0]?.split("/").pop();
         error(file ? `${details.message} (${file}:${details.lineNumber})` : details.message);
       };
-      const crashed = (_event: unknown, details: Electron.RenderProcessGoneDetails) =>
+      const crashed = (_event: unknown, details: Electron.RenderProcessGoneDetails) => {
         error(`The page crashed (${details.reason}).`);
+        // A dead page cannot be played; ending here releases the shortcut and the indicator.
+        Queue.offerUnsafe(endings, { session, discard: false });
+      };
       const pageChanged = (_event: unknown, url: string) => log.page(at(), url);
       const inPageChanged = (_event: unknown, url: string, isMainFrame: boolean) => {
         if (isMainFrame) log.page(at(), url);
