@@ -23,6 +23,27 @@ Configure defaults in **Settings → Browser**:
 - **Hand a tab to your agent**: Drag a browser tab onto the message box, or right-click it and choose **Add to message**. The message gets a chip with the page's title. When the tab is still open in the same chat, the agent works in that exact tab instead of opening a new one; otherwise it only sees the title and address. Clicking a sent chip opens its tab if it still exists.
 - **Screen recordings**: Record browser interactions directly from the tab toolbar. Configure **Browser recording frame rate**, **Show key presses in recordings**, and **Show mouse presses in recordings** in **Settings → Browser**.
 
+## Game mode
+
+In the desktop app, you can play a game your agent is building and hand the agent a record of what happened. Open the game in a browser tab, choose **Play and record** in the toolbar, and press **Start**. Nothing is recorded before that.
+
+While you play, a small bar shows the time and lets you turn the microphone on or off, **Mark this moment** (or press `F8`), and **Stop**. When you stop, you can **Add to message** or **Throw away**. Nothing reaches your agent until you send the message. Recording stops by itself after 20 minutes.
+
+What is recorded:
+
+- Keys and mouse buttons you press in the game's tab. Keys typed into password fields and keys pressed outside the tab are not recorded.
+- Page changes, console errors, freezes, and frame drops.
+- A picture of the tab every few seconds, and at each mark and error. No pictures are taken while a password field is focused.
+- What you say, as text, if you turn the microphone on. It uses your voice input from **Settings → Voice**, and the sound itself is not kept.
+
+An AI model from your provider reads what you add to a message, so don't type passwords or other secrets while recording. Keys and mouse input inside a frame embedded in the page are not recorded.
+
+Nothing is saved until you choose **Add to message**. The log and pictures are then stored on your computer in a `game-sessions` folder inside Sparky's `browser-artifacts` folder, and stay there until you delete them. If the chat's environment can't read that folder, the message gets a copy of the log and a few pictures.
+
+### Programs (Windows)
+
+For a game that runs in its own window, choose **A program window** and pick it. Sparky takes pictures of that one window and can record your voice, but not your keys or mouse. A game in exclusive fullscreen may come out black, so run it in a window or borderless.
+
 ## Agent browser access
 
 Agents can open tabs, navigate, click, type, inspect accessibility snapshots, and take screenshots using Sparky's `preview_*` tools.

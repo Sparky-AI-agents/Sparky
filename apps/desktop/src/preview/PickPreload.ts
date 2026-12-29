@@ -31,6 +31,7 @@ import { pageWorld } from "./PageWorldBridge.ts";
 import { pickElementAtPoint } from "./PickTarget.ts";
 import { withoutPreviewAssetToken } from "./PreviewAssetUrl.ts";
 import { installRecordingCursor } from "./RecordingCursor.ts";
+import { installGameRecorder } from "./GameRecorder.ts";
 import { createSvg } from "./SvgIcon.ts";
 import { DEFAULT_RECORDING_INPUT_OPTIONS } from "./RecordingInput.ts";
 import {
@@ -41,6 +42,8 @@ import {
   ANNOTATION_VOICE_STATE_CHANNEL,
   CANCEL_PICK_CHANNEL,
   ELEMENT_PICKED_CHANNEL,
+  GAME_MODE_CHANNEL,
+  GAME_MODE_INPUT_CHANNEL,
   HUMAN_INPUT_CHANNEL,
   POINTER_DOWN_HOST_CHANNEL,
   PAGE_UNHANDLED_SHORTCUT_CHANNEL,
@@ -71,6 +74,18 @@ const PAGE_ISOLATED_EVENTS = [
   "touchstart",
   "touchmove",
 ] as const;
+
+let disposeGameRecorder: (() => void) | null = null;
+ipcRenderer.on(GAME_MODE_CHANNEL, (_event, active: unknown) => {
+  if (active === true) {
+    disposeGameRecorder ??= installGameRecorder(document, window, (input) =>
+      ipcRenderer.send(GAME_MODE_INPUT_CHANNEL, input),
+    );
+  } else {
+    disposeGameRecorder?.();
+    disposeGameRecorder = null;
+  }
+});
 
 let recordingCursor: ReturnType<typeof installRecordingCursor> | null = null;
 ipcRenderer.on(

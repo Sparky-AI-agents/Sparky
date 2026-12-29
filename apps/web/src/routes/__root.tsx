@@ -18,6 +18,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { APP_DISPLAY_NAME, APP_VERSION } from "../branding";
 import { AppSidebarLayout } from "../components/AppSidebarLayout";
 import { CommandPalette } from "../components/CommandPalette";
+import { GameModeHost } from "../components/GameModeHost";
 import { CustomSnoozeDialogHost } from "../components/LazyRootDialogs";
 import { CommanderNotesDialogHost } from "../components/CommanderNotesDialog";
 import { ThreadGroupDialogHost } from "../components/ThreadGroupDialog";
@@ -180,6 +181,7 @@ function RootRouteBranch() {
       </AppSidebarLayout>
       {/* Beside the layout, so a pop-out does not read the main window's sidebar state. */}
       <ThreadPopoutHost />
+      <GameModeHost />
     </CommandPalette>
   );
 

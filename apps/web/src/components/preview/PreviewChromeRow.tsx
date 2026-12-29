@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Camera,
   ExternalLink,
+  Gamepad2,
   MousePointerClick,
   PictureInPicture2,
 } from "lucide-react";
@@ -38,6 +39,8 @@ interface Props {
   onStopLoading: () => void;
   onSubmit: (url: string) => void;
   onOpenInBrowser?: (() => void) | undefined;
+  /** Starts game mode. Disabled along with capture, since both need a drawn desktop page. */
+  onPlay?: (() => void) | undefined;
   onCapture?: ((record: boolean) => void) | undefined;
   captureDisabled?: boolean | undefined;
   recording?: boolean | undefined;
@@ -68,6 +71,7 @@ export function PreviewChromeRow({
   onStopLoading,
   onSubmit,
   onOpenInBrowser,
+  onPlay,
   onCapture,
   captureDisabled,
   recording,
@@ -247,6 +251,23 @@ export function PreviewChromeRow({
             }
           >
             <MousePointerClick className={cn(pickActive && "text-primary")} />
+          </SharedTooltipTrigger>
+        ) : null}
+        {onPlay ? (
+          <SharedTooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                onClick={onPlay}
+                aria-label={gt`Play and record`}
+                type="button"
+                disabled={captureDisabled}
+              />
+            }
+            label={gt`Play and record`}
+          >
+            <Gamepad2 />
           </SharedTooltipTrigger>
         ) : null}
         {onCapture ? (
