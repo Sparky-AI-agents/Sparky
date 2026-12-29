@@ -28541,6 +28541,7 @@
   "c24ee4d1a8a1787a": "Die Spracheingabe verwendet das erste verbundene Mikrofon in dieser Liste.",
   "6b881c141776e1a9": "Tastenkürzel zum Diktieren",
   "e8cf331376ab432d": "Modus des Tastenkürzels zum Diktieren",
+  "6e174ba804573a7a": "Pausiert Musik und Videos auf diesem Computer und setzt sie danach fort.",
   "f48607f0cd00eb41": "Transkription",
   "4bd49aa9ad3673e4": "Transkribieren mit",
   "d8f0cf01b570f653": [
@@ -29035,6 +29036,8 @@
   "7980d0b2268783f3": "mikrofon audio senden diktat ziel sprache spracheingabe stt transkription umgebung rechner einwilligung datenschutz cloud OpenAI Grok OpenRouter",
   "3645943f4c91d7ff": "mikrofon eingabe audio gerät reihenfolge priorität bevorzugt",
   "a2fbf8687257120c": "sprache spracheingabe tastatur hotkey halten umschalten auto",
+  "d97a7bc3638a79b5": "Medien beim Diktieren pausieren",
+  "df24ada171f98183": "Stimme Sprache Diktat Musik Video pausieren fortsetzen Player Medien",
   "4313846f0ecda368": "sprache spracheingabe übersetzen englisch automatisch erkennen",
   "81770023a27be38a": "sprache spracheingabe transkription vokabular namen glossar alias",
   "85ee6e84044167f7": "sprache spracheingabe transkription vokabular gemeinsames wörterbuch team umgebung glossar",

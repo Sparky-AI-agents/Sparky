@@ -40,6 +40,7 @@ The **Model** line downloads the selected model. To pick another, open **Advance
 - Press the microphone button or `mod+shift+d` to start (`Esc` discards; max recording length: **5 minutes**). While you record, the microphone becomes **Stop**: press it or the shortcut again to put the transcript in your draft without sending. In the chat composer, your words appear at the cursor as you speak when the model or provider supports it and **Streaming transcription** is on; dimmer words may still change.
 - Configure tap vs. hold behavior in **Settings → Voice → Advanced → Dictation shortcut** (**Auto**, **Hold**, or **Toggle**), or remap the chord in [Keybindings](./keybindings.md).
 - Pressing **Send** (or Save/Comment/Submit) while recording finishes transcription and submits automatically.
+- In the desktop app, music and videos playing on this computer pause while you dictate and resume when dictation stops, is cancelled, or fails. Turn this off with **Settings → Voice → Advanced → Pause media while dictating**. On a Mac, Sparky asks permission the first time to control Music and Spotify.
 
 ## Improve recognition and cleanup
 
