@@ -195,7 +195,7 @@ export function CustomSnoozeDialog() {
                       }}
                     >
                       <Label htmlFor={`${id}-amount`}>
-                        <T>Snooze for</T>
+                        {purpose === "send-later" ? <T>Send in</T> : <T>Snooze for</T>}
                       </Label>
                       <NumberFieldGroup>
                         <NumberFieldDecrement aria-label={gt`Decrease duration`} />

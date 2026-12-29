@@ -10,11 +10,10 @@ import { ArrowUpIcon, ClockIcon, PencilIcon, XIcon } from "lucide-react";
 import { memo, useState } from "react";
 
 import { useClientSettings } from "../../hooks/useSettings";
-import { useFormattingLocale } from "../../i18n/I18nProvider";
 import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { formatShortTimestamp } from "../../timestampFormat";
+import { formatUpcomingTimestamp } from "../../timestampFormat";
 import { Button } from "../ui/button";
 import { toastManager } from "../ui/toast";
 
@@ -65,7 +64,6 @@ function ScheduledChatMessage(props: {
 }) {
   const gt = useGT();
   const messages = useMessages();
-  const locale = useFormattingLocale();
   const timestampFormat = useClientSettings((settings) => settings.timestampFormat);
   const runNow = useAtomCommand(serverEnvironment.runScheduledTaskNow, {
     label: "scheduled chat message send now",
@@ -78,7 +76,9 @@ function ScheduledChatMessage(props: {
   const [busy, setBusy] = useState(false);
   const { task } = props;
   const failed = task.lastRunStatus === "failed";
-  const when = task.nextRunAt ? formatShortTimestamp(task.nextRunAt, timestampFormat, locale) : "";
+  const when = task.nextRunAt
+    ? formatUpcomingTimestamp(task.nextRunAt, timestampFormat, undefined, undefined, messages)
+    : "";
 
   const attempt = async (
     command: () => Promise<AtomCommandResult<unknown, unknown>>,
@@ -119,7 +119,7 @@ function ScheduledChatMessage(props: {
           <ClockIcon aria-hidden className="size-3" />
           {failed
             ? gt`Not sent: ${{ reason: task.lastRunError ?? "" }}`
-            : gt`Sends at ${{ time: when }}`}
+            : gt`Sends ${{ time: when }}`}
         </span>
         <Button size="xs" variant="ghost-muted" disabled={busy} onClick={() => void sendNow()}>
           <ArrowUpIcon />

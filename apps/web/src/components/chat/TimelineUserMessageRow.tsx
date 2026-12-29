@@ -8,8 +8,6 @@ import { voiceMessageDuration } from "@sparky/shared/speech";
 import type { MarkdownExtensions } from "~/markdown/wordsHast";
 import { part, plural, T, useGT, useMessages, Var } from "gt-react";
 import type { TimestampFormat } from "@sparky/contracts/settings";
-import { useFormattingLocale } from "../../i18n/I18nProvider";
-import { formatShortTimestamp } from "../../timestampFormat";
 import { findRevealRef } from "./markdownFindContext";
 import {
   type EnvironmentId,
@@ -395,8 +393,14 @@ function ScheduledLateNote(props: {
   readonly timestampFormat: TimestampFormat;
 }) {
   const gt = useGT();
-  const locale = useFormattingLocale();
-  const time = formatShortTimestamp(props.scheduledFor, props.timestampFormat, locale);
+  const m = useMessages();
+  const time = formatDayAwareTimestamp(
+    props.scheduledFor,
+    props.timestampFormat,
+    undefined,
+    undefined,
+    m,
+  );
   return (
     <p className="text-xs text-muted-foreground" data-scheduled-late="true">
       {gt`Scheduled for ${{ time }}, sent late`}
