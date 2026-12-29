@@ -203,6 +203,7 @@ When a preview asks for a file password, enter it and select **Unlock**. Sparky 
 Select an image or video attachment or link to preview it.
 
 - **Web and desktop**: Right-click media to save it or copy its path/URL.
+- **Web and desktop**: To give feedback on a video, open it large or in the file viewer and select **Mark this moment**. Draw on the frame if you like, add a note, and add it to your message. The agent gets the picture, the video, the time and your note. Videos from other sites may not allow it, and videos playing inside a message need to be opened first.
 
 File links point to the file on the environment's machine, so moving or deleting the original breaks the preview—save a copy if you need to keep it.
 

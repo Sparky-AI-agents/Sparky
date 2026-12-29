@@ -75,7 +75,9 @@ import {
   PULL_REQUEST_CHIP_KINDS,
   PullRequestChip,
   UnresolvedChip,
+  VideoMomentChipIcon,
 } from "./contextChipParts";
+import { formatVideoTime } from "@sparky/shared/composerContextReferences";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 
 export interface ComposerImageContextAttachment extends Omit<ComposerImageAttachment, "file"> {
@@ -420,7 +422,12 @@ function previewAnnotationTooltip(
   annotation: PreviewAnnotationPayload,
   resolve: MessageResolver,
 ): string {
-  const lines = [annotation.pageTitle?.trim() || annotation.pageUrl];
+  const source = annotation.pageTitle?.trim() || annotation.pageUrl;
+  const lines = [
+    annotation.videoTimeSeconds === undefined
+      ? source
+      : `${source} · ${formatVideoTime(annotation.videoTimeSeconds)}`,
+  ];
   if (annotation.comment.trim()) lines.push("", annotation.comment.trim());
   const targets: string[] = [];
   const { elements, regions, strokes, styleChanges } = annotation;
@@ -522,11 +529,18 @@ function PreviewAnnotationContextChip(props: {
   detailsMode: ContextPresentationCapability["details"];
 }) {
   const m = useMessages();
+  const isVideoMoment = props.annotation.videoTimeSeconds !== undefined;
   return (
     <ContextChip
-      icon={<MousePointerClickIcon />}
+      icon={
+        isVideoMoment ? (
+          <VideoMomentChipIcon src={props.screenshot?.previewUrl} />
+        ) : (
+          <MousePointerClickIcon />
+        )
+      }
       label={previewAnnotationContextLabel(props.annotation, m)}
-      kindLabel={msg("Preview annotation")}
+      kindLabel={isVideoMoment ? msg("Video moment") : msg("Preview annotation")}
       details={
         <ComposerPreviewAnnotationDetails
           annotation={props.annotation}

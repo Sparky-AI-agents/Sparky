@@ -10557,6 +10557,21 @@
     " (local)"
   ],
   "7160327ea6c0726c": "Abrir en el navegador",
+  "99976d93552123b3": "Marcar este momento",
+  "8df503087c73020e": "No se pudo marcar este momento",
+  "b5333bb95275b410": "El vídeo aún no ha cargado este fotograma.",
+  "b9d75c8454cce07e": "Este vídeo procede de otro sitio, así que no se pueden capturar sus fotogramas.",
+  "e800d20446fd0592": "No se pudo capturar este fotograma.",
+  "863d44bd26b4b66b": [
+    "Se añadió ",
+    [
+      "time"
+    ],
+    " a tu mensaje"
+  ],
+  "4e19bca5d6bea0e6": "El cuadro de mensaje no puede aceptar este adjunto ahora.",
+  "45001d580cea5a95": "Nota sobre este momento",
+  "2b32ca48c990923c": "Añadir una nota (opcional)",
   "f844c41fac2d339c": "Actual",
   "69154433587763c0": "No hay acciones que coincidan.",
   "90c3a382ecefa0ce": "No hay comandos, proyectos ni hilos que coincidan.",
@@ -12905,6 +12920,7 @@
       }
     ]
   ],
+  "b5f3d7fe1600c090": "Momento del vídeo",
   "293377eb25ebdf48": "Anotación de la vista previa",
   "9ffc2b5860b3aaa4": "falló la subida",
   "5b472f57107b9a40": "vuelve a adjuntarlo",
@@ -17147,6 +17163,12 @@
   ],
   "3bc2316a45168232": [
     "Anotación de la vista previa, ",
+    [
+      "label"
+    ]
+  ],
+  "611927563161767e": [
+    "Momento del vídeo, ",
     [
       "label"
     ]

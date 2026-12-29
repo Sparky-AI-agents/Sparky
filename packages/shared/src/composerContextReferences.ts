@@ -503,6 +503,15 @@ function formatElementDetails(element: ElementContextDetails): string[] {
   return lines;
 }
 
+/** A position in a video as `0:12`, or `1:02:03` past an hour. */
+export function formatVideoTime(seconds: number): string {
+  const total = Math.max(0, Math.floor(seconds));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor(total / 60) % 60;
+  const clock = `${hours > 0 ? String(minutes).padStart(2, "0") : minutes}:${String(total % 60).padStart(2, "0")}`;
+  return hours > 0 ? `${hours}:${clock}` : clock;
+}
+
 function formatComposerContextProviderPayload(record: KnownComposerContextRecord): string {
   switch (record.kind) {
     case "image":
@@ -524,6 +533,19 @@ function formatComposerContextProviderPayload(record: KnownComposerContextRecord
     case "element":
       return formatElementDetails(record).join("\n");
     case "preview-annotation": {
+      if (record.videoTimeSeconds !== undefined) {
+        const lines = [
+          `video: ${record.pageUrl}`,
+          `time: ${record.videoTimeSeconds.toFixed(2)}s (${formatVideoTime(record.videoTimeSeconds)})`,
+        ];
+        if (record.comment.trim()) lines.push("note:", indent(record.comment.trim()));
+        if (record.screenshotContextId) {
+          lines.push(
+            `frame: ref=${record.screenshotContextId} (the video at that time, with any marks the user drew on it)`,
+          );
+        }
+        return lines.join("\n");
+      }
       const lines = [
         `page: ${record.pageTitle?.trim() || record.pageUrl}`,
         `url: ${record.pageUrl}`,
