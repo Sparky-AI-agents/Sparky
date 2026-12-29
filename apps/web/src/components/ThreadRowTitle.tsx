@@ -37,7 +37,12 @@ export function MessageTitle({
 
 /** The first `maxWords` words across `parts`, keeping their styles, then "…" when more followed. */
 function firstWords(parts: MarkdownPreviewPart[], maxWords: number): MarkdownPreviewPart[] {
-  const words = [...parts.map((part) => part.text).join("").matchAll(/\S+/g)];
+  const words = [
+    ...parts
+      .map((part) => part.text)
+      .join("")
+      .matchAll(/\S+/g),
+  ];
   const last = words.at(maxWords - 1);
   if (!last || words.length <= maxWords) return parts;
   const end = (last.index ?? 0) + last[0].length;
