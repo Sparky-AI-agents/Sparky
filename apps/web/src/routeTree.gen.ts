@@ -267,8 +267,8 @@ export interface FileRoutesByFullPath {
   '/pair': typeof PairRoute
   '/welcome': typeof WelcomeRoute
   '/issues': typeof ChatIssuesRoute
-  '/new': typeof ChatNewRoute
   '/made': typeof ChatMadeRoute
+  '/new': typeof ChatNewRoute
   '/pull-requests': typeof ChatPullRequestsRoute
   '/settings': typeof ChatSettingsRouteWithChildren
   '/usage': typeof ChatUsageRoute
@@ -308,8 +308,8 @@ export interface FileRoutesByTo {
   '/pair': typeof PairRoute
   '/welcome': typeof WelcomeRoute
   '/issues': typeof ChatIssuesRoute
-  '/new': typeof ChatNewRoute
   '/made': typeof ChatMadeRoute
+  '/new': typeof ChatNewRoute
   '/pull-requests': typeof ChatPullRequestsRoute
   '/settings': typeof ChatSettingsRouteWithChildren
   '/usage': typeof ChatUsageRoute
@@ -352,8 +352,8 @@ export interface FileRoutesById {
   '/pair': typeof PairRoute
   '/welcome': typeof WelcomeRoute
   '/_chat/issues': typeof ChatIssuesRoute
-  '/_chat/new': typeof ChatNewRoute
   '/_chat/made': typeof ChatMadeRoute
+  '/_chat/new': typeof ChatNewRoute
   '/_chat/pull-requests': typeof ChatPullRequestsRoute
   '/_chat/settings': typeof ChatSettingsRouteWithChildren
   '/_chat/usage': typeof ChatUsageRoute
@@ -397,8 +397,8 @@ export interface FileRouteTypes {
     | '/pair'
     | '/welcome'
     | '/issues'
-    | '/new'
     | '/made'
+    | '/new'
     | '/pull-requests'
     | '/settings'
     | '/usage'
@@ -438,8 +438,8 @@ export interface FileRouteTypes {
     | '/pair'
     | '/welcome'
     | '/issues'
-    | '/new'
     | '/made'
+    | '/new'
     | '/pull-requests'
     | '/settings'
     | '/usage'
@@ -481,8 +481,8 @@ export interface FileRouteTypes {
     | '/pair'
     | '/welcome'
     | '/_chat/issues'
-    | '/_chat/new'
     | '/_chat/made'
+    | '/_chat/new'
     | '/_chat/pull-requests'
     | '/_chat/settings'
     | '/_chat/usage'
@@ -884,8 +884,8 @@ const ChatSettingsRouteWithChildren = ChatSettingsRoute._addFileChildren(
 
 interface ChatRouteChildren {
   ChatIssuesRoute: typeof ChatIssuesRoute
-  ChatNewRoute: typeof ChatNewRoute
   ChatMadeRoute: typeof ChatMadeRoute
+  ChatNewRoute: typeof ChatNewRoute
   ChatPullRequestsRoute: typeof ChatPullRequestsRoute
   ChatSettingsRoute: typeof ChatSettingsRouteWithChildren
   ChatUsageRoute: typeof ChatUsageRoute
@@ -897,8 +897,8 @@ interface ChatRouteChildren {
 
 const ChatRouteChildren: ChatRouteChildren = {
   ChatIssuesRoute: ChatIssuesRoute,
-  ChatNewRoute: ChatNewRoute,
   ChatMadeRoute: ChatMadeRoute,
+  ChatNewRoute: ChatNewRoute,
   ChatPullRequestsRoute: ChatPullRequestsRoute,
   ChatSettingsRoute: ChatSettingsRouteWithChildren,
   ChatUsageRoute: ChatUsageRoute,
