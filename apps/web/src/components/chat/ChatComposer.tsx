@@ -583,6 +583,8 @@ export interface ChatComposerProps {
   pullRequestProjectId: ProjectId | null;
   pullRequestRepository: string | null;
   threadPullRequests: ReadonlyArray<ThreadPullRequestLink> | undefined;
+  /** The strip sits below the composer, so the window-edge padding goes under the strip instead. */
+  hasContextStrip: boolean;
   onComposerOverlayHeightChange: (height: number) => void;
   /** The new-thread strip names the permissions, so the controls row hides its chip. */
 
@@ -793,6 +795,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     pullRequestProjectId,
     pullRequestRepository,
     threadPullRequests,
+    hasContextStrip,
     onComposerOverlayHeightChange,
     promptRef,
     composerRef,
@@ -5524,10 +5527,12 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                 </div>
               </div>
             ) : null}
-            <div
-              aria-hidden
-              className="h-[calc(env(safe-area-inset-bottom)+1rem)] sm:h-[calc(env(safe-area-inset-bottom)+1.25rem)]"
-            />
+            {hasContextStrip ? null : (
+              <div
+                aria-hidden
+                className="h-[calc(env(safe-area-inset-bottom)+1rem)] sm:h-[calc(env(safe-area-inset-bottom)+1.25rem)]"
+              />
+            )}
           </div>
         </div>
       </div>
