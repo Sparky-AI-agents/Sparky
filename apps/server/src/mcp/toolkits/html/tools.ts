@@ -4,6 +4,7 @@ import {
   HTML_RENDER_COLUMN_WIDTH,
   HTML_RENDER_LAYOUT_GUIDE,
   HTML_RENDER_MAX_FIT_HEIGHT,
+  HTML_RENDER_MEDIA_GUIDE,
   HTML_RENDER_MAX_HEIGHT,
   HTML_RENDER_MAX_TITLE_LENGTH,
   HTML_RENDER_MIN_HEIGHT,
@@ -54,6 +55,7 @@ export const HtmlPreviewTool = Tool.make("html_preview", {
       }),
     ),
     missingImages: Schema.optional(Schema.Array(Schema.String)),
+    missingMedia: Schema.optional(Schema.Array(Schema.String)),
     screenshot: Schema.Struct({
       mimeType: Schema.Literal("image/png"),
       data: Schema.String,
@@ -77,7 +79,7 @@ export const HtmlPreviewTool = Tool.make("html_preview", {
 
 // This affects only the caller's thread, not its workspace, so read-only sandboxes and plan mode may use it.
 const HtmlRenderTool = Tool.make(HTML_RENDER_TOOL_NAME, {
-  description: `Show a finished HTML page (chart, diagram, mockup) inline in this thread, above your final reply. Do not announce or restate the page. Frame fits height to ${HTML_RENDER_MAX_FIT_HEIGHT}px. On mobile, content past the given height scrolls. ${HTML_RENDER_LAYOUT_GUIDE} ${HTML_RENDER_THEME_GUIDE} ${HTML_RENDER_SUBMIT_GUIDE} ${HTML_RENDER_APP_GUIDE}`,
+  description: `Show a finished HTML page (chart, diagram, mockup) inline in this thread, above your final reply. Do not announce or restate the page. Frame fits height to ${HTML_RENDER_MAX_FIT_HEIGHT}px. On mobile, content past the given height scrolls. ${HTML_RENDER_LAYOUT_GUIDE} ${HTML_RENDER_THEME_GUIDE} ${HTML_RENDER_SUBMIT_GUIDE} ${HTML_RENDER_MEDIA_GUIDE} ${HTML_RENDER_APP_GUIDE}`,
   parameters: Schema.Struct({
     path: Schema.optional(HtmlPath),
     html: Schema.optional(Html),
@@ -102,6 +104,7 @@ const HtmlRenderTool = Tool.make(HTML_RENDER_TOOL_NAME, {
         height: Schema.Number,
         heights: Schema.optional(Schema.Array(Schema.Tuple([Schema.Int, Schema.Int]))),
         app: Schema.optional(Schema.String),
+        media: Schema.optional(Schema.Array(Schema.String)),
       }),
     ),
     // Starts with htmlRender so the projection store keeps the call out of deferred work.
