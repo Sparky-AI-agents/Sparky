@@ -444,9 +444,7 @@ const SETTINGS_SEARCH_ITEMS = [
     title: msg("Hide private info"),
     to: "/settings/general",
     searchTerms: [
-      msg(
-        "privacy private streaming stream record screen share cover redact email key token pairing",
-      ),
+      msg("privacy private streaming stream record screen share cover redact email key token"),
     ],
   },
   {

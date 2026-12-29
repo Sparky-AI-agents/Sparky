@@ -1231,8 +1231,8 @@ export function GeneralSettingsPanel() {
           {...setting("hide-private-info")}
           description={
             <T>
-              Cover emails, account names, pairing codes and keys on screen before you share it. It
-              can miss things, so don't rely on it alone.
+              Cover emails, account names and keys on screen before you share it. It can miss
+              things, so don't rely on it alone.
             </T>
           }
           resetAction={
