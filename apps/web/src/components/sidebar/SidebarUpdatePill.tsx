@@ -170,7 +170,7 @@ export async function downloadLocalUpdate(
   }
 }
 
-export async function installLocalUpdate(
+async function installLocalUpdate(
   bridge: DesktopBridge,
   expectedVersion: string,
   reportError: ReportLocalUpdateError = toastUpdateError,
@@ -235,7 +235,7 @@ function installWaitingUpdate(registry: AtomRegistry.AtomRegistry, version: stri
 
 /**
  * Installs a waiting update once no agent on this machine has been working for a few seconds.
- * An unknown state installs at once, as an install did before the setting existed.
+ * A dropped connection reads as unknown and keeps waiting, since agents may still be working.
  */
 export function startDesktopUpdateInstallWaiter(registry: AtomRegistry.AtomRegistry): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -246,13 +246,8 @@ export function startDesktopUpdateInstallWaiter(registry: AtomRegistry.AtomRegis
   const update = () => {
     const version = registry.get(desktopUpdateInstallWaitAtom);
     const agents = registry.get(localAgentStateAtom);
-    if (version === null || agents === "working") {
+    if (version === null || agents !== "idle") {
       stopTimer();
-      return;
-    }
-    if (agents === "unknown") {
-      stopTimer();
-      installWaitingUpdate(registry, version);
       return;
     }
     if (timer === undefined) {

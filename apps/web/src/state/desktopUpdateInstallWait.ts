@@ -33,7 +33,7 @@ function threadIsWorking(thread: {
 
 /**
  * Whether agents on this machine are working. "unknown" when a machine-local environment is not
- * live yet, so the update installs as it did before this setting existed.
+ * live.
  */
 export const localAgentStateAtom = Atom.make((get): "working" | "idle" | "unknown" => {
   const live = get(liveShellEnvironmentIdsAtom);
