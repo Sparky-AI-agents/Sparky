@@ -61,7 +61,10 @@ export function MediaVideoPlayer({
   const [retrying, setRetrying] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [preloadedSrc, setPreloadedSrc] = useState<string | null>(null);
+  const [corsRefusedSrc, setCorsRefusedSrc] = useState<string | null>(null);
   const src = playbackSource?.src ?? latestSrc;
+  // A server that refuses the CORS request still serves the video without it.
+  const videoCrossOrigin = crossOrigin && corsRefusedSrc !== src ? crossOrigin : undefined;
   const sourceRevision = playbackSource === null ? revision : playbackSource.revision;
   const failed = src !== null ? failedSrc === src : sourceFailed;
   const preloaded = preloadedSrc === src || typeof IntersectionObserver === "undefined";
@@ -173,7 +176,7 @@ export function MediaVideoPlayer({
           key={loadAttempt}
           ref={attachVideo}
           // Before `src`, so the first request is already a CORS one.
-          crossOrigin={crossOrigin}
+          crossOrigin={videoCrossOrigin}
           src={src}
           aria-label={label || gt`Video preview`}
           aria-hidden={onOpen ? true : undefined}
@@ -200,6 +203,12 @@ export function MediaVideoPlayer({
           onEnded={() => setPlaying(false)}
           onError={() => {
             setPlaying(false);
+            if (videoCrossOrigin) {
+              // Remount without CORS: it plays, and only frame capture is unavailable.
+              setCorsRefusedSrc(src);
+              setLoadAttempt((current) => current + 1);
+              return;
+            }
             setPlaybackSource(null);
             if (latestSrc === null || src === latestSrc) setFailedSrc(src);
           }}
