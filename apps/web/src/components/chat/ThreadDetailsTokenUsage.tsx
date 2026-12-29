@@ -7,9 +7,11 @@ import type {
 } from "@sparky/contracts";
 import { AsyncResult } from "effect/reactivity";
 import { useGT } from "gt-react";
+import type { ReactNode } from "react";
 
 import { useFormattingLocale } from "../../i18n/I18nProvider";
 import { formatContextWindowTokens } from "../../lib/contextWindow";
+import { cn } from "../../lib/utils";
 import { threadTokenUsage } from "../../state/threads";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";
 import { ThreadDetailsControl } from "./ThreadDetailsControl";
@@ -20,6 +22,25 @@ type TokenModel = TokenUsage["models"][number];
 
 function splitTotal(split: OrchestrationV2TokenUsageSplit): number {
   return split.newInputTokens + split.cachedInputTokens + split.outputTokens;
+}
+
+function UsageRow({
+  label,
+  value,
+  className = "py-1",
+  valueClassName = "text-muted-foreground",
+}: {
+  readonly label: ReactNode;
+  readonly value: string;
+  readonly className?: string;
+  readonly valueClassName?: string;
+}) {
+  return (
+    <div className={cn("flex items-baseline justify-between gap-3 px-2", className)}>
+      <span className="min-w-0 truncate text-foreground">{label}</span>
+      <span className={cn("shrink-0 tabular-nums", valueClassName)}>{value}</span>
+    </div>
+  );
 }
 
 function ModelRow({
@@ -33,14 +54,7 @@ function ModelRow({
 }) {
   const gt = useGT();
   const name = row.model ?? gt`Model not reported`;
-  if (row.status === "unavailable") {
-    return (
-      <div className="flex items-baseline justify-between gap-3 px-2 py-1">
-        <span className="min-w-0 truncate text-foreground">{name}</span>
-        <span className="shrink-0 text-muted-foreground">{gt`Not reported`}</span>
-      </div>
-    );
-  }
+  if (row.status === "unavailable") return <UsageRow label={name} value={gt`Not reported`} />;
   const tokens = splitTotal(row.usage);
   const share = total > 0 ? Math.round((tokens / total) * 100) : 0;
   const { newInputTokens, cachedInputTokens, outputTokens } = row.usage;
@@ -74,80 +88,71 @@ function ModelRow({
 export function ThreadDetailsTokenUsage({
   environmentId,
   threadId,
-  revision,
 }: {
   readonly environmentId: EnvironmentId;
   readonly threadId: ThreadId;
-  readonly revision: string;
 }) {
   const gt = useGT();
   const locale = useFormattingLocale();
-  const result = useAtomValue(threadTokenUsage({ environmentId, input: { threadId, revision } }));
+  const result = useAtomValue(threadTokenUsage({ environmentId, input: { threadId } }));
   const usage = AsyncResult.getOrElse(result, () => null);
-  const headingId = "thread-details-tokens-heading";
-  if (usage === null) {
-    return AsyncResult.isFailure(result) ? (
-      <ThreadDetailsSection headingId={headingId} title={gt`Tokens used`}>
-        <p className="px-2 text-muted-foreground">{gt`Could not load token usage.`}</p>
-      </ThreadDetailsSection>
-    ) : null;
-  }
-  if (usage.status === "unavailable") {
-    return (
-      <ThreadDetailsSection headingId={headingId} title={gt`Tokens used`}>
-        <div className="flex items-baseline justify-between gap-3 px-2 py-1">
-          <span className="text-foreground">{gt`Total`}</span>
-          <span className="shrink-0 text-muted-foreground">{gt`Not reported`}</span>
-        </div>
-      </ThreadDetailsSection>
-    );
-  }
-  const { total } = usage;
+  if (usage === null && !AsyncResult.isFailure(result)) return null;
   return (
-    <ThreadDetailsSection headingId={headingId} title={gt`Tokens used`}>
-      <div className="flex items-baseline justify-between gap-3 px-2 py-1">
-        <span className="text-foreground">{gt`Total`}</span>
-        <span className="shrink-0 tabular-nums text-foreground">
-          {formatContextWindowTokens(total, locale)}
-        </span>
-      </div>
-      {usage.status === "partial" ? (
-        <p className="px-2 pb-1 text-muted-foreground">
-          {gt`Some turns did not report their usage, so this total is only partly known.`}
-        </p>
-      ) : null}
-      {usage.models.map((row) => (
-        <ModelRow key={row.model ?? "unreported"} row={row} total={total} locale={locale} />
-      ))}
-      {usage.unattributedTokens > 0 ? (
-        <div className="flex items-baseline justify-between gap-3 px-2 py-1">
-          <span className="min-w-0 truncate text-foreground">
-            {gt`Native subagents and compaction`}
-          </span>
-          <span className="shrink-0 tabular-nums text-muted-foreground">
-            {formatContextWindowTokens(usage.unattributedTokens, locale)}
-          </span>
-        </div>
-      ) : null}
-      {usage.subagents.length > 0 ? (
-        <div className="px-2 pt-1 pb-0.5 text-muted-foreground">{gt`Subagents, included above`}</div>
-      ) : null}
-      {usage.subagents.map((subagent) => (
-        <div
-          key={subagent.subagentId}
-          className="flex items-baseline justify-between gap-3 px-2 py-0.5"
-        >
-          <span className="min-w-0 truncate text-foreground">
-            <span className="me-1.5 text-3xs text-muted-foreground">{gt`Subagent`}</span>
-            {subagent.title ?? gt`Untitled`}
-          </span>
-          <span className="shrink-0 tabular-nums text-muted-foreground">
-            {subagent.status === "unavailable"
-              ? gt`Not reported`
-              : formatContextWindowTokens(splitTotal(subagent.usage), locale)}
-          </span>
-        </div>
-      ))}
+    <ThreadDetailsSection headingId="thread-details-tokens-heading" title={gt`Tokens used`}>
+      {usage === null ? (
+        <p className="px-2 text-muted-foreground">{gt`Could not load token usage.`}</p>
+      ) : usage.status === "unavailable" ? (
+        <UsageRow label={gt`Total`} value={gt`Not reported`} />
+      ) : (
+        <>
+          <UsageRow
+            label={gt`Total`}
+            value={formatContextWindowTokens(usage.total, locale)}
+            valueClassName="text-foreground"
+          />
+          {usage.status === "partial" ? (
+            <p className="px-2 pb-1 text-muted-foreground">
+              {gt`Some turns did not report their usage, so this total is only partly known.`}
+            </p>
+          ) : null}
+          {usage.models.map((row) => (
+            <ModelRow
+              key={row.model ?? "unreported"}
+              row={row}
+              total={usage.total}
+              locale={locale}
+            />
+          ))}
+          {usage.unattributedTokens > 0 ? (
+            <UsageRow
+              label={gt`Native subagents and compaction`}
+              value={formatContextWindowTokens(usage.unattributedTokens, locale)}
+            />
+          ) : null}
+          {usage.subagents.length > 0 ? (
+            <div className="px-2 pt-1 pb-0.5 text-muted-foreground">
+              {gt`Subagents, included above`}
+            </div>
+          ) : null}
+          {usage.subagents.map((subagent) => (
+            <UsageRow
+              key={subagent.subagentId}
+              className="py-0.5"
+              label={
+                <>
+                  <span className="me-1.5 text-3xs text-muted-foreground">{gt`Subagent`}</span>
+                  {subagent.title ?? gt`Untitled`}
+                </>
+              }
+              value={
+                subagent.status === "unavailable"
+                  ? gt`Not reported`
+                  : formatContextWindowTokens(splitTotal(subagent.usage), locale)
+              }
+            />
+          ))}
+        </>
+      )}
     </ThreadDetailsSection>
   );
 }

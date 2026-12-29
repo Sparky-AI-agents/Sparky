@@ -365,8 +365,6 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
               <ThreadDetailsTokenUsage
                 environmentId={props.environmentId}
                 threadId={props.threadId}
-                // The context size moves as each turn reports, so a finished turn reads again.
-                revision={String(props.usage.contextWindow?.usedTokens ?? 0)}
               />
             ) : null,
         };

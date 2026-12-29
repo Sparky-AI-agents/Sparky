@@ -17,7 +17,7 @@ Usage aggregates history across Codex, Claude Code, Grok Build, OpenCode, Antigr
 
 ## Tokens used in a chat
 
-Check whether a cheaper model really saves your limit. Turn on **Settings → Appearance → Thread details → Tokens used** to see a chat's total tokens, then one row per model with its share. Open a model row to see new input, cached input, and output separately. Cached input costs far less, so it is shown on its own.
+Check whether a cheaper model really saves your limit. The **Tokens used** block in Thread details shows a chat's total tokens, then one row per model with its share. Open a model row to see new input, cached input, and output separately. Cached input costs far less, so it is shown on its own. You can turn the block off under **Settings → Appearance → Thread details**.
 
 - **Subagents** a chat started are included and marked as subagents. Side chats and separate threads have their own totals.
 - **Not reported** means the provider sent no token counts for that model or subagent. **Partly reported** means some turns have no counts, so the total is low.

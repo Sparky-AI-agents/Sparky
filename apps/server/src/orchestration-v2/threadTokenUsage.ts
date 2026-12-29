@@ -25,16 +25,8 @@ export interface TokenUsageSubagent {
 
 type Status = OrchestrationV2TokenUsageStatus;
 type Split = OrchestrationV2TokenUsageSplit;
-interface Tally {
-  readonly statuses: Status[];
-  usage: Split;
-}
 
 const EMPTY_SPLIT: Split = { newInputTokens: 0, cachedInputTokens: 0, outputTokens: 0 };
-
-function newTally(): Tally {
-  return { statuses: [], usage: EMPTY_SPLIT };
-}
 
 /** Complete only when every count is known; a turn whose native subagents went unmeasured is partial. */
 function turnStatus(usage: TurnTokenUsage): Status {
@@ -69,19 +61,26 @@ function splitTotal(split: Split): number {
   return split.newInputTokens + split.cachedInputTokens + split.outputTokens;
 }
 
-function combine(statuses: ReadonlyArray<Status>): Status {
-  if (statuses.every((status) => status === "unavailable")) return "unavailable";
-  return statuses.every((status) => status === "complete") ? "complete" : "partial";
-}
-
-function record(tally: Tally, status: Status, split: Split): void {
-  tally.statuses.push(status);
-  tally.usage = addSplit(tally.usage, split);
+function combine(turns: ReadonlyArray<TokenUsageTurn>): { status: Status; usage: Split } {
+  const statuses = turns.map(({ usage }) =>
+    usage === undefined ? "unavailable" : turnStatus(usage),
+  );
+  return {
+    status: statuses.every((status) => status === "unavailable")
+      ? "unavailable"
+      : statuses.every((status) => status === "complete")
+        ? "complete"
+        : "partial",
+    usage: turns.reduce(
+      (sum, { usage }) => (usage === undefined ? sum : addSplit(sum, turnSplit(usage))),
+      EMPTY_SPLIT,
+    ),
+  };
 }
 
 /** Claude can name several models on one turn, which cannot be split, so they share a key. */
-function modelOf(usage: TurnTokenUsage): string | null {
-  const names = [...new Set(usage.models ?? [])].sort();
+function modelOf(usage: TurnTokenUsage | undefined): string | null {
+  const names = [...new Set(usage?.models ?? [])].sort();
   return names.length === 0 ? null : names.join(" + ");
 }
 
@@ -89,71 +88,31 @@ export function summarizeThreadTokenUsage(input: {
   readonly turns: ReadonlyArray<TokenUsageTurn>;
   readonly subagents: ReadonlyArray<TokenUsageSubagent>;
 }): OrchestrationV2ThreadTokenUsage {
-  const models = new Map<string | null, Tally>();
-  const subagentTallies = new Map<ThreadId, Tally>();
-  const statuses: Status[] = [];
-  const owner = new Map<ThreadId, TokenUsageSubagent>();
-  for (const subagent of input.subagents) {
-    if (subagent.childThreadId !== null) owner.set(subagent.childThreadId, subagent);
-  }
-  let unattributedTokens = 0;
-  for (const turn of input.turns) {
-    const { usage } = turn;
-    if (usage === undefined) {
-      statuses.push("unavailable");
-      continue;
-    }
-    const status = turnStatus(usage);
-    const split = turnSplit(usage);
-    statuses.push(status);
-    unattributedTokens +=
-      (usage.otherUsage?.inputTokens ?? 0) + (usage.otherUsage?.outputTokens ?? 0);
-    const model = modelOf(usage);
-    let modelTally = models.get(model);
-    if (modelTally === undefined) {
-      modelTally = newTally();
-      models.set(model, modelTally);
-    }
-    record(modelTally, status, split);
-    // Child turns are the subagent's own; the parent's ledger residual is `unattributedTokens`.
-    const childThreadId = owner.get(turn.threadId)?.childThreadId ?? null;
-    if (childThreadId !== null) {
-      let subagentTally = subagentTallies.get(childThreadId);
-      if (subagentTally === undefined) {
-        subagentTally = newTally();
-        subagentTallies.set(childThreadId, subagentTally);
-      }
-      record(subagentTally, status, split);
-    }
-  }
-
-  const modelRows = [...models]
-    .map(([model, tally]) => ({
-      model,
-      status: combine(tally.statuses),
-      usage: tally.usage,
-    }))
+  const reported = input.turns.filter((turn) => turn.usage !== undefined);
+  const models = [...Map.groupBy(reported, (turn) => modelOf(turn.usage))]
+    .map(([model, turns]) => ({ model, ...combine(turns) }))
     .sort(
       (left, right) =>
         splitTotal(right.usage) - splitTotal(left.usage) ||
         (left.model ?? "").localeCompare(right.model ?? ""),
     );
-  const modelTotal = modelRows.reduce((sum, row) => sum + splitTotal(row.usage), 0);
+  // The parent's ledger residual; child turns are the subagent's own.
+  const unattributedTokens = reported.reduce(
+    (sum, { usage }) =>
+      sum + (usage?.otherUsage?.inputTokens ?? 0) + (usage?.otherUsage?.outputTokens ?? 0),
+    0,
+  );
+  const byThread = Map.groupBy(input.turns, (turn) => turn.threadId);
 
   return {
-    status: combine(statuses),
-    total: modelTotal + unattributedTokens,
+    status: combine(input.turns).status,
+    total: models.reduce((sum, row) => sum + splitTotal(row.usage), unattributedTokens),
     unattributedTokens,
-    models: modelRows,
-    subagents: input.subagents.map((subagent) => {
-      const tally =
-        subagent.childThreadId === null ? undefined : subagentTallies.get(subagent.childThreadId);
-      return {
-        subagentId: subagent.subagentId,
-        title: subagent.title,
-        status: tally === undefined ? "unavailable" : combine(tally.statuses),
-        usage: tally?.usage ?? EMPTY_SPLIT,
-      };
-    }),
+    models,
+    subagents: input.subagents.map(({ subagentId, childThreadId, title }) => ({
+      subagentId,
+      title,
+      ...combine((childThreadId === null ? undefined : byThread.get(childThreadId)) ?? []),
+    })),
   };
 }
