@@ -17,6 +17,7 @@ import {
   squashAtomCommandFailure,
 } from "@sparky/client-runtime/state/runtime";
 import { T, useGT, Var } from "gt-react";
+import { markdownPreviewText } from "@sparky/shared/markdownPreviewText";
 import { ChevronDownIcon } from "lucide-react";
 import {
   memo,
@@ -52,14 +53,20 @@ import { observeResize } from "~/lib/observeResize";
 import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
 import { CommanderAvatar } from "../CommanderAvatar";
+import { MessageTitle } from "../ThreadRowTitle";
 import { useClientSettings } from "../../hooks/useSettings";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+
+/** Words of a Commander's last message shown in the top bar. */
+const COMMANDER_HEADER_WORDS = 6;
 
 interface ChatHeaderProps {
   activeThreadEnvironmentId: EnvironmentId;
   activeThreadId: ThreadId;
   activeThreadTitle: string;
   activeThreadCommander?: Commander | null;
+  /** A Commander's last message text, shown in place of its title. */
+  activeThreadLastMessage?: string | null;
   activeThreadLinkOrigin?: string | null | undefined;
   isServerThread: boolean;
   activeProject: EnvironmentProject | null;
@@ -87,6 +94,7 @@ export const ChatHeader = memo(function ChatHeader({
   activeThreadId,
   activeThreadTitle,
   activeThreadCommander,
+  activeThreadLastMessage,
   activeThreadLinkOrigin,
   isServerThread,
   activeProject,
@@ -98,6 +106,9 @@ export const ChatHeader = memo(function ChatHeader({
   onFindInThread,
 }: ChatHeaderProps) {
   const gt = useGT();
+  const commanderMessage = activeThreadCommander ? (activeThreadLastMessage ?? null) : null;
+  const shownTitle =
+    (commanderMessage && markdownPreviewText(commanderMessage)) || activeThreadTitle;
   const projects = useProjects();
   const projectGroupingSettings = useClientSettings(selectProjectGroupingSettings);
   const iconFallbacks = useProjectIconFallbacks(activeProject, projectGroupingSettings);
@@ -174,7 +185,7 @@ export const ChatHeader = memo(function ChatHeader({
   }, [
     // Title, font and rename changes resize the breadcrumb text without resizing the list, so it re-measures.
     activeProjectName,
-    activeThreadTitle,
+    shownTitle,
     parentThreadLink,
     interfaceFont,
     isRenamingTitle,
@@ -419,8 +430,14 @@ export const ChatHeader = memo(function ChatHeader({
                   size={16}
                 />
               ) : null}
-              <h2 className="min-w-0" dir={textDirection(activeThreadTitle)}>
-                <WorkspaceBreadcrumbText>{activeThreadTitle}</WorkspaceBreadcrumbText>
+              <h2 className="min-w-0" dir={textDirection(shownTitle)}>
+                <WorkspaceBreadcrumbText>
+                  <MessageTitle
+                    message={commanderMessage}
+                    title={activeThreadTitle}
+                    maxWords={COMMANDER_HEADER_WORDS}
+                  />
+                </WorkspaceBreadcrumbText>
               </h2>
               <ChevronDownIcon
                 aria-hidden
