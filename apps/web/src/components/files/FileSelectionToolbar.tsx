@@ -134,7 +134,7 @@ export function FileSelectionToolbar({
   readonly watchKeyboard?: boolean;
   readonly toolbarElementRef?: RefObject<HTMLDivElement | null>;
   readonly resolveSelection: () => ResolvedFileSelection | null;
-  readonly onQuote: (range: FileLineSelectionRange) => void;
+  readonly onQuote?: (range: FileLineSelectionRange) => void;
   readonly onComment?: (range: FileLineSelectionRange) => void;
 }) {
   const [activeSelection, setActiveSelection] = useState<ActiveFileSelection | null>(null);
@@ -234,7 +234,7 @@ export function FileSelectionToolbar({
     // A keystroke can change the selection before the pending refresh replaces this snapshot.
     const range = resolveSelection()?.range;
     dismiss();
-    if (range) onQuote(range);
+    if (range) onQuote?.(range);
   };
 
   const handleComment = () => {
@@ -262,16 +262,18 @@ export function FileSelectionToolbar({
         }
       }}
     >
-      <Button
-        type="button"
-        size="sm"
-        variant="ghost"
-        aria-label={gt`Quote selection in composer`}
-        onClick={handleQuote}
-      >
-        <QuoteIcon aria-hidden="true" />
-        {gt({ context: "verb, quotes selected code into the prompt" })`Quote`}
-      </Button>
+      {onQuote ? (
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          aria-label={gt`Quote selection in composer`}
+          onClick={handleQuote}
+        >
+          <QuoteIcon aria-hidden="true" />
+          {gt({ context: "verb, quotes selected code into the prompt" })`Quote`}
+        </Button>
+      ) : null}
       {onComment ? (
         <Button
           type="button"

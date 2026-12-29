@@ -280,6 +280,8 @@ interface ChatMarkdownProps {
   className?: string;
   lineBreaks?: boolean;
   parseRawHtml?: boolean;
+  /** Blocks carry their source offsets, for mapping a selection back to file lines. */
+  sourceOffsets?: boolean | undefined;
   onUseArtifactTemplate?: ((template: CodexArtifactTemplate) => void) | undefined;
   onRunShellCommand?: ((command: string) => void) | undefined;
   imageBaseDir?: string | undefined;
@@ -2385,7 +2387,7 @@ function wordsOptions(
 ): WordsHastOptions {
   let byFlags = markdownOptions.get(extensions);
   if (!byFlags) markdownOptions.set(extensions, (byFlags = new Map()));
-  const key = `${+flags.math}${+flags.breaks}${+flags.escapeHtml}${+flags.insights}${+(flags.privateInfo === true)}`;
+  const key = `${+flags.math}${+flags.breaks}${+flags.escapeHtml}${+flags.insights}${+(flags.privateInfo === true)}${+(flags.sourceOffsets === true)}`;
   let options = byFlags.get(key);
   if (!options) byFlags.set(key, (options = { ...flags, extensions }));
   return options;
@@ -2584,6 +2586,7 @@ function ChatMarkdown({
   parseRawHtml = true,
   extensions = NO_EXTENSIONS,
   renderInsights = false,
+  sourceOffsets = false,
   ...props
 }: ChatMarkdownProps) {
   const { isStreaming, streamingId } = props;
@@ -2619,6 +2622,7 @@ function ChatMarkdown({
     privateInfo: componentState.privateInfo,
     breaks: lineBreaks,
     escapeHtml: !parseRawHtml,
+    sourceOffsets,
     insights:
       renderInsights &&
       (streamingBlocks !== null
