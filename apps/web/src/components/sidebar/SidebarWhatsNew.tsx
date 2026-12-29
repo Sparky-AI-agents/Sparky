@@ -16,7 +16,7 @@ export const SIDEBAR_WHATS_NEW_URL = "https://sparky.llc/changelog";
 const SEEN_VERSION_KEY = "sparky:whats-new-seen-version";
 
 /** An empty seen version means this device has no baseline yet, so the first run never shows the sign. */
-export function getWhatsNewVersion(seenVersion: string, currentVersion: string): string | null {
+function getWhatsNewVersion(seenVersion: string, currentVersion: string): string | null {
   return seenVersion !== "" && seenVersion !== currentVersion ? currentVersion : null;
 }
 
