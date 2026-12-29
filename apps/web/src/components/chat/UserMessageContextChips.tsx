@@ -146,7 +146,7 @@ function UserMessageBrowserTabChip(props: {
   return (
     <ContextChip
       kind="neutral"
-      state={open ? undefined : "unresolved"}
+      {...(open ? {} : { state: "unresolved" as const })}
       render={<button type="button" />}
       aria-label={gt`Browser tab, ${{ title: record.label }}`}
       aria-disabled={open ? undefined : true}

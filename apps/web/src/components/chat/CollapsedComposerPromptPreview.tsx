@@ -111,7 +111,7 @@ function renderSegments(
         return entry ? (
           <ContextChipShell
             key={key}
-            kind={entry.kind}
+            kind={entry.kind === "browser-tab" ? "neutral" : entry.kind}
             icon={CONTEXT_REFERENCE_ICONS[entry.kind](segment.label, props.theme)}
             label={
               entry.kind === "file" && voiceMessageDuration(entry.record) !== null
