@@ -44,8 +44,9 @@ const watchOwner = Effect.fn("desktop.ipc.mediaPlayback.watchOwner")(function* (
   const playback = yield* MediaPlayback.MediaPlayback;
   const contents = Electron.webContents.fromId(owner);
   if (contents === undefined || watchedOwners.has(owner)) return;
+  const runFork = Effect.runForkWith(yield* Effect.context<never>());
   watchedOwners.add(owner);
-  const resume = () => Effect.runFork(playback.resumeOwner(owner));
+  const resume = () => runFork(playback.resumeOwner(owner));
   // A reload ends the page's recording. Frames loading inside the page do not.
   contents.on("did-start-navigation", (details) => {
     if (details.isMainFrame && !details.isSameDocument) resume();

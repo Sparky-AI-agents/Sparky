@@ -189,7 +189,7 @@ export const layer = Layer.effect(
           }),
         ).pipe(
           Effect.timeoutOrElse({ duration: COMMAND_TIMEOUT, orElse: () => Effect.succeed(-1) }),
-          Effect.catch(() => Effect.succeed(-1)),
+          Effect.orElseSucceed(() => -1),
           Effect.map((exitCode) => ({ stdout, exitCode })),
         );
       });
@@ -309,20 +309,21 @@ export const layer = Layer.effect(
 
     return MediaPlayback.of({
       available,
-      pause: (ownerId) =>
-        lock.withPermits(1)(
-          Effect.gen(function* () {
-            if (backend === null || !(yield* available)) return null;
-            const players = yield* backend.pause;
-            if (players.length === 0) return null;
-            nextToken += 1;
-            const token = String(nextToken);
-            holds.set(token, { owner: ownerId, players });
-            return token;
-          }),
-        ),
-      resume: (token) => lock.withPermits(1)(resumeWhere((_, held) => held === token)),
-      resumeOwner: (ownerId) => lock.withPermits(1)(resumeWhere((hold) => hold.owner === ownerId)),
+      pause: Effect.fn("MediaPlayback.pause")(function* (ownerId) {
+        if (backend === null || !(yield* available)) return null;
+        const players = yield* backend.pause;
+        if (players.length === 0) return null;
+        nextToken += 1;
+        const token = String(nextToken);
+        holds.set(token, { owner: ownerId, players });
+        return token;
+      }, lock.withPermits(1)),
+      resume: Effect.fn("MediaPlayback.resume")(function* (token) {
+        yield* resumeWhere((_, held) => held === token);
+      }, lock.withPermits(1)),
+      resumeOwner: Effect.fn("MediaPlayback.resumeOwner")(function* (ownerId) {
+        yield* resumeWhere((hold) => hold.owner === ownerId);
+      }, lock.withPermits(1)),
       resumeAll: lock
         .withPermits(1)(resumeWhere(() => true))
         .pipe(Effect.timeout(EXIT_RESUME_TIMEOUT), Effect.ignore),
