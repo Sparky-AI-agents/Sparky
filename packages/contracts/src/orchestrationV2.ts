@@ -4497,6 +4497,7 @@ export const ORCHESTRATION_V2_WS_METHODS = {
   getThreadTitles: "orchestration.getThreadTitles",
   getThreadLinkMetadata: "orchestration.getThreadLinkMetadata",
   getThreadTokenUsage: "orchestration.getThreadTokenUsage",
+  listMadeItems: "orchestration.listMadeItems",
   getWorktreeThreadIds: "orchestration.getWorktreeThreadIds",
   getOlderSettledThreads: "orchestration.getOlderSettledThreads",
   getThreadProjection: "orchestration.getThreadProjection",
@@ -4736,6 +4737,51 @@ export const OrchestrationV2GetThreadTokenUsageInput = Schema.Struct({
 });
 export type OrchestrationV2GetThreadTokenUsageInput =
   typeof OrchestrationV2GetThreadTokenUsageInput.Type;
+
+/** What a made item is, by how the user opens it. */
+export const OrchestrationV2MadeKind = Schema.Literals([
+  "video",
+  "image",
+  "audio",
+  "app",
+  "document",
+  "web",
+]);
+export type OrchestrationV2MadeKind = typeof OrchestrationV2MadeKind.Type;
+
+/** A result an agent made: a local file a reply showed, or a Claude artifact a chat published. */
+export const OrchestrationV2MadeItem = Schema.Struct({
+  /** Stable across pages: the file's path, or the artifact id. */
+  key: TrimmedNonEmptyString,
+  kind: OrchestrationV2MadeKind,
+  source: Schema.Literals(["file", "artifact"]),
+  title: TrimmedNonEmptyString,
+  /** An absolute file path, or the artifact's link. Text from model output, so never trusted as a path. */
+  location: TrimmedNonEmptyString,
+  threadId: ThreadId,
+  threadTitle: Schema.String,
+  updatedAt: IsoDateTime,
+});
+export type OrchestrationV2MadeItem = typeof OrchestrationV2MadeItem.Type;
+
+export const OrchestrationV2ListMadeItemsInput = Schema.Struct({
+  kind: Schema.optionalKey(
+    Schema.Literals(["all", "video", "image", "audio", "app", "document", "web"]),
+  ),
+  query: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(200))),
+  /** Opaque: the offset of the next page, as the last page returned it. */
+  cursor: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(12))),
+  limit: Schema.optionalKey(
+    Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(50)),
+  ),
+});
+export type OrchestrationV2ListMadeItemsInput = typeof OrchestrationV2ListMadeItemsInput.Type;
+
+export const OrchestrationV2ListMadeItemsResult = Schema.Struct({
+  items: Schema.Array(OrchestrationV2MadeItem),
+  nextCursor: Schema.NullOr(Schema.String),
+});
+export type OrchestrationV2ListMadeItemsResult = typeof OrchestrationV2ListMadeItemsResult.Type;
 
 /**
  * The active threads that share the requested thread's `lineage.rootThreadId`: the root, its
@@ -5392,6 +5438,10 @@ export const OrchestrationV2RpcSchemas = {
   getThreadTokenUsage: {
     input: OrchestrationV2GetThreadTokenUsageInput,
     output: OrchestrationV2ThreadTokenUsage,
+  },
+  listMadeItems: {
+    input: OrchestrationV2ListMadeItemsInput,
+    output: OrchestrationV2ListMadeItemsResult,
   },
   getThreadLinkMetadata: {
     input: OrchestrationV2GetThreadTitlesInput,

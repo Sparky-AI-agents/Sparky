@@ -3,7 +3,7 @@ import {
   OPTIONAL_NAVIGATION_ENTRIES,
 } from "@sparky/client-runtime/navigation-entries";
 import { T, useGT, useMessages, Var } from "gt-react";
-import { ChevronDownIcon, GaugeIcon } from "lucide-react";
+import { ChevronDownIcon, GaugeIcon, SparklesIcon } from "lucide-react";
 import { useHiddenNavigationEntries } from "../../hooks/useHiddenNavigationEntries";
 import { IssueGlyph } from "../issue/issuePresentation";
 import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
@@ -15,6 +15,7 @@ import { useSearchableSetting } from "./settingsSearch";
 const NAVIGATION_ENTRY_ICONS = {
   pullRequests: PullRequestGlyph.pullRequest,
   issues: IssueGlyph.issue,
+  made: SparklesIcon,
   usage: GaugeIcon,
 } as const;
 

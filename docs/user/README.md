@@ -63,6 +63,7 @@ Sparky is an open-source control plane for coding agents. It gives the coding ag
 - [Built-in browser](./browser.md) — Preview tabs, profiles, viewports, element picker, annotations, recordings, and agent browser access.
 - [Import browser sessions](./browser-import.md) — Copying cookies from Chrome, Safari, Firefox, Zen, or Helium into the desktop preview browser.
 - [Use Sparky as your default browser](./default-browser.md) — Opening links and HTML files in Sparky on macOS.
+- [Made for you](./made-for-you.md) — One page for the videos, pictures, documents, apps and web pages your agents made.
 - [Visual replies and MCP apps](./html-renders.md) — Inline HTML charts/diagrams/mockups and interactive MCP Apps.
 - [SnapShots](./snap-shot.md) — Desktop window capture with accessibility text attached to drafts.
 - [Voice input](./voice-input.md) — On-device, environment, and cloud speech-to-text dictation and transcript cleanup.

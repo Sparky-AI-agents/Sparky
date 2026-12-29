@@ -78,6 +78,7 @@ import {
   FolderIcon,
   FolderPlusIcon,
   GaugeIcon,
+  SparklesIcon,
   MessageSquareDashedIcon,
   LinkIcon,
   MessageSquareIcon,
@@ -2102,6 +2103,32 @@ function OpenCommandPaletteDialog(props: {
       icon: <WorkflowIcon className={ITEM_ICON_CLASS} />,
       run: async () => {
         await navigate({ to: "/workflows" });
+      },
+    });
+  }
+
+  if (
+    environments.some(
+      (environment) => environment.serverConfig?.environment.capabilities.madeForYou === true,
+    )
+  ) {
+    actionItems.push({
+      kind: "action",
+      value: "action:made",
+      searchTerms: [
+        "made",
+        "for you",
+        "files",
+        "results",
+        "videos",
+        "images",
+        "artifacts",
+        "pages",
+      ],
+      title: gt`Open made for you`,
+      icon: <SparklesIcon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        await navigate({ to: "/made" });
       },
     });
   }
