@@ -104,6 +104,8 @@ import {
   MenuTrigger,
 } from "~/components/ui/menu";
 import { useBrowserDefaults } from "~/browser/browserDefaults";
+import { dropBrowserTabContext } from "~/components/chat/threadContextDrag";
+import type { BrowserTabContextRecord } from "@sparky/contracts";
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { PanelTabCloseButton } from "~/components/ui/panel-tab-close-button";
 import { faviconUrlForOrigin } from "@sparky/shared/favicon";
@@ -172,6 +174,9 @@ export interface RightPanelTabsProps {
   onMoveSurfaces?: (surfaceIds: readonly string[], targetId: string) => void;
   onCopyFilePath: (relativePath: string) => void;
   onDuplicateBrowser?: (surface: RightPanelSurface) => void;
+  /** The browser tab as a message chip, or null for a surface that is not a tab in this thread. */
+  browserTabContextFor?: (surface: RightPanelSurface) => BrowserTabContextRecord | null;
+  onAddBrowserTabToMessage?: (surface: RightPanelSurface) => void;
   onAddBrowser: () => void;
   /** Keep separate from the DOM click handler so a MouseEvent cannot become a profile id. */
   onAddBrowserInProfile: (profileId: string) => void;
@@ -263,6 +268,7 @@ type TabContextMenuAction =
   | "rename"
   | "copy-path"
   | "duplicate"
+  | "add-to-message"
   | "toggle-mute"
   | "close"
   | "close-selected"
@@ -1025,10 +1031,19 @@ function SortableTabList(props: {
   selectedIds: readonly string[];
   onClearSelection: () => void;
   onMove: RightPanelTabsProps["onMoveSurfaces"];
+  browserTabContextFor?: RightPanelTabsProps["browserTabContextFor"];
   children: ReactNode;
 }) {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
   const mounted = useRef(false);
+  // dnd-kit's modifiers clamp the drag to the row, so the composer lies outside its delta.
+  const dragPointer = useRef<{ x: number; y: number } | null>(null);
+  const trackDragPointer = useStableCallback((event: PointerEvent) => {
+    dragPointer.current = { x: event.clientX, y: event.clientY };
+  });
+  const stopTrackingDragPointer = useStableCallback(() => {
+    window.removeEventListener("pointermove", trackDragPointer);
+  });
   // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- the document-level pointer sensor can finish after this list unmounts
   useLayoutEffect(() => {
     mounted.current = true;
@@ -1042,8 +1057,24 @@ function SortableTabList(props: {
     surfaceIds.findIndex((id) => id === selectedIds[0]),
     selectedIds.length,
   );
+  // A browser tab dropped on the composer becomes a message chip; the tab stays where it was.
+  const dropTabsOnComposer = (activeId: string): boolean => {
+    const point = dragPointer.current;
+    const tabContext = props.browserTabContextFor;
+    if (point === null || tabContext === undefined) return false;
+    const movingIds = selectedIds.includes(activeId) ? selectedIds : [activeId];
+    const records = movingIds.flatMap((id) => {
+      const surface = props.surfaces.find((entry) => entry.id === id);
+      const record = surface ? tabContext(surface) : null;
+      return record ? [record] : [];
+    });
+    return dropBrowserTabContext(point, records);
+  };
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
-    if (!mounted.current || !over) return;
+    stopTrackingDragPointer();
+    const droppedOnComposer = mounted.current && dropTabsOnComposer(String(active.id));
+    dragPointer.current = null;
+    if (!mounted.current || droppedOnComposer || !over) return;
     const activeId = String(active.id);
     const targetId = String(over.id);
     const movingIds = selectedIds.includes(activeId) ? selectedIds : [activeId];
@@ -1056,6 +1087,11 @@ function SortableTabList(props: {
       modifiers={TAB_DRAG_MODIFIERS}
       onDragStart={({ active }) => {
         if (mounted.current && !selectedIds.includes(String(active.id))) props.onClearSelection();
+        window.addEventListener("pointermove", trackDragPointer);
+      }}
+      onDragCancel={() => {
+        stopTrackingDragPointer();
+        dragPointer.current = null;
       }}
       onDragEnd={handleDragEnd}
     >
@@ -1560,6 +1596,11 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
         disabled: !props.browserAvailable || !menuPreviewTabId || !props.onDuplicateBrowser,
       });
       items.push({
+        id: "add-to-message",
+        label: gt`Add to message`,
+        disabled: !menuPreviewTabId || !props.onAddBrowserTabToMessage,
+      });
+      items.push({
         id: "toggle-mute",
         ...tabMuteMenuItem(
           {
@@ -1617,6 +1658,9 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
         break;
       case "duplicate":
         props.onDuplicateBrowser?.(surface);
+        break;
+      case "add-to-message":
+        props.onAddBrowserTabToMessage?.(surface);
         break;
       case "toggle-mute": {
         const runtimeTabId =
@@ -1799,6 +1843,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
                 selectedIds={selectedIds}
                 onClearSelection={clearSelection}
                 onMove={props.onMoveSurfaces}
+                browserTabContextFor={props.browserTabContextFor}
               >
                 {props.surfaces.map((surface) => {
                   const previewTabId = previewTabIdOf(surface, props.previewSessions);

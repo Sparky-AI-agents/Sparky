@@ -1,9 +1,39 @@
-import type { EnvironmentId } from "@sparky/contracts";
+import type { BrowserTabContextRecord, EnvironmentId } from "@sparky/contracts";
 import { type RefObject, useEffect, useEffectEvent, useSyncExternalStore } from "react";
 
 import type { ThreadContextDropRef } from "./threadContextDrop.logic";
 
 export const THREAD_CONTEXT_DROP_EVENT = "sparky-thread-context-drop";
+export const BROWSER_TAB_CONTEXT_DROP_EVENT = "sparky-browser-tab-context-drop";
+
+function useContextDropEvent<T>(
+  eventName: string,
+  targetRef: RefObject<EventTarget | null>,
+  environmentId: EnvironmentId,
+  targetKey: string,
+  onDrop: (detail: ReadonlyArray<T>, isActive: () => boolean) => void,
+) {
+  const handleDrop = useEffectEvent(onDrop);
+  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- subscribes the target element to context drop events and marks old drops inactive
+  useEffect(() => {
+    const target = targetRef.current;
+    if (!target) return;
+    let active = true;
+    const listener = (event: Event) =>
+      handleDrop((event as CustomEvent<ReadonlyArray<T>>).detail, () => active);
+    target.addEventListener(eventName, listener);
+    return () => {
+      active = false;
+      target.removeEventListener(eventName, listener);
+    };
+  }, [
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- A new environment or target ends the previous listener, so isActive reports false to drops still in flight for it.
+    environmentId,
+    eventName,
+    targetKey,
+    targetRef,
+  ]);
+}
 
 export function useThreadContextDrop(
   targetRef: RefObject<EventTarget | null>,
@@ -11,25 +41,16 @@ export function useThreadContextDrop(
   targetKey: string,
   onDrop: (refs: ReadonlyArray<ThreadContextDropRef>, isActive: () => boolean) => void,
 ) {
-  const handleDrop = useEffectEvent(onDrop);
-  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- subscribes the target element to thread-context drop events and marks old drops inactive
-  useEffect(() => {
-    const target = targetRef.current;
-    if (!target) return;
-    let active = true;
-    const listener = (event: Event) =>
-      handleDrop((event as CustomEvent<ReadonlyArray<ThreadContextDropRef>>).detail, () => active);
-    target.addEventListener(THREAD_CONTEXT_DROP_EVENT, listener);
-    return () => {
-      active = false;
-      target.removeEventListener(THREAD_CONTEXT_DROP_EVENT, listener);
-    };
-  }, [
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- A new environment or target ends the previous listener, so isActive reports false to drops still in flight for it.
-    environmentId,
-    targetKey,
-    targetRef,
-  ]);
+  useContextDropEvent(THREAD_CONTEXT_DROP_EVENT, targetRef, environmentId, targetKey, onDrop);
+}
+
+export function useBrowserTabContextDrop(
+  targetRef: RefObject<EventTarget | null>,
+  environmentId: EnvironmentId,
+  targetKey: string,
+  onDrop: (records: ReadonlyArray<BrowserTabContextRecord>, isActive: () => boolean) => void,
+) {
+  useContextDropEvent(BROWSER_TAB_CONTEXT_DROP_EVENT, targetRef, environmentId, targetKey, onDrop);
 }
 
 const DROP_TARGET_ATTRIBUTE = "data-thread-context-drop";
@@ -91,14 +112,29 @@ export function endThreadContextDrag() {
   setGhost(null);
 }
 
+function dispatchContextDrop<T>(
+  point: { x: number; y: number },
+  eventName: string,
+  items: ReadonlyArray<T>,
+): boolean {
+  const target = findDropTarget(point);
+  if (!target || items.length === 0) return false;
+  target.dispatchEvent(new CustomEvent(eventName, { detail: items }));
+  return true;
+}
+
 export function dropThreadContext(
   point: { x: number; y: number },
   threads: ReadonlyArray<ThreadContextDropRef>,
 ): boolean {
-  const target = findDropTarget(point);
-  if (!target || threads.length === 0) return false;
-  target.dispatchEvent(new CustomEvent(THREAD_CONTEXT_DROP_EVENT, { detail: threads }));
-  return true;
+  return dispatchContextDrop(point, THREAD_CONTEXT_DROP_EVENT, threads);
+}
+
+export function dropBrowserTabContext(
+  point: { x: number; y: number },
+  tabs: ReadonlyArray<BrowserTabContextRecord>,
+): boolean {
+  return dispatchContextDrop(point, BROWSER_TAB_CONTEXT_DROP_EVENT, tabs);
 }
 
 export function threadContextDropTargetProps() {

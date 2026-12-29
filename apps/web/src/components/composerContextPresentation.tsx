@@ -8,6 +8,7 @@ import {
 } from "@sparky/shared/reviewCommentFormat";
 import { ReadOnlySourcePreview } from "./files/AttachmentFilePreview";
 import type {
+  BrowserTabContextRecord,
   ChatAttachment,
   ComposerContextId,
   EnvironmentContextRecord,
@@ -20,7 +21,13 @@ import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { videoMimeType } from "@sparky/shared/video";
 import { voiceMessageDuration } from "@sparky/shared/speech";
 import { InlineAudioPreview } from "./files/InlineAudioPreview";
-import { MessageCircleIcon, MousePointerClickIcon, QuoteIcon, ServerIcon } from "lucide-react";
+import {
+  GlobeIcon,
+  MessageCircleIcon,
+  MousePointerClickIcon,
+  QuoteIcon,
+  ServerIcon,
+} from "lucide-react";
 import { createContext, type ReactElement, type ReactNode, use } from "react";
 import { msg, T, useGT, useMessages, plural, part } from "gt-react";
 import type { MessageResolver } from "../i18n/messages";
@@ -97,6 +104,7 @@ export type ComposerDraftContextRecord =
       contextId?: ComposerContextId | undefined;
     }
   | { kind: "thread"; record: ThreadContextRecord }
+  | { kind: "browser-tab"; record: BrowserTabContextRecord }
   | { kind: "environment"; record: EnvironmentContextRecord };
 
 export {
@@ -122,6 +130,7 @@ export function composerContextRecordsFromDraft(input: {
   reviewComments?: ReadonlyArray<ReviewCommentContext>;
   previewAnnotations?: ReadonlyArray<PreviewAnnotationPayload>;
   threadContexts?: ReadonlyArray<ThreadContextRecord>;
+  browserTabContexts?: ReadonlyArray<BrowserTabContextRecord>;
   environmentContexts?: ReadonlyArray<EnvironmentContextRecord>;
   images?: ReadonlyArray<ComposerImageAttachment>;
   files?: ReadonlyArray<ComposerFileAttachment>;
@@ -193,6 +202,9 @@ export function composerContextRecordsFromDraft(input: {
   }
   for (const record of input.threadContexts ?? []) {
     records.set(record.contextId, { kind: "thread", record });
+  }
+  for (const record of input.browserTabContexts ?? []) {
+    records.set(record.contextId, { kind: "browser-tab", record });
   }
   for (const record of input.environmentContexts ?? []) {
     records.set(record.contextId, { kind: "environment", record });
@@ -600,6 +612,7 @@ const composerContextPresentationRegistry = createContextPresentationRegistry<
     "review-comment",
     "preview-annotation",
     "thread",
+    "browser-tab",
     "environment",
   ],
   handlers: [
@@ -687,6 +700,16 @@ const composerContextPresentationRegistry = createContextPresentationRegistry<
       render: (entry, context) =>
         entry.kind === "thread" ? (
           <ComposerThreadContextChip record={entry.record} />
+        ) : (
+          <UnresolvedContextChip label={context.label} />
+        ),
+    },
+    {
+      kind: "browser-tab",
+      canRender: (entry) => entry.kind === "browser-tab",
+      render: (entry, context) =>
+        entry.kind === "browser-tab" ? (
+          <ContextChipShell kind="neutral" icon={<GlobeIcon />} label={context.label} />
         ) : (
           <UnresolvedContextChip label={context.label} />
         ),

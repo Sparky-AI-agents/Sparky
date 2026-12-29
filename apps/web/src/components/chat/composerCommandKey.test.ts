@@ -56,6 +56,7 @@ function setup(prompt: string, composerRichTextEnabled: boolean) {
     activeComposerMenuItemRef: { current: null },
     setComposerDraftPrompt: vi.fn(),
     setComposerDraftThreadContexts: vi.fn(),
+    setComposerDraftBrowserTabContexts: vi.fn(),
     setComposerDraftEnvironmentContexts: vi.fn(),
     setComposerCursor: vi.fn(),
     setComposerTrigger: vi.fn(),

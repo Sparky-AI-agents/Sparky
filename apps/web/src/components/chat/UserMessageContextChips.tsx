@@ -33,7 +33,9 @@ import { Popover, PopoverPopup, PopoverTitle, PopoverTrigger } from "../ui/popov
 import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
 import { isFileQuoteReviewComment } from "@sparky/shared/reviewCommentFormat";
-import { MessageCircleIcon, MousePointerClickIcon, PaintbrushIcon } from "lucide-react";
+import { GlobeIcon, MessageCircleIcon, MousePointerClickIcon, PaintbrushIcon } from "lucide-react";
+import { scopeThreadRef } from "@sparky/client-runtime/environment";
+import { useThreadPreviewState } from "~/previewStateStore";
 import type { ComposerContextId, KnownComposerContextRecord } from "@sparky/contracts";
 import { buildExpandedImagePreview } from "./ExpandedImagePreview";
 import { WorkspaceEntryIcon, WorkspaceEntryTooltip } from "./WorkspaceEntryIcon";
@@ -130,6 +132,36 @@ function FileQuoteCard(props: {
         {props.children}
       </PopoverPopup>
     </Popover>
+  );
+}
+
+function UserMessageBrowserTabChip(props: {
+  record: Extract<KnownComposerContextRecord, { kind: "browser-tab" }>;
+  copyMarkdown: string;
+}) {
+  const gt = useGT();
+  const { record } = props;
+  const ref = scopeThreadRef(record.environmentId, record.threadId);
+  const preview = useThreadPreviewState(ref);
+  const open = Object.values(preview.sessions).some((session) => session.tabId === record.tabId);
+  return (
+    <ContextChip
+      kind="neutral"
+      state={open ? undefined : "unresolved"}
+      render={<button type="button" />}
+      aria-label={gt`Browser tab, ${{ title: record.label }}`}
+      aria-disabled={open ? undefined : true}
+      data-markdown-copy={props.copyMarkdown}
+      onClick={() => {
+        if (!open) return;
+        const rightPanel = useRightPanelStore.getState();
+        rightPanel.show(ref);
+        rightPanel.openBrowser(ref, record.tabId);
+      }}
+    >
+      <GlobeIcon />
+      <ContextChipLabel>{record.label}</ContextChipLabel>
+    </ContextChip>
   );
 }
 
@@ -427,6 +459,16 @@ const userMessageContextPresentationRegistry = createContextPresentationRegistry
       render: (record, context) =>
         record.kind === "thread" ? (
           <ThreadContextChip record={record} copyMarkdown={context.copyMarkdown} />
+        ) : (
+          <UnavailableUserMessageContextChip {...context} />
+        ),
+    },
+    {
+      kind: "browser-tab",
+      canRender: (record) => record.kind === "browser-tab",
+      render: (record, context) =>
+        record.kind === "browser-tab" ? (
+          <UserMessageBrowserTabChip record={record} copyMarkdown={context.copyMarkdown} />
         ) : (
           <UnavailableUserMessageContextChip {...context} />
         ),

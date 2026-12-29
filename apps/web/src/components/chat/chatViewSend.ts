@@ -429,6 +429,14 @@ export function restoreComposerDraft(
     draftTarget,
     withRestored(current?.threadContexts, snapshot.threadContexts, (record) => record.contextId),
   );
+  store.setBrowserTabContexts(
+    draftTarget,
+    withRestored(
+      current?.browserTabContexts,
+      snapshot.browserTabContexts,
+      (record) => record.contextId,
+    ),
+  );
   store.setEnvironmentContexts(
     draftTarget,
     withRestored(

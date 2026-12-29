@@ -18,7 +18,11 @@ import {
   composerSubmissionIntentForKey,
 } from "../../composer-logic";
 import { promptSuggestionToAccept } from "./usePromptSuggestion";
-import { type EnvironmentContextRecord, type ThreadContextRecord } from "@sparky/contracts";
+import {
+  type BrowserTabContextRecord,
+  type EnvironmentContextRecord,
+  type ThreadContextRecord,
+} from "@sparky/contracts";
 import { composerTargetKey } from "../../composerDraftStore";
 import {
   type ComposerListEdit,
@@ -67,6 +71,10 @@ export function composerCommandKeyHandler(input: {
   readonly setComposerDraftThreadContexts: (
     target: ChatComposerProps["composerDraftTarget"],
     records: ReadonlyArray<ThreadContextRecord>,
+  ) => void;
+  readonly setComposerDraftBrowserTabContexts: (
+    target: ChatComposerProps["composerDraftTarget"],
+    records: ReadonlyArray<BrowserTabContextRecord>,
   ) => void;
   readonly setComposerDraftEnvironmentContexts: (
     target: ChatComposerProps["composerDraftTarget"],
@@ -118,6 +126,7 @@ export function composerCommandKeyHandler(input: {
     activeComposerMenuItemRef,
     setComposerDraftPrompt,
     setComposerDraftThreadContexts,
+    setComposerDraftBrowserTabContexts,
     setComposerDraftEnvironmentContexts,
     setComposerCursor,
     setComposerTrigger,
@@ -145,6 +154,7 @@ export function composerCommandKeyHandler(input: {
     promptRef.current = nextPrompt;
     setComposerDraftPrompt(composerDraftTarget, nextPrompt);
     setComposerDraftThreadContexts(composerDraftTarget, mentions.threadContexts);
+    setComposerDraftBrowserTabContexts(composerDraftTarget, mentions.browserTabContexts);
     setComposerDraftEnvironmentContexts(composerDraftTarget, mentions.environmentContexts);
     setComposerCursor(collapseExpandedComposerCursor(nextPrompt, nextPrompt.length));
     setComposerTrigger(null);

@@ -1,4 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
+import { browserTabContextsForSend } from "~/lib/browserTabContexts";
 import * as Equal from "effect/Equal";
 import { type M, useMessages, msg } from "gt-react";
 import { thrownErrorMessage } from "@sparky/client-runtime/errors";
@@ -646,6 +647,7 @@ export function useComposerSend(input: ComposerSendInput) {
           previewAnnotations: draftAfterHold.previewAnnotations,
           reviewComments: draftAfterHold.reviewComments,
           threadContexts: draftAfterHold.threadContexts,
+          browserTabContexts: draftAfterHold.browserTabContexts,
           environmentContexts: draftAfterHold.environmentContexts,
         };
       }
@@ -703,6 +705,7 @@ export function useComposerSend(input: ComposerSendInput) {
           sendCtx.previewAnnotations.length +
           sendCtx.reviewComments.length +
           sendCtx.threadContexts.length +
+          sendCtx.browserTabContexts.length +
           sendCtx.environmentContexts.length,
       });
       // An answer's text and attachments live in the question's draft, apart from this one.
@@ -715,6 +718,7 @@ export function useComposerSend(input: ComposerSendInput) {
           sendCtx.previewAnnotations.length > 0 ||
           sendCtx.reviewComments.length > 0 ||
           sendCtx.threadContexts.length > 0 ||
+          sendCtx.browserTabContexts.length > 0 ||
           sendCtx.environmentContexts.length > 0)
       ) {
         toastManager.add(
@@ -890,6 +894,7 @@ export function useComposerSend(input: ComposerSendInput) {
       previewAnnotations: sendContextPreviewAnnotations,
       reviewComments: composerReviewComments,
       threadContexts: composerThreadContexts,
+      browserTabContexts: composerBrowserTabContexts,
       environmentContexts: composerEnvironmentContexts,
       selectedProvider: ctxSelectedProvider,
       selectedModel: ctxSelectedModel,
@@ -941,6 +946,7 @@ export function useComposerSend(input: ComposerSendInput) {
           reviewComments: composerReviewComments,
           previewAnnotations: composerPreviewAnnotations,
           threadContexts: composerThreadContexts,
+          browserTabContexts: composerBrowserTabContexts,
           environmentContexts: composerEnvironmentContexts,
           replyTo,
         },
@@ -1085,6 +1091,7 @@ export function useComposerSend(input: ComposerSendInput) {
       previewAnnotations: composerPreviewAnnotations,
       reviewComments: composerReviewComments,
       threadContexts: composerThreadContexts,
+      browserTabContexts: composerBrowserTabContexts,
       environmentContexts: composerEnvironmentContexts,
       replyTo,
     });
@@ -1095,6 +1102,7 @@ export function useComposerSend(input: ComposerSendInput) {
       previewAnnotations: composerPreviewAnnotationsSnapshot,
       reviewComments: composerReviewCommentsSnapshot,
       threadContexts: composerThreadContextsSnapshot,
+      browserTabContexts: composerBrowserTabContextsSnapshot,
       environmentContexts: composerEnvironmentContextsSnapshot,
       messageText: messageTextForSend,
     } = sendSnapshot;
@@ -1222,6 +1230,10 @@ export function useComposerSend(input: ComposerSendInput) {
         reviewComments: composerReviewCommentsSnapshot,
         previewAnnotations: composerPreviewAnnotationsSnapshot,
         threadContexts: composerThreadContextsSnapshot,
+        browserTabContexts: browserTabContextsForSend(
+          composerBrowserTabContextsSnapshot,
+          scopeThreadRef(environmentId, threadIdForSend),
+        ),
         environmentContexts: composerEnvironmentContextsSnapshot,
         replyTo,
         attachments: composerAttachmentsSnapshot.map((attachment, index) => ({
