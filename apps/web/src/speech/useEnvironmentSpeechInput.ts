@@ -47,6 +47,7 @@ import {
   useRawAudioChoice,
 } from "./voiceConsent";
 import {
+  dictationPreviewSource,
   IDLE_VOICE_STATE,
   presentVoiceOwner,
   useRetainedVoiceInputSession,
@@ -124,6 +125,8 @@ type HookInput = {
   readonly inlineSetup?: boolean | undefined;
   /** False for editors that do not show live text, sparing them its updates and the stream's partial text. */
   readonly readsActivity?: boolean | undefined;
+  /** True for an editor that draws the live text from `previewSource` rather than re-rendering. */
+  readonly livePreview?: boolean | undefined;
   readonly allowDraftEdits?: boolean;
   /** True for editors that draw the microphone level from this hook; each level re-renders them. */
   readonly readsLevel?: boolean | undefined;
@@ -417,7 +420,9 @@ export function useEnvironmentSpeechInput(input: HookInput) {
         clientSettings: current.clientSettings,
         cleanup: current.input.cleanup !== false,
         cleanupPrepared: current.cleanupPrepared,
-        partialText: current.input.readsActivity !== false,
+        partialText:
+          current.input.readsActivity !== false ||
+          (current.input.livePreview === true && current.clientSettings.speechStreaming),
       };
     };
     // Once this editor shows another draft, its environment and cleanup must not see this one.
@@ -734,6 +739,8 @@ export function useEnvironmentSpeechInput(input: HookInput) {
           (cloudProvider !== undefined ||
             (status?.prepared === prepared && status.value?.supported !== false)));
   const { inline: inlineSetup, ...setupState } = setup;
+  const previewSource =
+    input.livePreview && session ? dictationPreviewSource(session, input.ownerKey) : null;
   return {
     // Whether a press records at once, with no transcription model left to download.
     modelReady:
@@ -786,6 +793,7 @@ export function useEnvironmentSpeechInput(input: HookInput) {
     state,
     preview: state.phase === "recording" || state.phase === "transcribing" ? preview : null,
     level,
+    previewSource,
     recordingStartedAt: owns ? snapshot.recordingStartedAt : null,
     draftHadText: owns && snapshot.draftHadText,
     preparing: state.phase === "preparing",

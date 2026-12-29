@@ -95,6 +95,18 @@ export type VoiceInputSessionActivity = {
   readonly preview: SpeechStreamText | null;
 };
 
+/** A live transcript and what places it in the draft it was recorded for. */
+export type DictationPreview = {
+  readonly text: SpeechStreamText;
+  readonly draft: VoiceDraftSnapshot;
+  readonly locale: string;
+};
+
+export type DictationPreviewSource = {
+  readonly subscribe: (listener: () => void) => () => void;
+  readonly read: () => DictationPreview | null;
+};
+
 type SessionKey = {
   /** Apple Speech and attachment-only sessions don't need an environment. */
   readonly prepared: PreparedConnection | null;
@@ -315,7 +327,10 @@ export class VoiceInputSession {
         if (this.target?.attachRecording) {
           for (const listener of registryListeners) listener();
         }
-        if (state.phase !== "recording" && state.phase !== "transcribing")
+        // The live text stays through cleanup, until the final transcript replaces it.
+        if (state.phase === "post-processing")
+          this.publishActivity({ ...SILENT_ACTIVITY, preview: this.activity.preview });
+        else if (state.phase !== "recording" && state.phase !== "transcribing")
           this.publishActivity(SILENT_ACTIVITY);
         if (state.phase === "error") {
           this.pendingSubmission = null;
@@ -357,6 +372,12 @@ export class VoiceInputSession {
   };
 
   readonly getActivity = (): VoiceInputSessionActivity => this.activity;
+
+  readPreview(ownerKey: string): DictationPreview | null {
+    const text = this.activity.preview;
+    const anchor = this.controller.transcriptAnchor;
+    return text && anchor && this.target?.ownerKey === ownerKey ? { text, ...anchor } : null;
+  }
 
   /** The recording's levels so far, mutated in place as each one arrives. */
   readonly getLevelHistory = (): Float32Array => this.levelHistory;
@@ -450,6 +471,14 @@ export class VoiceInputSession {
     this.activity = activity;
     for (const listener of this.activityListeners) listener();
   }
+}
+
+/** For an editor that draws the live text itself, without a React render per update. */
+export function dictationPreviewSource(
+  session: VoiceInputSession,
+  ownerKey: string,
+): DictationPreviewSource {
+  return { subscribe: session.subscribeActivity, read: () => session.readPreview(ownerKey) };
 }
 
 const sessions = new Map<VoiceInputSession, number>();

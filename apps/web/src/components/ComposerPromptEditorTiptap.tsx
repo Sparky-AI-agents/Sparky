@@ -173,6 +173,8 @@ import {
   type AssistantCitationOccurrence,
 } from "./chat/assistantCitationCommentDismissal";
 import { composerCodeBlockHighlight } from "./composerCodeBlockHighlight";
+import { showDictationPreview } from "./composerDictationPreview";
+import type { DictationPreviewSource } from "~/speech/voiceInputSession";
 import {
   importPastedComposerText,
   type PastedComposerClipboard,
@@ -256,6 +258,8 @@ export interface ComposerPromptEditorProps {
   onCitationSubmitAndSend?: () => boolean;
   /** Saves unsaved citation text into draftKey's replacedValue when a rewrite or draft switch replaces the document. */
   onCitationDraftSave?: (replacedValue: string, savedValue: string, draftKey: string) => void;
+  /** Live dictation text, drawn at the cursor without entering the document. */
+  dictationPreview?: DictationPreviewSource | null | undefined;
   /** Stored draft accessors so citation-comment dictation survives switching threads. */
   citationVoiceDraft?: ComposerCitationVoiceDraft | undefined;
   onPaste: (
@@ -1385,6 +1389,7 @@ function ComposerPromptEditorTiptapInner(
     onCitationSubmitAndSend,
     onCitationDraftSave,
     citationVoiceDraft,
+    dictationPreview,
     onPaste,
     editorRef,
     restoreFocusRef,
@@ -2452,6 +2457,12 @@ function ComposerPromptEditorTiptapInner(
     value,
   ]);
 
+  // Runs after the controlled value above, so a draft switch redraws against its own document.
+  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- draws the recording's live text into the ProseMirror view as it arrives
+  useLayoutEffect(() => {
+    if (editor && dictationPreview) return showDictationPreview(editor.view, dictationPreview);
+  }, [editor, dictationPreview]);
+
   // KeepAlive threads stay mounted out of sight; save and close any open citation comment before
   // another thread takes the viewport so its portal popover does not float over the active thread.
   const closeCitationForHiddenThread = useEffectEvent((current: TiptapEditor) => {
@@ -2719,7 +2730,7 @@ function ComposerPromptEditorTiptapInner(
           >
             <EditorContent
               editor={editor}
-              className="col-start-1 row-start-1"
+              className="peer col-start-1 row-start-1"
               onKeyDown={(event) => {
                 if (
                   event.key === "Control" ||
@@ -2740,7 +2751,7 @@ function ComposerPromptEditorTiptapInner(
               <div
                 dir="auto"
                 className={cn(
-                  "pointer-events-none relative col-start-1 row-start-1 text-start leading-relaxed wrap-break-word text-placeholder",
+                  "pointer-events-none relative col-start-1 row-start-1 text-start leading-relaxed wrap-break-word text-placeholder peer-has-[[data-dictation-preview]]:hidden",
                   placeholderClassName,
                 )}
               >
