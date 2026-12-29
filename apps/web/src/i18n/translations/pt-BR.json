@@ -15255,6 +15255,21 @@
     " foi fechado"
   ],
   "dff97202cbdaec5b": "Mostrar app",
+  "15cb30cb4af0a7f8": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " não foi concluído"
+  ],
+  "957e261ec59b0c5a": [
+    "Criando ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "423993b828a473d1": "Ocultar app",
   "7989f0baf0758d24": [
     "O app ",
     {
@@ -17591,6 +17606,8 @@
   "8165e9cbb12d15bc": "Abrir",
   "2fc7da2ccaeffac9": "A mensagem pode não ter sido enviada",
   "28846ef77c2a6f87": "Mensagem não enviada",
+  "030aeedafb6518b3": "O agente ainda pode ter mensagens deste app em espera. Tente novamente em instantes.",
+  "7141c85f3a127ab6": "Ocultar app",
   "8ffd6203ffaceda4": "Seu novo rascunho foi mantido. Copie a mensagem que falhou para enviá-la novamente.",
   "c069c56a37d2e044": "Seu novo rascunho foi mantido.",
   "39ca71ea767d048c": "A API da área de transferência não está disponível ao copiar a mensagem com falha.",

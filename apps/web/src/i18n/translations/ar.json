@@ -15249,6 +15249,21 @@
     " app was closed"
   ],
   "dff97202cbdaec5b": "Show app",
+  "15cb30cb4af0a7f8": [
+    "لم يكتمل ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "957e261ec59b0c5a": [
+    "جارٍ إنشاء ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "423993b828a473d1": "إخفاء التطبيق",
   "7989f0baf0758d24": [
     "The ",
     {
@@ -17599,6 +17614,8 @@
   "8165e9cbb12d15bc": "فتح",
   "2fc7da2ccaeffac9": "Message may not have been sent",
   "28846ef77c2a6f87": "Message not sent",
+  "030aeedafb6518b3": "قد تكون هناك رسائل من هذا التطبيق لا تزال في انتظار الوكيل. حاول مرة أخرى بعد قليل.",
+  "7141c85f3a127ab6": "إخفاء التطبيق",
   "8ffd6203ffaceda4": "Your new draft was kept. Copy the failed message to send it again.",
   "c069c56a37d2e044": "Your new draft was kept.",
   "39ca71ea767d048c": "Clipboard API is unavailable while copying failed message.",
