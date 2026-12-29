@@ -11,6 +11,7 @@ Click the **Update** button at the bottom of the sidebar (web or desktop) to upd
 - Hover to preview what will update; click while running to view per-machine progress or retry failures.
 - Confirmation dialogs show which machines are skipped (offline or manual-only) and how many active threads will pause/resume.
 - Choose **Later** on the desktop restart countdown to restart when ready.
+- Turn on **Settings → Maintenance → Install updates after agents finish** to have an update you install wait while agents are working, then restart once none has been working for a few seconds. Off by default.
 
 ## Switch between Stable and Nightly
 

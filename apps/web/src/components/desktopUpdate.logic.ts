@@ -236,8 +236,22 @@ export function getDesktopUpdateCardTitle(
 export function getDesktopUpdateInstallConfirmationMessage(
   state: Pick<DesktopUpdateState, "availableVersion" | "downloadedVersion">,
   resolve: MessageResolver = mSource,
+  waitsForAgents = false,
 ): string {
   const version = state.downloadedVersion ?? state.availableVersion;
+  if (waitsForAgents) {
+    return version
+      ? resolve(
+          msg`Install update ${{ version }} once running agents finish?
+
+Sparky restarts when no agent is working. Nothing is interrupted.`,
+        )
+      : resolve(
+          msg(
+            "Install update once running agents finish?\n\nSparky restarts when no agent is working. Nothing is interrupted.",
+          ),
+        );
+  }
   return version
     ? resolve(
         msg`Install update ${{ version }} and restart Sparky?
