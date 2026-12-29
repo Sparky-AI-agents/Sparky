@@ -84,8 +84,8 @@ foreach ($session in $paused) {
 
 const windowsResumeScript = (players: readonly Player[]) => `${WINDOWS_PRELUDE}
 $json = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${encodeData(players)}'))
-$items = @(ConvertFrom-Json $json)
-foreach ($item in $items) {
+# No @() here: PowerShell 5.1 would wrap the whole list as a single item.
+foreach ($item in (ConvertFrom-Json $json)) {
   try {
     foreach ($session in $manager.GetSessions()) {
       if ($session.SourceAppUserModelId -ne $item.id) { continue }
