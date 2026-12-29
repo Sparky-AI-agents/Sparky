@@ -111,7 +111,7 @@ export function threadContextRecord(ref: ScopedThreadRef, title: string): Thread
 }
 
 /** Drops `user:pass@` from the address, so a password never reaches the message or the agent. */
-export function browserTabAddressWithoutCredentials(url: string): string {
+function browserTabAddressWithoutCredentials(url: string): string {
   return url.replace(/^([a-z][a-z0-9+.-]*:\/\/)[^/?#]*@/i, "$1").slice(0, 2048);
 }
 
