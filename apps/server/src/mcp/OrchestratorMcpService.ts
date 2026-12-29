@@ -2665,7 +2665,9 @@ const make = Effect.gen(function* () {
           failure("orchestration_error", `Could not load scheduled task: ${error.message}`),
         ),
       );
-    const task = tasks.find((candidate) => candidate.id === scheduledTaskId);
+    const task = tasks.find(
+      (candidate) => candidate.id === scheduledTaskId && candidate.chatMessage !== true,
+    );
     if (task === undefined) {
       return yield* failure("task_not_found", `Scheduled task ${scheduledTaskId} was not found.`);
     }
@@ -2764,6 +2766,7 @@ const make = Effect.gen(function* () {
           tasks: tasks
             .filter(
               (task) =>
+                task.chatMessage !== true &&
                 (projectId === undefined || task.projectId === projectId) &&
                 (input.scheduledTaskId === undefined || task.id === input.scheduledTaskId),
             )

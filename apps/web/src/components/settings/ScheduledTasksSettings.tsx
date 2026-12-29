@@ -606,9 +606,12 @@ function ScheduledTaskEnvironmentList({
       environment,
       connected: index >= 0,
       timeZone: data?.timeZone,
-      hasAnyTask: (data?.tasks.length ?? 0) > 0,
-      tasks: data?.tasks.filter((task) =>
-        matchesScheduledTaskScope(scope, environment.environmentId, task.projectId),
+      // Messages scheduled from a chat live in that chat, not in this list.
+      hasAnyTask: data?.tasks.some((task) => task.chatMessage !== true) ?? false,
+      tasks: data?.tasks.filter(
+        (task) =>
+          task.chatMessage !== true &&
+          matchesScheduledTaskScope(scope, environment.environmentId, task.projectId),
       ),
       error: query?._tag === "Failure" ? formatEnvironmentQueryError(query.cause, messages) : null,
     };

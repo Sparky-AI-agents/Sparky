@@ -10505,18 +10505,22 @@
   "ab1925265e8f195c": "Minuten",
   "1f3c5326013a2ef9": "Stunden",
   "fa0ad46087381b40": "Tage",
+  "474b4a14e46c5efa": "Später senden",
   "f6d726d56ccfbc87": "Benutzerdefiniert zurückstellen",
+  "28705b647eec03c6": "Wähle, wann diese Nachricht an den Chat gesendet wird.",
   "0b2f3c24621a97aa": "Wähle, wann zurückgestellte Threads in deinen Posteingang zurückkehren.",
   "698572b38331f588": "Datum und Uhrzeit",
   "eb146ff3df3d7caf": "Dauer",
   "81af3d2f7e49ea5b": "Datum",
   "4e847f9c1811718f": "Uhrzeit",
+  "ae04d6b024132940": "Senden in",
   "8d363ef3b1559819": "Zurückstellen für",
   "3ec2048efef51b7b": "Einheit",
   "a7476472bdebf44b": "Minuten",
   "14cd6f85bcc8f391": "Stunden",
   "909d75a87db4ea85": "Tage",
   "a91dd8bf0432d8e7": "Optionen zum Zurückstellen bearbeiten",
+  "3689c3ada66b1199": "Planen",
   "8637f52504a3e1d3": "Zurückstellen",
   "696e95c6606be836": "Replay braucht einen Dev-Server mit einem Projekt und dem Anbieter Replay (dev).",
   "76f973099c6a6d74": [
@@ -15168,6 +15172,12 @@
   "e1f48e1e3fde408a": "Die Zeichnung konnte nicht gespeichert werden. Versuche es erneut oder brich ab.",
   "d2a1bf41151c3ed6": "Code einfügen",
   "a5d211c810f56b07": "Ablehnen",
+  "8b5a3487d71c1339": "In 15 Minuten",
+  "6dba8348e45e074d": "In 1 Stunde",
+  "62fde31652a8cc6b": "Heute Abend",
+  "b47a90e426c63007": "Morgen früh",
+  "048f4f62515dbaa0": "Später senden",
+  "cc4b6d8e0b0f80ea": "Zeit wählen…",
   "0014ce0aaf1bd68a": "Schreibgeschützt",
   "40feda290b02e463": [
     "Sprache: ",
@@ -16830,6 +16840,13 @@
     ],
     " herunterladen"
   ],
+  "b8a3cb2f3cdd7973": [
+    "Geplant für ",
+    [
+      "time"
+    ],
+    ", verspätet gesendet"
+  ],
   "071df873d735b899": "Agent",
   "a15d535be88d2ed9": "Der Snapshot ist zu groß zum Kopieren.",
   "dfcaa7a8efd41b6e": "Du",
@@ -17185,6 +17202,10 @@
       "title"
     ]
   ],
+  "b6fd3db23253ec07": "Schreibe eine Nachricht, um sie später zu senden.",
+  "d58accb8805626b8": "Dateien und Kontext können noch nicht später gesendet werden. Sende sie jetzt.",
+  "833e4e13046fb7fd": "Befehle können noch nicht später gesendet werden.",
+  "bc4feff9552fb001": "Späteres Senden nicht möglich",
   "cebc83d08a9ca1ac": "Die Ausgabe ist nicht mehr verfügbar.",
   "9a96cfddf03ad9f6": "Bild aus Tool-Ausgabe",
   "518ab3d00c796a64": "Suchergebnis",
@@ -17466,6 +17487,24 @@
     ],
     "."
   ],
+  "b9eaaa744ceb48ad": "Geplante Nachrichten",
+  "68e0659cf15860dd": "Nachricht konnte nicht gesendet werden",
+  "e3c4176c55be536d": "Nachricht konnte nicht abgebrochen werden",
+  "3dc87739c7bec663": "Nachricht konnte nicht bearbeitet werden",
+  "ac5d49f80442fba6": [
+    "Nicht gesendet: ",
+    [
+      "reason"
+    ]
+  ],
+  "e132866f4a6019e2": [
+    "Wird gesendet: ",
+    [
+      "time"
+    ]
+  ],
+  "22dedec2b77004c2": "Geplante Nachricht bearbeiten",
+  "e35ccf217bc130ab": "Geplante Nachricht abbrechen",
   "d7cb45af5c78b157": "Lokaler Checkout oder Worktree",
   "4a5b2fa42b4f00e5": "Branch und Pull Request",
   "aa3c0b142e86e0b7": "Änderungen",

@@ -10600,18 +10600,22 @@
   "ab1925265e8f195c": "Minutes",
   "1f3c5326013a2ef9": "Hours",
   "fa0ad46087381b40": "Days",
+  "474b4a14e46c5efa": "Send later",
   "f6d726d56ccfbc87": "Custom snooze",
+  "28705b647eec03c6": "Choose when this message is sent to the chat.",
   "0b2f3c24621a97aa": "Choose when snoozed threads return to your inbox.",
   "698572b38331f588": "Date and time",
   "eb146ff3df3d7caf": "Duration",
   "81af3d2f7e49ea5b": "Date",
   "4e847f9c1811718f": "Time",
+  "ae04d6b024132940": "Send in",
   "8d363ef3b1559819": "Snooze for",
   "3ec2048efef51b7b": "Unit",
   "a7476472bdebf44b": "Minutes",
   "14cd6f85bcc8f391": "Hours",
   "909d75a87db4ea85": "Days",
   "a91dd8bf0432d8e7": "Edit snooze options",
+  "3689c3ada66b1199": "Schedule",
   "8637f52504a3e1d3": "Snooze",
   "696e95c6606be836": "Replay needs a dev server with a project and the Replay (dev) provider.",
   "76f973099c6a6d74": [
@@ -15186,6 +15190,12 @@
   "e1f48e1e3fde408a": "The drawing could not be saved. Try again or cancel.",
   "d2a1bf41151c3ed6": "Paste the code",
   "a5d211c810f56b07": "Decline",
+  "8b5a3487d71c1339": "In 15 minutes",
+  "6dba8348e45e074d": "In 1 hour",
+  "62fde31652a8cc6b": "Tonight",
+  "b47a90e426c63007": "Tomorrow morning",
+  "048f4f62515dbaa0": "Send later",
+  "cc4b6d8e0b0f80ea": "Pick a time…",
   "0014ce0aaf1bd68a": "Read-only",
   "40feda290b02e463": [
     "Language: ",
@@ -16816,6 +16826,13 @@
       "label"
     ]
   ],
+  "b8a3cb2f3cdd7973": [
+    "Scheduled for ",
+    [
+      "time"
+    ],
+    ", sent late"
+  ],
   "071df873d735b899": "Agent",
   "a15d535be88d2ed9": "The snapshot is too large to copy.",
   "dfcaa7a8efd41b6e": "You",
@@ -17168,6 +17185,10 @@
       "title"
     ]
   ],
+  "b6fd3db23253ec07": "Write a message to send later.",
+  "d58accb8805626b8": "Files and context can't be sent later yet. Send them now.",
+  "833e4e13046fb7fd": "Commands can't be sent later yet.",
+  "bc4feff9552fb001": "Could not send later",
   "cebc83d08a9ca1ac": "Output is no longer available.",
   "9a96cfddf03ad9f6": "Tool output image",
   "518ab3d00c796a64": "Search result",
@@ -17449,6 +17470,24 @@
     ],
     "."
   ],
+  "b9eaaa744ceb48ad": "Scheduled messages",
+  "68e0659cf15860dd": "Could not send message",
+  "e3c4176c55be536d": "Could not cancel message",
+  "3dc87739c7bec663": "Could not edit message",
+  "ac5d49f80442fba6": [
+    "Not sent: ",
+    [
+      "reason"
+    ]
+  ],
+  "e132866f4a6019e2": [
+    "Sends ",
+    [
+      "time"
+    ]
+  ],
+  "22dedec2b77004c2": "Edit scheduled message",
+  "e35ccf217bc130ab": "Cancel scheduled message",
   "d7cb45af5c78b157": "Local checkout or worktree",
   "4a5b2fa42b4f00e5": "Branch and pull request",
   "aa3c0b142e86e0b7": "Changes",
