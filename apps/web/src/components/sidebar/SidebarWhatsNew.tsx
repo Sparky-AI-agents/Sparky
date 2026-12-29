@@ -1,5 +1,5 @@
 import * as Schema from "effect/Schema";
-import { ExternalLinkIcon, SparklesIcon } from "lucide-react";
+import { ExternalLinkIcon, GiftIcon } from "lucide-react";
 import { T, useGT } from "gt-react";
 import { useEffect, useId, useState } from "react";
 import { flushSync } from "react-dom";
@@ -110,7 +110,7 @@ export function SidebarWhatsNewPill({ updateSignShown }: { readonly updateSignSh
             />
           }
         >
-          <SparklesIcon aria-hidden className="size-4" />
+          <GiftIcon aria-hidden className="size-4" />
         </PopoverTrigger>
         <PopoverPopup align="end" initialFocus={false} side="top" width="lg">
           <div className="flex w-full flex-col gap-2 p-3">
