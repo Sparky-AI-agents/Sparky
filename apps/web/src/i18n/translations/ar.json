@@ -16099,6 +16099,29 @@
   "6db1a671fe0d556c": "Machine load",
   "a249c54a2e2de3b4": "CPU",
   "15166c1be00d83be": "غير متاح",
+  "220cf14987b4eb17": "جاهز للاستخدام",
+  "87dd9d83fc337a6f": "أوشك على النفاد",
+  "fa6071e1ad775a07": [
+    "تم بلوغ الحد، ",
+    [
+      "reset"
+    ]
+  ],
+  "a945a6b908426a80": "تم بلوغ الحد",
+  "f08c4212020a8ca1": "الحدود غير معروفة",
+  "eae237fb2628c008": "تكلفة الاستخدام",
+  "47a1925a4873b33b": "الأقل تكلفة بين النماذج التي استخدمتها",
+  "d84832e9b3c46a34": [
+    [
+      "multiple"
+    ],
+    "× سعر ",
+    [
+      "model"
+    ]
+  ],
+  "5a7682cc1c300f1c": "السياق",
+  "92862bdf56e6a829": "مستوى الجهد",
   "9086c514bf648d6b": [
     [
       "count",
@@ -24701,6 +24724,9 @@
   ],
   "b534d4cd528ede39": "Model preferences and custom models are saved on the selected environment and shared across connected devices.",
   "7a011c17a2c1423b": "Fast mode",
+  "8ac7383058617d75": "متاح",
+  "f549d8d1aae91d79": "إدخال الصوت",
+  "8b1043da9b164f49": "مدعوم",
   "5d6fbee1bb17357c": "No reasoning",
   "b04661ee57be5a4b": "Enter a model slug.",
   "e636ebfc847ff8c6": "That model is already built in.",

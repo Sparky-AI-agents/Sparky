@@ -15959,6 +15959,29 @@
   "6db1a671fe0d556c": "Charge de la machine",
   "a249c54a2e2de3b4": "Processeur",
   "15166c1be00d83be": "Indisponible",
+  "220cf14987b4eb17": "Prêt à l’emploi",
+  "87dd9d83fc337a6f": "Bientôt épuisé",
+  "fa6071e1ad775a07": [
+    "Limite atteinte, ",
+    [
+      "reset"
+    ]
+  ],
+  "a945a6b908426a80": "Limite atteinte",
+  "f08c4212020a8ca1": "Limites inconnues",
+  "eae237fb2628c008": "Coût d’utilisation",
+  "47a1925a4873b33b": "Le plus bas des modèles que vous avez utilisés",
+  "d84832e9b3c46a34": [
+    [
+      "multiple"
+    ],
+    "× le prix de ",
+    [
+      "model"
+    ]
+  ],
+  "5a7682cc1c300f1c": "Contexte",
+  "92862bdf56e6a829": "Effort",
   "9086c514bf648d6b": [
     [
       "count",
@@ -24506,6 +24529,9 @@
   ],
   "b534d4cd528ede39": "Les préférences de modèle et les modèles personnalisés sont enregistrés dans l’environnement sélectionné et partagés entre les appareils connectés.",
   "7a011c17a2c1423b": "Mode rapide",
+  "8ac7383058617d75": "Disponible",
+  "f549d8d1aae91d79": "Entrée audio",
+  "8b1043da9b164f49": "Pris en charge",
   "5d6fbee1bb17357c": "Sans raisonnement",
   "b04661ee57be5a4b": "Saisissez un slug de modèle.",
   "e636ebfc847ff8c6": "Ce modèle est déjà intégré.",

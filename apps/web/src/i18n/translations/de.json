@@ -16084,6 +16084,29 @@
   "6db1a671fe0d556c": "Rechnerauslastung",
   "a249c54a2e2de3b4": "CPU",
   "15166c1be00d83be": "Nicht verfügbar",
+  "220cf14987b4eb17": "Einsatzbereit",
+  "87dd9d83fc337a6f": "Wird knapp",
+  "fa6071e1ad775a07": [
+    "Limit erreicht, ",
+    [
+      "reset"
+    ]
+  ],
+  "a945a6b908426a80": "Limit erreicht",
+  "f08c4212020a8ca1": "Limits unbekannt",
+  "eae237fb2628c008": "Nutzungskosten",
+  "47a1925a4873b33b": "Am günstigsten unter deinen genutzten Modellen",
+  "d84832e9b3c46a34": [
+    [
+      "multiple"
+    ],
+    "× der Preis von ",
+    [
+      "model"
+    ]
+  ],
+  "5a7682cc1c300f1c": "Kontext",
+  "92862bdf56e6a829": "Aufwand",
   "9086c514bf648d6b": [
     [
       "count",
@@ -24697,6 +24720,9 @@
   ],
   "b534d4cd528ede39": "Modelleinstellungen und benutzerdefinierte Modelle werden in der ausgewählten Umgebung gespeichert und mit verbundenen Geräten geteilt.",
   "7a011c17a2c1423b": "Schnellmodus",
+  "8ac7383058617d75": "Verfügbar",
+  "f549d8d1aae91d79": "Audioeingabe",
+  "8b1043da9b164f49": "Unterstützt",
   "5d6fbee1bb17357c": "Kein Reasoning",
   "b04661ee57be5a4b": "Gib einen Modell-Slug ein.",
   "e636ebfc847ff8c6": "Dieses Modell ist bereits integriert.",
