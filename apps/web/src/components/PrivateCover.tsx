@@ -26,13 +26,11 @@ export function PrivateCover({
 export function PrivateText({ children }: { readonly children: string }) {
   const covered = usePrivateInfoCovered();
   if (!covered) return children;
-  const ranges = findPrivateInfoRanges(children);
-  if (ranges.length === 0) return children;
-  return splitPrivateInfo(children, ranges).map((piece, index) =>
+  return splitPrivateInfo(children, findPrivateInfoRanges(children)).map((piece) =>
     piece.covered ? (
-      <PrivateCover key={index}>{piece.value}</PrivateCover>
+      <PrivateCover key={piece.start}>{piece.value}</PrivateCover>
     ) : (
-      <Fragment key={index}>{piece.value}</Fragment>
+      <Fragment key={piece.start}>{piece.value}</Fragment>
     ),
   );
 }

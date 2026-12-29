@@ -1247,7 +1247,7 @@ const ComposerPrivateInfoExtension = Extension.create({
           apply(tr, old, _, state) {
             const covered =
               (tr.getMeta(PrivateInfoPluginKey) as boolean | undefined) ?? old.covered;
-            if (covered === old.covered && !tr.docChanged) return old;
+            if (covered === old.covered && (!covered || !tr.docChanged)) return old;
             return {
               covered,
               decorations: covered ? privateInfoDecorations(state.doc) : DecorationSet.empty,
@@ -1270,8 +1270,8 @@ function privateInfoDecorations(doc: ProseMirrorNode): DecorationSet {
     const parts: string[] = [];
     const starts: number[] = [];
     node.forEach((child, offset) => {
-      if (!child.isText || !child.text) return;
-      parts.push(child.text);
+      // A line break or chip separates the text around it.
+      parts.push(child.text ?? "\n");
       starts.push(pos + 1 + offset);
     });
     privateInfoRangesByPart(parts).forEach((ranges, index) => {

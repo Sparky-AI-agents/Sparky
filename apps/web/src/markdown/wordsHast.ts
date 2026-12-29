@@ -1620,12 +1620,15 @@ export function wordsHast(text: string, options: WordsHastOptions): Root {
   if (walk.math.size > 0) restoreMath(hast, walk.math);
   if (extensions.footnotes) applyFootnoteMode(hast, extensions.footnotes);
   if (extensions.inert) makeInert(hast);
-  if (extensions.preview) return flattenPreview(hast, extensions.preview);
+  const covered = (root: Root) => {
+    if (options.privateInfo) coverPrivateInfoInTree(root);
+    return root;
+  };
+  if (extensions.preview) return covered(flattenPreview(hast, extensions.preview));
   addHeadingIds(hast);
   addTextDirection(hast as never);
   groupChipPunctuation(hast as never);
-  if (options.privateInfo) coverPrivateInfoInTree(hast);
-  return hast;
+  return covered(hast);
 }
 
 export interface CodexDirectiveSource {

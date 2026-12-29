@@ -1,3 +1,4 @@
+import { THREAD_FIND_BLOCK_TAGS } from "@sparky/shared/threadFindBlockTags";
 import type { Element, ElementContent, Root, Text } from "hast";
 
 // Every alternative starts at a token boundary, so a long run of word characters is scanned once.
@@ -16,11 +17,10 @@ export type PrivateInfoRange = readonly [start: number, end: number];
 
 /** Offsets of private details in `text`, in order. */
 export function findPrivateInfoRanges(text: string): PrivateInfoRange[] {
-  const ranges: PrivateInfoRange[] = [];
-  for (const match of text.matchAll(PRIVATE_INFO_PATTERN)) {
-    ranges.push([match.index, match.index + match[0].length]);
-  }
-  return ranges;
+  return Array.from(text.matchAll(PRIVATE_INFO_PATTERN), (match): PrivateInfoRange => [
+    match.index,
+    match.index + match[0].length,
+  ]);
 }
 
 /**
@@ -29,89 +29,72 @@ export function findPrivateInfoRanges(text: string): PrivateInfoRange[] {
  */
 export function privateInfoRangesByPart(parts: readonly string[]): PrivateInfoRange[][] {
   const ranges = findPrivateInfoRanges(parts.join(""));
-  const result: PrivateInfoRange[][] = [];
   let offset = 0;
-  for (const part of parts) {
-    const end = offset + part.length;
-    const local: PrivateInfoRange[] = [];
-    for (const [start, stop] of ranges) {
-      if (stop <= offset || start >= end) continue;
-      local.push([Math.max(start, offset) - offset, Math.min(stop, end) - offset]);
-    }
-    result.push(local);
-    offset = end;
-  }
-  return result;
+  return parts.map((part) => {
+    const from = offset;
+    const to = (offset += part.length);
+    return ranges
+      .filter(([start, end]) => end > from && start < to)
+      .map(([start, end]) => [Math.max(start, from) - from, Math.min(end, to) - from] as const);
+  });
 }
 
 /** `text` cut at the ranges, each piece marked covered or not. */
-export function splitPrivateInfo(
-  text: string,
-  ranges: readonly PrivateInfoRange[],
-): Array<{ readonly value: string; readonly covered: boolean }> {
-  const pieces: Array<{ value: string; covered: boolean }> = [];
+export function splitPrivateInfo(text: string, ranges: readonly PrivateInfoRange[]) {
+  const pieces: Array<{ start: number; value: string; covered: boolean }> = [];
   let cursor = 0;
-  for (const [start, end] of ranges) {
-    if (start > cursor) pieces.push({ value: text.slice(cursor, start), covered: false });
-    pieces.push({ value: text.slice(start, end), covered: true });
+  const cut = (end: number, covered: boolean) => {
+    if (end > cursor) pieces.push({ start: cursor, value: text.slice(cursor, end), covered });
     cursor = end;
+  };
+  for (const [start, end] of ranges) {
+    cut(start, false);
+    cut(end, true);
   }
-  if (cursor < text.length) pieces.push({ value: text.slice(cursor), covered: false });
+  cut(text.length, false);
   return pieces;
 }
 
-const coverElement = (value: string): Element => ({
-  type: "element",
-  tagName: "span",
-  properties: { className: ["private-cover"] },
-  children: [{ type: "text", value }],
-});
-
 /**
- * Wraps private details in a hast tree in `span.private-cover`, in place. Text in other
- * elements is found too, so a key inside a link or a code token is covered.
+ * Wraps private details in a hast tree in `span.private-cover`, in place. Text is joined across
+ * inline elements, so a key split by formatting or code tokens is covered, and separated at
+ * blocks and line breaks.
  */
 export function coverPrivateInfoInTree(root: Root | Element): void {
-  const texts: Text[] = [];
-  const owners: Array<Root | Element> = [];
+  const parts: string[] = [];
+  const texts: Array<[part: number, text: Text, siblings: ElementContent[]]> = [];
   const collect = (parent: Root | Element) => {
     for (const child of parent.children) {
       if (child.type === "text") {
-        texts.push(child);
-        owners.push(parent);
+        texts.push([parts.length, child, parent.children as ElementContent[]]);
+        parts.push(child.value);
       } else if (child.type === "element") {
+        const block = THREAD_FIND_BLOCK_TAGS.has(child.tagName);
+        if (block) parts.push("\n");
         collect(child);
+        if (block) parts.push("\n");
       }
     }
   };
   collect(root);
 
-  // Text in different parents is separated, so a match cannot run across blocks.
-  const parts: string[] = [];
-  const partIndex: number[] = [];
-  texts.forEach((text, index) => {
-    if (index > 0 && owners[index] !== owners[index - 1]) parts.push("\n");
-    partIndex.push(parts.length);
-    parts.push(text.value);
-  });
   const rangesByPart = privateInfoRangesByPart(parts);
-
-  const replacements = new Map<ElementContent, ElementContent[]>();
-  texts.forEach((text, index) => {
-    const ranges = rangesByPart[partIndex[index] ?? 0] ?? [];
-    if (ranges.length === 0) return;
-    replacements.set(
-      text,
-      splitPrivateInfo(text.value, ranges).map((piece): ElementContent =>
-        piece.covered ? coverElement(piece.value) : { type: "text", value: piece.value },
+  for (const [part, text, siblings] of texts) {
+    const ranges = rangesByPart[part] ?? [];
+    if (ranges.length === 0) continue;
+    siblings.splice(
+      siblings.indexOf(text),
+      1,
+      ...splitPrivateInfo(text.value, ranges).map(({ value, covered }): ElementContent =>
+        covered
+          ? {
+              type: "element",
+              tagName: "span",
+              properties: { className: ["private-cover"] },
+              children: [{ type: "text", value }],
+            }
+          : { type: "text", value },
       ),
     );
-  });
-  if (replacements.size === 0) return;
-
-  for (const owner of new Set(owners)) {
-    owner.children = owner.children.flatMap((child) =>
-      child.type === "text" ? (replacements.get(child) ?? [child]) : [child],
-    ) as typeof owner.children;
   }
 }
