@@ -1836,6 +1836,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     await readComposerImageBytes(prepared.file);
     // The shared id is what makes the picture and the note one chip.
     const id = randomUUID();
+    const previewUrl = URL.createObjectURL(prepared.file);
     const added = addComposerDraftImages(
       composerDraftTarget,
       [
@@ -1845,14 +1846,18 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           name: prepared.file.name,
           mimeType: prepared.file.type,
           sizeBytes: prepared.file.size,
-          previewUrl: URL.createObjectURL(prepared.file),
+          previewUrl,
           file: prepared.file,
         },
       ],
       // Two marks of one still frame are identical files with different notes.
       { allowDuplicates: true },
     );
-    if (added.length === 0) return false;
+    if (added.length === 0) {
+      // The store releases the URL only for an image it saw and turned away.
+      URL.revokeObjectURL(previewUrl);
+      return false;
+    }
     addComposerDraftPreviewAnnotation(composerDraftTarget, {
       id,
       pageUrl: moment.videoPath,
