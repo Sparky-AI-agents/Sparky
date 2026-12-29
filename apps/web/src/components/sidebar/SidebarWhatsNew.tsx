@@ -11,18 +11,9 @@ import { Button } from "../ui/button";
 import { Popover, PopoverCreateHandle, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { SidebarMenuItem } from "../ui/sidebar";
 
-export const SIDEBAR_WHATS_NEW_URL = "https://sparky.llc/changelog";
+const SIDEBAR_WHATS_NEW_URL = "https://sparky.llc/changelog";
 
 const SEEN_VERSION_KEY = "sparky:whats-new-seen-version";
-
-/** An empty seen version means this device has no baseline yet, so the first run never shows the sign. */
-function getWhatsNewVersion(seenVersion: string, currentVersion: string): string | null {
-  return seenVersion !== "" && seenVersion !== currentVersion ? currentVersion : null;
-}
-
-function openChangelog() {
-  void ensureLocalApi().shell.openExternal(SIDEBAR_WHATS_NEW_URL);
-}
 
 function SidebarWhatsNewFrame() {
   const gt = useGT();
@@ -62,15 +53,19 @@ export function SidebarWhatsNewPill({ updateSignShown }: { readonly updateSignSh
   const triggerId = useId();
   const [open, setOpen] = useState(false);
 
-  const visible =
-    currentVersion !== undefined &&
-    !updateSignShown &&
-    getWhatsNewVersion(seenVersion, currentVersion) !== null;
-  if (!visible || currentVersion === undefined) return null;
+  // An empty seen version means no baseline yet, so the first run never shows the sign.
+  if (
+    currentVersion === undefined ||
+    updateSignShown ||
+    seenVersion === "" ||
+    seenVersion === currentVersion
+  ) {
+    return null;
+  }
 
   const markSeen = () => setSeenVersion(currentVersion);
   const openAndMarkSeen = () => {
-    openChangelog();
+    void ensureLocalApi().shell.openExternal(SIDEBAR_WHATS_NEW_URL);
     markSeen();
   };
 
