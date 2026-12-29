@@ -21,6 +21,22 @@
   "be9c862bf6362cf6": "Ange hela sökvägen till en byggmapp med index.html.",
   "2fcf62b16083c240": "Det gick inte att spara valet av gränssnitt",
   "e65bbe9fcd576a10": "OK",
+  "2867c0e78729d8b8": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " agent arbetar"],
+        "other": [["count"], " agenter arbetar"]
+      }
+    ]
+  ],
+  "daa8723dde4fdd8b": "Öppna Sparky",
+  "2b6a7f44ba018271": "Stoppa och avsluta",
+  "c1bdf995a4b08c7b": "Vill du låta dina agenter fortsätta arbeta eller stoppa dem?",
+  "5fbeab7548427eed": "Om de får fortsätta arbeta förblir Sparky öppet i bakgrunden och avslutas när de är klara.",
+  "95fd42799321a5c4": "Fortsätt arbeta",
+  "9f7b72eda19271bf": "Stoppa dem",
   "0d4569fb5cff90e0": "Söker efter en nyare version…",
   "be924a534cb8ecc5": [
     "Version ",

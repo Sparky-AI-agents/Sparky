@@ -21,6 +21,22 @@
   "be9c862bf6362cf6": "Gib den vollständigen Pfad zu einem Build-Ordner mit index.html ein.",
   "2fcf62b16083c240": "Die Frontend-Einstellung konnte nicht gespeichert werden",
   "e65bbe9fcd576a10": "OK",
+  "2867c0e78729d8b8": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Agent arbeitet"],
+        "other": [["count"], " Agenten arbeiten"]
+      }
+    ]
+  ],
+  "daa8723dde4fdd8b": "Sparky öffnen",
+  "2b6a7f44ba018271": "Stoppen und beenden",
+  "c1bdf995a4b08c7b": "Möchtest du deine Agenten weiterarbeiten lassen oder stoppen?",
+  "5fbeab7548427eed": "Wenn du sie weiterarbeiten lässt, bleibt Sparky im Hintergrund geöffnet und wird beendet, sobald sie fertig sind.",
+  "95fd42799321a5c4": "Weiterarbeiten lassen",
+  "9f7b72eda19271bf": "Stoppen",
   "0d4569fb5cff90e0": "Nach einer neueren Version wird gesucht…",
   "be924a534cb8ecc5": [
     "Version ",

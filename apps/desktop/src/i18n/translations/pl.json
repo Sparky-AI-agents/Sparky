@@ -21,6 +21,24 @@
   "be9c862bf6362cf6": "Podaj pełną ścieżkę do folderu kompilacji z plikiem index.html.",
   "2fcf62b16083c240": "Nie udało się zapisać wyboru interfejsu",
   "e65bbe9fcd576a10": "OK",
+  "2867c0e78729d8b8": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " agent pracuje"],
+        "few": [["count"], " agenci pracują"],
+        "many": [["count"], " agentów pracuje"],
+        "other": [["count"], " agenta pracuje"]
+      }
+    ]
+  ],
+  "daa8723dde4fdd8b": "Otwórz Sparky",
+  "2b6a7f44ba018271": "Zatrzymaj i zakończ",
+  "c1bdf995a4b08c7b": "Czy agenci mają dalej pracować, czy ich zatrzymać?",
+  "5fbeab7548427eed": "Jeśli będą dalej pracować, Sparky pozostanie otwarty w tle i zamknie się, gdy skończą.",
+  "95fd42799321a5c4": "Pracuj dalej",
+  "9f7b72eda19271bf": "Zatrzymaj ich",
   "0d4569fb5cff90e0": "Sprawdzanie, czy jest nowsza wersja…",
   "be924a534cb8ecc5": ["Wersja ", ["version"], " jest dostępna. Może zawierać poprawkę."],
   "72dea87608e4858d": ["Zaktualizuj do wersji ", ["version"]],
