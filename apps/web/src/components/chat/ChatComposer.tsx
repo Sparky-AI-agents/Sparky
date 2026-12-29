@@ -18,6 +18,7 @@ import {
 } from "./runtimeModeConfig";
 import { isLocalEnvironmentDisabled } from "../../localEnvironment";
 import { usePrimaryEnvironmentId } from "../../state/environments";
+import { expandBundledSkillCommand } from "~/bundledSkills";
 import { useRightPanelStore } from "~/rightPanelStore";
 import {
   importPastedComposerText,
@@ -622,6 +623,11 @@ export interface ChatComposerProps {
     e?: { preventDefault: () => void },
     dispatchMode?: ComposerDispatchMode,
     submissionIntent?: ComposerSubmissionIntent,
+    directAnnotation?: undefined,
+    promptOverride?: {
+      readonly prompt: string;
+      readonly sendContext: ReturnType<ChatComposerHandle["getSendContext"]>;
+    },
   ) => void;
   onSteerNextQueuedMessage: () => boolean;
   captureDetachedSend?: () => (
@@ -2700,6 +2706,21 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       }
       return;
     }
+    if (item.type === "bundled-skill") {
+      const replacement = `/${item.name} `;
+      const replacementRangeEnd = extendReplacementRangeForTrailingSpace(
+        snapshot.value,
+        trigger.rangeEnd,
+        replacement,
+      );
+      const applied = applyPromptReplacement(trigger.rangeStart, replacementRangeEnd, replacement, {
+        expectedText: snapshot.value.slice(trigger.rangeStart, replacementRangeEnd),
+      });
+      if (applied) {
+        setComposerHighlightedItemId(null);
+      }
+      return;
+    }
     if (item.type === "path") {
       if (!isPathSuggestionCurrent(item.searchTarget, trigger, environmentId, gitCwd)) return;
       const replacement = `${serializeComposerFileLink(item.path)} `;
@@ -3130,6 +3151,13 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       event,
       onSend: (sendEvent) => {
         providerInputRejectedRef.current = false;
+        // Sent as the skill's instructions, through the same override a detached send uses.
+        const expandedPrompt = expandBundledSkillCommand(promptRef.current, [
+          ...selectedProviderSkills.map((skill) => skill.name),
+          ...selectedProviderSlashCommands.map((command) => command.name),
+        ]);
+        const sendContext =
+          expandedPrompt === null ? undefined : composerRef.current?.getSendContext();
         onSend(
           sendEvent,
           dispatchMode ??
@@ -3140,6 +3168,10 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
               canSteer,
             }),
           submissionIntent,
+          undefined,
+          expandedPrompt !== null && sendContext
+            ? { prompt: expandedPrompt, sendContext }
+            : undefined,
         );
         return !providerInputRejectedRef.current;
       },

@@ -160,6 +160,8 @@ If you stop the agent or the server restarts, queued messages pause in order. Cl
 
 Type `/` for commands or `$` for skills from the selected environment and provider.
 
+`/shorten` asks the agent to rewrite its last reply in a few plain sentences; add text after it to shorten that instead. A skill or command with the same name from your provider replaces it.
+
 Type `:skill-name` to use the same skill picker as a text expander on web or desktop. Choosing a local skill inserts its instructions into your draft, without the YAML metadata. Edit or remove the text before sending; the skill file stays available for reuse. Unreadable or truncated files leave your draft unchanged. Remote-only skills still use `$` invocation.
 
 - Skills also appear in the `/` menu unless you disable **Settings → Chat → Show skills in slash menu** (under Advanced).

@@ -73,6 +73,13 @@ export type ComposerCommandItem =
     }
   | {
       id: string;
+      type: "bundled-skill";
+      name: string;
+      label: string;
+      description: string;
+    }
+  | {
+      id: string;
       type: "skill";
       provider: ProviderDriverKind;
       skill: ServerProviderSkill;
