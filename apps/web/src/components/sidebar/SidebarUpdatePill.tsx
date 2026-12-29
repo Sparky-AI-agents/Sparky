@@ -58,6 +58,7 @@ import {
   shouldShowDesktopUpdateCheckIcon,
 } from "./DesktopUpdateStatusIcon";
 import { SidebarUpdateReleaseNotes } from "./SidebarUpdateReleaseNotes";
+import { SidebarWhatsNewPill } from "./SidebarWhatsNew";
 
 type SidebarUpdatePopoverChangeDetails = Parameters<
   NonNullable<ComponentProps<typeof Popover>["onOpenChange"]>
@@ -647,6 +648,9 @@ function SidebarUpdateControl() {
         <ManualUpdateNotice version={manualVersion} channel={state.channel} />
       ) : null}
       {waitingVersion !== null ? <InstallWaitingNotice /> : control}
+      <SidebarWhatsNewPill
+        updateSignShown={waitingVersion !== null || control !== null || manualVersion !== null}
+      />
     </>
   );
 }

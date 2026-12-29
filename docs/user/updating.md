@@ -8,6 +8,8 @@ The desktop app and servers running as a Sparky background service download upda
 
 Click the **Update** button at the bottom of the sidebar (web or desktop) to update outdated providers, behind servers, and the desktop app in one step.
 
+After the desktop app updates, a **What's new** sign takes the same spot until you dismiss it or open the changelog, and hovering it shows the latest changelog.
+
 - Hover to preview what will update; click while running to view per-machine progress or retry failures.
 - Confirmation dialogs show which machines are skipped (offline or manual-only) and how many active threads will pause/resume.
 - Choose **Later** on the desktop restart countdown to restart when ready.

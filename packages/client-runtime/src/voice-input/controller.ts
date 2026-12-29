@@ -204,6 +204,51 @@ export function resolveTranscriptCommit(
   }
 
   const { text, selection } = current;
+  const { start, end, insertion, pasteSpansStart } = resolveTranscriptPlacement(
+    captured,
+    text,
+    replacement,
+    locale,
+    edit === "paste" ? selection : undefined,
+  );
+
+  // A native paste still needs to replace its whole selection. Keep the selected
+  // letters together immediately before the transcript until the paste succeeds.
+  if (pasteSpansStart) {
+    const tail = text.slice(end, selection.end);
+    return {
+      kind: "commit",
+      text: text.slice(0, start) + tail + insertion + text.slice(Math.max(end, selection.end)),
+      selection: { start: selection.start, end: start + tail.length },
+    };
+  }
+  const result = replaceTextRange(text, start, end, insertion);
+  // A selection's end is exclusive. Never expand it across the transcript, or the next paste
+  // can erase the spoken words. A range split by the insertion becomes a caret after it.
+  const after = (position: number) => result.cursor + Math.max(0, position - end);
+  return {
+    kind: "commit",
+    text: result.text,
+    selection:
+      selection.start >= start
+        ? { start: after(selection.start), end: after(selection.end) }
+        : selection.end <= start
+          ? selection
+          : { start: result.cursor, end: result.cursor },
+  };
+}
+
+/**
+ * The range of `text` that a trimmed transcript replaces, and what goes there. A live preview
+ * uses it too, so it sits where the final transcript will land.
+ */
+export function resolveTranscriptPlacement(
+  captured: VoiceDraftSnapshot,
+  text: string,
+  replacement: string,
+  locale: string,
+  pasted?: VoiceDraftSnapshot["selection"],
+) {
   // An edit made while recording (a citation, a paste) is never replaced. The edit's position is
   // ambiguous over repeated text, so insert after the selection under both extreme alignments.
   const unchanged = text === captured.text;
@@ -214,7 +259,7 @@ export function resolveTranscriptCommit(
         mapPosition(captured.text, text, captured.selection.end, true),
       );
   const start = unchanged ? captured.selection.start : end;
-  const pasteSpansStart = edit === "paste" && selection.start < start && selection.end > start;
+  const pasteSpansStart = pasted !== undefined && pasted.start < start && pasted.end > start;
   const isEmptySelection = start === end;
   const language = locale.split(/[-_]/)[0]!.toLowerCase();
   let insertion = replacement;
@@ -223,7 +268,7 @@ export function resolveTranscriptCommit(
     // Auto has no resolved locale: space known word-separated scripts without changing CJK.
     // Bengali and Devanagari vowel signs also match \p{M}; (?!\p{M}) keeps the base match linear,
     // and (?!\p{Pd}) keeps a Hebrew maqaf (a dash, not a word end) joined to the next word.
-    const caret = pasteSpansStart ? selection.end : start;
+    const caret = pasteSpansStart ? pasted.end : start;
     let leftBase = caret;
     while (leftBase > 0 && /\p{M}/u.test(text[leftBase - 1]!)) leftBase -= 1;
     const left = text.slice(Math.max(0, leftBase - 3), caret);
@@ -261,31 +306,7 @@ export function resolveTranscriptCommit(
       (!left || /\s$/.test(left));
     insertion = `${leftNeedsBoundary ? " " : ""}${replacement}${rightNeedsBoundary ? " " : ""}`;
   }
-
-  // A native paste still needs to replace its whole selection. Keep the selected
-  // letters together immediately before the transcript until the paste succeeds.
-  if (pasteSpansStart) {
-    const tail = text.slice(end, selection.end);
-    return {
-      kind: "commit",
-      text: text.slice(0, start) + tail + insertion + text.slice(Math.max(end, selection.end)),
-      selection: { start: selection.start, end: start + tail.length },
-    };
-  }
-  const result = replaceTextRange(text, start, end, insertion);
-  // A selection's end is exclusive. Never expand it across the transcript, or the next paste
-  // can erase the spoken words. A range split by the insertion becomes a caret after it.
-  const after = (position: number) => result.cursor + Math.max(0, position - end);
-  return {
-    kind: "commit",
-    text: result.text,
-    selection:
-      selection.start >= start
-        ? { start: after(selection.start), end: after(selection.end) }
-        : selection.end <= start
-          ? selection
-          : { start: result.cursor, end: result.cursor },
-  };
+  return { start, end, insertion, pasteSpansStart };
 }
 
 type VoiceInputSession = {
@@ -404,6 +425,13 @@ export class VoiceInputController {
 
   get currentState(): VoiceInputState {
     return this.state;
+  }
+
+  /** The draft and locale that will place this recording's transcript. */
+  get transcriptAnchor() {
+    return this.capturedDraft && this.transcription
+      ? { draft: this.capturedDraft, locale: this.transcription.locale }
+      : null;
   }
 
   async start(): Promise<void> {

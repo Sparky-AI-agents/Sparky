@@ -583,6 +583,8 @@ export interface ChatComposerProps {
   pullRequestProjectId: ProjectId | null;
   pullRequestRepository: string | null;
   threadPullRequests: ReadonlyArray<ThreadPullRequestLink> | undefined;
+  /** The strip sits below the composer, so the window-edge padding goes under the strip instead. */
+  hasContextStrip: boolean;
   onComposerOverlayHeightChange: (height: number) => void;
   /** The new-thread strip names the permissions, so the controls row hides its chip. */
 
@@ -793,6 +795,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     pullRequestProjectId,
     pullRequestRepository,
     threadPullRequests,
+    hasContextStrip,
     onComposerOverlayHeightChange,
     promptRef,
     composerRef,
@@ -2384,6 +2387,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     presented: !hiddenThread,
     allowDraftEdits: true,
     readsActivity: false,
+    livePreview: true,
     offerSetup: false,
     inlineSetup: true,
     persistentDraft: questionAttachmentTarget
@@ -5278,6 +5282,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                           : undefined
                       }
                       editorRef={composerEditorRef}
+                      dictationPreview={speechInput.previewSource}
                       richTextEnabled={settings.composerRichTextEnabled}
                       literalText={isLiteralPendingAnswer}
                       isPathQueryActive={isPathQueryActiveStable}
@@ -5430,96 +5435,107 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
             />
           </div>
 
-          {isComposerCollapsedMobile &&
-          speechInput.state.phase === "idle" &&
-          // A model download reports in this footer, and its failure opens the setup dialog from it.
-          speechDownload === null &&
-          !speechInput.setup.open ? null : (
-            <div
-              data-chat-composer-footer="true"
-              className={cn(
-                "flex min-w-0 flex-nowrap items-center overflow-visible bg-background px-2.5 pt-1.5 pb-1 [&_button]:font-normal! [&_button_svg]:size-3.5!",
-                showMobilePendingAnswerActions &&
-                  keys.length === 0 &&
-                  speechInput.state.phase === "idle" &&
-                  "hidden sm:flex",
-              )}
-            >
-              {keys.length > 0 ? (
-                <Button
-                  type="button"
-                  size="xs"
-                  disabled={
-                    duplicateNames ||
-                    !canStorePastedSecrets ||
-                    savingKeys ||
-                    !keys.every(isSecurableKey)
+          {/* One glass layer under the box, behind the rows and the bottom padding. */}
+          <div className="relative isolate before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:surface-glass before:[mask-image:linear-gradient(to_bottom,transparent,black_0.75rem)]">
+            {isComposerCollapsedMobile &&
+            speechInput.state.phase === "idle" &&
+            // A model download reports in this footer, and its failure opens the setup dialog from it.
+            speechDownload === null &&
+            !speechInput.setup.open ? null : (
+              <div
+                data-chat-composer-footer="true"
+                className={cn(
+                  "flex min-w-0 flex-nowrap items-center overflow-visible px-2.5 pt-1.5 pb-1 [&_button]:font-normal! [&_button_svg]:size-3.5!",
+                  showMobilePendingAnswerActions &&
+                    keys.length === 0 &&
+                    speechInput.state.phase === "idle" &&
+                    "hidden sm:flex",
+                )}
+              >
+                {keys.length > 0 ? (
+                  <Button
+                    type="button"
+                    size="xs"
+                    disabled={
+                      duplicateNames ||
+                      !canStorePastedSecrets ||
+                      savingKeys ||
+                      !keys.every(isSecurableKey)
+                    }
+                    onClick={secureKeysStable}
+                  >
+                    {keys.length === 1
+                      ? gt`Secure key`
+                      : gt`Secure all (${{ count: keys.length }})`}
+                  </Button>
+                ) : null}
+                <div
+                  data-chat-composer-actions="right"
+                  data-chat-composer-transition-actions={actionsInBox ? undefined : "true"}
+                  data-chat-composer-primary-actions-compact={
+                    isComposerPrimaryActionsCompact ? "true" : "false"
                   }
-                  onClick={secureKeysStable}
+                  className="relative flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-0.5"
                 >
-                  {keys.length === 1 ? gt`Secure key` : gt`Secure all (${{ count: keys.length }})`}
-                </Button>
-              ) : null}
-              <div
-                data-chat-composer-actions="right"
-                data-chat-composer-transition-actions={actionsInBox ? undefined : "true"}
-                data-chat-composer-primary-actions-compact={
-                  isComposerPrimaryActionsCompact ? "true" : "false"
-                }
-                className="relative flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-0.5"
-              >
-                <div
-                  ref={attachExpandedComposerControls}
-                  data-chat-composer-controls="footer"
-                  data-chat-composer-footer-controls="true"
-                  className={cn("relative flex min-w-0 flex-1 items-center justify-end gap-0.5")}
-                >
-                  {composerControls}
-                </div>
-                <ComposerContextUsage
-                  usage={props.contextUsage ?? null}
-                  categories={props.contextCategories}
-                />
-                {actionsInBox ? null : primaryActions}
-                <VoiceInputSetup
-                  environmentId={speechInput.transcriptionEnvironmentId}
-                  open={speechInput.setup.open}
-                  step={speechInput.setup.step}
-                  status={speechInput.status}
-                  model={speechInput.setup.model}
-                  language={speechInput.setup.language}
-                  downloading={speechInput.setup.downloading}
-                  error={speechInput.setup.error}
-                  onOpenChange={speechInput.setup.setOpen}
-                  onRetryCatalog={speechInput.setup.retryCatalog}
-                  onDownload={() => void speechInput.setup.download()}
-                  onCancelDownload={() => void speechInput.setup.cancelDownload()}
-                  onStartRecording={() => void speechInput.setup.startRecording()}
-                />
-              </div>
-            </div>
-          )}
-          {showInlineRestingControls ? (
-            <div className="h-8 bg-background">
-              <div
-                ref={setInlineRestingControlsHost}
-                className="absolute bottom-1 inset-x-2.5 min-w-0"
-              >
-                <div
-                  ref={attachRestingComposerControls}
-                  data-chat-composer-resting-controls="true"
-                  aria-hidden={restingControlsVisible ? undefined : true}
-                  inert={restingControlsVisible ? undefined : true}
-                  className={cn(
-                    "relative flex w-max min-w-0 max-w-full items-center gap-1 text-muted-foreground/70 [&_button]:text-xs!",
-                    !restingControlsVisible && "invisible",
-                  )}
-                >
-                  {composerControls}
+                  <div
+                    ref={attachExpandedComposerControls}
+                    data-chat-composer-controls="footer"
+                    data-chat-composer-footer-controls="true"
+                    className={cn("relative flex min-w-0 flex-1 items-center justify-end gap-0.5")}
+                  >
+                    {composerControls}
+                  </div>
+                  <ComposerContextUsage
+                    usage={props.contextUsage ?? null}
+                    categories={props.contextCategories}
+                  />
+                  {actionsInBox ? null : primaryActions}
+                  <VoiceInputSetup
+                    environmentId={speechInput.transcriptionEnvironmentId}
+                    open={speechInput.setup.open}
+                    step={speechInput.setup.step}
+                    status={speechInput.status}
+                    model={speechInput.setup.model}
+                    language={speechInput.setup.language}
+                    downloading={speechInput.setup.downloading}
+                    error={speechInput.setup.error}
+                    onOpenChange={speechInput.setup.setOpen}
+                    onRetryCatalog={speechInput.setup.retryCatalog}
+                    onDownload={() => void speechInput.setup.download()}
+                    onCancelDownload={() => void speechInput.setup.cancelDownload()}
+                    onStartRecording={() => void speechInput.setup.startRecording()}
+                  />
                 </div>
               </div>
-            </div>
-          ) : null}
+            )}
+            {showInlineRestingControls ? (
+              <div className="relative h-8">
+                <div
+                  ref={setInlineRestingControlsHost}
+                  className="absolute bottom-1 inset-x-2.5 min-w-0"
+                >
+                  <div
+                    ref={attachRestingComposerControls}
+                    data-chat-composer-resting-controls="true"
+                    aria-hidden={restingControlsVisible ? undefined : true}
+                    inert={restingControlsVisible ? undefined : true}
+                    className={cn(
+                      "relative flex w-max min-w-0 max-w-full items-center gap-1 text-muted-foreground/70 [&_button]:text-xs!",
+                      !restingControlsVisible && "invisible",
+                    )}
+                  >
+                    {composerControls}
+                  </div>
+                </div>
+              </div>
+            ) : null}
+            {hasContextStrip ? null : (
+              <div
+                aria-hidden
+                className="h-[calc(env(safe-area-inset-bottom)+1rem)] sm:h-[calc(env(safe-area-inset-bottom)+1.25rem)]"
+              />
+            )}
+          </div>
         </div>
       </div>
     </form>
