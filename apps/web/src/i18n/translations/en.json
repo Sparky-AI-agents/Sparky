@@ -10554,6 +10554,21 @@
     " (Local)"
   ],
   "7160327ea6c0726c": "Open in browser",
+  "99976d93552123b3": "Mark this moment",
+  "8df503087c73020e": "Could not mark this moment",
+  "b5333bb95275b410": "The video hasn't loaded this frame yet.",
+  "b9d75c8454cce07e": "This video comes from another site, so its frames can't be captured.",
+  "e800d20446fd0592": "This frame could not be captured.",
+  "863d44bd26b4b66b": [
+    "Added ",
+    [
+      "time"
+    ],
+    " to your message"
+  ],
+  "4e19bca5d6bea0e6": "The message box can't take this attachment right now.",
+  "45001d580cea5a95": "Note about this moment",
+  "2b32ca48c990923c": "Add a note (optional)",
   "f844c41fac2d339c": "Current",
   "69154433587763c0": "No matching actions.",
   "90c3a382ecefa0ce": "No matching commands, projects, or threads.",
@@ -12895,6 +12910,7 @@
       }
     ]
   ],
+  "b5f3d7fe1600c090": "Video moment",
   "293377eb25ebdf48": "Preview annotation",
   "9ffc2b5860b3aaa4": "upload failed",
   "5b472f57107b9a40": "attach again",
@@ -17136,6 +17152,12 @@
   ],
   "3bc2316a45168232": [
     "Preview annotation, ",
+    [
+      "label"
+    ]
+  ],
+  "611927563161767e": [
+    "Video moment, ",
     [
       "label"
     ]

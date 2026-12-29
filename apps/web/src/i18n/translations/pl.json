@@ -14526,6 +14526,21 @@
     " (lokalne)"
   ],
   "7160327ea6c0726c": "Otwórz w przeglądarce",
+  "99976d93552123b3": "Zaznacz ten moment",
+  "8df503087c73020e": "Nie udało się zaznaczyć tego momentu",
+  "b5333bb95275b410": "Film nie wczytał jeszcze tej klatki.",
+  "b9d75c8454cce07e": "Ten film pochodzi z innej witryny, więc nie można przechwycić jego klatek.",
+  "e800d20446fd0592": "Nie udało się przechwycić tej klatki.",
+  "863d44bd26b4b66b": [
+    "Dodano ",
+    [
+      "time"
+    ],
+    " do wiadomości"
+  ],
+  "4e19bca5d6bea0e6": "Pole wiadomości nie może teraz przyjąć tego załącznika.",
+  "45001d580cea5a95": "Notatka o tym momencie",
+  "2b32ca48c990923c": "Dodaj notatkę (opcjonalnie)",
   "f844c41fac2d339c": "Bieżący",
   "69154433587763c0": "Brak pasujących akcji.",
   "90c3a382ecefa0ce": "Brak pasujących poleceń, projektów ani wątków.",
@@ -17267,6 +17282,7 @@
       }
     ]
   ],
+  "b5f3d7fe1600c090": "Moment filmu",
   "293377eb25ebdf48": "Adnotacja podglądu",
   "9ffc2b5860b3aaa4": "przesyłanie nie powiodło się",
   "5b472f57107b9a40": "załącz ponownie",
@@ -21936,6 +21952,12 @@
   ],
   "3bc2316a45168232": [
     "Adnotacja podglądu, ",
+    [
+      "label"
+    ]
+  ],
+  "611927563161767e": [
+    "Moment filmu, ",
     [
       "label"
     ]

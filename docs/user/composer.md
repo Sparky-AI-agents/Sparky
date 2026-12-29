@@ -174,6 +174,8 @@ Text only, for now. The clock button is off while the draft has files, images or
 
 Type `/` for commands or `$` for skills from the selected environment and provider.
 
+`/shorten` asks the agent to rewrite its last reply in a few plain sentences; add text after it to shorten that instead. A skill or command with the same name from your provider replaces it.
+
 Type `:skill-name` to use the same skill picker as a text expander on web or desktop. Choosing a local skill inserts its instructions into your draft, without the YAML metadata. Edit or remove the text before sending; the skill file stays available for reuse. Unreadable or truncated files leave your draft unchanged. Remote-only skills still use `$` invocation.
 
 - Skills also appear in the `/` menu unless you disable **Settings → Chat → Show skills in slash menu** (under Advanced).
@@ -215,6 +217,7 @@ When a preview asks for a file password, enter it and select **Unlock**. Sparky 
 Select an image or video attachment or link to preview it.
 
 - **Web and desktop**: Right-click media to save it or copy its path/URL.
+- **Web and desktop**: To give feedback on a video, open it large or in the file viewer and select **Mark this moment**. Draw on the frame if you like, add a note, and add it to your message. The agent gets the picture, the video, the time and your note. Videos from other sites may not allow it, and videos playing inside a message need to be opened first.
 
 File links point to the file on the environment's machine, so moving or deleting the original breaks the preview—save a copy if you need to keep it.
 

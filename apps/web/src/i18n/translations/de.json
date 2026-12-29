@@ -10460,6 +10460,20 @@
     " (lokal)"
   ],
   "7160327ea6c0726c": "Im Browser öffnen",
+  "99976d93552123b3": "Diesen Moment markieren",
+  "8df503087c73020e": "Dieser Moment konnte nicht markiert werden",
+  "b5333bb95275b410": "Das Video hat dieses Bild noch nicht geladen.",
+  "b9d75c8454cce07e": "Dieses Video stammt von einer anderen Website, daher können seine Bilder nicht aufgenommen werden.",
+  "e800d20446fd0592": "Dieses Bild konnte nicht aufgenommen werden.",
+  "863d44bd26b4b66b": [
+    [
+      "time"
+    ],
+    " zu deiner Nachricht hinzugefügt"
+  ],
+  "4e19bca5d6bea0e6": "Das Nachrichtenfeld kann diesen Anhang gerade nicht aufnehmen.",
+  "45001d580cea5a95": "Notiz zu diesem Moment",
+  "2b32ca48c990923c": "Notiz hinzufügen (optional)",
   "f844c41fac2d339c": "Aktuell",
   "69154433587763c0": "Keine passenden Aktionen.",
   "90c3a382ecefa0ce": "Keine passenden Befehle, Projekte oder Threads.",
@@ -12886,6 +12900,7 @@
       }
     ]
   ],
+  "b5f3d7fe1600c090": "Videomoment",
   "293377eb25ebdf48": "Vorschau-Anmerkung",
   "9ffc2b5860b3aaa4": "Upload fehlgeschlagen",
   "5b472f57107b9a40": "erneut anhängen",
@@ -17154,6 +17169,12 @@
   ],
   "3bc2316a45168232": [
     "Vorschau-Anmerkung, ",
+    [
+      "label"
+    ]
+  ],
+  "611927563161767e": [
+    "Videomoment, ",
     [
       "label"
     ]

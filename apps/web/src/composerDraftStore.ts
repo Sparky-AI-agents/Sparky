@@ -116,6 +116,7 @@ import { draftModelSelectionApplies } from "./lib/chatThreadActions";
 import { createDeferredStorage, createMemoryStorage } from "./lib/storage";
 import { getDefaultServerModel } from "./providerModels";
 import {
+  collectComposerContextReferences,
   replaceComposerContextReferences,
   toComposerContextId,
   toKindScopedComposerContextId,
@@ -4696,8 +4697,22 @@ const composerDraftStore = create<ComposerDraftStoreState>()(
           const alreadyPresent =
             current?.previewAnnotations.some((entry) => entry.id === annotation.id) ?? false;
           // The handler calls setPrompt; running it inside the updater would overwrite the inserted reference.
+          // Moments of one video read in time order, so only its first one goes to the caret.
+          const sameVideo =
+            annotation.videoTimeSeconds === undefined
+              ? []
+              : (current?.previewAnnotations ?? []).filter(
+                  (entry) =>
+                    entry.videoTimeSeconds !== undefined && entry.pageUrl === annotation.pageUrl,
+                );
+          const laterIds = new Set<string>(
+            sameVideo
+              .filter((entry) => entry.videoTimeSeconds! > annotation.videoTimeSeconds!)
+              .map((entry) => previewAnnotationContextId(entry.id)),
+          );
           const placedAtCaret =
             !alreadyPresent &&
+            sameVideo.length === 0 &&
             options?.appendReference !== false &&
             options?.insertAtCaret !== false &&
             (contextInsertionHandlers.get(threadKey)?.([reference]) ?? false);
@@ -4705,6 +4720,9 @@ const composerDraftStore = create<ComposerDraftStoreState>()(
             const existing = state.draftsByThreadKey[threadKey] ?? createEmptyThreadDraft();
             const nextAnnotations = existing.previewAnnotations.filter(
               (entry) => entry.id !== annotation.id,
+            );
+            const later = collectComposerContextReferences(existing.prompt).find((occurrence) =>
+              laterIds.has(occurrence.contextId),
             );
             return {
               draftsByThreadKey: {
@@ -4714,7 +4732,9 @@ const composerDraftStore = create<ComposerDraftStoreState>()(
                   prompt:
                     alreadyPresent || placedAtCaret || options?.appendReference === false
                       ? existing.prompt
-                      : appendInlineContextReference(existing.prompt, reference),
+                      : later
+                        ? `${existing.prompt.slice(0, later.start)}${formatInlineContextReference(reference)} ${existing.prompt.slice(later.start)}`
+                        : appendInlineContextReference(existing.prompt, reference),
                   previewAnnotations: [...nextAnnotations, compactAnnotation],
                 },
               },

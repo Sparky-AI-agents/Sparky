@@ -10443,6 +10443,20 @@
     " (local)"
   ],
   "7160327ea6c0726c": "Ouvrir dans le navigateur",
+  "99976d93552123b3": "Marquer ce moment",
+  "8df503087c73020e": "Impossible de marquer ce moment",
+  "b5333bb95275b410": "La vidéo n’a pas encore chargé cette image.",
+  "b9d75c8454cce07e": "Cette vidéo provient d’un autre site, ses images ne peuvent donc pas être capturées.",
+  "e800d20446fd0592": "Impossible de capturer cette image.",
+  "863d44bd26b4b66b": [
+    [
+      "time"
+    ],
+    " ajouté à votre message"
+  ],
+  "4e19bca5d6bea0e6": "La zone de message ne peut pas accepter cette pièce jointe pour le moment.",
+  "45001d580cea5a95": "Note sur ce moment",
+  "2b32ca48c990923c": "Ajouter une note (facultatif)",
   "f844c41fac2d339c": "Actuel",
   "69154433587763c0": "Aucune action correspondante.",
   "90c3a382ecefa0ce": "Aucune commande, aucun projet ni aucun fil correspondant.",
@@ -12781,6 +12795,7 @@
       }
     ]
   ],
+  "b5f3d7fe1600c090": "Moment de la vidéo",
   "293377eb25ebdf48": "Annotation de l’aperçu",
   "9ffc2b5860b3aaa4": "échec de l’envoi",
   "5b472f57107b9a40": "joindre à nouveau",
@@ -16994,6 +17009,12 @@
   ],
   "3bc2316a45168232": [
     "Annotation de l’aperçu, ",
+    [
+      "label"
+    ]
+  ],
+  "611927563161767e": [
+    "Moment de la vidéo, ",
     [
       "label"
     ]

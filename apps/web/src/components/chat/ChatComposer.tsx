@@ -18,6 +18,7 @@ import {
 } from "./runtimeModeConfig";
 import { isLocalEnvironmentDisabled } from "../../localEnvironment";
 import { usePrimaryEnvironmentId } from "../../state/environments";
+import { expandBundledSkillCommand } from "~/bundledSkills";
 import { useRightPanelStore } from "~/rightPanelStore";
 import {
   importPastedComposerText,
@@ -187,6 +188,7 @@ import {
 } from "./composerAttachmentFiles";
 import { readResizeImageAttachments } from "../../hooks/useResizeImageAttachments";
 import { prepareImageForAttachment } from "../../lib/imageCompression";
+import type { VideoMoment } from "../media/VideoMoment";
 import {
   releaseAttachmentUpload,
   releaseDraftAttachment,
@@ -431,6 +433,11 @@ export interface ChatComposerHandle {
     options?: { readonly focus?: boolean; readonly reservedDraftKey?: string },
   ) => Promise<boolean> | null;
   getAttachmentTargetKey: () => string;
+  /**
+   * Adds a marked video moment as one chip. Null when this composer can't take it for
+   * `threadRef`, false when the frame could not be attached.
+   */
+  addVideoMoment: (threadRef: ScopedThreadRef, moment: VideoMoment) => Promise<boolean> | null;
   /** The largest such file `threadRef`'s composer stages, or why it can't; null for another thread. */
   attachmentLimitFor: (
     threadRef: ScopedThreadRef,
@@ -625,6 +632,11 @@ export interface ChatComposerProps {
     e?: { preventDefault: () => void },
     dispatchMode?: ComposerDispatchMode,
     submissionIntent?: ComposerSubmissionIntent,
+    directAnnotation?: undefined,
+    promptOverride?: {
+      readonly prompt: string;
+      readonly sendContext: ReturnType<ChatComposerHandle["getSendContext"]>;
+    },
   ) => void;
   onSteerNextQueuedMessage: () => boolean;
   captureDetachedSend?: () => (
@@ -1833,6 +1845,54 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     return stored ? { src: stored.previewUrl, file: stored.file } : null;
   };
   const saveComposerImageEditStable = useStableCallback(saveComposerImageEdit);
+  const addVideoMomentToDraft = async (moment: VideoMoment) => {
+    const prepared = await prepareImageForAttachment(
+      moment.file,
+      PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
+      { resize: readResizeImageAttachments() },
+    ).catch(() => null);
+    if (!prepared?.ok) return false;
+    await readComposerImageBytes(prepared.file);
+    // The shared id is what makes the picture and the note one chip.
+    const id = randomUUID();
+    const previewUrl = URL.createObjectURL(prepared.file);
+    const added = addComposerDraftImages(
+      composerDraftTarget,
+      [
+        {
+          type: "image",
+          id,
+          name: prepared.file.name,
+          mimeType: prepared.file.type,
+          sizeBytes: prepared.file.size,
+          previewUrl,
+          file: prepared.file,
+        },
+      ],
+      // Two marks of one still frame are identical files with different notes.
+      { allowDuplicates: true },
+    );
+    if (added.length === 0) {
+      // The store releases the URL only for an image it saw and turned away.
+      URL.revokeObjectURL(previewUrl);
+      return false;
+    }
+    addComposerDraftPreviewAnnotation(composerDraftTarget, {
+      id,
+      pageUrl: moment.videoPath,
+      pageTitle: moment.videoName,
+      comment: moment.note.trim(),
+      elements: [],
+      regions: [],
+      strokes: [],
+      styleChanges: [],
+      screenshot: null,
+      createdAt: new Date().toISOString(),
+      videoTimeSeconds: moment.seconds,
+    });
+    return true;
+  };
+  const addVideoMomentStable = useStableCallback(addVideoMomentToDraft);
   // Stable after the callbacks it reads, so the compiler can cache the actions every chip reads.
   const expandImageStable = useStableCallback(expandComposerImage);
   const composerContextActions = { ...composerContextActionsBase, expandImage: expandImageStable };
@@ -2713,6 +2773,21 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       }
       return;
     }
+    if (item.type === "bundled-skill") {
+      const replacement = `/${item.name} `;
+      const replacementRangeEnd = extendReplacementRangeForTrailingSpace(
+        snapshot.value,
+        trigger.rangeEnd,
+        replacement,
+      );
+      const applied = applyPromptReplacement(trigger.rangeStart, replacementRangeEnd, replacement, {
+        expectedText: snapshot.value.slice(trigger.rangeStart, replacementRangeEnd),
+      });
+      if (applied) {
+        setComposerHighlightedItemId(null);
+      }
+      return;
+    }
     if (item.type === "path") {
       if (!isPathSuggestionCurrent(item.searchTarget, trigger, environmentId, gitCwd)) return;
       const replacement = `${serializeComposerFileLink(item.path)} `;
@@ -3143,6 +3218,13 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       event,
       onSend: (sendEvent) => {
         providerInputRejectedRef.current = false;
+        // Sent as the skill's instructions, through the same override a detached send uses.
+        const expandedPrompt = expandBundledSkillCommand(promptRef.current, [
+          ...selectedProviderSkills.map((skill) => skill.name),
+          ...selectedProviderSlashCommands.map((command) => command.name),
+        ]);
+        const sendContext =
+          expandedPrompt === null ? undefined : composerRef.current?.getSendContext();
         onSend(
           sendEvent,
           dispatchMode ??
@@ -3153,6 +3235,10 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
               canSteer,
             }),
           submissionIntent,
+          undefined,
+          expandedPrompt !== null && sendContext
+            ? { prompt: expandedPrompt, sendContext }
+            : undefined,
         );
         return !providerInputRejectedRef.current;
       },
@@ -4572,6 +4658,15 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         });
       },
       getAttachmentTargetKey: () => attachmentTargetKeyRef.current,
+      addVideoMoment: (threadRef, moment) => {
+        if (
+          !composerBelongsToThread(threadRef) ||
+          speechInput.freezesEditor ||
+          questionAttachmentTarget !== null
+        )
+          return null;
+        return addVideoMomentStable(moment).catch(() => false);
+      },
       attachmentLimitFor: (threadRef, file) => {
         if (!composerBelongsToThread(threadRef)) return null;
         // Images are compressed during intake, so only the app ceiling applies before reading.
@@ -4907,6 +5002,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       compactThreadContextStable,
       isComposerCollapsedMobile,
       routeComposerPasteStable,
+      addVideoMomentStable,
+      questionAttachmentTarget,
     ],
   );
 
