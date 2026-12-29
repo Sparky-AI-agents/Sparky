@@ -105,6 +105,8 @@
     ["port"],
     "). Stop that server, then reopen Sparky. You can also set a separate SPARKY_HOME and pair with the running server."
   ],
+  "67c3af5bdc9895ea": "Sparky nagrywa · F8 zaznacza moment",
+  "510b2505a0ff336b": "Sparky nagrywa",
   "8d0e24a49eef1cd1": "Sprawdź serwer deweloperski i spróbuj ponownie.",
   "84da4a267b180590": "Zbuduj aplikację webową do tego folderu. Okno przeładuje się, gdy pojawi się index.html.",
   "248cca9d2ff58753": "Własny frontend jest niedostępny",

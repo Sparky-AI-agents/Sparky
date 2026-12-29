@@ -425,7 +425,7 @@ const make = Effect.gen(function* () {
 
   return GameMode.of({
     listWindows,
-    start: (owner, target) => lock.withPermit(start(owner, target)),
+    start: Effect.fn("GameMode.start")((owner, target) => lock.withPermit(start(owner, target))),
     mark: Effect.fn("GameMode.mark")(() =>
       Effect.sync(() => {
         if (current?.endedAt === null) current.mark();
@@ -462,7 +462,7 @@ const make = Effect.gen(function* () {
         current.log.picture(request.atMs, request.reason, data);
       }),
     ),
-    save: () => lock.withPermit(save()),
+    save: Effect.fn("GameMode.save")(() => lock.withPermit(save())),
     close: Effect.fn("GameMode.close")((keep: boolean) => lock.withPermit(dispose(keep))),
   });
 });

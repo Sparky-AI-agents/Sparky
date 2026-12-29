@@ -198,7 +198,7 @@ function GameModeSetup({ threadRef, tabId }: { threadRef: ScopedThreadRef; tabId
                         type="button"
                         aria-pressed={entry.id === windowId}
                         onClick={() => setWindowId(entry.id)}
-                        className="flex w-full min-w-0 flex-col gap-1 rounded-md border p-1.5 text-start outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-primary aria-pressed:bg-accent"
+                        className="flex w-full min-w-0 flex-col gap-1 rounded-md border p-1.5 text-start outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-pressed:border-primary aria-pressed:bg-accent"
                       >
                         <img src={entry.thumbnail} alt="" className="aspect-video object-contain" />
                         <span className="truncate text-xs" dir="auto">

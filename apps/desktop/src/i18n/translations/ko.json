@@ -106,6 +106,8 @@
     ["port"],
     "). Stop that server, then reopen Sparky. You can also set a separate SPARKY_HOME and pair with the running server."
   ],
+  "67c3af5bdc9895ea": "Sparky가 기록 중 · F8로 순간 표시",
+  "510b2505a0ff336b": "Sparky가 기록 중",
   "8d0e24a49eef1cd1": "개발 서버를 확인한 후 다시 시도하세요.",
   "84da4a267b180590": "이 폴더에 웹 앱을 빌드하세요. index.html이 생기면 창이 다시 로드됩니다.",
   "248cca9d2ff58753": "사용자 지정 프런트엔드를 사용할 수 없음",

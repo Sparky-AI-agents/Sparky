@@ -1,4 +1,3 @@
-// oxlint-disable effecttsgo/global-date, effecttsgo/global-timers -- Runs in the isolated preview preload, not inside an Effect runtime.
 import type { DesktopGameModeInput } from "@sparky/contracts";
 
 import { recordingKeyLabel, recordingKeysAreSensitive } from "./RecordingInput.ts";
@@ -85,8 +84,8 @@ export function installGameRecorder(
 
   // A release outside the page never arrives.
   const releaseAll = () => {
-    for (const id of [...keys.keys()]) releaseKey(id);
-    for (const id of [...buttons.keys()]) releaseButton(id);
+    for (const id of keys.keys()) releaseKey(id);
+    for (const id of buttons.keys()) releaseButton(id);
   };
 
   let privateActive = false;
