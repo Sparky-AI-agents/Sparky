@@ -52,10 +52,9 @@ export function SidebarWhatsNewPill({ updateSignShown }: { readonly updateSignSh
   const gt = useGT();
   const currentVersion = isElectron ? state?.currentVersion : undefined;
   const [seenVersion, setSeenVersion] = useLocalStorage(SEEN_VERSION_KEY, "", Schema.String);
-  // Baseline the first run so the next update, not the install itself, triggers the sign.
+  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- writes this device's localStorage baseline once, so the next update and not the install itself shows the sign
   useEffect(() => {
     if (!currentVersion || seenVersion !== "") return;
-    // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- writes this device's localStorage baseline once
     setSeenVersion(currentVersion);
   }, [currentVersion, seenVersion, setSeenVersion]);
 
