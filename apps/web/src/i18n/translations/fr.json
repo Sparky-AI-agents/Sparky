@@ -11685,6 +11685,7 @@
   "5ecf4ad2b003c0c6": "Garder ouvert",
   "c8f1a564df775b96": "Renommer",
   "59ae8adc37d6edc8": "Dupliquer",
+  "8952c7b5414527c2": "Ajouter au message",
   "0d1065ad89bd06ba": "Fermer les onglets sélectionnés",
   "7e29158b49610cfd": "Fermer les autres",
   "05ae06c83ad342f6": "Fermer les onglets à droite",
@@ -16951,6 +16952,12 @@
     "Annotation de l’aperçu, ",
     [
       "label"
+    ]
+  ],
+  "3fc4f947ff015722": [
+    "Onglet du navigateur, ",
+    [
+      "title"
     ]
   ],
   "cebc83d08a9ca1ac": "La sortie n’est plus disponible.",

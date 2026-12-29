@@ -11783,6 +11783,7 @@
   "5ecf4ad2b003c0c6": "Manter aberta",
   "c8f1a564df775b96": "Renomear",
   "59ae8adc37d6edc8": "Duplicar",
+  "8952c7b5414527c2": "Adicionar à mensagem",
   "0d1065ad89bd06ba": "Fechar as abas selecionadas",
   "7e29158b49610cfd": "Fechar as outras",
   "05ae06c83ad342f6": "Fechar à direita",
@@ -17082,6 +17083,12 @@
     "Anotação da pré-visualização, ",
     [
       "label"
+    ]
+  ],
+  "3fc4f947ff015722": [
+    "Aba do navegador, ",
+    [
+      "title"
     ]
   ],
   "cebc83d08a9ca1ac": "A saída não está mais disponível.",

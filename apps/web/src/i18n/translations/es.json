@@ -11809,6 +11809,7 @@
   "5ecf4ad2b003c0c6": "Mantener abierta",
   "c8f1a564df775b96": "Cambiar nombre",
   "59ae8adc37d6edc8": "Duplicar",
+  "8952c7b5414527c2": "Añadir al mensaje",
   "0d1065ad89bd06ba": "Cerrar las pestañas seleccionadas",
   "7e29158b49610cfd": "Cerrar las demás",
   "05ae06c83ad342f6": "Cerrar las de la derecha",
@@ -17104,6 +17105,12 @@
     "Anotación de la vista previa, ",
     [
       "label"
+    ]
+  ],
+  "3fc4f947ff015722": [
+    "Pestaña del navegador, ",
+    [
+      "title"
     ]
   ],
   "cebc83d08a9ca1ac": "La salida ya no está disponible.",
