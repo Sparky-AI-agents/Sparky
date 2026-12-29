@@ -445,6 +445,9 @@ export function useSettingsRestore(onRestored?: () => void) {
     ...(settings.mathRenderingEnabled !== DEFAULT_UNIFIED_SETTINGS.mathRenderingEnabled
       ? [gt`Render math`]
       : []),
+    ...(settings.hidePrivateInfo !== DEFAULT_UNIFIED_SETTINGS.hidePrivateInfo
+      ? [gt`Hide private info`]
+      : []),
     ...(settings.panelAnimationDurationMs !== DEFAULT_UNIFIED_SETTINGS.panelAnimationDurationMs
       ? [gt`Panel animations`]
       : []),
@@ -656,6 +659,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       htmlPreviewWidth: DEFAULT_UNIFIED_SETTINGS.htmlPreviewWidth,
       effortDisplay: DEFAULT_UNIFIED_SETTINGS.effortDisplay,
       mathRenderingEnabled: DEFAULT_UNIFIED_SETTINGS.mathRenderingEnabled,
+      hidePrivateInfo: DEFAULT_UNIFIED_SETTINGS.hidePrivateInfo,
       language: DEFAULT_UNIFIED_SETTINGS.language,
       usageLimitsShowUsed: DEFAULT_UNIFIED_SETTINGS.usageLimitsShowUsed,
       timestampFormat: DEFAULT_UNIFIED_SETTINGS.timestampFormat,
@@ -1226,6 +1230,34 @@ export function GeneralSettingsPanel() {
                 </SelectItem>
               </SelectPopup>
             </Select>
+          }
+        />
+        <SettingsRow
+          {...setting("hide-private-info")}
+          description={
+            <T>
+              Cover emails, account names and keys on screen before you share it. It can miss
+              things, so don't rely on it alone.
+            </T>
+          }
+          resetAction={
+            settings.hidePrivateInfo !== DEFAULT_UNIFIED_SETTINGS.hidePrivateInfo ? (
+              <SettingResetButton
+                ariaLabel={gt`Reset hide private info to default`}
+                onClick={() =>
+                  updateSettings({
+                    hidePrivateInfo: DEFAULT_UNIFIED_SETTINGS.hidePrivateInfo,
+                  })
+                }
+              />
+            ) : null
+          }
+          control={
+            <Switch
+              checked={settings.hidePrivateInfo}
+              onCheckedChange={(checked) => updateSettings({ hidePrivateInfo: Boolean(checked) })}
+              aria-label={gt`Hide private info`}
+            />
           }
         />
       </SettingsSection>

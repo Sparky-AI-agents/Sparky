@@ -4,6 +4,8 @@ import { useAtomValue } from "@effect/atom-react";
 import { documentChipKindForFileName } from "~/pierre-icons";
 import { isProviderSkillUserInvocable } from "@sparky/client-runtime/providerSkills";
 import { formatProviderSkillDisplayName } from "@sparky/shared/inlineSkills";
+import { privateInfoRangesByPart } from "~/lib/privateInfo";
+import { usePrivateInfoCovered } from "./PrivateCover";
 import {
   Extension,
   findChildren,
@@ -1233,6 +1235,60 @@ const ComposerUndoGroupingExtension = Extension.create<
   },
 });
 
+const PrivateInfoPluginKey = new PluginKey<{ covered: boolean; decorations: DecorationSet }>(
+  "composer-private-info",
+);
+
+/** Covers private details in the prompt while the setting is on. The text itself is unchanged. */
+const ComposerPrivateInfoExtension = Extension.create({
+  name: "composer-private-info",
+  addProseMirrorPlugins() {
+    return [
+      new Plugin({
+        key: PrivateInfoPluginKey,
+        state: {
+          init: () => ({ covered: false, decorations: DecorationSet.empty }),
+          apply(tr, old, _, state) {
+            const covered =
+              (tr.getMeta(PrivateInfoPluginKey) as boolean | undefined) ?? old.covered;
+            if (covered === old.covered && (!covered || !tr.docChanged)) return old;
+            return {
+              covered,
+              decorations: covered ? privateInfoDecorations(state.doc) : DecorationSet.empty,
+            };
+          },
+        },
+        props: {
+          decorations: (state) => PrivateInfoPluginKey.getState(state)?.decorations,
+        },
+      }),
+    ];
+  },
+});
+
+function privateInfoDecorations(doc: ProseMirrorNode): DecorationSet {
+  const decorations: Decoration[] = [];
+  doc.descendants((node, pos) => {
+    if (!node.isTextblock) return true;
+    // A key that marks split into several text nodes is still matched as one.
+    const parts: string[] = [];
+    const starts: number[] = [];
+    node.forEach((child, offset) => {
+      // A line break or chip separates the text around it.
+      parts.push(child.text ?? "\n");
+      starts.push(pos + 1 + offset);
+    });
+    privateInfoRangesByPart(parts).forEach((ranges, index) => {
+      const start = starts[index] ?? 0;
+      for (const [from, to] of ranges) {
+        decorations.push(Decoration.inline(start + from, start + to, { class: "private-cover" }));
+      }
+    });
+    return false;
+  });
+  return DecorationSet.create(doc, decorations);
+}
+
 // Module scope keeps extension identity stable; Tiptap hooks read config through this.
 function createComposerExtensions(richText: boolean) {
   return [
@@ -1269,6 +1325,7 @@ function createComposerExtensions(richText: boolean) {
     ComposerContextReferenceExtension,
     ComposerLinkExtension,
     ComposerChipSelectionExtension,
+    ComposerPrivateInfoExtension,
     ComposerImeSelectAll,
     ...(richText
       ? [
@@ -2169,6 +2226,13 @@ function ComposerPromptEditorTiptapInner(
     });
   };
   const onClipboardPasteCaptureStable = useStableCallback(onClipboardPasteCapture);
+
+  const privateInfoCovered = usePrivateInfoCovered();
+  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- mirrors the setting into the ProseMirror plugin, before paint so nothing private flashes
+  useLayoutEffect(() => {
+    if (!editor) return;
+    editor.view.dispatch(editor.state.tr.setMeta(PrivateInfoPluginKey, privateInfoCovered));
+  }, [editor, privateInfoCovered]);
 
   // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- pauses native caret blinking after 15s idle in the focused editor DOM
   useEffect(() => {

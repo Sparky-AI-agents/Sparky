@@ -2,6 +2,7 @@ import { useState } from "react";
 import { flushSync } from "react-dom";
 
 import { cn } from "../../lib/utils";
+import { PrivateCover, usePrivateInfoCovered } from "../PrivateCover";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 const REDACTED_TEXT_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
@@ -36,8 +37,11 @@ export function RedactedSensitiveText(props: {
   const revealed = visibility === "revealed";
   const value = props.value?.trim();
   const redacted = value ? redactedPlaceholder(value) : "";
+  const privateCovered = usePrivateInfoCovered();
 
   if (!value) return null;
+  // Hide private info covers the value outright; click-to-reveal would undo that.
+  if (privateCovered) return <PrivateCover className={props.className}>{value}</PrivateCover>;
 
   return (
     <SharedTooltipTrigger

@@ -3018,3 +3018,16 @@ code {
     opacity: 1;
   }
 }
+
+/* Hide private info: a solid block the width of the text it covers, with the text kept for copy. */
+.private-cover {
+  border-radius: 0.2em;
+  background-color: var(--foreground);
+  color: transparent;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.private-cover * {
+  color: transparent !important;
+}

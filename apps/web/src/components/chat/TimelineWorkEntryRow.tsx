@@ -1,3 +1,4 @@
+import { PrivateText } from "../PrivateCover";
 import { TimelinePendingApprovalRow } from "./TimelinePendingApprovalRow";
 import { WorkLogDetails, WorkLogRow } from "./WorkLog";
 import {
@@ -645,7 +646,9 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
           )
       : null;
   const plainBody = expandedBody ? (
-    <pre className={toolCallExpandedBodyClassName}>{expandedBody}</pre>
+    <pre className={toolCallExpandedBodyClassName}>
+      {typeof expandedBody === "string" ? <PrivateText>{expandedBody}</PrivateText> : expandedBody}
+    </pre>
   ) : null;
   const showsPlainToolOutput =
     plainOutput !== undefined &&

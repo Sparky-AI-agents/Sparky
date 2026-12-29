@@ -23992,6 +23992,8 @@
   "36cb362e5532a52c": "Desactivar la barra lateral simple",
   "2538540e3b2f58ed": "Activar la barra lateral simple",
   "ccc1e5c173b087a2": "Barra lateral simple (agrupar por proyecto)",
+  "032afdd13f646cfb": "Desactivar la ocultación de información privada",
+  "f86d316518100912": "Activar la ocultación de información privada",
   "d15c3375b72fa1de": "Muestra los hilos de las carpetas en dos líneas: el título y, debajo, los elementos que colocas en la tarjeta de hilo de la barra lateral en Apariencia.",
   "6601877529f4e924": "Filas de carpeta en dos líneas",
   "76d55f86413808ad": "Fondo con el color del grupo",
@@ -25956,6 +25958,7 @@
   "0acdabe0cc54abe7": "Seguir al sistema",
   "a0e2f0f6d62630a3": "Mezcla de temas",
   "7be755d463d8e89c": "Colores del diff",
+  "007cd0b70bd49439": "Ocultar información privada",
   "8093a166374c3111": "Animaciones de paneles",
   "4289aa2fe13992f5": "Idioma",
   "3ac964c639e5b2de": "Formato de hora",
@@ -26030,6 +26033,7 @@
   "62510e88066336b3": "Restablecer el idioma al valor predeterminado",
   "3f671ca6449aa067": "Restablecer el formato de hora al valor predeterminado",
   "f2450e56e5c042ec": "Formato de marca de tiempo",
+  "e460f60b6a08fb88": "Restablecer la ocultación de información privada al valor predeterminado",
   "76fe26bbd888a7eb": [
     [
       "modifierLabel"
@@ -26185,6 +26189,7 @@
   "3fc130f1e8170073": "El modo mantener también sale con dos pulsaciones rápidas.",
   "72c7fda6ae301e6d": "Con «Del sistema» se usa el idioma de tu navegador o sistema operativo.",
   "b9ebecdb8db71466": "Con «Del sistema» se usa el formato de hora de tu navegador o sistema operativo.",
+  "e4880eb17b0c6575": "Cubre correos, nombres de cuentas y claves en la pantalla antes de compartirla. Puede pasar algo por alto, así que no dependas solo de esto.",
   "62f8a7774dc1ffb7": "Poner en cola",
   "c711b55bc1500f08": "Redirigir",
   "e79128045796685d": "Panel lateral",
@@ -28970,6 +28975,7 @@
   "b5c67211f1634ede": "personalizar diseño barra lateral hilo fila tarjeta línea rama worktree entorno máquina proyecto pull request incidencias terminales agentes ocultar mover",
   "a9c3ac6e1ee4a822": "esfuerzo de razonamiento pensamiento barras gráfico palabra etiqueta nivel cuadro mensaje compositor",
   "d588ba32a73e7116": "latex tex katex ecuaciones fórmulas markdown",
+  "59474809775763d5": "privacidad privado transmisión stream grabar pantalla compartir cubrir ocultar correo clave token",
   "083607c9731cf2e5": "dev nightly latest canal ilustración píldora etiqueta ocultar ninguno",
   "d63f5cf5fed19b5b": "tipografía familia tamaño sistema sans",
   "12133f2f0cd67b83": "tipografía familia tamaño cuadro mensaje compositor entrada",

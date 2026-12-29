@@ -24,6 +24,7 @@ import {
 } from "@sparky/shared/markdownHast";
 
 import { rehypeChipPunctuation } from "../components/chat/markdownChipPunctuation";
+import { coverPrivateInfoInTree } from "../lib/privateInfo";
 import { rehypeHeadingIds } from "../components/chat/markdownFragments";
 import { rehypeTextDirection } from "../components/chat/markdownTextDirection";
 
@@ -66,6 +67,8 @@ export interface MarkdownExtensions {
 export interface WordsHastOptions {
   /** `$…$`, `$$…$$` and `math` code blocks render as SVG. */
   readonly math: boolean;
+  /** Private details, such as keys and emails, render under a cover. Display only. */
+  readonly privateInfo?: boolean;
   /** Soft line breaks render as `<br>`, as remark-breaks does. */
   readonly breaks: boolean;
   /** Raw HTML shows as the text it was written as. */
@@ -1617,11 +1620,15 @@ export function wordsHast(text: string, options: WordsHastOptions): Root {
   if (walk.math.size > 0) restoreMath(hast, walk.math);
   if (extensions.footnotes) applyFootnoteMode(hast, extensions.footnotes);
   if (extensions.inert) makeInert(hast);
-  if (extensions.preview) return flattenPreview(hast, extensions.preview);
+  const covered = (root: Root) => {
+    if (options.privateInfo) coverPrivateInfoInTree(root);
+    return root;
+  };
+  if (extensions.preview) return covered(flattenPreview(hast, extensions.preview));
   addHeadingIds(hast);
   addTextDirection(hast as never);
   groupChipPunctuation(hast as never);
-  return hast;
+  return covered(hast);
 }
 
 export interface CodexDirectiveSource {

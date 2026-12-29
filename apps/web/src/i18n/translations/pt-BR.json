@@ -23954,6 +23954,8 @@
   "36cb362e5532a52c": "Desativar a barra lateral sem graça",
   "2538540e3b2f58ed": "Ativar a barra lateral sem graça",
   "ccc1e5c173b087a2": "Barra lateral sem graça (agrupar por projeto)",
+  "032afdd13f646cfb": "Desativar a ocultação de informações privadas",
+  "f86d316518100912": "Ativar a ocultação de informações privadas",
   "d15c3375b72fa1de": "Mostra as threads das pastas em duas linhas: o título e, abaixo, os itens que você coloca no cartão de thread da barra lateral em Aparência.",
   "6601877529f4e924": "Linhas de pasta em duas linhas",
   "76d55f86413808ad": "Fundo com a cor do grupo",
@@ -25921,6 +25923,7 @@
   "0acdabe0cc54abe7": "Seguir o sistema",
   "a0e2f0f6d62630a3": "Mistura de temas",
   "7be755d463d8e89c": "Cores do diff",
+  "007cd0b70bd49439": "Ocultar informações privadas",
   "8093a166374c3111": "Animações dos painéis",
   "4289aa2fe13992f5": "Idioma",
   "3ac964c639e5b2de": "Formato de horário",
@@ -25995,6 +25998,7 @@
   "62510e88066336b3": "Redefinir o idioma para o padrão",
   "3f671ca6449aa067": "Redefinir o formato de horário para o padrão",
   "f2450e56e5c042ec": "Formato de horário",
+  "e460f60b6a08fb88": "Redefinir a ocultação de informações privadas para o padrão",
   "76fe26bbd888a7eb": [
     [
       "modifierLabel"
@@ -26150,6 +26154,7 @@
   "3fc130f1e8170073": "O modo \"Manter pressionado\" também sai ao pressionar duas vezes rapidamente.",
   "72c7fda6ae301e6d": "\"Padrão do sistema\" usa o idioma do navegador ou do sistema operacional.",
   "b9ebecdb8db71466": "\"Padrão do sistema\" usa o formato de horário do navegador ou do sistema operacional.",
+  "e4880eb17b0c6575": "Cobre e-mails, nomes de contas e chaves na tela antes de você compartilhá-la. Pode deixar algo passar, então não dependa só disso.",
   "62f8a7774dc1ffb7": "Enfileirar",
   "c711b55bc1500f08": "Direcionar",
   "e79128045796685d": "Painel lateral",
@@ -28936,6 +28941,7 @@
   "b5c67211f1634ede": "personalizar layout barra lateral thread linha cartão branch worktree ambiente máquina projeto pull request issues terminais agentes ocultar mover",
   "a9c3ac6e1ee4a822": "esforço de raciocínio pensamento barras gráfico palavra rótulo nível editor de mensagens",
   "d588ba32a73e7116": "latex tex katex equações fórmulas markdown",
+  "59474809775763d5": "privacidade privado transmissão stream gravar tela compartilhar cobrir ocultar e-mail chave token",
   "083607c9731cf2e5": "dev nightly latest canal arte pílula rótulo ocultar nenhum",
   "d63f5cf5fed19b5b": "tipografia família tamanho sistema sans",
   "12133f2f0cd67b83": "tipografia família tamanho editor de mensagens entrada",
