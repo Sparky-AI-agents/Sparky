@@ -55,9 +55,11 @@ import { readEnvironmentScope } from "../state/session";
 import {
   readEnvironmentServerConfigLoaded,
   readEnvironmentSupportsAutoSettleOptOut,
+  readEnvironmentSupportsSideChatPromotion,
   readProjects,
   readThreadShell,
 } from "../state/entities";
+import { usePromoteSideChat } from "./usePromoteSideChat";
 import { usePrimaryEnvironmentId } from "../state/environments";
 import { readLocalApi } from "../localApi";
 import { settleAndAdvance, snoozeAndAdvance } from "../settleAndAdvance";
@@ -114,6 +116,7 @@ export function useThreadActionMenu(input: {
     turnThreadIntoProject,
   } = useThreadActions();
   const setThreadGroups = useSetThreadGroups();
+  const promoteSideChat = usePromoteSideChat();
   const regenerateThreadTitle = useOrchestrationCommand(threadEnvironment.regenerateTitle, {
     reportFailure: false,
   });
@@ -187,6 +190,9 @@ export function useThreadActionMenu(input: {
           thread.lineage.relationshipToParent !== "subagent" &&
           readCanMoveThreadWorkspace(threadRef.environmentId),
         canTurnIntoProject: canTurnThreadIntoProject(threadRef),
+        canMoveToMainList:
+          thread.lineage.sideChat === true &&
+          readEnvironmentSupportsSideChatPromotion(threadRef.environmentId),
         ...(shortcutLabel ? { shortcutLabel } : {}),
       },
       m,
@@ -349,6 +355,9 @@ export function useThreadActionMenu(input: {
         }
         case "mark-unread":
           markThreadUnread(threadRef);
+          return;
+        case "move-to-main-list":
+          await promoteSideChat(threadRef);
           return;
         case "move-workspace":
           openThreadWorkspaceDialog(threadRef, "project");

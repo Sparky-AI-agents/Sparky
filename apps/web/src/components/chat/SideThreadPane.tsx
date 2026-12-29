@@ -36,7 +36,12 @@ import {
   type ThreadSurface,
   useRightPanelStore,
 } from "../../rightPanelStore";
-import { useQuietThreadProjection, useQuietThreadShell } from "../../state/entities";
+import {
+  readEnvironmentSupportsSideChatPromotion,
+  useQuietThreadProjection,
+  useQuietThreadShell,
+} from "../../state/entities";
+import { usePromoteSideChat } from "../../hooks/usePromoteSideChat";
 import { useEnvironmentProviders } from "../../state/environments";
 import { orchestrationEnvironment } from "../../state/orchestration";
 import { useEnvironmentScope } from "../../state/session";
@@ -196,6 +201,7 @@ export default function SideThreadPane(props: {
   const kind = sideThreadKindOf(threadMeta) ?? "subagent";
   const isSideChat = kind === "side-chat";
   const canOperate = useEnvironmentScope(parentRef.environmentId, AuthOrchestrationOperateScope);
+  const promoteSideChat = usePromoteSideChat();
   const canOperateWorkflow = useAtomValue(
     orchestrationEnvironment.stopWorkflow.permissionAtom(parentRef.environmentId),
   );
@@ -369,6 +375,22 @@ export default function SideThreadPane(props: {
             }
             side="bottom"
           />
+          {readEnvironmentSupportsSideChatPromotion(threadRef.environmentId) ? (
+            <SharedTooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  disabled={!canOperate || shell === null}
+                  onClick={() => void promoteSideChat(threadRef)}
+                >
+                  <T>Move to main list</T>
+                </Button>
+              }
+              label={gt`Lists this side chat in the main list, with its history and running work.`}
+              side="bottom"
+            />
+          ) : null}
           <Button
             variant="ghost"
             size="icon-xs"

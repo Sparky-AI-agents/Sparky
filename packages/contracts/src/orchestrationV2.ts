@@ -3790,6 +3790,12 @@ export const OrchestrationV2Command = Schema.Union([
     threadId: ThreadId,
   }),
   Schema.Struct({
+    /** Turns a side chat into a normal chat in place. Older servers reject the command. */
+    type: Schema.Literal("thread.promote-side-chat"),
+    commandId: CommandId,
+    threadId: ThreadId,
+  }),
+  Schema.Struct({
     type: Schema.Literal("thread.metadata.update"),
     commandId: CommandId,
     threadId: ThreadId,

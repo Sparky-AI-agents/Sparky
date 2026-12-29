@@ -99,6 +99,8 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
   issues: Schema.optionalKey(Schema.Boolean),
   /** Side chats: hidden `lineage.sideChat` forks. Older servers ignore the fork flag. */
   sideChats: Schema.optionalKey(Schema.Boolean),
+  /** Serves `thread.promote-side-chat`; the "Move to main list" action is hidden where absent. */
+  sideChatPromotion: Schema.optionalKey(Schema.Boolean),
   /** Serves `getThreadTokenUsage`; the "Tokens used" block is hidden where absent. */
   threadTokenUsage: Schema.optionalKey(Schema.Boolean),
   vcsBranchStatus: Schema.optionalKey(Schema.Boolean),

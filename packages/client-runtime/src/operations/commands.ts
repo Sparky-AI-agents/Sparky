@@ -161,6 +161,7 @@ export interface VisitThreadInput extends ThreadCommandInput {
 }
 
 export type MarkThreadUnreadInput = ThreadCommandInput;
+export type PromoteSideChatInput = ThreadCommandInput;
 
 export interface UpdateThreadMetadataInput extends ThreadCommandInput {
   readonly limitRecovery?: import("@sparky/contracts").OrchestrationV2LimitRecoveryUpdate | null;
@@ -756,6 +757,16 @@ export const markThreadUnread = Effect.fn("EnvironmentCommands.markThreadUnread"
 ) {
   return yield* dispatch({
     type: "thread.mark-unread",
+    commandId: yield* allocateCommandId(input),
+    threadId: input.threadId,
+  });
+});
+
+export const promoteSideChat = Effect.fn("EnvironmentCommands.promoteSideChat")(function* (
+  input: PromoteSideChatInput,
+) {
+  return yield* dispatch({
+    type: "thread.promote-side-chat",
     commandId: yield* allocateCommandId(input),
     threadId: input.threadId,
   });

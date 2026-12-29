@@ -137,6 +137,9 @@ vi.mock("./useHandleNewThread", () => ({
 vi.mock("./useExportThreadMarkdown", () => ({
   useExportThreadMarkdown: () => async () => recordEffect("export-markdown"),
 }));
+vi.mock("./usePromoteSideChat", () => ({
+  usePromoteSideChat: () => async () => recordEffect("promote-side-chat"),
+}));
 vi.mock("./useSettings", () => ({
   useClientSettings: (select: (settings: unknown) => unknown) =>
     select({

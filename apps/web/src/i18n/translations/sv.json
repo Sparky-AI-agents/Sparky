@@ -13138,6 +13138,7 @@
   "acddde18cffaf642": "Flytta till grupp",
   "f5abe37d221769d7": "Ny grupp…",
   "8b6b79702f5776bd": "Byt namn på tråd",
+  "86632a707b4b587e": "Flytta till huvudlistan",
   "3c857a9759c68dc6": "Genererar om…",
   "a63790d180d14271": "Generera om titel",
   "9d28d58651b90271": "Markera som oläst",
@@ -13730,6 +13731,7 @@
     ],
     "."
   ],
+  "602215863dae9563": "Det gick inte att flytta sidochatten till huvudlistan",
   "3dbc99316ad469fa": "Pull requesten är inte tillgänglig i den här miljön.",
   "57f3d7b112a367d4": "Den här miljön stöder inte länkning av den här pull requesten.",
   "9133f5853fb54758": "Uppdateringen av länken avbröts.",
@@ -15840,9 +15842,11 @@
   "a64b88f40d61fcbb": "Det här rensar dess konversationshistorik permanent.",
   "a35ead4a249eb413": "Kunde inte ta bort sidochatten",
   "1c6364f171ad0ff0": "Lägger till den här sidochatten i huvudtrådens nästa meddelande.",
+  "40d7e4740d4611f5": "Visar den här sidochatten i huvudlistan med historik och pågående arbete.",
   "45c215da3febd92d": "Ta bort sidochatt",
   "62f78eb2a68beddf": "Stäng sidochatt",
   "a5e57fdfde50aade": "Lägg till i chatten",
+  "d52428ed73ab5bf0": "Flytta till huvudlistan",
   "492a438bf9dbd45d": "Den här sidochatten togs bort.",
   "255a537ab23ddd2d": "Den här tråden är inte längre tillgänglig.",
   "40e1974e273b1144": [
