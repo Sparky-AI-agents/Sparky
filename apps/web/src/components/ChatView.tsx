@@ -68,7 +68,14 @@ import { usePendingThreadRequests } from "./chat/usePendingThreadRequests";
 import { isScratchProject } from "@sparky/client-runtime/state/projects";
 import { resolveWorktreeRepositorySelection } from "@sparky/client-runtime/state/thread-repositories";
 import { visibleThreadPullRequests } from "@sparky/shared/threadPullRequests";
-import type { OrchestrationMessageContext, UsageLimitSourceSnapshots } from "@sparky/contracts";
+import type {
+  BrowserTabContextRecord,
+  OrchestrationMessageContext,
+  UsageLimitSourceSnapshots,
+} from "@sparky/contracts";
+import { browserTabContextForSession } from "~/lib/browserTabContexts";
+import { readThreadPreviewState } from "~/previewStateStore";
+import type { RightPanelSurface } from "~/rightPanelStore";
 import { feedbackBannerItem } from "./chat/ComposerFeedback";
 import { freshSessionBannerItem } from "./chat/ComposerFreshSession";
 import { heldComposerSendBannerItem } from "./chat/ComposerHeldSendBanner";
@@ -3358,6 +3365,19 @@ export default function ChatView(props: ChatViewProps) {
     }
   });
 
+  const browserTabContextFor = useStableCallback(
+    (surface: RightPanelSurface): BrowserTabContextRecord | null => {
+      if (surface.kind !== "preview" || !surface.resourceId || !activeThreadRef) return null;
+      const session = readThreadPreviewState(activeThreadRef).sessions[surface.resourceId];
+      return session ? browserTabContextForSession(activeThreadRef, session) : null;
+    },
+  );
+  const addBrowserTabToMessageStable = useStableCallback((surface: RightPanelSurface) => {
+    const record = browserTabContextFor(surface);
+    if (record) {
+      useComposerDraftStore.getState().addBrowserTabContexts(composerDraftTarget, [record]);
+    }
+  });
   const rightPanelTabsRef = useRef<RightPanelTabsHandle>(null);
   const turnNavigationRef = useRef<TimelineTurnNavigation>(null);
   const closeActiveRightPanelSurfaceStable = useStableCallback(() => {
@@ -4883,6 +4903,8 @@ export default function ChatView(props: ChatViewProps) {
           onAddBrowser={() => createBrowserSurface()}
           onAddBrowserInProfile={createBrowserSurfaceStable}
           onDuplicateBrowser={duplicateBrowserSurfaceStable}
+          browserTabContextFor={browserTabContextFor}
+          onAddBrowserTabToMessage={addBrowserTabToMessageStable}
           onAddTerminal={addTerminalSurfaceStable}
           onAddDiff={addDiffSurfaceStable}
           onAddFiles={addFilesSurfaceStable}

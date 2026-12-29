@@ -37,6 +37,7 @@ import {
   ThreadContextRecord,
   ThreadGroup,
   sameThreadGroup,
+  BrowserTabContextRecord,
   EnvironmentContextRecord,
   type ServerProvider,
   type ScopedProjectRef,
@@ -105,6 +106,7 @@ import {
   reviewCommentContextReference,
   terminalContextReference,
   threadContextReference,
+  browserTabContextReference,
   environmentContextReference,
 } from "./lib/composerContextRecords";
 import { create } from "zustand";
@@ -127,6 +129,7 @@ const isProviderDriverKind = Schema.is(ProviderDriverKind);
 const isReviewCommentContext = Schema.is(ReviewCommentContextSchema);
 const isThreadContextRecord = Schema.is(ThreadContextRecord);
 const isEnvironmentContextRecord = Schema.is(EnvironmentContextRecord);
+const isBrowserTabContextRecord = Schema.is(BrowserTabContextRecord);
 const isSnapShotSource = Schema.is(SnapShotSource);
 const isPreviewAnnotationPayload = Schema.is(PreviewAnnotationPayloadSchema);
 const isResponseContextRecord = Schema.is(ResponseContextRecord);
@@ -635,6 +638,7 @@ const PersistedComposerThreadDraftState = Schema.Struct({
   previewAnnotations: Schema.optionalKey(Schema.Array(PreviewAnnotationPayloadSchema)),
   reviewComments: Schema.optionalKey(Schema.Array(ReviewCommentContextSchema)),
   threadContexts: Schema.optionalKey(Schema.Array(ThreadContextRecord)),
+  browserTabContexts: Schema.optionalKey(Schema.Array(BrowserTabContextRecord)),
   environmentContexts: Schema.optionalKey(Schema.Array(EnvironmentContextRecord)),
   replyTo: Schema.optionalKey(ResponseContextRecord),
   modelSelectionByProvider: Schema.optionalKey(Schema.Record(ProviderInstanceId, ModelSelection)),
@@ -768,6 +772,7 @@ export interface ComposerThreadDraftState {
   previewAnnotations: PreviewAnnotationPayload[];
   reviewComments: ReviewCommentContext[];
   threadContexts: ThreadContextRecord[];
+  browserTabContexts: BrowserTabContextRecord[];
   environmentContexts: EnvironmentContextRecord[];
   /** The response this message replies to. It becomes a context record when the message is sent. */
   replyTo: ResponseContextRecord | null;
@@ -792,6 +797,7 @@ export function composerDraftHasNonPromptContent(
     draft.previewAnnotations.length > 0 ||
     draft.reviewComments.length > 0 ||
     draft.threadContexts.length > 0 ||
+    draft.browserTabContexts.length > 0 ||
     draft.environmentContexts.length > 0 ||
     draft.replyTo !== null
   );
@@ -864,6 +870,8 @@ interface ProjectDraftSession extends DraftSessionState {
 }
 
 export type ComposerThreadTarget = ScopedThreadRef | DraftId;
+
+type MentionContextField = "threadContexts" | "browserTabContexts" | "environmentContexts";
 
 interface ComposerDraftStoreState {
   draftsByThreadKey: Record<string, ComposerThreadDraftState>;
@@ -1078,6 +1086,15 @@ interface ComposerDraftStoreState {
     threadRef: ComposerThreadTarget,
     records: ReadonlyArray<ThreadContextRecord>,
   ) => void;
+  addBrowserTabContexts: (
+    threadRef: ComposerThreadTarget,
+    records: ReadonlyArray<BrowserTabContextRecord>,
+    options?: ComposerContextAddOptions,
+  ) => void;
+  setBrowserTabContexts: (
+    threadRef: ComposerThreadTarget,
+    records: ReadonlyArray<BrowserTabContextRecord>,
+  ) => void;
   /** Mentions machines as context; already-mentioned machines are skipped. */
   addEnvironmentContexts: (
     threadRef: ComposerThreadTarget,
@@ -1208,6 +1225,7 @@ const EMPTY_PREVIEW_ANNOTATIONS: PreviewAnnotationPayload[] = [];
 const EMPTY_REVIEW_COMMENTS: ReviewCommentContext[] = [];
 const EMPTY_THREAD_CONTEXTS: ThreadContextRecord[] = [];
 const EMPTY_ENVIRONMENT_CONTEXTS: EnvironmentContextRecord[] = [];
+const EMPTY_BROWSER_TAB_CONTEXTS: BrowserTabContextRecord[] = [];
 Object.freeze(EMPTY_IMAGES);
 Object.freeze(EMPTY_FILES);
 Object.freeze(EMPTY_IDS);
@@ -1216,6 +1234,7 @@ Object.freeze(EMPTY_PREVIEW_ANNOTATIONS);
 Object.freeze(EMPTY_REVIEW_COMMENTS);
 Object.freeze(EMPTY_THREAD_CONTEXTS);
 Object.freeze(EMPTY_ENVIRONMENT_CONTEXTS);
+Object.freeze(EMPTY_BROWSER_TAB_CONTEXTS);
 const EMPTY_MODEL_SELECTION_BY_PROVIDER: Partial<Record<ProviderDriverKind, ModelSelection>> =
   Object.freeze({});
 const EMPTY_COMPOSER_DRAFT_MODEL_STATE = Object.freeze<ComposerDraftModelState>({
@@ -1234,6 +1253,7 @@ const EMPTY_THREAD_DRAFT = Object.freeze<ComposerThreadDraftState>({
   previewAnnotations: EMPTY_PREVIEW_ANNOTATIONS,
   reviewComments: EMPTY_REVIEW_COMMENTS,
   threadContexts: EMPTY_THREAD_CONTEXTS,
+  browserTabContexts: EMPTY_BROWSER_TAB_CONTEXTS,
   environmentContexts: EMPTY_ENVIRONMENT_CONTEXTS,
   replyTo: null,
   modelSelectionByProvider: EMPTY_MODEL_SELECTION_BY_PROVIDER,
@@ -1253,6 +1273,7 @@ function createEmptyThreadDraft(): ComposerThreadDraftState {
     previewAnnotations: EMPTY_PREVIEW_ANNOTATIONS,
     reviewComments: EMPTY_REVIEW_COMMENTS,
     threadContexts: EMPTY_THREAD_CONTEXTS,
+    browserTabContexts: EMPTY_BROWSER_TAB_CONTEXTS,
     environmentContexts: EMPTY_ENVIRONMENT_CONTEXTS,
     replyTo: null,
     modelSelectionByProvider: EMPTY_MODEL_SELECTION_BY_PROVIDER,
@@ -1367,6 +1388,7 @@ function shouldRemoveDraft(draft: ComposerThreadDraftState): boolean {
     draft.previewAnnotations.length === 0 &&
     draft.reviewComments.length === 0 &&
     draft.threadContexts.length === 0 &&
+    draft.browserTabContexts.length === 0 &&
     draft.environmentContexts.length === 0 &&
     draft.replyTo === null &&
     Object.keys(draft.modelSelectionByProvider).length === 0 &&
@@ -2533,6 +2555,9 @@ function normalizePersistedDraftsByThreadId(
     const threadContexts = Array.isArray(draftCandidate.threadContexts)
       ? draftCandidate.threadContexts.filter(isThreadContextRecord)
       : [];
+    const browserTabContexts = Array.isArray(draftCandidate.browserTabContexts)
+      ? draftCandidate.browserTabContexts.filter(isBrowserTabContextRecord)
+      : [];
     const environmentContexts = Array.isArray(draftCandidate.environmentContexts)
       ? draftCandidate.environmentContexts.filter(isEnvironmentContextRecord)
       : [];
@@ -2653,6 +2678,7 @@ function normalizePersistedDraftsByThreadId(
       previewAnnotations.length === 0 &&
       reviewComments.length === 0 &&
       threadContexts.length === 0 &&
+      browserTabContexts.length === 0 &&
       environmentContexts.length === 0 &&
       replyTo === null &&
       !hasModelData &&
@@ -2681,6 +2707,7 @@ function normalizePersistedDraftsByThreadId(
       ...(previewAnnotations.length > 0 ? { previewAnnotations } : {}),
       ...(reviewComments.length > 0 ? { reviewComments } : {}),
       ...(threadContexts.length > 0 ? { threadContexts } : {}),
+      ...(browserTabContexts.length > 0 ? { browserTabContexts } : {}),
       ...(environmentContexts.length > 0 ? { environmentContexts } : {}),
       ...(replyTo ? { replyTo: replyTo as DeepMutable<ResponseContextRecord> } : {}),
       ...(hasModelData
@@ -2707,6 +2734,7 @@ function persistedComposerDraftHasUserContent(draft: PersistedComposerThreadDraf
     (draft.previewAnnotations?.length ?? 0) > 0 ||
     (draft.reviewComments?.length ?? 0) > 0 ||
     (draft.threadContexts?.length ?? 0) > 0 ||
+    (draft.browserTabContexts?.length ?? 0) > 0 ||
     (draft.environmentContexts?.length ?? 0) > 0 ||
     draft.replyTo !== undefined
   );
@@ -2823,6 +2851,7 @@ export function partializeComposerDraftStoreState(
       draft.previewAnnotations.length === 0 &&
       draft.reviewComments.length === 0 &&
       draft.threadContexts.length === 0 &&
+      draft.browserTabContexts.length === 0 &&
       draft.environmentContexts.length === 0 &&
       draft.replyTo === null &&
       !hasModelData &&
@@ -2879,6 +2908,9 @@ export function partializeComposerDraftStoreState(
         : {}),
       ...(draft.threadContexts.length > 0
         ? { threadContexts: draft.threadContexts.map((record) => ({ ...record })) }
+        : {}),
+      ...(draft.browserTabContexts.length > 0
+        ? { browserTabContexts: draft.browserTabContexts.map((record) => ({ ...record })) }
         : {}),
       ...(draft.environmentContexts.length > 0
         ? { environmentContexts: draft.environmentContexts.map((record) => ({ ...record })) }
@@ -3187,6 +3219,7 @@ function toHydratedThreadDraft(
       ...(persistedDraft.reviewComments ?? []).map(reviewCommentContextReference),
       ...(persistedDraft.previewAnnotations ?? []).map(previewAnnotationContextReference),
       ...(persistedDraft.threadContexts ?? []).map(threadContextReference),
+      ...(persistedDraft.browserTabContexts ?? []).map(browserTabContextReference),
       ...(persistedDraft.environmentContexts ?? []).map(environmentContextReference),
       ...files.map(fileContextReference),
     ]),
@@ -3205,6 +3238,7 @@ function toHydratedThreadDraft(
       persistedDraft.previewAnnotations?.map((annotation) => ({ ...annotation })) ?? [],
     reviewComments: persistedDraft.reviewComments?.map((comment) => ({ ...comment })) ?? [],
     threadContexts: persistedDraft.threadContexts?.map((record) => ({ ...record })) ?? [],
+    browserTabContexts: persistedDraft.browserTabContexts?.map((record) => ({ ...record })) ?? [],
     environmentContexts: persistedDraft.environmentContexts?.map((record) => ({ ...record })) ?? [],
     replyTo: persistedDraft.replyTo ?? null,
     modelSelectionByProvider,
@@ -3268,6 +3302,92 @@ const composerDraftStore = create<ComposerDraftStoreState>()(
   persist(
     (setBase, get) => {
       const set = setBase;
+
+      // Thread, browser tab and machine chips add and replace alike; only the field differs.
+      const mentionContextActions = <
+        R extends ComposerThreadDraftState[MentionContextField][number],
+      >(
+        field: MentionContextField,
+        toReference: (record: R) => ComposerContextReference,
+        isRecord: (value: unknown) => value is R,
+      ) => ({
+        add: (
+          threadRef: ComposerThreadTarget,
+          records: ReadonlyArray<R>,
+          options?: ComposerContextAddOptions,
+        ) => {
+          const threadKey = resolveComposerDraftKey(get(), threadRef);
+          if (!threadKey) return;
+          const held = (get().draftsByThreadKey[threadKey]?.[field] ?? []) as R[];
+          const existingIds = new Set(held.map((record) => record.contextId));
+          const incoming = records.filter((record) => {
+            if (existingIds.has(record.contextId)) return false;
+            existingIds.add(record.contextId);
+            return true;
+          });
+          if (incoming.length === 0) return;
+          const references = incoming.map(toReference);
+          const placedAtCaret =
+            options?.appendReference !== false &&
+            options?.insertAtCaret !== false &&
+            (contextInsertionHandlers.get(threadKey)?.(references) ?? false);
+          set((state) => {
+            const existing = state.draftsByThreadKey[threadKey] ?? createEmptyThreadDraft();
+            const current = existing[field] as R[];
+            const known = new Set(current.map((record) => record.contextId));
+            const accepted = incoming.filter((record) => !known.has(record.contextId));
+            if (accepted.length === 0) return state;
+            return {
+              draftsByThreadKey: {
+                ...state.draftsByThreadKey,
+                [threadKey]: {
+                  ...existing,
+                  prompt:
+                    placedAtCaret || options?.appendReference === false
+                      ? existing.prompt
+                      : ensureInlineContextReferences(existing.prompt, accepted.map(toReference)),
+                  [field]: [...current, ...accepted],
+                },
+              },
+            };
+          });
+        },
+        set: (threadRef: ComposerThreadTarget, records: ReadonlyArray<R>) => {
+          const threadKey = resolveComposerDraftKey(get(), threadRef);
+          if (!threadKey) return;
+          const next = records.filter(isRecord).map((record) => ({ ...record }));
+          set((state) => {
+            const existing = state.draftsByThreadKey[threadKey] ?? createEmptyThreadDraft();
+            const retainedIds = new Set(next.map((record) => record.contextId));
+            let prompt = existing.prompt;
+            for (const previous of existing[field]) {
+              if (retainedIds.has(previous.contextId)) continue;
+              prompt = removeInlineContextReference(prompt, previous.contextId).prompt;
+            }
+            prompt = ensureInlineContextReferences(prompt, next.map(toReference));
+            const nextDraft: ComposerThreadDraftState = { ...existing, prompt, [field]: next };
+            const nextDraftsByThreadKey = { ...state.draftsByThreadKey };
+            if (shouldRemoveDraft(nextDraft)) delete nextDraftsByThreadKey[threadKey];
+            else nextDraftsByThreadKey[threadKey] = nextDraft;
+            return { draftsByThreadKey: nextDraftsByThreadKey };
+          });
+        },
+      });
+      const threadMentions = mentionContextActions(
+        "threadContexts",
+        threadContextReference,
+        isThreadContextRecord,
+      );
+      const browserTabMentions = mentionContextActions(
+        "browserTabContexts",
+        browserTabContextReference,
+        isBrowserTabContextRecord,
+      );
+      const environmentMentions = mentionContextActions(
+        "environmentContexts",
+        environmentContextReference,
+        isEnvironmentContextRecord,
+      );
 
       return {
         draftsByThreadKey: {},
@@ -4753,140 +4873,12 @@ const composerDraftStore = create<ComposerDraftStoreState>()(
             return { draftsByThreadKey: nextDraftsByThreadKey };
           });
         },
-        addThreadContexts: (threadRef, records, options) => {
-          const threadKey = resolveComposerDraftKey(get(), threadRef);
-          if (!threadKey) return;
-          const existingIds = new Set(
-            (get().draftsByThreadKey[threadKey]?.threadContexts ?? []).map(
-              (record) => record.contextId,
-            ),
-          );
-          const incoming = records.filter((record) => {
-            if (existingIds.has(record.contextId)) return false;
-            existingIds.add(record.contextId);
-            return true;
-          });
-          if (incoming.length === 0) return;
-          const references = incoming.map(threadContextReference);
-          const placedAtCaret =
-            options?.appendReference !== false &&
-            options?.insertAtCaret !== false &&
-            (contextInsertionHandlers.get(threadKey)?.(references) ?? false);
-          set((state) => {
-            const existing = state.draftsByThreadKey[threadKey] ?? createEmptyThreadDraft();
-            const known = new Set(existing.threadContexts.map((record) => record.contextId));
-            const accepted = incoming.filter((record) => !known.has(record.contextId));
-            if (accepted.length === 0) return state;
-            return {
-              draftsByThreadKey: {
-                ...state.draftsByThreadKey,
-                [threadKey]: {
-                  ...existing,
-                  prompt:
-                    placedAtCaret || options?.appendReference === false
-                      ? existing.prompt
-                      : ensureInlineContextReferences(
-                          existing.prompt,
-                          accepted.map(threadContextReference),
-                        ),
-                  threadContexts: [...existing.threadContexts, ...accepted],
-                },
-              },
-            };
-          });
-        },
-        setThreadContexts: (threadRef, records) => {
-          const threadKey = resolveComposerDraftKey(get(), threadRef);
-          if (!threadKey) return;
-          const threadContexts = records
-            .filter(isThreadContextRecord)
-            .map((record) => ({ ...record }));
-          set((state) => {
-            const existing = state.draftsByThreadKey[threadKey] ?? createEmptyThreadDraft();
-            const retainedIds = new Set(threadContexts.map((record) => record.contextId));
-            let prompt = existing.prompt;
-            for (const previous of existing.threadContexts) {
-              if (retainedIds.has(previous.contextId)) continue;
-              prompt = removeInlineContextReference(prompt, previous.contextId).prompt;
-            }
-            prompt = ensureInlineContextReferences(
-              prompt,
-              threadContexts.map(threadContextReference),
-            );
-            const nextDraft = { ...existing, prompt, threadContexts };
-            const nextDraftsByThreadKey = { ...state.draftsByThreadKey };
-            if (shouldRemoveDraft(nextDraft)) delete nextDraftsByThreadKey[threadKey];
-            else nextDraftsByThreadKey[threadKey] = nextDraft;
-            return { draftsByThreadKey: nextDraftsByThreadKey };
-          });
-        },
-        addEnvironmentContexts: (threadRef, records, options) => {
-          const threadKey = resolveComposerDraftKey(get(), threadRef);
-          if (!threadKey) return;
-          const existingIds = new Set(
-            (get().draftsByThreadKey[threadKey]?.environmentContexts ?? []).map(
-              (record) => record.contextId,
-            ),
-          );
-          const incoming = records.filter((record) => {
-            if (existingIds.has(record.contextId)) return false;
-            existingIds.add(record.contextId);
-            return true;
-          });
-          if (incoming.length === 0) return;
-          const references = incoming.map(environmentContextReference);
-          const placedAtCaret =
-            options?.appendReference !== false &&
-            options?.insertAtCaret !== false &&
-            (contextInsertionHandlers.get(threadKey)?.(references) ?? false);
-          set((state) => {
-            const existing = state.draftsByThreadKey[threadKey] ?? createEmptyThreadDraft();
-            const known = new Set(existing.environmentContexts.map((record) => record.contextId));
-            const accepted = incoming.filter((record) => !known.has(record.contextId));
-            if (accepted.length === 0) return state;
-            return {
-              draftsByThreadKey: {
-                ...state.draftsByThreadKey,
-                [threadKey]: {
-                  ...existing,
-                  prompt:
-                    placedAtCaret || options?.appendReference === false
-                      ? existing.prompt
-                      : ensureInlineContextReferences(
-                          existing.prompt,
-                          accepted.map(environmentContextReference),
-                        ),
-                  environmentContexts: [...existing.environmentContexts, ...accepted],
-                },
-              },
-            };
-          });
-        },
-        setEnvironmentContexts: (threadRef, records) => {
-          const threadKey = resolveComposerDraftKey(get(), threadRef);
-          if (!threadKey) return;
-          const environmentContexts = records
-            .filter(isEnvironmentContextRecord)
-            .map((record) => ({ ...record }));
-          set((state) => {
-            const existing = state.draftsByThreadKey[threadKey] ?? createEmptyThreadDraft();
-            const retainedIds = new Set(environmentContexts.map((record) => record.contextId));
-            let prompt = existing.prompt;
-            for (const previous of existing.environmentContexts) {
-              if (retainedIds.has(previous.contextId)) continue;
-              prompt = removeInlineContextReference(prompt, previous.contextId).prompt;
-            }
-            prompt = ensureInlineContextReferences(
-              prompt,
-              environmentContexts.map(environmentContextReference),
-            );
-            const nextDraft = { ...existing, prompt, environmentContexts };
-            const nextDraftsByThreadKey = { ...state.draftsByThreadKey };
-            if (shouldRemoveDraft(nextDraft)) delete nextDraftsByThreadKey[threadKey];
-            else nextDraftsByThreadKey[threadKey] = nextDraft;
-            return { draftsByThreadKey: nextDraftsByThreadKey };
-          });
-        },
+        addThreadContexts: threadMentions.add,
+        setThreadContexts: threadMentions.set,
+        addBrowserTabContexts: browserTabMentions.add,
+        setBrowserTabContexts: browserTabMentions.set,
+        addEnvironmentContexts: environmentMentions.add,
+        setEnvironmentContexts: environmentMentions.set,
         removeReviewComment: (threadRef, commentId) => {
           const threadKey = resolveComposerDraftKey(get(), threadRef);
           if (!threadKey || !commentId) return;
@@ -5045,6 +5037,7 @@ const composerDraftStore = create<ComposerDraftStoreState>()(
                 ...current.terminalContexts.map(terminalContextReference),
                 ...current.reviewComments.map(reviewCommentContextReference),
                 ...current.threadContexts.map(threadContextReference),
+                ...current.browserTabContexts.map(browserTabContextReference),
                 ...current.environmentContexts.map(environmentContextReference),
                 ...current.previewAnnotations.map(previewAnnotationContextReference),
               ]),

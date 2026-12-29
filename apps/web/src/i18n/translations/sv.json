@@ -11794,6 +11794,7 @@
   "5ecf4ad2b003c0c6": "Håll öppen",
   "c8f1a564df775b96": "Byt namn",
   "59ae8adc37d6edc8": "Duplicera",
+  "8952c7b5414527c2": "Lägg till i meddelandet",
   "0d1065ad89bd06ba": "Stäng markerade flikar",
   "7e29158b49610cfd": "Stäng andra",
   "05ae06c83ad342f6": "Stäng till höger",
@@ -17119,6 +17120,12 @@
     "Anteckning i förhandsvisning, ",
     [
       "label"
+    ]
+  ],
+  "3fc4f947ff015722": [
+    "Webbläsarflik, ",
+    [
+      "title"
     ]
   ],
   "cebc83d08a9ca1ac": "Utdata är inte längre tillgängliga.",

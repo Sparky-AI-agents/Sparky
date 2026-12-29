@@ -255,7 +255,13 @@ import {
   environmentContextReference,
 } from "~/lib/composerContextRecords";
 import { rememberCopiedComposerAttachments } from "~/lib/copiedComposerAttachments";
-import { useThreadContextDrop, threadContextDropTargetProps } from "./threadContextDrag";
+import {
+  BROWSER_TAB_CONTEXT_DROP_EVENT,
+  useContextDrop,
+  useThreadContextDrop,
+  threadContextDropTargetProps,
+} from "./threadContextDrag";
+import type { BrowserTabContextRecord } from "@sparky/contracts";
 import { droppedThreadContextRecord } from "./threadContextDrop.logic";
 import { readThreadShell } from "~/state/entities";
 const NO_LINKED_ENVIRONMENTS: ReadonlyMap<EnvironmentId, string> = new Map();
@@ -481,6 +487,7 @@ export interface ChatComposerHandle {
     previewAnnotations: PreviewAnnotationPayload[];
     reviewComments: ReviewCommentContext[];
     threadContexts: ThreadContextRecord[];
+    browserTabContexts: BrowserTabContextRecord[];
     environmentContexts: EnvironmentContextRecord[];
     selectedPromptEffort: string | null;
     selectedModelSelection: ModelSelection;
@@ -978,6 +985,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const composerReviewComments = composerDraft.reviewComments;
   const composerThreadContexts = attachmentDraft.threadContexts;
   const composerEnvironmentContexts = composerDraft.environmentContexts;
+  const composerBrowserTabContexts = composerDraft.browserTabContexts;
   const {
     pendingSnapShotAnimations,
     pendingSnapShotIds,
@@ -1086,6 +1094,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     reviewComments: composerReviewComments,
     previewAnnotations: composerPreviewAnnotations,
     threadContexts: composerThreadContexts,
+    browserTabContexts: composerBrowserTabContexts,
     environmentContexts: composerEnvironmentContexts,
     images: composerImages,
     files: composerFiles,
@@ -1512,6 +1521,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       composerPreviewAnnotations.length +
       composerReviewComments.length +
       composerThreadContexts.length +
+      composerBrowserTabContexts.length +
       composerEnvironmentContexts.length,
   });
   const composerTriggerKind = composerTrigger?.kind ?? null;
@@ -1710,6 +1720,12 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const setComposerDraftEnvironmentContexts = useComposerDraftStore(
     (store) => store.setEnvironmentContexts,
   );
+  const addComposerDraftBrowserTabContexts = useComposerDraftStore(
+    (store) => store.addBrowserTabContexts,
+  );
+  const setComposerDraftBrowserTabContexts = useComposerDraftStore(
+    (store) => store.setBrowserTabContexts,
+  );
   const buildContextClipboardFragment = (contextIds: ReadonlyArray<string>): string | null => {
     const wanted = new Set(contextIds);
     const copiedFiles = new Map<string, File>();
@@ -1726,6 +1742,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         .filter((c) => wanted.has(terminalContextReference(c).contextId))
         .map(terminalContextRecord),
       ...composerThreadContexts.filter((record) => wanted.has(record.contextId)),
+      ...composerBrowserTabContexts.filter((record) => wanted.has(record.contextId)),
       ...composerEnvironmentContexts.filter((record) => wanted.has(record.contextId)),
       ...composerReviewComments
         .filter((c) => wanted.has(reviewCommentContextId(c.id)))
@@ -2133,6 +2150,28 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     }
     if (nextThreads.length !== composerThreadContexts.length || restoredThreads.length > 0) {
       setComposerDraftThreadContexts(composerDraftTarget, nextThreads);
+    }
+
+    const liveBrowserTabIds = new Set<string>(
+      composerBrowserTabContexts.map((record) => record.contextId),
+    );
+    const restoredBrowserTabs = [...referenced].flatMap((contextId) => {
+      if (liveBrowserTabIds.has(contextId)) return [];
+      const record = retained.browserTabs.get(contextId);
+      return record ? [record] : [];
+    });
+    const nextBrowserTabs = [
+      ...composerBrowserTabContexts.filter((record) => referenced.has(record.contextId)),
+      ...restoredBrowserTabs,
+    ];
+    for (const record of composerBrowserTabContexts) {
+      if (!referenced.has(record.contextId)) retained.browserTabs.set(record.contextId, record);
+    }
+    if (
+      nextBrowserTabs.length !== composerBrowserTabContexts.length ||
+      restoredBrowserTabs.length > 0
+    ) {
+      setComposerDraftBrowserTabContexts(composerDraftTarget, nextBrowserTabs);
     }
 
     const liveEnvironmentIds = new Set<string>(
@@ -3020,6 +3059,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                       previewAnnotations: latestDraft.previewAnnotations,
                       reviewComments: latestDraft.reviewComments,
                       threadContexts: latestDraft.threadContexts,
+                      browserTabContexts: latestDraft.browserTabContexts,
                       environmentContexts: latestDraft.environmentContexts,
                     }
                   : {}),
@@ -3314,6 +3354,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       activeComposerMenuItemRef,
       setComposerDraftPrompt,
       setComposerDraftThreadContexts,
+      setComposerDraftBrowserTabContexts,
       setComposerDraftEnvironmentContexts,
       setComposerCursor,
       setComposerTrigger,
@@ -3490,6 +3531,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     composerPreviewAnnotations.length === 0 &&
     composerReviewComments.length === 0 &&
     composerThreadContexts.length === 0 &&
+    composerBrowserTabContexts.length === 0 &&
     composerEnvironmentContexts.length === 0;
   const codexFeedbackOffered = selectedProvider === "codex" && multipleModelSelections === null;
   const commandRunsLocally = composerRunsDraftLocally({
@@ -4391,6 +4433,17 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     }
   });
 
+  useContextDrop(
+    BROWSER_TAB_CONTEXT_DROP_EVENT,
+    composerFormRef,
+    environmentId,
+    attachmentTargetKey,
+    (tabs: ReadonlyArray<BrowserTabContextRecord>, isActive) => {
+      if (speechInput.freezesEditor || questionAttachmentTarget !== null || !isActive()) return;
+      addComposerDraftBrowserTabContexts(composerDraftTarget, tabs);
+    },
+  );
+
   const onComposerMentionDragLeaveCapture = (event: React.DragEvent<HTMLFormElement>) => {
     if (!dataTransferHasComposerMention(event.dataTransfer.types)) return;
     event.stopPropagation();
@@ -4731,6 +4784,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         previewAnnotations: composerPreviewAnnotations,
         reviewComments: composerReviewComments,
         threadContexts: composerThreadContexts,
+        browserTabContexts: composerBrowserTabContexts,
         environmentContexts: composerEnvironmentContexts,
         selectedPromptEffort,
         selectedModelSelection,
@@ -4809,6 +4863,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       composerPreviewAnnotations,
       composerReviewComments,
       composerThreadContexts,
+      composerBrowserTabContexts,
       composerEnvironmentContexts,
       focusComposer,
       environmentId,

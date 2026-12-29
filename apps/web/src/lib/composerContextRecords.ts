@@ -13,6 +13,7 @@ import {
   COMPOSER_CONTEXT_TERMINAL_TEXT_MAX_CHARS,
 } from "@sparky/contracts";
 import type {
+  BrowserTabContextRecord,
   ChatFileAttachment,
   ChatImageAttachment,
   ComposerContextId,
@@ -384,6 +385,12 @@ export function threadContextReference(record: ThreadContextRecord): ComposerCon
   return { kind: "thread", contextId: record.contextId, label: record.label };
 }
 
+export function browserTabContextReference(
+  record: BrowserTabContextRecord,
+): ComposerContextReference {
+  return { kind: "browser-tab", contextId: record.contextId, label: record.label };
+}
+
 export function isResponseContextRecord(
   record: ComposerContextRecord,
 ): record is ResponseContextRecord {
@@ -644,6 +651,7 @@ export function buildMessageContext(input: {
   reviewComments: ReadonlyArray<ReviewCommentContext>;
   previewAnnotations: ReadonlyArray<PreviewAnnotationPayload>;
   threadContexts?: ReadonlyArray<ThreadContextRecord>;
+  browserTabContexts?: ReadonlyArray<BrowserTabContextRecord>;
   environmentContexts?: ReadonlyArray<EnvironmentContextRecord>;
   replyTo?: ResponseContextRecord | null;
   attachments?: ReadonlyArray<BoundComposerAttachment>;
@@ -657,6 +665,7 @@ export function buildMessageContext(input: {
     ...input.terminalContexts.map(terminalContextRecord),
     ...input.reviewComments.map(reviewCommentContextRecord),
     ...(input.threadContexts ?? []),
+    ...(input.browserTabContexts ?? []),
     ...(input.environmentContexts ?? []),
     ...(input.replyTo ? [input.replyTo] : []),
     ...input.previewAnnotations.map((annotation) =>

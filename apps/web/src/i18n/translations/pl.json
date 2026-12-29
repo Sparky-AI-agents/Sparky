@@ -15903,6 +15903,7 @@
   "5ecf4ad2b003c0c6": "Pozostaw otwartą",
   "c8f1a564df775b96": "Zmień nazwę",
   "59ae8adc37d6edc8": "Duplikuj",
+  "8952c7b5414527c2": "Dodaj do wiadomości",
   "0d1065ad89bd06ba": "Zamknij wybrane karty",
   "7e29158b49610cfd": "Zamknij pozostałe",
   "05ae06c83ad342f6": "Zamknij karty po prawej",
@@ -21933,6 +21934,12 @@
     "Adnotacja podglądu, ",
     [
       "label"
+    ]
+  ],
+  "3fc4f947ff015722": [
+    "Karta przeglądarki, ",
+    [
+      "title"
     ]
   ],
   "cebc83d08a9ca1ac": "Wyjście nie jest już dostępne.",

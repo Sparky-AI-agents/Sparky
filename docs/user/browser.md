@@ -20,6 +20,7 @@ Configure defaults in **Settings → Browser**:
 ## Pick elements, annotate, and record
 
 - **Element picker & annotations**: Pick elements or annotate regions on the page to attach them directly into the composer as inline context chips.
+- **Hand a tab to your agent**: Drag a browser tab onto the message box, or right-click it and choose **Add to message**. The message gets a chip with the page's title. When the tab is still open in the same chat, the agent works in that exact tab instead of opening a new one; otherwise it only sees the title and address. Clicking a sent chip opens its tab if it still exists.
 - **Screen recordings**: Record browser interactions directly from the tab toolbar. Configure **Browser recording frame rate**, **Show key presses in recordings**, and **Show mouse presses in recordings** in **Settings → Browser**.
 
 ## Agent browser access

@@ -1,5 +1,6 @@
 import { resolveUserMessagePresentation } from "@sparky/client-runtime/user-message";
 import {
+  BrowserTabContextRecord,
   EnvironmentContextRecord,
   type OrchestrationMessageContext,
   ThreadContextRecord,
@@ -20,6 +21,7 @@ const CLAUDE_ULTRATHINK_PREFIX = "Ultrathink:\n";
 const LEGACY_CONTEXT_TAGS = ["terminal_context", "element_context", "preview_annotation"] as const;
 
 const isThreadContextRecord = Schema.is(ThreadContextRecord);
+const isBrowserTabContextRecord = Schema.is(BrowserTabContextRecord);
 const isEnvironmentContextRecord = Schema.is(EnvironmentContextRecord);
 
 type ComposerPromptHistoryMessage = Parameters<typeof resolveUserMessagePresentation>[0] & {
@@ -30,10 +32,15 @@ type ComposerPromptHistoryMessage = Parameters<typeof resolveUserMessagePresenta
 /** Thread and machine mentions; the draft holds these records, so recall can restore their chips. */
 export interface ComposerPromptHistoryMentions {
   readonly threadContexts: ReadonlyArray<ThreadContextRecord>;
+  readonly browserTabContexts: ReadonlyArray<BrowserTabContextRecord>;
   readonly environmentContexts: ReadonlyArray<EnvironmentContextRecord>;
 }
 
-const NO_MENTIONS: ComposerPromptHistoryMentions = { threadContexts: [], environmentContexts: [] };
+const NO_MENTIONS: ComposerPromptHistoryMentions = {
+  threadContexts: [],
+  browserTabContexts: [],
+  environmentContexts: [],
+};
 
 interface ComposerPromptHistoryEntry {
   readonly id: string;
@@ -184,13 +191,16 @@ export function recallComposerMessage(
 ): Pick<ComposerPromptHistoryEntry, "prompt" | "mentions"> {
   const records = message.context?.records ?? [];
   const threadRecords = records.filter(isThreadContextRecord);
+  const browserTabRecords = records.filter(isBrowserTabContextRecord);
   const environmentRecords = records.filter(isEnvironmentContextRecord);
   const prompt = restoreTrailingTokenSpace(
     replaceComposerContextReferences(
       recallableComposerPrompt(
         message.text,
         new Set([
-          ...[...threadRecords, ...environmentRecords].map((record) => record.contextId),
+          ...[...threadRecords, ...browserTabRecords, ...environmentRecords].map(
+            (record) => record.contextId,
+          ),
           ...attachmentChips.keys(),
         ]),
       ),
@@ -206,6 +216,7 @@ export function recallComposerMessage(
     prompt,
     mentions: {
       threadContexts: threadRecords.filter((record) => referenced.has(record.contextId)),
+      browserTabContexts: browserTabRecords.filter((record) => referenced.has(record.contextId)),
       environmentContexts: environmentRecords.filter((record) => referenced.has(record.contextId)),
     },
   };

@@ -11713,6 +11713,7 @@
   "5ecf4ad2b003c0c6": "Geöffnet lassen",
   "c8f1a564df775b96": "Umbenennen",
   "59ae8adc37d6edc8": "Duplizieren",
+  "8952c7b5414527c2": "Zur Nachricht hinzufügen",
   "0d1065ad89bd06ba": "Ausgewählte Tabs schließen",
   "7e29158b49610cfd": "Andere schließen",
   "05ae06c83ad342f6": "Rechts davon schließen",
@@ -17151,6 +17152,12 @@
     "Vorschau-Anmerkung, ",
     [
       "label"
+    ]
+  ],
+  "3fc4f947ff015722": [
+    "Browser-Tab, ",
+    [
+      "title"
     ]
   ],
   "cebc83d08a9ca1ac": "Die Ausgabe ist nicht mehr verfügbar.",

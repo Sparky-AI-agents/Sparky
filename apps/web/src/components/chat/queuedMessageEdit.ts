@@ -1,5 +1,6 @@
 import { resolveQueuedEditExit } from "@sparky/client-runtime/queued-run-edit";
 import type {
+  BrowserTabContextRecord,
   ChatAttachment,
   ChatFileAttachment,
   ChatImageAttachment,
@@ -182,6 +183,9 @@ export function hydrateQueuedEditContext(input: {
     threadContexts: records.filter(
       (record): record is ThreadContextRecord => record.kind === "thread",
     ),
+    browserTabContexts: records.filter(
+      (record): record is BrowserTabContextRecord => record.kind === "browser-tab",
+    ),
     environmentContexts: records.filter(
       (record): record is EnvironmentContextRecord => record.kind === "environment",
     ),
@@ -222,6 +226,7 @@ const DRAFT_CONTEXT_FIELDS = [
   "reviewComments",
   "previewAnnotations",
   "threadContexts",
+  "browserTabContexts",
   "environmentContexts",
 ] as const;
 

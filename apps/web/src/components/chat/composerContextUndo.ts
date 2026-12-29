@@ -1,4 +1,5 @@
 import type {
+  BrowserTabContextRecord,
   ChatAttachment,
   ComposerContextId,
   EnvironmentContextRecord,
@@ -39,6 +40,7 @@ export interface RetainedContextPayloads extends RetainedAttachmentContextPayloa
   terminals: Map<string, TerminalContextDraft>;
   reviewComments: Map<string, ReviewCommentContext>;
   threads: Map<string, ThreadContextRecord>;
+  browserTabs: Map<string, BrowserTabContextRecord>;
   environments: Map<string, EnvironmentContextRecord>;
   /** Files of removed secret chips, each with the call that deletes it. */
   removedSecretFiles: Map<string, () => void>;
@@ -49,6 +51,7 @@ function createRetainedContextPayloads(): RetainedContextPayloads {
     terminals: new Map(),
     reviewComments: new Map(),
     threads: new Map(),
+    browserTabs: new Map(),
     environments: new Map(),
     removedSecretFiles: new Map(),
     files: new Map(),

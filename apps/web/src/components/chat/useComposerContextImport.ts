@@ -150,6 +150,9 @@ export function useComposerContextImport(input: {
     (store) => store.addPreviewAnnotation,
   );
   const addComposerDraftThreadContexts = useComposerDraftStore((store) => store.addThreadContexts);
+  const addComposerDraftBrowserTabContexts = useComposerDraftStore(
+    (store) => store.addBrowserTabContexts,
+  );
   const addComposerDraftEnvironmentContexts = useComposerDraftStore(
     (store) => store.addEnvironmentContexts,
   );
@@ -520,6 +523,16 @@ export function useComposerContextImport(input: {
             appendReference: false,
           });
           rewritten.set(record.contextId, imported.contextId);
+          break;
+        }
+        case "browser-tab": {
+          if (questionAttachmentTarget !== null) break;
+          // Reachability belongs to the message it was sent in, so a pasted tab starts without it.
+          const { reachable: _reachable, ...tab } = record;
+          addComposerDraftBrowserTabContexts(composerDraftTarget, [tab], {
+            appendReference: false,
+          });
+          rewritten.set(record.contextId, record.contextId);
           break;
         }
         case "environment": {

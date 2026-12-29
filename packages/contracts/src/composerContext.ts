@@ -25,6 +25,7 @@ export const COMPOSER_CONTEXT_KINDS = [
   "mention",
   "skill",
   "thread",
+  "browser-tab",
   "environment",
   "response",
   "html-render-result",
@@ -233,6 +234,21 @@ export const ThreadContextRecord = Schema.Struct({
 export type ThreadContextRecord = typeof ThreadContextRecord.Type;
 
 /**
+ * A tab of the built-in browser. `label` is the page title, `url` has no credentials.
+ * `reachable` is set only when the message is sent and the agent can use `tabId` in its thread.
+ */
+export const BrowserTabContextRecord = Schema.Struct({
+  ...recordBase,
+  kind: Schema.Literal("browser-tab"),
+  environmentId: EnvironmentId,
+  threadId: ThreadId,
+  tabId: TrimmedNonEmptyString.check(Schema.isMaxLength(128)),
+  url: PageUrl,
+  reachable: Schema.optionalKey(Schema.Literal(true)),
+});
+export type BrowserTabContextRecord = typeof BrowserTabContextRecord.Type;
+
+/**
  * One of the user's machines (a Sparky environment), mentioned so the agent
  * links it or works there. Only identity travels: the agent links it by id,
  * and the user's client supplies its addresses.
@@ -318,6 +334,7 @@ export const KnownComposerContextRecord = Schema.Union([
   MentionContextRecord,
   SkillContextRecord,
   ThreadContextRecord,
+  BrowserTabContextRecord,
   EnvironmentContextRecord,
   ResponseContextRecord,
   HtmlRenderResultContextRecord,

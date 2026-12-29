@@ -20,10 +20,12 @@ import {
   type PreviewAnnotationPayload,
   type RunId,
   type ScopedThreadRef,
+  type BrowserTabContextRecord,
   type ThreadContextRecord,
   type ThreadId,
 } from "@sparky/contracts";
-import { scopedThreadKey } from "@sparky/client-runtime/environment";
+import { scopedThreadKey, scopeThreadRef } from "@sparky/client-runtime/environment";
+import { browserTabContextsForSend } from "~/lib/browserTabContexts";
 import {
   restoreAttachmentOnlyBootstrapPrompt,
   stripAttachmentOnlyBootstrapPrompt,
@@ -110,12 +112,14 @@ interface QueuedRunEditContent {
   readonly reviewComments: ReadonlyArray<ReviewCommentContext>;
   readonly previewAnnotations: ReadonlyArray<PreviewAnnotationPayload>;
   readonly threadContexts: ReadonlyArray<ThreadContextRecord>;
+  readonly browserTabContexts: ReadonlyArray<BrowserTabContextRecord>;
   readonly environmentContexts: ReadonlyArray<EnvironmentContextRecord>;
   readonly replyTo?: ResponseContextRecord | null;
 }
 
 const DRAFT_OWNED_KINDS: ReadonlySet<string> = new Set([
   "thread",
+  "browser-tab",
   "environment",
   "terminal",
   "review-comment",
@@ -194,6 +198,10 @@ async function submitQueuedRunEdit(input: {
         reviewComments: content.reviewComments,
         previewAnnotations: content.previewAnnotations,
         threadContexts: content.threadContexts,
+        browserTabContexts: browserTabContextsForSend(
+          content.browserTabContexts,
+          scopeThreadRef(environmentId, editing.threadId),
+        ),
         environmentContexts: content.environmentContexts,
         replyTo: content.replyTo ?? null,
         attachments: newAttachments.map((attachment, index) => ({
@@ -349,6 +357,7 @@ export function useQueuedRunEdit(input: {
     if (run && !followsThreadSelection)
       store.setModelSelection(target, run.modelSelection, { explicit: true, replaceOptions: true });
     store.setThreadContexts(target, hydrated.threadContexts);
+    store.setBrowserTabContexts(target, hydrated.browserTabContexts);
     store.setEnvironmentContexts(target, hydrated.environmentContexts);
     store.setTerminalContexts(target, hydrated.terminalContexts);
     store.setReviewComments(target, hydrated.reviewComments);

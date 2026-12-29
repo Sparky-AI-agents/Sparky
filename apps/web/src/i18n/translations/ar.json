@@ -11798,6 +11798,7 @@
   "5ecf4ad2b003c0c6": "Keep open",
   "c8f1a564df775b96": "إعادة تسمية",
   "59ae8adc37d6edc8": "تكرار",
+  "8952c7b5414527c2": "إضافة إلى الرسالة",
   "0d1065ad89bd06ba": "Close selected tabs",
   "7e29158b49610cfd": "Close others",
   "05ae06c83ad342f6": "Close to the right",
@@ -17133,6 +17134,12 @@
     "Preview annotation, ",
     [
       "label"
+    ]
+  ],
+  "3fc4f947ff015722": [
+    "علامة تبويب المتصفح، ",
+    [
+      "title"
     ]
   ],
   "cebc83d08a9ca1ac": "Output is no longer available.",
