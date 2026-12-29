@@ -239,6 +239,55 @@ export const hasProviderWork = Effect.gen(function* () {
   return rows[0]?.active === 1;
 });
 
+/**
+ * Counts threads whose agent can make progress alone. One whose run is blocked on a person's
+ * answer or approval (its run still says `running`) or that only waits on such a subagent is left
+ * out. A pull request watch does not count.
+ */
+export const countWorkingAgents = Effect.gen(function* () {
+  const sql = yield* SqlClient.SqlClient;
+  const rows = yield* sql<{ readonly count: number }>`
+    WITH waiting_on_person AS (
+      SELECT thread_id FROM orchestration_v2_projection_runtime_requests WHERE status = 'pending'
+    )
+    SELECT COUNT(*) AS count FROM (
+      SELECT thread_id FROM orchestration_v2_projection_runs
+        INDEXED BY orchestration_v2_projection_runs_recovery_idx
+      WHERE status IN ('queued', 'preparing', 'starting', 'running', 'waiting')
+        AND status IN ('preparing', 'starting', 'running')
+      UNION
+      SELECT provider_thread.thread_id
+      FROM orchestration_v2_projection_provider_threads AS provider_thread
+        INDEXED BY orchestration_v2_projection_provider_threads_pending_tasks_idx
+      WHERE (CASE WHEN json_valid(provider_thread.payload_json)
+             THEN json_array_length(provider_thread.payload_json, '$.pendingBackgroundTasks') > 0
+             ELSE 0 END)
+        AND EXISTS (
+          SELECT 1 FROM json_each(
+            CASE WHEN json_valid(provider_thread.payload_json)
+            THEN provider_thread.payload_json ELSE '{}' END,
+            '$.pendingBackgroundTasks'
+          ) AS task
+          WHERE (json_extract(task.value, '$.awaited') = 1
+              OR json_extract(task.value, '$.kind') IN ('subagent', 'background_task'))
+            AND json_extract(task.value, '$.needsUserAction') IS NOT 1
+            AND NOT EXISTS (
+              SELECT 1 FROM waiting_on_person
+              WHERE waiting_on_person.thread_id = json_extract(task.value, '$.childThreadId')
+            )
+        )
+    ) AS working
+    WHERE NOT EXISTS (
+      SELECT 1 FROM waiting_on_person WHERE waiting_on_person.thread_id = working.thread_id
+    )
+      AND NOT EXISTS (
+        SELECT 1 FROM orchestration_v2_projection_threads AS owner
+        WHERE owner.thread_id = working.thread_id AND owner.deleted_at IS NOT NULL
+      )
+  `.pipe(NodeSqliteClient.readOnly);
+  return rows[0]?.count ?? 0;
+});
+
 /** Whether this server has active work, read again on every event that can change it. */
 export const activeWork = Effect.fn("KeepAwake.activeWork")(function* (
   check: typeof hasActiveWork,

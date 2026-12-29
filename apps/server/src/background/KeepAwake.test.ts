@@ -228,3 +228,49 @@ it.effect("only preparing, starting, and running runs keep the machine awake", (
     }
   }).pipe(Effect.provide(SqlitePersistence.layerMemory)),
 );
+
+it.effect("countWorkingAgents leaves out threads blocked on a person's answer", () =>
+  Effect.gen(function* () {
+    const sql = yield* SqlClient.SqlClient;
+    const at = "2026-09-01T00:00:00.000Z";
+    yield* sql`
+      INSERT INTO orchestration_v2_projection_runs (
+        run_id, thread_id, ordinal, provider, status, requested_at, payload_json
+      ) VALUES ('run-1', 'thread-run', 1, 'codex', 'running', ${at}, '{}')
+    `;
+    yield* sql`
+      INSERT INTO orchestration_v2_projection_provider_threads (
+        provider_thread_id, thread_id, provider, status, updated_at, payload_json
+      ) VALUES (
+        'provider-1', 'thread-sub', 'claudeAgent', 'idle', ${at},
+        ${JSON.stringify({
+          status: "idle",
+          pendingBackgroundTasks: [
+            {
+              kind: "subagent",
+              taskId: "task-1",
+              itemId: "item-1",
+              runId: "run-2",
+              childThreadId: "child-1",
+            },
+          ],
+        })}
+      )
+    `;
+    expect(yield* KeepAwake.countWorkingAgents).toBe(2);
+
+    yield* sql`
+      INSERT INTO orchestration_v2_projection_runtime_requests (
+        runtime_request_id, thread_id, node_id, kind, status, created_at, payload_json
+      ) VALUES ('request-1', 'thread-run', 'node-1', 'approval', 'pending', ${at}, '{}')
+    `;
+    expect(yield* KeepAwake.countWorkingAgents).toBe(1);
+
+    yield* sql`
+      INSERT INTO orchestration_v2_projection_runtime_requests (
+        runtime_request_id, thread_id, node_id, kind, status, created_at, payload_json
+      ) VALUES ('request-2', 'child-1', 'node-2', 'approval', 'pending', ${at}, '{}')
+    `;
+    expect(yield* KeepAwake.countWorkingAgents).toBe(0);
+  }).pipe(Effect.provide(SqlitePersistence.layerMemory)),
+);

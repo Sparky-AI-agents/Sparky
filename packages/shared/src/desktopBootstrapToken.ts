@@ -5,6 +5,9 @@ import * as Hex from "effect/encoding/Hex";
 /** Accept previous/current windows for token lifetime and the next window for WSL clock lag. */
 export const DESKTOP_BOOTSTRAP_TOKEN_WINDOW_MS = 12 * 60 * 60 * 1000;
 
+/** Answers how many agents are working to a caller presenting the current desktop bootstrap token. */
+export const DESKTOP_WORKING_AGENTS_PATH = "/api/desktop/working-agents";
+
 const utf8 = (value: string) => new TextEncoder().encode(value);
 
 function windowIndex(nowMs: number): number {
