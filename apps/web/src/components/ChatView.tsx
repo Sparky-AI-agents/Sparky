@@ -4147,6 +4147,9 @@ export default function ChatView(props: ChatViewProps) {
               isServerThread={isServerThread}
               activeThreadTitle={activeThread.title}
               activeThreadCommander={activeThread.commander ?? null}
+              activeThreadLastMessage={
+                activeThreadShell?.source.latestVisibleMessage?.text ?? null
+              }
               activeThreadLinkOrigin={
                 activeThreadShell?.linkOrigin == null
                   ? null
