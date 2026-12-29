@@ -11,6 +11,7 @@ import {
   highlightCodeToHast,
 } from "../../lib/incrementalHighlighting";
 import { LRUCache } from "../../lib/lruCache";
+import { coverPrivateInfoInTree } from "../../lib/privateInfo";
 import { getSyntaxHighlighterPromise } from "../../lib/syntaxHighlighting";
 import { cn } from "../../lib/utils";
 import {
@@ -275,6 +276,8 @@ interface SuspenseShikiCodeBlockProps {
   code: string;
   themeName: DiffThemeName;
   isStreaming: boolean;
+  /** Covered HTML is never cached, so the cache keeps only plain highlighting. */
+  privateInfo?: boolean;
 }
 
 export function SuspenseShikiCodeBlock({
@@ -282,6 +285,7 @@ export function SuspenseShikiCodeBlock({
   code,
   themeName,
   isStreaming,
+  privateInfo = false,
 }: SuspenseShikiCodeBlockProps) {
   const [hasStreamed, setHasStreamed] = useState(isStreaming);
   if (isStreaming && !hasStreamed) setHasStreamed(true);
@@ -290,7 +294,7 @@ export function SuspenseShikiCodeBlock({
   // Once lines are mounted individually, keep that renderer when streaming
   // finishes so switching to cached HTML cannot clear an existing selection.
   const cachedHighlightedHtml =
-    !isStreaming && !hasStreamed ? highlightedCodeCache.get(cacheKey) : null;
+    !privateInfo && !isStreaming && !hasStreamed ? highlightedCodeCache.get(cacheKey) : null;
 
   if (cachedHighlightedHtml != null) {
     return (
@@ -309,6 +313,7 @@ export function SuspenseShikiCodeBlock({
       cacheKey={cacheKey}
       isStreaming={isStreaming}
       preserveLines={isStreaming || hasStreamed}
+      privateInfo={privateInfo}
     />
   );
 }
@@ -320,6 +325,7 @@ interface UncachedShikiCodeBlockProps {
   cacheKey: string;
   isStreaming: boolean;
   preserveLines: boolean;
+  privateInfo: boolean;
 }
 
 function UncachedShikiCodeBlock({
@@ -329,18 +335,22 @@ function UncachedShikiCodeBlock({
   cacheKey,
   isStreaming,
   preserveLines,
+  privateInfo,
 }: UncachedShikiCodeBlockProps) {
   const highlighter = use(getSyntaxHighlighterPromise(language));
-  const incrementalHighlight = preserveLines
-    ? createIncrementalHighlightedDocument(highlighter, language, themeName)
-    : null;
+  // Covering edits the tree, so a covered block takes the tree path and never shares incremental state.
+  const asTree = preserveLines || privateInfo;
+  const incrementalHighlight =
+    preserveLines && !privateInfo
+      ? createIncrementalHighlightedDocument(highlighter, language, themeName)
+      : null;
   // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- disposes the incremental Shiki highlighter when it is replaced or the block unmounts
   useEffect(() => () => incrementalHighlight?.dispose(), [incrementalHighlight]);
   const highlighted = (() => {
     const result = (() => {
       try {
         if (incrementalHighlight) return incrementalHighlight(code);
-        return preserveLines
+        return asTree
           ? highlightCodeToHast(highlighter, code, language, themeName)
           : highlighter.codeToHtml(code, { lang: language, theme: themeName });
       } catch (error) {
@@ -348,13 +358,15 @@ function UncachedShikiCodeBlock({
           `Code highlighting failed for language "${language}", falling back to plain text.`,
           error instanceof Error ? error.message : error,
         );
-        return preserveLines
+        return asTree
           ? highlightCodeToHast(highlighter, code, "text", themeName)
           : highlighter.codeToHtml(code, { lang: "text", theme: themeName });
       }
     })();
+    if (privateInfo && typeof result !== "string") coverPrivateInfoInTree(result);
     // A finished block is cached for the next mount; a streaming one is still changing.
-    if (!isStreaming) {
+    // A covered block is not cached, so its covers never reach a later plain render.
+    if (!isStreaming && !privateInfo) {
       const highlightedHtml = typeof result === "string" ? result : toHtml(result);
       highlightedCodeCache.set(
         cacheKey,

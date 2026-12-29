@@ -440,6 +440,16 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("latex tex katex equations formulas markdown")],
   },
   {
+    id: "hide-private-info",
+    title: msg("Hide private info"),
+    to: "/settings/general",
+    searchTerms: [
+      msg(
+        "privacy private streaming stream record screen share cover redact email key token pairing",
+      ),
+    ],
+  },
+  {
     id: "panel-animations",
     title: msg("Panel animations"),
     to: "/settings/appearance",

@@ -72,6 +72,7 @@ import {
   LayersIcon,
   FrameIcon,
   CornerLeftUpIcon,
+  EyeOffIcon,
   FileSearchIcon,
   FolderGit2Icon,
   FolderIcon,
@@ -543,6 +544,7 @@ function OpenCommandPaletteDialog(props: {
   const boringSidebarEnabled = useClientSettings((settings) =>
     settings.labsWarningAccepted ? settings.boringSidebarEnabled : null,
   );
+  const hidePrivateInfo = useClientSettings((settings) => settings.hidePrivateInfo);
   const moveWorkspace = useAtomCommand(projectEnvironment.moveThreadWorkspace, {
     reportFailure: false,
   });
@@ -2030,6 +2032,21 @@ function OpenCommandPaletteDialog(props: {
       run: () => updateClientSettings({ boringSidebarEnabled: !boringSidebarEnabled }),
     });
   }
+
+  actionItems.push({
+    kind: "action",
+    value: "action:toggle-hide-private-info",
+    title: hidePrivateInfo ? gt`Turn off hide private info` : gt`Turn on hide private info`,
+    searchTerms: [
+      "hide private info",
+      "privacy",
+      "screen share",
+      "stream record",
+      "cover redact emails keys",
+    ],
+    icon: <EyeOffIcon className={ITEM_ICON_CLASS} />,
+    run: () => updateClientSettings({ hidePrivateInfo: !hidePrivateInfo }),
+  });
 
   if (environments.some((environment) => environment.serverConfig !== null)) {
     actionItems.push({

@@ -22,6 +22,14 @@ Turn on **Settings → Appearance → Render math** (per device) to render LaTeX
 - Currency like `$5 and $10` stays plain text; use `\$` to escape other literal dollar signs.
 - Copying a formula or exporting a table preserves the raw TeX. The composer and sent prompts do not typeset math.
 
+## Hide private info
+
+Before you stream, record, or share your screen, turn on **Settings → General → Hide private info**, or choose **Turn on hide private info** in the command palette. It is per device and off by default.
+
+While it is on, Sparky covers emails, account names, and common API keys and tokens with a solid block in chat messages, code blocks, tool call output, the prompt box, and account settings and usage. It only changes what you see: stored, copied, and sent text is unchanged.
+
+It matches known key formats (such as `sk-`, `ghp_`, `github_pat_`, `AKIA`, `xox`) and JWTs. It can miss other secrets, such as passwords or keys in unusual formats, so don't rely on it alone.
+
 ## Motion
 
 Sidebars, the right panel, and the terminal drawer open immediately by default. Adjust **Settings → Appearance → Panel animations** (0–400 ms) to enable transitions, unless OS reduced motion is enabled.

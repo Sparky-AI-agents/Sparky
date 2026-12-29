@@ -135,6 +135,7 @@ import { useDiffThemeName } from "../lib/diffRendering";
 import { RenderErrorBoundary } from "./RenderErrorBoundary";
 import { useRenderedAppearance } from "../hooks/useTheme";
 import { useClientSettings } from "../hooks/useSettings";
+import { usePrivateInfoCovered } from "./PrivateCover";
 import { chatMarkdownClipboardPayload } from "../markdown-clipboard";
 import {
   isLocalEditorFileHref,
@@ -984,6 +985,7 @@ function useChatMarkdownState(
   // Subscribe so hydrated settings apply before the anchor synchronously decides whether to intercept _blank.
   const linkTargetPreference = useClientSettings((settings) => settings.browserLinkTarget);
   const mathEnabled = useClientSettings((settings) => settings.mathRenderingEnabled);
+  const privateInfo = usePrivateInfoCovered();
   // Keyed by the file links found, not the text, so streamed text that adds none keeps the
   // renderer context, and every block reading it, unchanged.
   // A template literal marks the key as a string, so the compiler memoizes the maps on its value.
@@ -1367,6 +1369,7 @@ function useChatMarkdownState(
     inlineCodeFileLinkMetaByText,
     inline,
     mathEnabled,
+    privateInfo,
     isStreaming,
     previewMarkdownFences,
     linkTargetPreference,
@@ -2226,6 +2229,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
       isStreaming,
       onRunShellCommand,
       previewMarkdownFences,
+      privateInfo,
     } = use(ChatMarkdownRendererContext);
     const text = use(ChatMarkdownTextContext);
     const codeBlock = extractCodeBlock(children);
@@ -2252,6 +2256,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
             code={codeBlock.code}
             themeName={diffThemeName}
             isStreaming={isStreaming}
+            privateInfo={privateInfo}
           />
         </Suspense>
       </RenderErrorBoundary>
@@ -2380,7 +2385,7 @@ function wordsOptions(
 ): WordsHastOptions {
   let byFlags = markdownOptions.get(extensions);
   if (!byFlags) markdownOptions.set(extensions, (byFlags = new Map()));
-  const key = `${+flags.math}${+flags.breaks}${+flags.escapeHtml}${+flags.insights}`;
+  const key = `${+flags.math}${+flags.breaks}${+flags.escapeHtml}${+flags.insights}${+(flags.privateInfo === true)}`;
   let options = byFlags.get(key);
   if (!options) byFlags.set(key, (options = { ...flags, extensions }));
   return options;
@@ -2611,6 +2616,7 @@ function ChatMarkdown({
   };
   const markdown = wordsOptions(extensions, {
     math: componentState.mathEnabled,
+    privateInfo: componentState.privateInfo,
     breaks: lineBreaks,
     escapeHtml: !parseRawHtml,
     insights:
