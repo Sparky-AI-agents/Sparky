@@ -314,10 +314,6 @@ export const ScheduledTask = Schema.Struct({
 });
 export type ScheduledTask = typeof ScheduledTask.Type;
 
-/** Waiting chat messages are the ones not yet sent, or sent and refused, so they can be retried. */
-export const isWaitingChatMessage = (task: Pick<ScheduledTask, "chatMessage" | "lastRunStatus">) =>
-  task.chatMessage === true && (task.lastRunStatus === "never" || task.lastRunStatus === "failed");
-
 /** The last run's status, or `queued` while its accepted message still waits behind a turn. */
 export const reportedScheduledRunStatus = (
   task: Pick<ScheduledTask, "lastRunStatus" | "lastRunQueued" | "lastRunInProgress">,

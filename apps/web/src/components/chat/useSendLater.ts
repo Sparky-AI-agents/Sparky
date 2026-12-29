@@ -11,23 +11,22 @@ import { useRef } from "react";
 
 import {
   composerDraftHasNonPromptContent,
+  readComposerDraftPrompt,
   useComposerDraftStore,
   useComposerThreadDraft,
   type DraftId,
 } from "../../composerDraftStore";
-import { snapshotComposerSend } from "../ChatView.logic";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { randomUUID } from "~/lib/utils";
 import { toastManager } from "../ui/toast";
-import { restoreComposerDraft } from "./chatViewSend";
 import { sendLaterBlock } from "./sendLater";
 
 /** Writes the composer's message to go into its chat later, as one scheduled send. */
 export function useSendLater(input: {
   readonly draftTarget: ScopedThreadRef | DraftId;
-  /** Resets the composer's own copy of the prompt once the server accepts the send. */
-  readonly onSent: () => void;
+  /** Resets the composer's own copy of the prompt once the draft is cleared. */
+  readonly onSent: (threadRef: ScopedThreadRef) => void;
 }) {
   const gt = useGT();
   const messages = useMessages();
@@ -77,29 +76,11 @@ export function useSendLater(input: {
       }
       return;
     }
-    useComposerDraftStore.getState().clearComposerContent(input.draftTarget);
-    input.onSent();
+    // Text typed while the request was in flight stays in the box.
+    if (readComposerDraftPrompt(threadRef) !== draft.prompt) return;
+    useComposerDraftStore.getState().clearComposerContent(threadRef);
+    input.onSent(threadRef);
   };
 
   return { threadRef, blockedReason, schedule };
-}
-
-/** Puts a scheduled message's text back in its composer, after anything typed since. */
-export function restoreSendLaterText(draftTarget: ScopedThreadRef | DraftId, text: string) {
-  restoreComposerDraft(
-    draftTarget,
-    snapshotComposerSend({
-      prompt: text,
-      images: [],
-      files: [],
-      terminalContexts: [],
-      sendableTerminalContexts: [],
-      previewAnnotations: [],
-      reviewComments: [],
-      threadContexts: [],
-      browserTabContexts: [],
-      environmentContexts: [],
-      replyTo: null,
-    }),
-  );
 }

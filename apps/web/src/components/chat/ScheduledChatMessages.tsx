@@ -1,7 +1,7 @@
 import type { EnvironmentId, ScheduledTask, ThreadId } from "@sparky/contracts";
-import { isWaitingChatMessage } from "@sparky/contracts";
 import { errorDisplayMessage } from "@sparky/client-runtime/errors";
 import {
+  type AtomCommandResult,
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@sparky/client-runtime/state/runtime";
@@ -26,13 +26,18 @@ export const ScheduledChatMessages = memo(function ScheduledChatMessages(props: 
 }) {
   const gt = useGT();
   const messages = useMessages();
-  const timestampFormat = useClientSettings((settings) => settings.timestampFormat);
   const tasksQuery = useEnvironmentQuery(
     serverEnvironment.scheduledTasksLive({ environmentId: props.environmentId, input: {} }),
     messages,
   );
   const waiting = (tasksQuery.data?.tasks ?? [])
-    .filter((task) => task.threadId === props.threadId && isWaitingChatMessage(task))
+    // A sent message's entry is removed; a running one is on its way and can't be changed.
+    .filter(
+      (task) =>
+        task.threadId === props.threadId &&
+        task.chatMessage === true &&
+        task.lastRunStatus !== "running",
+    )
     .sort((left, right) => (left.nextRunAt ?? "").localeCompare(right.nextRunAt ?? ""));
   if (waiting.length === 0) return null;
   return (
@@ -75,45 +80,36 @@ function ScheduledChatMessage(props: {
   const failed = task.lastRunStatus === "failed";
   const when = task.nextRunAt ? formatShortTimestamp(task.nextRunAt, timestampFormat, locale) : "";
 
-  const reportFailure = (title: string, error: unknown) => {
-    toastManager.add({
-      type: "error",
-      title,
-      description: errorDisplayMessage(error, messages) ?? messages(msg("An error occurred.")),
-    });
-  };
-
-  const sendNow = async () => {
+  const attempt = async (
+    command: () => Promise<AtomCommandResult<unknown, unknown>>,
+    failureTitle: string,
+  ) => {
     setBusy(true);
-    const result = await runNow({ environmentId: props.environmentId, input: { id: task.id } });
+    const result = await command();
     setBusy(false);
     if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
-      reportFailure(gt`Could not send message`, squashAtomCommandFailure(result));
+      toastManager.add({
+        type: "error",
+        title: failureTitle,
+        description:
+          errorDisplayMessage(squashAtomCommandFailure(result), messages) ??
+          messages(msg("An error occurred.")),
+      });
     }
+    return result._tag === "Success";
   };
-
-  const cancel = async () => {
-    setBusy(true);
-    const result = await remove({ environmentId: props.environmentId, input: { id: task.id } });
-    setBusy(false);
-    if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
-      reportFailure(gt`Could not cancel message`, squashAtomCommandFailure(result));
-    }
-  };
-
+  const target = { environmentId: props.environmentId, input: { id: task.id } };
+  const sendNow = () => attempt(() => runNow(target), gt`Could not send message`);
+  const cancel = () => attempt(() => remove(target), gt`Could not cancel message`);
   // Edit cancels the scheduled send first, so the text cannot go out twice.
   const edit = async () => {
-    setBusy(true);
-    const result = await remove({ environmentId: props.environmentId, input: { id: task.id } });
-    setBusy(false);
-    if (result._tag === "Success") props.onRestore(task.prompt);
-    else if (!isAtomCommandInterrupted(result)) {
-      reportFailure(gt`Could not edit message`, squashAtomCommandFailure(result));
+    if (await attempt(() => remove(target), gt`Could not edit message`)) {
+      props.onRestore(task.prompt);
     }
   };
 
   return (
-    <div className="group/scheduled flex w-full flex-col items-end gap-1">
+    <div className="flex w-full flex-col items-end gap-1">
       {/* Dashed and unfilled, like a queued message: it has not been sent yet. */}
       <div className="flex min-w-0 max-w-[80%] flex-col rounded-2xl border border-dashed border-muted-foreground/40 px-3 py-2 text-sm text-muted-foreground">
         <p className="whitespace-pre-wrap wrap-anywhere">{task.prompt}</p>
