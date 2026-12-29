@@ -15265,6 +15265,21 @@
     }
   ],
   "dff97202cbdaec5b": "Mostrar app",
+  "15cb30cb4af0a7f8": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " no se terminó"
+  ],
+  "957e261ec59b0c5a": [
+    "Creando ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "423993b828a473d1": "Ocultar app",
   "7989f0baf0758d24": [
     "La app ",
     {
@@ -17636,6 +17651,8 @@
   "8165e9cbb12d15bc": "Abrir",
   "2fc7da2ccaeffac9": "Puede que el mensaje no se haya enviado",
   "28846ef77c2a6f87": "Mensaje no enviado",
+  "030aeedafb6518b3": "Puede que el agente aún tenga mensajes pendientes de esta app. Inténtalo de nuevo en un momento.",
+  "7141c85f3a127ab6": "Ocultar app",
   "8ffd6203ffaceda4": "Se conservó tu borrador nuevo. Copia el mensaje fallido para volver a enviarlo.",
   "c069c56a37d2e044": "Se conservó tu borrador nuevo.",
   "39ca71ea767d048c": "La API del portapapeles no está disponible al copiar el mensaje fallido.",

@@ -234,6 +234,8 @@ export class HtmlRender extends Context.Service<
         readonly title: string;
         readonly height: number;
         readonly localImages: boolean;
+        /** Publishes the page as the next version of this app. */
+        readonly app?: string | undefined;
       },
     ) => Effect.Effect<
       HtmlRenderReference,
@@ -660,6 +662,7 @@ const make = Effect.gen(function* () {
       readonly title: string;
       readonly height: number;
       readonly localImages: boolean;
+      readonly app?: string | undefined;
     },
   ) {
     const source = yield* readSource(input);
@@ -680,6 +683,7 @@ const make = Effect.gen(function* () {
       attachmentId,
       title: input.title.trim().slice(0, HTML_RENDER_MAX_TITLE_LENGTH) || "HTML",
       height: clampHtmlRenderHeight(input.height),
+      ...(input.app === undefined ? {} : { app: input.app }),
     };
     return yield* fileSystem.writeFileString(filePath, html).pipe(
       Effect.mapError((cause) => new HtmlRenderStoreError({ cause })),

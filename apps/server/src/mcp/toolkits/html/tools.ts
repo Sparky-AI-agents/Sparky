@@ -1,5 +1,6 @@
 import { OrchestratorMcpFailure } from "@sparky/contracts";
 import {
+  HTML_RENDER_APP_GUIDE,
   HTML_RENDER_COLUMN_WIDTH,
   HTML_RENDER_LAYOUT_GUIDE,
   HTML_RENDER_MAX_FIT_HEIGHT,
@@ -76,10 +77,15 @@ export const HtmlPreviewTool = Tool.make("html_preview", {
 
 // This affects only the caller's thread, not its workspace, so read-only sandboxes and plan mode may use it.
 const HtmlRenderTool = Tool.make(HTML_RENDER_TOOL_NAME, {
-  description: `Show a finished HTML page (chart, diagram, mockup) inline in this thread, above your final reply. Do not announce or restate the page. Frame fits height to ${HTML_RENDER_MAX_FIT_HEIGHT}px. On mobile, content past the given height scrolls. ${HTML_RENDER_LAYOUT_GUIDE} ${HTML_RENDER_THEME_GUIDE} ${HTML_RENDER_SUBMIT_GUIDE}`,
+  description: `Show a finished HTML page (chart, diagram, mockup) inline in this thread, above your final reply. Do not announce or restate the page. Frame fits height to ${HTML_RENDER_MAX_FIT_HEIGHT}px. On mobile, content past the given height scrolls. ${HTML_RENDER_LAYOUT_GUIDE} ${HTML_RENDER_THEME_GUIDE} ${HTML_RENDER_SUBMIT_GUIDE} ${HTML_RENDER_APP_GUIDE}`,
   parameters: Schema.Struct({
     path: Schema.optional(HtmlPath),
     html: Schema.optional(Html),
+    app: Schema.optional(
+      Schema.String.annotate({
+        description: "Short id you choose for the app, such as todo-board. Lowercase, max 48.",
+      }),
+    ),
     title: Schema.String.check(
       Schema.isMinLength(1),
       Schema.isMaxLength(HTML_RENDER_MAX_TITLE_LENGTH),
@@ -89,12 +95,17 @@ const HtmlRenderTool = Tool.make(HTML_RENDER_TOOL_NAME, {
     }),
   }),
   success: Schema.Struct({
-    htmlRender: Schema.Struct({
-      attachmentId: Schema.String,
-      title: Schema.String,
-      height: Schema.Number,
-      heights: Schema.optional(Schema.Array(Schema.Tuple([Schema.Int, Schema.Int]))),
-    }),
+    htmlRender: Schema.optional(
+      Schema.Struct({
+        attachmentId: Schema.String,
+        title: Schema.String,
+        height: Schema.Number,
+        heights: Schema.optional(Schema.Array(Schema.Tuple([Schema.Int, Schema.Int]))),
+        app: Schema.optional(Schema.String),
+      }),
+    ),
+    // Starts with htmlRender so the projection store keeps the call out of deferred work.
+    htmlRenderReserved: Schema.optional(Schema.String),
     message: Schema.String,
   }),
   failure: OrchestratorMcpFailure,

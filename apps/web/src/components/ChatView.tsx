@@ -2376,6 +2376,7 @@ export default function ChatView(props: ChatViewProps) {
         title: render.title,
         value,
         summary,
+        app: render.app,
       });
       await sendAppMessage(text, { version: 1, records: [record] });
     },

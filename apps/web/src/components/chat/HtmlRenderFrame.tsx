@@ -8,7 +8,7 @@ import {
 } from "@sparky/shared/htmlRender";
 import { T, useGT, Var } from "gt-react";
 import { Maximize2Icon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
 import { useAssetUrlRefresh } from "~/assets/assetUrls";
 import { useLongLivedAssetUrl } from "~/assets/longLivedAssetUrls";
@@ -43,6 +43,12 @@ export function HtmlRenderFrame(props: {
   readonly answered?: boolean | undefined;
   /** Unset where the page cannot answer its thread. */
   readonly onAnswer?: ((value: unknown, summary: string) => Promise<void>) | undefined;
+  /** Names the app this page is a version of, which can send more than once. */
+  readonly appKey?: string | undefined;
+  /** Extra buttons beside full screen. */
+  readonly actions?: ReactNode;
+  /** The page has laid out, so it can replace what stood in for it. */
+  readonly onReady?: (() => void) | undefined;
 }) {
   const gt = useGT();
   const { attachmentId, title } = props.htmlRender;
@@ -100,12 +106,15 @@ export function HtmlRenderFrame(props: {
             onContentHeight={(height) => {
               rememberContentHeight(attachmentId, height);
               setContentHeight(height);
+              props.onReady?.();
             }}
             onFullscreenChange={onFullscreenChange}
             onAnswer={props.onAnswer}
             answered={props.answered}
+            appKey={props.appKey}
           />
           <div className="absolute end-2 top-2 flex gap-1 opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/html-render:opacity-100 pointer-coarse:opacity-100">
+            {props.actions}
             <SharedTooltipTrigger
               render={
                 <Button
@@ -147,6 +156,7 @@ export function HtmlRenderFrame(props: {
               threadRef={props.threadRef}
               onAnswer={props.onAnswer}
               answered={props.answered}
+              appKey={props.appKey}
               onClose={() => setExpandedSrc(null)}
             />
           ) : null}

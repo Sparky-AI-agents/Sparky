@@ -5,7 +5,10 @@ import {
 import * as Predicate from "effect/Predicate";
 
 import {
+  clampHtmlRenderHeight,
+  HTML_RENDER_MAX_TITLE_LENGTH,
   HTML_RENDER_TOOL_NAME,
+  isHtmlAppId,
   readHtmlRenderReference,
   type HtmlRenderReference,
 } from "./htmlRender.ts";
@@ -294,6 +297,42 @@ export function htmlRenderFromToolItem(item: {
   }
   const output = compactDynamicToolOutput(item.output);
   return output?.isError ? undefined : output?.htmlRender;
+}
+
+export interface HtmlAppCall {
+  readonly app: string;
+  readonly title: string;
+  readonly height: number;
+  /** The version this call published. A call that is running, reserved the place or failed has none. */
+  readonly page?: HtmlRenderReference;
+}
+
+/** The app an `html_render` call builds. `page` is what `htmlRenderFromToolItem` read from it. */
+export function htmlAppFromToolItem(
+  item: { readonly toolName: string | null | undefined; readonly input?: unknown },
+  page: HtmlRenderReference | undefined,
+): HtmlAppCall | undefined {
+  if (page !== undefined) {
+    return page.app === undefined
+      ? undefined
+      : { app: page.app, title: page.title, height: page.height, page };
+  }
+  if (
+    resolveSparkyMcpToolId(item.toolName) !== HTML_RENDER_TOOL_NAME ||
+    !Predicate.isObject(item.input)
+  ) {
+    return undefined;
+  }
+  const { app, title, height } = item.input;
+  const frameHeight = Number(height);
+  if (!isHtmlAppId(app) || typeof title !== "string" || !Number.isFinite(frameHeight)) {
+    return undefined;
+  }
+  return {
+    app,
+    title: title.trim().slice(0, HTML_RENDER_MAX_TITLE_LENGTH) || "HTML",
+    height: clampHtmlRenderHeight(frameHeight),
+  };
 }
 
 /** The text `send_to_user` showed the user, which clients render as the agent's own words. */

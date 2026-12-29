@@ -285,6 +285,9 @@ const jsonWithin = (maxChars: number) =>
 
 export const HTML_RENDER_RESULT_MAX_CHARS = 16_000;
 
+/** Names an app an agent keeps in a thread. Every version of the app shares its id. */
+export const HTML_APP_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,47}$/;
+
 /** What the reader sent from an `html_render` page. `label` is the page title; the message text carries the summary. */
 export const HtmlRenderResultContextRecord = Schema.Struct({
   ...recordBase,
@@ -292,6 +295,8 @@ export const HtmlRenderResultContextRecord = Schema.Struct({
   /** The page's attachment id; not `attachmentId`, which marks a chat file. */
   pageId: ContextAttachmentId,
   value: jsonWithin(HTML_RENDER_RESULT_MAX_CHARS),
+  /** Set when the page is an app, which can send again. A page without it takes one answer. */
+  app: Schema.optional(Schema.String.check(Schema.isPattern(HTML_APP_ID_PATTERN))),
 });
 export type HtmlRenderResultContextRecord = typeof HtmlRenderResultContextRecord.Type;
 

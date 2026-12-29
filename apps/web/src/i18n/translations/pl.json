@@ -19928,6 +19928,21 @@
     " została zamknięta"
   ],
   "dff97202cbdaec5b": "Pokaż aplikację",
+  "15cb30cb4af0a7f8": [
+    "Nie ukończono: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "957e261ec59b0c5a": [
+    "Tworzenie: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "423993b828a473d1": "Ukryj aplikację",
   "7989f0baf0758d24": [
     "Aplikacja ",
     {
@@ -22460,6 +22475,8 @@
   "8165e9cbb12d15bc": "Otwórz",
   "2fc7da2ccaeffac9": "Wiadomość mogła nie zostać wysłana",
   "28846ef77c2a6f87": "Wiadomość nie została wysłana",
+  "030aeedafb6518b3": "Agent może mieć jeszcze oczekujące wiadomości z tej aplikacji. Spróbuj ponownie za chwilę.",
+  "7141c85f3a127ab6": "Ukryj aplikację",
   "8ffd6203ffaceda4": "Twoja nowa wersja robocza została zachowana. Skopiuj nieudaną wiadomość, aby wysłać ją ponownie.",
   "c069c56a37d2e044": "Twoja nowa wersja robocza została zachowana.",
   "39ca71ea767d048c": "Clipboard API jest niedostępne podczas kopiowania nieudanej wiadomości.",
