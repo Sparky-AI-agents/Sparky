@@ -19,19 +19,25 @@ export const nonPlaceholderMessageCondition = (sql: SqlClient.SqlClient, row = "
   END COLLATE BINARY <> '${ATTACHMENT_ONLY_BOOTSTRAP_PROMPT.replaceAll("'", "''")}'
 `);
 
+// Subagents, side chats, workflow steps, delegated and departed threads show their results elsewhere.
+const secondaryThreadSql = (alias: string) => `(
+  json_valid(${alias}.payload_json) IS 1
+  AND (
+    json_extract(${alias}.payload_json, '$.lineage.relationshipToParent') IS 'subagent'
+    OR json_extract(${alias}.payload_json, '$.lineage.sideChat') IS 1
+    OR json_extract(${alias}.payload_json, '$.lineage.workflowStep') IS 1
+    OR json_type(${alias}.payload_json, '$.delegatedFrom') IS 'object'
+    OR json_extract(${alias}.payload_json, '$.handoff.state') IS 'departed'
+  )
+)`;
+
+export const secondaryThreadCondition = (sql: SqlClient.SqlClient, alias = "threads") =>
+  sql.literal(secondaryThreadSql(alias));
+
 const excludedThreadSql = (alias: string) => `
   ${alias}.deleted_at IS NOT NULL
   OR ${alias}.archived_at IS NOT NULL
-  OR (
-    json_valid(${alias}.payload_json) IS 1
-    AND (
-      json_extract(${alias}.payload_json, '$.lineage.relationshipToParent') IS 'subagent'
-      OR json_extract(${alias}.payload_json, '$.lineage.sideChat') IS 1
-      OR json_extract(${alias}.payload_json, '$.lineage.workflowStep') IS 1
-      OR json_type(${alias}.payload_json, '$.delegatedFrom') IS 'object'
-      OR json_extract(${alias}.payload_json, '$.handoff.state') IS 'departed'
-    )
-  )
+  OR ${secondaryThreadSql(alias)}
 `;
 
 /** Threads eligible for thread search (not archived, deleted, delegated, subagent, side chat, workflow step, or departed). */

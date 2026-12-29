@@ -155,6 +155,7 @@ import { reportProjectFailure, useProjectPin } from "../hooks/useProjectGroupUpd
 import {
   readEnvironmentProviders,
   useEnvironments,
+  useMadeForYouSupported,
   usePrimaryEnvironmentId,
 } from "../state/environments";
 import {
@@ -578,6 +579,7 @@ function OpenCommandPaletteDialog(props: {
   });
   const desktopLocalBootstraps = useDesktopLocalBootstraps();
   const primaryEnvironmentId = usePrimaryEnvironmentId();
+  const madeForYouSupported = useMadeForYouSupported();
   const primarySettings = usePrimarySettings();
   const settingsSearchItems = useCommandPaletteSettingsItems(deferredQuery.trim().length > 0);
   const openNextThreadNeedingYou = useAtomValue(openNextThreadNeedingYouAtom);
@@ -2107,11 +2109,7 @@ function OpenCommandPaletteDialog(props: {
     });
   }
 
-  if (
-    environments.some(
-      (environment) => environment.serverConfig?.environment.capabilities.madeForYou === true,
-    )
-  ) {
+  if (madeForYouSupported) {
     actionItems.push({
       kind: "action",
       value: "action:made",

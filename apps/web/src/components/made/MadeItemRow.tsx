@@ -1,11 +1,27 @@
-import type { ContextMenuSource, EnvironmentId, OrchestrationV2MadeItem } from "@sparky/contracts";
+import {
+  AuthOrchestrationOperateScope,
+  AuthPreviewOperateScope,
+  type ContextMenuSource,
+  type EnvironmentId,
+  type OrchestrationV2MadeItem,
+} from "@sparky/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import { useGT } from "gt-react";
-import { EllipsisIcon, FileQuestionIcon, ImageIcon } from "lucide-react";
-import { memo, useState, type MouseEvent as ReactMouseEvent } from "react";
+import {
+  AppWindowIcon,
+  EllipsisIcon,
+  FileQuestionIcon,
+  FileTextIcon,
+  FilmIcon,
+  GlobeIcon,
+  ImageIcon,
+  MusicIcon,
+} from "lucide-react";
+import { memo, useCallback, useState } from "react";
 
 import { useAssetUrlState } from "~/assets/assetUrls";
 import { isBrowserPreviewFile, openFileInPreview } from "~/browser/openFileInPreview";
+import { isPreviewAvailableFor } from "~/browser/previewRuntime";
 import {
   resolveMarkdownMediaPreview,
   type ExpandedImagePreview,
@@ -15,17 +31,16 @@ import { writeTextToClipboard } from "~/hooks/useCopyToClipboard";
 import { readLocalApi } from "~/localApi";
 import { contextMenuSourceOf } from "~/contextMenuSource";
 import { cn } from "~/lib/utils";
+import { useRightPanelStore } from "~/rightPanelStore";
 import { assetEnvironment } from "~/state/assets";
+import { useEnvironment } from "~/state/environments";
 import { previewEnvironment } from "~/state/preview";
-import { readPreparedConnection } from "~/state/session";
+import { readPreparedConnection, useEnvironmentScope } from "~/state/session";
 import { shellEnvironment } from "~/state/shell";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { useAtomQueryRunner } from "~/state/use-atom-query-runner";
 import { formatRelativeTimeLabel } from "~/timestampFormat";
 import { buildThreadRouteParams } from "~/threadRoutes";
-
-import { MADE_KIND_ICONS, useMadeKindLabels } from "./madeKinds";
-import { useSeenOnScreen } from "./useSeenOnScreen";
 
 interface MadeItemRowProps {
   readonly item: OrchestrationV2MadeItem;
@@ -39,10 +54,8 @@ export const MadeItemRow = memo(function MadeItemRow({
   onPreview,
 }: MadeItemRowProps) {
   const gt = useGT();
-  const kindLabels = useMadeKindLabels();
   const untitled = gt`Untitled chat`;
   const navigate = useNavigate();
-  const { ref, seen } = useSeenOnScreen<HTMLLIElement>();
   const [missing, setMissing] = useState(false);
   const createAssetUrl = useAtomQueryRunner(assetEnvironment.createUrl, {
     reportFailure: false,
@@ -51,9 +64,25 @@ export const MadeItemRow = memo(function MadeItemRow({
   const openPreview = useAtomCommand(previewEnvironment.open, { reportFailure: false });
   const openInEditor = useAtomCommand(shellEnvironment.openInEditor);
   const threadRef = { environmentId, threadId: item.threadId };
-  const KindIcon = MADE_KIND_ICONS[item.kind];
+  const [KindIcon, kindLabel] = (
+    {
+      video: [FilmIcon, gt`Video`],
+      image: [ImageIcon, gt`Picture`],
+      audio: [MusicIcon, gt`Sound`],
+      app: [AppWindowIcon, gt`App or game`],
+      document: [FileTextIcon, gt`Document`],
+      web: [GlobeIcon, gt`Web page`],
+    } as const
+  )[item.kind];
   const isFile = item.source === "file";
-  const isMedia = item.kind === "video" || item.kind === "image" || item.kind === "audio";
+  // The same grants the chat asks for before it offers these on a file link.
+  const canOperate = useEnvironmentScope(environmentId, AuthOrchestrationOperateScope);
+  const canPreview = useEnvironmentScope(environmentId, AuthPreviewOperateScope);
+  const serverConfig = useEnvironment(environmentId)?.serverConfig;
+  const canReveal =
+    canOperate &&
+    serverConfig?.shellRevealInFileManager === true &&
+    serverConfig.availableEditors.includes("file-manager");
   const httpBaseUrl = readPreparedConnection(environmentId)?.httpBaseUrl;
 
   const openChat = () => {
@@ -72,9 +101,11 @@ export const MadeItemRow = memo(function MadeItemRow({
       void readLocalApi()?.shell.openExternal(item.location);
       return;
     }
-    if (isMedia) {
+    if (item.kind === "video" || item.kind === "image") {
       const preview = await resolveMarkdownMediaPreview({
         source: item.location,
+        // Already a path: `#`, `?` and `%` in it are part of the name.
+        resolvedFilePath: item.location,
         threadRef,
         httpBaseUrl,
         createAssetUrl,
@@ -86,7 +117,8 @@ export const MadeItemRow = memo(function MadeItemRow({
       onPreview(preview);
       return;
     }
-    if (isBrowserPreviewFile(item.location)) {
+    const isPage = isBrowserPreviewFile(item.location);
+    if (isPage && canPreview && isPreviewAvailableFor(environmentId)) {
       const result = await openFileInPreview({
         threadRef,
         filePath: item.location,
@@ -102,7 +134,13 @@ export const MadeItemRow = memo(function MadeItemRow({
       openChat();
       return;
     }
-    reveal();
+    if (!isPage && item.kind !== "audio" && canReveal) {
+      reveal();
+      return;
+    }
+    // Sounds, and files this client cannot preview or reveal, play or read in the chat's panel.
+    useRightPanelStore.getState().openFile(threadRef, item.location);
+    openChat();
   };
 
   const showMenu = async (position: { x: number; y: number }, source: ContextMenuSource) => {
@@ -111,7 +149,7 @@ export const MadeItemRow = memo(function MadeItemRow({
     const clicked = await api.contextMenu.show(
       [
         { id: "open", label: gt`Open` },
-        ...(isFile ? ([{ id: "reveal", label: gt`Show in folder` }] as const) : []),
+        ...(isFile && canReveal ? ([{ id: "reveal", label: gt`Show in folder` }] as const) : []),
         { id: "copy", label: isFile ? gt`Copy path` : gt`Copy link` },
         { id: "chat", label: gt`Open chat` },
       ] as const,
@@ -126,8 +164,7 @@ export const MadeItemRow = memo(function MadeItemRow({
 
   return (
     <li
-      ref={ref}
-      onContextMenu={(event: ReactMouseEvent<HTMLLIElement>) => {
+      onContextMenu={(event) => {
         event.preventDefault();
         void showMenu({ x: event.clientX, y: event.clientY }, contextMenuSourceOf(event));
       }}
@@ -142,7 +179,7 @@ export const MadeItemRow = memo(function MadeItemRow({
         className="flex min-w-0 flex-1 items-center gap-3 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted text-muted-foreground">
-          {seen && item.kind === "image" && isFile ? (
+          {item.kind === "image" && isFile ? (
             <MadeImageThumb environmentId={environmentId} item={item} />
           ) : (
             <KindIcon aria-hidden className="size-5" />
@@ -151,8 +188,7 @@ export const MadeItemRow = memo(function MadeItemRow({
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-sm font-medium text-foreground">{item.title}</span>
           <span className="truncate text-xs text-muted-foreground">
-            {kindLabels[item.kind]} · {item.threadTitle || untitled} ·{" "}
-            {formatRelativeTimeLabel(item.updatedAt)}
+            {kindLabel} · {item.threadTitle || untitled} · {formatRelativeTimeLabel(item.updatedAt)}
           </span>
           {missing ? (
             <span className="text-xs text-muted-foreground">{gt`Moved or deleted`}</span>
@@ -174,7 +210,7 @@ export const MadeItemRow = memo(function MadeItemRow({
   );
 });
 
-/** A picture's thumbnail. Only mounted once its row has been on screen. */
+/** A picture's thumbnail. Its URL is asked for only once it has been on screen. */
 function MadeImageThumb({
   environmentId,
   item,
@@ -183,24 +219,30 @@ function MadeImageThumb({
   readonly item: OrchestrationV2MadeItem;
 }) {
   const gt = useGT();
-  const state = useAssetUrlState(environmentId, {
-    _tag: "media-file",
-    threadId: item.threadId,
-    path: item.location,
-  });
-  if (state._tag === "Success") {
-    return (
-      <img
-        src={state.url}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        className="size-full object-cover"
-      />
+  const [seen, setSeen] = useState(false);
+  const ref = useCallback((element: HTMLSpanElement) => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) setSeen(true);
+      },
+      { rootMargin: "200px" },
     );
-  }
-  if (state._tag === "Failure") {
-    return <FileQuestionIcon role="img" aria-label={gt`Moved or deleted`} className="size-5" />;
-  }
-  return <ImageIcon aria-hidden className="size-5" />;
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  const state = useAssetUrlState(
+    environmentId,
+    seen ? { _tag: "media-file", threadId: item.threadId, path: item.location } : null,
+  );
+  return (
+    <span ref={ref} className="flex size-full items-center justify-center">
+      {state._tag === "Success" ? (
+        <img src={state.url} alt="" decoding="async" className="size-full object-cover" />
+      ) : state._tag === "Failure" ? (
+        <FileQuestionIcon role="img" aria-label={gt`Moved or deleted`} className="size-5" />
+      ) : (
+        <ImageIcon aria-hidden className="size-5" />
+      )}
+    </span>
+  );
 }

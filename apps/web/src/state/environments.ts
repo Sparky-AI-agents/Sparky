@@ -112,8 +112,9 @@ export function useIssuesSupported() {
   return useAtomValue(environmentSummaries.issuesSupportedAtom);
 }
 
+/** The page lists the primary environment, so only its capability counts. */
 export function useMadeForYouSupported() {
-  return useAtomValue(environmentSummaries.madeForYouSupportedAtom);
+  return usePrimaryEnvironment()?.serverConfig?.environment.capabilities.madeForYou === true;
 }
 
 export function useEnvironmentMachines() {

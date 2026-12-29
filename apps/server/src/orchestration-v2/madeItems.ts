@@ -13,41 +13,34 @@ import {
   type OrchestrationV2MadeItem,
   type ThreadId,
 } from "@sparky/contracts";
+import {
+  extractInlineCodeSpans,
+  inlineCodeFilePathCandidate,
+  markdownLinkDestinationScanner,
+  parseMarkdownFileLink,
+} from "@sparky/shared/markdownLinks";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import type * as SqlClient from "effect/sql/SqlClient";
 
-const KIND_BY_EXTENSION: Readonly<Record<string, OrchestrationV2MadeKind>> = {
-  mp4: "video",
-  mov: "video",
-  webm: "video",
-  mkv: "video",
-  avi: "video",
-  png: "image",
-  jpg: "image",
-  jpeg: "image",
-  gif: "image",
-  webp: "image",
-  mp3: "audio",
-  wav: "audio",
-  ogg: "audio",
-  flac: "audio",
-  m4a: "audio",
-  exe: "app",
-  msi: "app",
-  dmg: "app",
-  zip: "app",
-  pdf: "document",
-  docx: "document",
-  pptx: "document",
-  xlsx: "document",
-  md: "document",
-  html: "web",
-};
-const EXTENSIONS = Object.keys(KIND_BY_EXTENSION);
+import { secondaryThreadCondition } from "./messageSearchIndex.ts";
 
-// Paths stop at whitespace, quotes, brackets and markup, so paths with spaces are not picked up.
+const KIND_BY_EXTENSION = new Map(
+  Object.entries({
+    video: "mp4 mov webm mkv avi",
+    image: "png jpg jpeg gif webp",
+    audio: "mp3 wav ogg flac m4a",
+    app: "exe msi dmg zip",
+    document: "pdf docx pptx xlsx md",
+    web: "html",
+  }).flatMap(([kind, extensions]) =>
+    extensions.split(" ").map((extension) => [extension, kind as OrchestrationV2MadeKind] as const),
+  ),
+);
+const EXTENSIONS = [...KIND_BY_EXTENSION.keys()];
+
+// In plain text a path stops at whitespace, quotes, brackets and markup.
 const PATH_BODY = String.raw`[^\s"'<>|?*()\[\]{}\x60]+?`;
 // A file ends at its extension. `x.mp4.zip` is a zip, and `x.mp4:12` or `x.mp4#L12` is a line link.
 const PATH_END = String.raw`\.(?:${EXTENSIONS.join("|")})(?![A-Za-z0-9_]|\.[A-Za-z0-9_]|:\d|#L\d)`;
@@ -56,87 +49,90 @@ const FILE_PATH = new RegExp(
   String.raw`(?<![A-Za-z0-9_])[A-Za-z]:[\\/]${PATH_BODY}${PATH_END}|(?<![\w.~/:])\/${PATH_BODY}${PATH_END}`,
   "gi",
 );
+// Absolute and on this machine: opening a `//host` path would reach over the network.
+const LOCAL_PATH = /^(?:[A-Za-z]:[\\/]|\/(?![\\/]))/;
 // Every extension as an FTS phrase. Phrases of three or more characters use the trigram index.
 const FILE_MATCH = EXTENSIONS.map((extension) => `".${extension}"`).join(" OR ");
 
-/** The newest messages a page reads through the search index. */
-const CANDIDATE_MESSAGE_LIMIT = 2_000;
-/** Without the search index, how many of the newest messages are read instead. */
-const SCAN_MESSAGE_LIMIT = 20_000;
+/** How many of the newest messages, and of the newest threads, one page reads. */
+const MESSAGE_LIMIT = 2_000;
+const THREAD_LIMIT = 1_000;
 
-/** The local result files a reply's text names, each with its kind. */
-export function madeFilesIn(text: string) {
-  const files: Array<{
-    readonly key: string;
-    readonly path: string;
-    readonly kind: OrchestrationV2MadeKind;
-  }> = [];
-  for (const match of text.matchAll(FILE_PATH)) {
-    const path = match[0];
-    const kind = KIND_BY_EXTENSION[path.slice(path.lastIndexOf(".") + 1).toLowerCase()];
-    if (kind === undefined) continue;
-    files.push({ key: path.replaceAll("\\", "/"), path, kind });
+/**
+ * The local result files a reply's text names. Link targets and inline code may hold spaces;
+ * plain text may not, since nothing says where such a path ends.
+ */
+function madeFilesIn(text: string) {
+  const files: Array<{ readonly path: string; readonly kind: OrchestrationV2MadeKind }> = [];
+  const add = (path: string) => {
+    const kind = KIND_BY_EXTENSION.get(path.slice(path.lastIndexOf(".") + 1).toLowerCase());
+    if (kind === undefined || !LOCAL_PATH.test(path)) return false;
+    files.push({ path, kind });
+    return true;
+  };
+  // Link targets already read are cut out, so their `%20` spelling is not read again as plain text.
+  const scanDestination = markdownLinkDestinationScanner(text);
+  let rest = "";
+  let copied = 0;
+  for (const match of text.matchAll(/\]\(/g)) {
+    const found = scanDestination(match.index + 1);
+    if (found === null || found.hrefStart < copied) continue;
+    const link = parseMarkdownFileLink(text.slice(found.hrefStart, found.hrefEnd));
+    if (link === null || link.line !== undefined || !add(link.path)) continue;
+    rest += `${text.slice(copied, found.hrefStart)} `;
+    copied = found.hrefEnd;
   }
+  rest += text.slice(copied);
+  for (const span of extractInlineCodeSpans(rest)) {
+    const path = inlineCodeFilePathCandidate(span);
+    if (path !== null && add(path) && span.includes(" ")) rest = rest.replaceAll(span, " ");
+  }
+  for (const match of rest.matchAll(FILE_PATH)) add(match[0]);
   return files;
 }
 
 const fileName = (path: string) => path.split(/[\\/]/).pop() || path;
 
-// Subagents, side chats, workflow steps, delegated and departed threads show their results elsewhere.
-// Archived and deleted rows are decided by their own columns below.
-const LISTED_THREAD = `
-  NOT (
-    json_valid(threads.payload_json) IS 1
-    AND (
-      json_extract(threads.payload_json, '$.lineage.relationshipToParent') IS 'subagent'
-      OR json_extract(threads.payload_json, '$.lineage.sideChat') IS 1
-      OR json_extract(threads.payload_json, '$.lineage.workflowStep') IS 1
-      OR json_type(threads.payload_json, '$.delegatedFrom') IS 'object'
-      OR json_extract(threads.payload_json, '$.handoff.state') IS 'departed'
-    )
-  )
-`;
+const decodeArtifacts = Schema.decodeUnknownOption(
+  Schema.fromJsonString(Schema.Array(ThreadArtifact)),
+);
 
-const decodeArtifacts = Schema.decodeUnknownOption(Schema.Array(ThreadArtifact));
-
-const parseArtifacts = (json: string | null) => {
-  if (json === null) return [];
-  try {
-    return Option.getOrElse(decodeArtifacts(JSON.parse(json)), () => []);
-  } catch {
-    return [];
-  }
-};
-
-/** The newest message rows that mention a result file, through the search index when this database has it. */
-const candidateRowIds = Effect.fn("MadeItems.candidateRowIds")(function* (
-  sql: SqlClient.SqlClient,
-) {
-  const index = yield* sql<{ readonly name: string }>`
-    SELECT name FROM sqlite_master WHERE name = 'orchestration_v2_message_search'
+/** Final assistant replies among the newest messages that mention a result file. */
+const finalReplies = Effect.fn("MadeItems.finalReplies")(function* (sql: SqlClient.SqlClient) {
+  const index = yield* sql`
+    SELECT 1 FROM sqlite_master WHERE name = 'orchestration_v2_message_search'
   `;
-  const rows =
-    index.length > 0
-      ? yield* sql<{ readonly rowid: number }>`
-          SELECT rowid FROM orchestration_v2_message_search
-          WHERE orchestration_v2_message_search MATCH ${FILE_MATCH}
-          ORDER BY rowid DESC
-          LIMIT ${CANDIDATE_MESSAGE_LIMIT}
-        `
-      : yield* sql<{ readonly rowid: number }>`
-          SELECT rowid FROM orchestration_v2_projection_messages
-          ORDER BY rowid DESC
-          LIMIT ${SCAN_MESSAGE_LIMIT}
-        `;
-  return rows.map((row) => row.rowid);
-});
-
-/** Final assistant replies among the candidates, in chats that list their results. */
-const finalReplies = Effect.fn("MadeItems.finalReplies")(function* (
-  sql: SqlClient.SqlClient,
-  rowids: ReadonlyArray<number>,
-) {
-  if (rowids.length === 0) return [];
+  // The search index leaves archived chats out, so theirs are found through the thread index.
+  const candidates = yield* sql<{ readonly rowid: number }>`
+    ${
+      index.length > 0
+        ? sql`
+            SELECT rowid FROM (
+              SELECT rowid FROM orchestration_v2_message_search
+              WHERE orchestration_v2_message_search MATCH ${FILE_MATCH}
+              ORDER BY rowid DESC
+              LIMIT ${MESSAGE_LIMIT}
+            )
+            UNION
+            SELECT rowid FROM (
+              SELECT rowid FROM orchestration_v2_projection_messages
+              WHERE thread_id IN (
+                SELECT thread_id FROM orchestration_v2_projection_threads
+                WHERE deleted_at IS NULL AND archived_at IS NOT NULL
+                ORDER BY archived_at DESC
+                LIMIT ${THREAD_LIMIT}
+              )
+              ORDER BY +rowid DESC
+              LIMIT ${MESSAGE_LIMIT}
+            )
+          `
+        : sql`
+            SELECT rowid FROM orchestration_v2_projection_messages
+            ORDER BY rowid DESC
+            LIMIT ${MESSAGE_LIMIT}
+          `
+    }
+  `;
   return yield* sql<{
     readonly threadId: ThreadId;
     readonly threadTitle: string;
@@ -151,11 +147,11 @@ const finalReplies = Effect.fn("MadeItems.finalReplies")(function* (
     FROM orchestration_v2_projection_messages AS messages
     INNER JOIN orchestration_v2_projection_threads AS threads
       ON threads.thread_id = messages.thread_id
-    WHERE messages.rowid IN (SELECT value FROM json_each(${JSON.stringify(rowids)}))
+    WHERE messages.rowid IN (SELECT value FROM json_each(${JSON.stringify(candidates.map((row) => row.rowid))}))
       AND messages.role = 'assistant'
       AND messages.streaming = 0
       AND threads.deleted_at IS NULL
-      AND ${sql.literal(LISTED_THREAD)}
+      AND NOT ${secondaryThreadCondition(sql)}
       -- A reply is final when no later reply of its run follows it. The run index serves this.
       AND NOT EXISTS (
         SELECT 1 FROM orchestration_v2_projection_messages AS later
@@ -167,7 +163,10 @@ const finalReplies = Effect.fn("MadeItems.finalReplies")(function* (
   `;
 });
 
-/** Claude artifacts recorded on the listed threads. A subagent's copy is skipped; its parent lists it too. */
+/**
+ * Claude artifacts recorded on the newest threads. A subagent's copy is skipped; its parent lists
+ * it too. The inner query reads no payload, which bounds how many are parsed.
+ */
 const artifactThreads = (sql: SqlClient.SqlClient) => sql<{
   readonly threadId: ThreadId;
   readonly threadTitle: string;
@@ -178,9 +177,14 @@ const artifactThreads = (sql: SqlClient.SqlClient) => sql<{
     threads.title AS "threadTitle",
     CASE WHEN json_valid(threads.payload_json) THEN json_extract(threads.payload_json, '$.artifacts') END AS artifacts
   FROM orchestration_v2_projection_threads AS threads
-  WHERE threads.deleted_at IS NULL
+  WHERE threads.rowid IN (
+      SELECT rowid FROM orchestration_v2_projection_threads
+      WHERE deleted_at IS NULL
+      ORDER BY updated_at DESC
+      LIMIT ${THREAD_LIMIT}
+    )
     AND CASE WHEN json_valid(threads.payload_json) THEN json_array_length(threads.payload_json, '$.artifacts') END > 0
-    AND ${sql.literal(LISTED_THREAD)}
+    AND NOT ${secondaryThreadCondition(sql)}
 `;
 
 export const listMadeItems = Effect.fn("MadeItems.list")(function* (input: {
@@ -196,12 +200,11 @@ export const listMadeItems = Effect.fn("MadeItems.list")(function* (input: {
       items.set(item.key, item);
     }
   };
-  const replies = yield* finalReplies(sql, yield* candidateRowIds(sql));
-  for (const reply of replies) {
+  for (const reply of yield* finalReplies(sql)) {
     if (reply.text === null) continue;
     for (const file of madeFilesIn(reply.text)) {
       remember({
-        key: file.key,
+        key: file.path.replaceAll("\\", "/"),
         kind: file.kind,
         source: "file",
         title: fileName(file.path),
@@ -213,7 +216,7 @@ export const listMadeItems = Effect.fn("MadeItems.list")(function* (input: {
     }
   }
   for (const thread of yield* artifactThreads(sql)) {
-    for (const artifact of parseArtifacts(thread.artifacts)) {
+    for (const artifact of Option.getOrElse(decodeArtifacts(thread.artifacts), () => [])) {
       remember({
         key: `artifact:${artifact.artifactId}`,
         kind: "web",
@@ -242,8 +245,7 @@ export const listMadeItems = Effect.fn("MadeItems.list")(function* (input: {
         Date.parse(right.updatedAt) - Date.parse(left.updatedAt) ||
         left.key.localeCompare(right.key),
     );
-  const offset = Number.parseInt(request.cursor ?? "0", 10);
-  const start = Number.isSafeInteger(offset) && offset > 0 ? offset : 0;
+  const start = Math.max(0, Number.parseInt(request.cursor ?? "0", 10) || 0);
   const end = start + (request.limit ?? 30);
   return {
     items: matching.slice(start, end),

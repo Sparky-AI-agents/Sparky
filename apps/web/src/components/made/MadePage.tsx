@@ -19,9 +19,10 @@ import { madeItems } from "~/state/made";
 import { useDebouncedValue } from "~/state/queries";
 
 import { MadeItemRow } from "./MadeItemRow";
-import type { MadeKindFilter } from "./madeKinds";
 
 const SEARCH_DEBOUNCE_MS = 250;
+
+type MadeKindFilter = NonNullable<OrchestrationV2ListMadeItemsInput["kind"]>;
 
 export function MadePage() {
   const gt = useGT();
@@ -32,7 +33,6 @@ export function MadePage() {
   const [cursors, setCursors] = useState<ReadonlyArray<string | null>>([null]);
   const [preview, setPreview] = useState<ExpandedImagePreview | null>(null);
   const query = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS);
-  const filtered = query !== "" || kind !== "all";
   const filters: ReadonlyArray<{ readonly value: MadeKindFilter; readonly label: string }> = [
     { value: "all", label: gt`All` },
     { value: "video", label: gt`Videos` },
@@ -97,8 +97,7 @@ export function MadePage() {
                     kind={kind}
                     query={query}
                     cursor={cursor}
-                    isLast={cursor === cursors[cursors.length - 1]}
-                    filtered={filtered}
+                    isLast={cursor === cursors.at(-1)}
                     onLoadMore={(next) =>
                       setCursors((current) =>
                         current.includes(next) ? current : [...current, next],
@@ -119,25 +118,12 @@ export function MadePage() {
   );
 }
 
-function pageInput(
-  kind: MadeKindFilter,
-  query: string,
-  cursor: string | null,
-): OrchestrationV2ListMadeItemsInput {
-  return {
-    kind,
-    ...(query === "" ? {} : { query }),
-    ...(cursor === null ? {} : { cursor }),
-  };
-}
-
 function MadeItemsPage({
   environmentId,
   kind,
   query,
   cursor,
   isLast,
-  filtered,
   onLoadMore,
   onPreview,
 }: {
@@ -146,12 +132,13 @@ function MadeItemsPage({
   readonly query: string;
   readonly cursor: string | null;
   readonly isLast: boolean;
-  readonly filtered: boolean;
   readonly onLoadMore: (cursor: string) => void;
   readonly onPreview: (preview: ExpandedImagePreview) => void;
 }) {
   const gt = useGT();
-  const result = useAtomValue(madeItems({ environmentId, input: pageInput(kind, query, cursor) }));
+  const input = { kind, query, ...(cursor === null ? {} : { cursor }) };
+  const result = useAtomValue(madeItems({ environmentId, input }));
+  const filtered = query !== "" || kind !== "all";
   const page = AsyncResult.getOrElse(result, () => null);
   if (page === null) {
     return (

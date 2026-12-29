@@ -4765,9 +4765,7 @@ export const OrchestrationV2MadeItem = Schema.Struct({
 export type OrchestrationV2MadeItem = typeof OrchestrationV2MadeItem.Type;
 
 export const OrchestrationV2ListMadeItemsInput = Schema.Struct({
-  kind: Schema.optionalKey(
-    Schema.Literals(["all", "video", "image", "audio", "app", "document", "web"]),
-  ),
+  kind: Schema.optionalKey(Schema.Literals(["all", ...OrchestrationV2MadeKind.literals])),
   query: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(200))),
   /** Opaque: the offset of the next page, as the last page returned it. */
   cursor: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(12))),

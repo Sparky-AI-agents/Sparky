@@ -19,7 +19,7 @@ The **Made for you** tab, next to Settings, Pull requests, Issues and Usage at t
 ## Limits
 
 - Only the newest chats' replies are read. The page looks at the most recent replies that mention a result file.
-- Paths with spaces, and relative paths, are not picked up.
+- Relative paths are not picked up. A path with spaces is picked up from a link or inline code, not from plain text.
 - Pages and small apps from `html_render` are not listed yet.
 - The page shows the primary environment only.
 - A hidden tab: turn **Made for you** off under **Settings → General → Navigation entries**.
