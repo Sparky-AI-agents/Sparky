@@ -23974,6 +23974,8 @@
   "36cb362e5532a52c": "Schlichte Seitenleiste ausschalten",
   "2538540e3b2f58ed": "Schlichte Seitenleiste einschalten",
   "ccc1e5c173b087a2": "Schlichte Seitenleiste (nach Projekt gruppieren)",
+  "032afdd13f646cfb": "„Private Infos verbergen“ ausschalten",
+  "f86d316518100912": "„Private Infos verbergen“ einschalten",
   "d15c3375b72fa1de": "Ordner-Threads in zwei Zeilen anzeigen: der Titel, darunter die Elemente, die du in „Darstellung“ auf der Thread-Karte der Seitenleiste platzierst.",
   "6601877529f4e924": "Zweizeilige Ordnerzeilen",
   "76d55f86413808ad": "Gruppenfarbe als Hintergrund",
@@ -25917,6 +25919,7 @@
   "0acdabe0cc54abe7": "System folgen",
   "a0e2f0f6d62630a3": "Design-Mischung",
   "7be755d463d8e89c": "Diff-Farben",
+  "007cd0b70bd49439": "Private Infos verbergen",
   "8093a166374c3111": "Panel-Animationen",
   "4289aa2fe13992f5": "Sprache",
   "3ac964c639e5b2de": "Uhrzeitformat",
@@ -25990,6 +25993,7 @@
   "62510e88066336b3": "Sprache auf Standard zurücksetzen",
   "3f671ca6449aa067": "Uhrzeitformat auf Standard zurücksetzen",
   "f2450e56e5c042ec": "Zeitstempelformat",
+  "e460f60b6a08fb88": "„Private Infos verbergen“ auf Standard zurücksetzen",
   "76fe26bbd888a7eb": [
     [
       "modifierLabel"
@@ -26144,6 +26148,7 @@
   "3fc130f1e8170073": "Bei „Gedrückt halten“ beendet auch zweimaliges schnelles Drücken die App.",
   "72c7fda6ae301e6d": "Systemstandard folgt der Sprache deines Browsers oder Betriebssystems.",
   "b9ebecdb8db71466": "Systemstandard folgt dem Uhrzeitformat deines Browsers oder Betriebssystems.",
+  "e4880eb17b0c6575": "Verdeckt E-Mail-Adressen, Kontonamen und Schlüssel auf dem Bildschirm, bevor du ihn teilst. Dabei kann etwas übersehen werden, verlass dich also nicht allein darauf.",
   "62f8a7774dc1ffb7": "Einreihen",
   "c711b55bc1500f08": "Umlenken",
   "e79128045796685d": "Seitenleiste",
@@ -28941,6 +28946,7 @@
   "b5c67211f1634ede": "anpassen layout seitenleiste thread zeile karte branch worktree umgebung rechner projekt pull request issues terminals agenten ausblenden verschieben",
   "a9c3ac6e1ee4a822": "reasoning aufwand denken balken grafik wort bezeichnung stufe eingabefeld",
   "d588ba32a73e7116": "latex tex katex gleichungen formeln markdown",
+  "59474809775763d5": "datenschutz privat streaming stream aufnahme bildschirm teilen verdecken schwärzen e-mail schlüssel token",
   "083607c9731cf2e5": "dev nightly latest kanal artwork badge bezeichnung ausblenden keine",
   "d63f5cf5fed19b5b": "typografie schriftart größe system sans",
   "12133f2f0cd67b83": "typografie schriftart größe eingabefeld eingabe",

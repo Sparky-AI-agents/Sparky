@@ -23989,6 +23989,8 @@
   "36cb362e5532a52c": "Turn off boring sidebar",
   "2538540e3b2f58ed": "Turn on boring sidebar",
   "ccc1e5c173b087a2": "Boring sidebar (group by project)",
+  "032afdd13f646cfb": "إيقاف إخفاء المعلومات الخاصة",
+  "f86d316518100912": "تشغيل إخفاء المعلومات الخاصة",
   "d15c3375b72fa1de": "Show folder threads on two lines: the title, then the items you place on the sidebar thread card in Appearance.",
   "6601877529f4e924": "Two-line folder rows",
   "76d55f86413808ad": "Group color background",
@@ -25953,6 +25955,7 @@
   "0acdabe0cc54abe7": "Follow system",
   "a0e2f0f6d62630a3": "Theme mix",
   "7be755d463d8e89c": "ألوان الفروقات",
+  "007cd0b70bd49439": "إخفاء المعلومات الخاصة",
   "8093a166374c3111": "حركات اللوحات",
   "4289aa2fe13992f5": "اللغة",
   "3ac964c639e5b2de": "تنسيق الوقت",
@@ -26026,6 +26029,7 @@
   "62510e88066336b3": "Reset language to default",
   "3f671ca6449aa067": "Reset time format to default",
   "f2450e56e5c042ec": "Timestamp format",
+  "e460f60b6a08fb88": "إعادة تعيين إخفاء المعلومات الخاصة إلى الإعداد الافتراضي",
   "76fe26bbd888a7eb": [
     [
       "modifierLabel"
@@ -26179,6 +26183,7 @@
   "3fc130f1e8170073": "Hold mode also quits on two quick presses.",
   "72c7fda6ae301e6d": "System default follows your browser or OS language.",
   "b9ebecdb8db71466": "System default follows your browser or OS clock preference.",
+  "e4880eb17b0c6575": "غطِّ عناوين البريد الإلكتروني وأسماء الحسابات والمفاتيح على الشاشة قبل مشاركتها. قد يفوته بعضها، فلا تعتمد عليه وحده.",
   "62f8a7774dc1ffb7": "قائمة الانتظار",
   "c711b55bc1500f08": "Steer",
   "e79128045796685d": "اللوحة الجانبية",
@@ -28981,6 +28986,7 @@
   "b5c67211f1634ede": "customize layout sidebar thread row card line branch worktree environment machine project pull request issues terminals agents hide move",
   "a9c3ac6e1ee4a822": "reasoning effort thinking bars graph word label level composer",
   "d588ba32a73e7116": "latex tex katex equations formulas markdown",
+  "59474809775763d5": "خصوصية خاص بث تسجيل شاشة مشاركة تغطية إخفاء بريد إلكتروني مفتاح رمز",
   "083607c9731cf2e5": "dev nightly latest channel artwork pill label hide none",
   "d63f5cf5fed19b5b": "typography family size system sans",
   "12133f2f0cd67b83": "typography family size composer input",

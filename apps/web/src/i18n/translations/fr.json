@@ -23797,6 +23797,8 @@
   "36cb362e5532a52c": "Désactiver la barre latérale classique",
   "2538540e3b2f58ed": "Activer la barre latérale classique",
   "ccc1e5c173b087a2": "Barre latérale classique (regrouper par projet)",
+  "032afdd13f646cfb": "Désactiver le masquage des infos privées",
+  "f86d316518100912": "Activer le masquage des infos privées",
   "d15c3375b72fa1de": "Afficher les fils des dossiers sur deux lignes : le titre, puis les éléments que vous placez sur la carte de fil de la barre latérale dans Apparence.",
   "6601877529f4e924": "Lignes de dossier sur deux lignes",
   "76d55f86413808ad": "Fond à la couleur du groupe",
@@ -25760,6 +25762,7 @@
   "0acdabe0cc54abe7": "Suivre le système",
   "a0e2f0f6d62630a3": "Mélange du thème",
   "7be755d463d8e89c": "Couleurs du diff",
+  "007cd0b70bd49439": "Masquer les infos privées",
   "8093a166374c3111": "Animations des panneaux",
   "4289aa2fe13992f5": "Langue",
   "3ac964c639e5b2de": "Format de l’heure",
@@ -25833,6 +25836,7 @@
   "62510e88066336b3": "Réinitialiser la langue à la valeur par défaut",
   "3f671ca6449aa067": "Réinitialiser le format de l’heure à la valeur par défaut",
   "f2450e56e5c042ec": "Format de l’horodatage",
+  "e460f60b6a08fb88": "Rétablir la valeur par défaut du masquage des infos privées",
   "76fe26bbd888a7eb": [
     [
       "modifierLabel"
@@ -25986,6 +25990,7 @@
   "3fc130f1e8170073": "En mode Appui long, un double appui rapide quitte aussi l’app.",
   "72c7fda6ae301e6d": "L’option Système suit la langue de votre navigateur ou de votre OS.",
   "b9ebecdb8db71466": "L’option Système suit le format de l’heure de votre navigateur ou de votre OS.",
+  "e4880eb17b0c6575": "Couvre les e-mails, noms de compte et clés à l’écran avant de le partager. Certains éléments peuvent lui échapper, ne vous y fiez donc pas uniquement.",
   "62f8a7774dc1ffb7": "File d’attente",
   "c711b55bc1500f08": "Réorienter",
   "e79128045796685d": "Panneau latéral",
@@ -28775,6 +28780,7 @@
   "b5c67211f1634ede": "personnaliser disposition barre latérale fil ligne carte branche worktree environnement machine projet pull request tickets terminaux agents masquer déplacer",
   "a9c3ac6e1ee4a822": "effort de raisonnement réflexion barres graphique mot libellé niveau zone de saisie",
   "d588ba32a73e7116": "latex tex katex équations formules markdown",
+  "59474809775763d5": "confidentialité privé streaming stream enregistrer écran partager couvrir masquer e-mail clé jeton",
   "083607c9731cf2e5": "dev nightly dernière canal illustration pastille libellé masquer aucun",
   "d63f5cf5fed19b5b": "typographie famille taille système sans",
   "12133f2f0cd67b83": "typographie famille taille zone de saisie saisie",

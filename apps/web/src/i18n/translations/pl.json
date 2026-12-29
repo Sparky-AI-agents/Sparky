@@ -29780,6 +29780,8 @@
   "36cb362e5532a52c": "Wyłącz nieciekawy panel boczny",
   "2538540e3b2f58ed": "Włącz nieciekawy panel boczny",
   "ccc1e5c173b087a2": "Nieciekawy panel boczny (grupowanie po projekcie)",
+  "032afdd13f646cfb": "Wyłącz ukrywanie prywatnych informacji",
+  "f86d316518100912": "Włącz ukrywanie prywatnych informacji",
   "d15c3375b72fa1de": "Pokazuj wątki w folderach w dwóch wierszach: tytuł, a pod nim elementy, które umieścisz na karcie wątku na pasku bocznym w sekcji Wygląd.",
   "6601877529f4e924": "Wiersze folderów w dwóch liniach",
   "76d55f86413808ad": "Tło w kolorze grupy",
@@ -31873,6 +31875,7 @@
   "0acdabe0cc54abe7": "Zgodnie z systemem",
   "a0e2f0f6d62630a3": "Miks motywu",
   "7be755d463d8e89c": "Kolory diffów",
+  "007cd0b70bd49439": "Ukryj prywatne informacje",
   "8093a166374c3111": "Animacje paneli",
   "4289aa2fe13992f5": "Język",
   "3ac964c639e5b2de": "Format czasu",
@@ -31946,6 +31949,7 @@
   "62510e88066336b3": "Zresetuj język do domyślnego",
   "3f671ca6449aa067": "Zresetuj format czasu do domyślnego",
   "f2450e56e5c042ec": "Format znacznika czasu",
+  "e460f60b6a08fb88": "Przywróć domyślne ustawienie ukrywania prywatnych informacji",
   "76fe26bbd888a7eb": [
     [
       "modifierLabel"
@@ -32099,6 +32103,7 @@
   "3fc130f1e8170073": "Tryb przytrzymania także wyłącza przy dwóch szybkich naciśnięciach.",
   "72c7fda6ae301e6d": "Domyślne ustawienie systemowe podąża za językiem przeglądarki lub systemu.",
   "b9ebecdb8db71466": "Domyślne ustawienie systemowe podąża za preferencją zegara przeglądarki lub systemu.",
+  "e4880eb17b0c6575": "Zasłania adresy e-mail, nazwy kont i klucze na ekranie, zanim go udostępnisz. Może coś pominąć, więc nie polegaj wyłącznie na tym.",
   "62f8a7774dc1ffb7": "Kolejkuj",
   "c711b55bc1500f08": "Steruj",
   "e79128045796685d": "Panel boczny",
@@ -35101,6 +35106,7 @@
   "b5c67211f1634ede": "dostosuj układ pasek boczny wątek wiersz karta linia gałąź worktree środowisko maszyna projekt pull request zgłoszenia terminale agenci ukryj przenieś",
   "a9c3ac6e1ee4a822": "wnioskowanie wysiłek myślenie słupki wykres słowo etykieta poziom composer",
   "d588ba32a73e7116": "latex tex katex równania wzory markdown",
+  "59474809775763d5": "prywatność prywatne streaming transmisja nagrywanie ekran udostępnianie zasłoń ukryj e-mail klucz token",
   "083607c9731cf2e5": "dev nightly najnowszy kanał grafika znaczek etykieta ukryj brak",
   "d63f5cf5fed19b5b": "typografia rodzina rozmiar systemowy sans bezszeryfowa",
   "12133f2f0cd67b83": "typografia rodzina rozmiar composer pole wprowadzania",
