@@ -99,6 +99,7 @@ import {
   ProjectId,
   ProviderInstanceId,
 } from "@sparky/contracts";
+import type { TokenUsageSubagent, TokenUsageTurn } from "./threadTokenUsage.ts";
 import {
   createOrchestrationV2TurnItemVisibility,
   withPreviousProviderTurnUsage,
@@ -892,6 +893,14 @@ export interface ProjectionStoreV2Shape {
     threadId?: ThreadId,
     options?: { readonly includeArchived?: boolean },
   ) => Effect.Effect<ReadonlyArray<ProjectionThreadPullRequests>, ProjectionStoreV2Error>;
+  /** The chat's subagent tree and each stored turn of it, for its token usage. */
+  readonly getThreadTokenUsageSources: (threadId: ThreadId) => Effect.Effect<
+    {
+      readonly turns: ReadonlyArray<TokenUsageTurn>;
+      readonly subagents: ReadonlyArray<TokenUsageSubagent>;
+    },
+    ProjectionStoreV2Error
+  >;
   /** Titles of the given threads that exist, archived ones included. */
   readonly getThreadLinkMetadata: (
     threadIds: ReadonlyArray<ThreadId>,
@@ -3616,6 +3625,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
                     );
               const payloadJson = encoded ?? (yield* encodeProviderTurnPayload(providerTurn));
               const payload = parseEncodedPayload(payloadJson);
+              // The CASE keeps a stored turn token count that a later update leaves out.
               writes.push(sql`
               INSERT INTO orchestration_v2_projection_provider_turns (
                 provider_turn_id,
@@ -3651,7 +3661,16 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
                 status = excluded.status,
                 started_at = excluded.started_at,
                 completed_at = excluded.completed_at,
-                payload_json = excluded.payload_json
+                payload_json = CASE
+                  WHEN excluded.payload_json->'$.turnTokenUsage' IS NULL
+                    AND orchestration_v2_projection_provider_turns.payload_json->'$.turnTokenUsage' IS NOT NULL
+                  THEN json_set(
+                    excluded.payload_json,
+                    '$.turnTokenUsage',
+                    orchestration_v2_projection_provider_turns.payload_json->'$.turnTokenUsage'
+                  )
+                  ELSE excluded.payload_json
+                END
             `);
               break;
             }
@@ -13359,6 +13378,52 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       );
     }, Effect.mapError(shellSnapshotReadError));
 
+    // Each subagent's own turns live on its child thread; the parent's native-subagent tokens come
+    // in as `otherUsage` on the parent turn, so no child turn is counted twice.
+    const getThreadTokenUsageSources = Effect.fn("ProjectionStore.getThreadTokenUsageSources")(
+      function* (threadId: ThreadId) {
+        // A follow-up to a subagent adds another row for the same child, which is listed once.
+        const subagents = new Map<string, TokenUsageSubagent>();
+        const threadIds = [threadId];
+        let frontier: ReadonlyArray<ThreadId> = threadIds;
+        while (frontier.length > 0) {
+          const rows = yield* sql<{
+            readonly subagent_id: NodeId;
+            readonly child_thread_id: ThreadId | null;
+            readonly title: string | null;
+          }>`
+            SELECT subagent_id, child_thread_id, json_extract(payload_json, '$.title') AS title
+            FROM orchestration_v2_projection_subagents
+            WHERE thread_id IN ${sql.in(frontier)}
+          `;
+          frontier = rows.flatMap((row) =>
+            row.child_thread_id === null ? [] : [row.child_thread_id],
+          );
+          threadIds.push(...frontier);
+          for (const row of rows) {
+            subagents.set(row.child_thread_id ?? row.subagent_id, {
+              subagentId: row.subagent_id,
+              childThreadId: row.child_thread_id,
+              title: row.title,
+            });
+          }
+        }
+        // A running turn has not reported yet, which is not the same as reporting nothing.
+        const rows = yield* sql<{ readonly thread_id: ThreadId; readonly payload_json: string }>`
+          SELECT thread_id, payload_json
+          FROM orchestration_v2_projection_provider_turns
+          WHERE thread_id IN ${sql.in(threadIds)} AND status NOT IN ('pending', 'running')
+        `;
+        const turns = yield* Effect.forEach(rows, (row) =>
+          decodeProviderTurnPayload(row.payload_json).pipe(
+            Effect.map((turn) => ({ threadId: row.thread_id, usage: turn.turnTokenUsage })),
+          ),
+        );
+        return { turns, subagents: [...subagents.values()] };
+      },
+      Effect.mapError(shellSnapshotReadError),
+    );
+
     const getThreadTitles = Effect.fn("ProjectionStore.getThreadTitles")(function* (
       threadIds: ReadonlyArray<ThreadId>,
     ) {
@@ -13487,6 +13552,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       getThreadsWithPullRequests: readOnReader(getThreadsWithPullRequests),
       getThreadTitles: readOnReader(getThreadTitles),
       getThreadLinkMetadata: readOnReader(getThreadLinkMetadata),
+      getThreadTokenUsageSources: readOnReader(getThreadTokenUsageSources),
       getThreadWorktreePaths: readOnReader(getThreadWorktreePaths),
       getOpenRemoteDelegatedTasks: getOpenRemoteDelegatedTasks.pipe(NodeSqliteClient.readOnly),
       getThreadProjection: readOnReader(getThreadProjection),
