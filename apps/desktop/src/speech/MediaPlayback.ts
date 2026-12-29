@@ -20,6 +20,8 @@ type Hold = { readonly owner: number; readonly players: readonly Player[] };
 
 // Long enough for a cold PowerShell start, short enough that a stuck player never holds a recording.
 const COMMAND_TIMEOUT = Duration.seconds(5);
+// Quitting and installing an update wait this long for media to resume, and no longer.
+const EXIT_RESUME_TIMEOUT = Duration.seconds(3);
 // A position this far from the one we recorded means the person played or seeked the player.
 const POSITION_TOLERANCE_MS = 2_000;
 // Windows 10 1809 added the media session API.
@@ -34,6 +36,7 @@ export class MediaPlayback extends Context.Service<
     readonly resume: (token: string) => Effect.Effect<void>;
     /** Resumes everything one window paused, for when that window goes away. */
     readonly resumeOwner: (ownerId: number) => Effect.Effect<void>;
+    /** Resumes everything before the app exits. Gives up rather than hold the exit. */
     readonly resumeAll: Effect.Effect<void>;
   }
 >()("@sparky/desktop/speech/MediaPlayback") {}
@@ -54,22 +57,29 @@ function Wait-WinRt($operation, [Type]$resultType) {
   $task.Wait()
   return $task.Result
 }
+function Write-Player($session, $position) {
+  [Console]::Out.WriteLine((ConvertTo-Json -Compress @{ id = $session.SourceAppUserModelId; position = $position }))
+}
 $managerType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager,Windows.Media.Control,ContentType=WindowsRuntime]
 $manager = Wait-WinRt ($managerType::RequestAsync()) $managerType
 `;
 
+// Each player is printed as soon as it stops, so a timeout cannot lose it. Players report their
+// paused position a moment after pausing, so it is read afterwards and printed again.
 const WINDOWS_PAUSE_SCRIPT = `${WINDOWS_PRELUDE}
-$paused = New-Object System.Collections.ArrayList
+$paused = @()
 foreach ($session in $manager.GetSessions()) {
   try {
     if ($session.GetPlaybackInfo().PlaybackStatus.ToString() -ne 'Playing') { continue }
     if (-not (Wait-WinRt ($session.TryPauseAsync()) ([bool]))) { continue }
-    $position = $null
-    try { $position = [math]::Round($session.GetTimelineProperties().Position.TotalMilliseconds) } catch {}
-    [void]$paused.Add(@{ id = $session.SourceAppUserModelId; position = $position })
+    Write-Player $session $null
+    $paused += $session
   } catch {}
 }
-ConvertTo-Json -InputObject @($paused) -Compress
+if ($paused) { Start-Sleep -Milliseconds 500 }
+foreach ($session in $paused) {
+  try { Write-Player $session ([math]::Round($session.GetTimelineProperties().Position.TotalMilliseconds)) } catch {}
+}
 `;
 
 const windowsResumeScript = (players: readonly Player[]) => `${WINDOWS_PRELUDE}
@@ -92,71 +102,46 @@ foreach ($item in $items) {
 }
 `;
 
-// Music and Spotify are only read when already running, so a closed app is never launched.
-const MAC_PAUSE_SCRIPT = `on run
-  set out to ""
-  if application id "com.apple.Music" is running then
-    tell application id "com.apple.Music"
+// One script per app: a missing app fails to compile and a permission prompt blocks, and neither
+// may stop the other. An app is only read when already running, so a closed app is never launched.
+const MAC_APPS = ["com.apple.Music", "com.spotify.client"];
+
+const macPauseScript = (app: string) => `on run
+  if application id "${app}" is running then
+    tell application id "${app}"
       if player state is playing then
         set pos to round (player position)
         pause
-        set out to out & "com.apple.Music " & pos & linefeed
+        return pos
       end if
     end tell
   end if
-  if application id "com.spotify.client" is running then
-    tell application id "com.spotify.client"
-      if player state is playing then
-        set pos to round (player position)
-        pause
-        set out to out & "com.spotify.client " & pos & linefeed
-      end if
-    end tell
-  end if
-  return out
+  return ""
 end run`;
 
-// Arguments are the seconds we paused each app at, or -1 for an app we did not pause.
-const MAC_RESUME_SCRIPT = `on run argv
-  set musicAt to (item 1 of argv) as integer
-  set spotifyAt to (item 2 of argv) as integer
-  if musicAt >= 0 and application id "com.apple.Music" is running then
-    tell application id "com.apple.Music"
-      if player state is paused and (player position - musicAt) < 3 and (musicAt - player position) < 3 then play
-    end tell
-  end if
-  if spotifyAt >= 0 and application id "com.spotify.client" is running then
-    tell application id "com.spotify.client"
-      if player state is paused and (player position - spotifyAt) < 3 and (spotifyAt - player position) < 3 then play
+// The argument is the second we paused at.
+const macResumeScript = (app: string) => `on run argv
+  set pausedAt to (item 1 of argv) as integer
+  if application id "${app}" is running then
+    tell application id "${app}"
+      if player state is paused and (player position - pausedAt) < 3 and (pausedAt - player position) < 3 then play
     end tell
   end if
 end run`;
 
-const MAC_MUSIC = "com.apple.Music";
-const MAC_SPOTIFY = "com.spotify.client";
-
-/** Lines of `name seconds` from the AppleScript pause; anything else is ignored. */
-const parseMacPlayers = (stdout: string): Player[] =>
-  stdout.split("\n").flatMap((line) => {
-    const [id, seconds, extra] = line.trim().split(" ");
-    if (extra !== undefined || (id !== MAC_MUSIC && id !== MAC_SPOTIFY)) return [];
-    const value = Number(seconds);
-    return seconds !== undefined && Number.isInteger(value) ? [{ id, position: value * 1000 }] : [];
-  });
-
+/** The last line for a player wins: the second one carries its position. */
 const parseWindowsPlayers = (stdout: string): Player[] => {
-  if (stdout.trim() === "") return [];
-  try {
-    const parsed: unknown = JSON.parse(stdout);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.flatMap((item: { id?: unknown; position?: unknown }) =>
-      typeof item.id === "string"
-        ? [{ id: item.id, position: typeof item.position === "number" ? item.position : null }]
-        : [],
-    );
-  } catch {
-    return [];
+  const players = new Map<string, Player>();
+  for (const line of stdout.split("\n")) {
+    try {
+      const { id, position } = JSON.parse(line) as { id?: unknown; position?: unknown };
+      if (typeof id !== "string") continue;
+      players.set(id, { id, position: typeof position === "number" ? position : null });
+    } catch {
+      // A blank line, or one cut off by the timeout.
+    }
   }
+  return [...players.values()];
 };
 
 /** A number from a command's output, or null when it is missing or not a number. */
@@ -176,28 +161,39 @@ export const layer = Layer.effect(
     const lock = yield* Semaphore.make(1);
     const holds = new Map<string, Hold>();
     let nextToken = 0;
-    let playerctlInstalled: boolean | undefined;
 
     // A missing tool or a timeout reads as a failed command, never as an error for the recording.
+    // Output printed before a timeout is kept: it names players that are already paused.
     const run = (command: string, args: readonly string[]) =>
-      Effect.scoped(
-        Effect.gen(function* () {
-          const handle = yield* spawner.spawn(
-            ChildProcess.make(command, args, { stdin: "ignore", env: hostEnvironment }),
-          );
-          const [stdout, exitCode] = yield* Effect.all(
-            [handle.stdout.pipe(Stream.decodeText(), Stream.mkString), handle.exitCode],
-            { concurrency: "unbounded" },
-          );
-          return { stdout, exitCode: Number(exitCode) };
-        }),
-      ).pipe(
-        Effect.timeoutOrElse({
-          duration: COMMAND_TIMEOUT,
-          orElse: () => Effect.succeed({ stdout: "", exitCode: -1 }),
-        }),
-        Effect.catch(() => Effect.succeed({ stdout: "", exitCode: -1 })),
-      );
+      Effect.suspend(() => {
+        let stdout = "";
+        return Effect.scoped(
+          Effect.gen(function* () {
+            const handle = yield* spawner.spawn(
+              ChildProcess.make(command, args, {
+                stdin: "ignore",
+                stderr: "ignore",
+                env: hostEnvironment,
+              }),
+            );
+            const [, exitCode] = yield* Effect.all(
+              [
+                handle.stdout.pipe(
+                  Stream.decodeText(),
+                  Stream.runForEach((chunk) => Effect.sync(() => (stdout += chunk))),
+                ),
+                handle.exitCode,
+              ],
+              { concurrency: "unbounded" },
+            );
+            return Number(exitCode);
+          }),
+        ).pipe(
+          Effect.timeoutOrElse({ duration: COMMAND_TIMEOUT, orElse: () => Effect.succeed(-1) }),
+          Effect.catch(() => Effect.succeed(-1)),
+          Effect.map((exitCode) => ({ stdout, exitCode })),
+        );
+      });
 
     const powershell = (script: string) =>
       run("powershell.exe", [
@@ -210,75 +206,75 @@ export const layer = Layer.effect(
       ]);
 
     const windows: Backend = {
-      pause: Effect.map(powershell(WINDOWS_PAUSE_SCRIPT), ({ stdout, exitCode }) =>
-        exitCode === 0 ? parseWindowsPlayers(stdout) : [],
+      pause: Effect.map(powershell(WINDOWS_PAUSE_SCRIPT), ({ stdout }) =>
+        parseWindowsPlayers(stdout),
       ),
-      resume: (players) =>
-        players.length === 0
-          ? Effect.void
-          : powershell(windowsResumeScript(players)).pipe(Effect.asVoid),
+      resume: (players) => powershell(windowsResumeScript(players)).pipe(Effect.asVoid),
     };
 
+    const osascript = (...args: string[]) => run("/usr/bin/osascript", ["-e", ...args]);
     const mac: Backend = {
-      pause: Effect.map(
-        run("/usr/bin/osascript", ["-e", MAC_PAUSE_SCRIPT]),
-        ({ stdout, exitCode }) => (exitCode === 0 ? parseMacPlayers(stdout) : []),
-      ),
-      resume: (players) => {
-        if (players.length === 0) return Effect.void;
-        const at = (id: string) => {
-          const found = players.find((player) => player.id === id);
-          return found?.position == null ? "-1" : String(found.position / 1000);
-        };
-        return run("/usr/bin/osascript", [
-          "-e",
-          MAC_RESUME_SCRIPT,
-          at(MAC_MUSIC),
-          at(MAC_SPOTIFY),
-        ]).pipe(Effect.asVoid);
-      },
+      pause: Effect.forEach(
+        MAC_APPS,
+        (id) =>
+          Effect.map(osascript(macPauseScript(id)), ({ stdout }) => {
+            const seconds = parseNumber(stdout);
+            return seconds === null ? [] : [{ id, position: seconds * 1000 }];
+          }),
+        { concurrency: "unbounded" },
+      ).pipe(Effect.map((paused) => paused.flat())),
+      resume: (players) =>
+        Effect.forEach(
+          players,
+          ({ id, position }) => osascript(macResumeScript(id), String((position ?? 0) / 1000)),
+          { concurrency: "unbounded", discard: true },
+        ),
     };
 
-    // playerctl reports positions in microseconds.
+    // playerctl reports positions in microseconds. The instance name tells two tabs of one
+    // browser apart, where the player name would address only the first.
     const linux: Backend = {
       pause: Effect.gen(function* () {
         const listed = yield* run("playerctl", [
           "--all-players",
           "metadata",
           "--format",
-          "{{playerName}}|{{status}}|{{position}}",
+          "{{playerInstance}}|{{status}}|{{position}}",
         ]);
         const paused: Player[] = [];
-        if (listed.exitCode !== 0) return paused;
         for (const line of listed.stdout.split("\n")) {
           const [name, status, position] = line.split("|");
           if (!name || status !== "Playing") continue;
           const stopped = yield* run("playerctl", [`--player=${name}`, "pause"]);
-          if (stopped.exitCode !== 0) continue;
+          // A timeout (-1) may still have paused it, and resume checks before playing.
+          if (stopped.exitCode > 0) continue;
           const microseconds = parseNumber(position);
           paused.push({ id: name, position: microseconds === null ? null : microseconds / 1000 });
         }
         return paused;
       }),
       resume: (players) =>
-        Effect.gen(function* () {
-          for (const player of players) {
-            const current = yield* run("playerctl", [
-              `--player=${player.id}`,
-              "metadata",
-              "--format",
-              "{{status}}|{{position}}",
-            ]);
-            const [status, position] = current.stdout.trim().split("|");
-            const now = parseNumber(position);
-            const touched =
-              now !== null &&
-              player.position !== null &&
-              Math.abs(now / 1000 - player.position) > POSITION_TOLERANCE_MS;
-            if (current.exitCode !== 0 || status !== "Paused" || touched) continue;
-            yield* run("playerctl", [`--player=${player.id}`, "play"]);
-          }
-        }),
+        Effect.forEach(
+          players,
+          (player) =>
+            Effect.gen(function* () {
+              const current = yield* run("playerctl", [
+                `--player=${player.id}`,
+                "metadata",
+                "--format",
+                "{{status}}|{{position}}",
+              ]);
+              const [status, position] = current.stdout.trim().split("|");
+              const now = parseNumber(position);
+              const touched =
+                now !== null &&
+                player.position !== null &&
+                Math.abs(now / 1000 - player.position) > POSITION_TOLERANCE_MS;
+              if (current.exitCode !== 0 || status !== "Paused" || touched) return;
+              yield* run("playerctl", [`--player=${player.id}`, "play"]);
+            }),
+          { concurrency: "unbounded", discard: true },
+        ),
     };
 
     const backend: Backend | null =
@@ -293,27 +289,26 @@ export const layer = Layer.effect(
             : null;
 
     // Linux needs playerctl. macOS and Windows need nothing beyond the OS.
-    const available = Effect.gen(function* () {
-      if (backend === null) return false;
-      if (platform !== "linux") return true;
-      if (playerctlInstalled === undefined) {
-        playerctlInstalled = (yield* run("playerctl", ["--version"])).exitCode === 0;
-      }
-      return playerctlInstalled;
-    });
+    const available = yield* Effect.cached(
+      platform === "linux"
+        ? Effect.map(run("playerctl", ["--version"]), ({ exitCode }) => exitCode === 0)
+        : Effect.succeed(backend !== null),
+    );
 
-    const resumeWhere = (match: (hold: Hold) => boolean) =>
+    const resumeWhere = (match: (hold: Hold, token: string) => boolean) =>
       Effect.suspend(() => {
-        const matching = [...holds].filter(([, hold]) => match(hold));
+        const matching = [...holds].filter(([token, hold]) => match(hold, token));
         for (const [token] of matching) holds.delete(token);
         return Effect.forEach(
           matching,
-          ([, hold]) => (backend === null ? Effect.void : backend.resume(hold.players)),
-          { discard: true },
+          ([, hold]) => backend?.resume(hold.players) ?? Effect.void,
+          {
+            discard: true,
+          },
         );
       });
 
-    const service = MediaPlayback.of({
+    return MediaPlayback.of({
       available,
       pause: (ownerId) =>
         lock.withPermits(1)(
@@ -327,12 +322,11 @@ export const layer = Layer.effect(
             return token;
           }),
         ),
-      resume: (token) => lock.withPermits(1)(resumeWhere((hold) => holds.get(token) === hold)),
+      resume: (token) => lock.withPermits(1)(resumeWhere((_, held) => held === token)),
       resumeOwner: (ownerId) => lock.withPermits(1)(resumeWhere((hold) => hold.owner === ownerId)),
-      resumeAll: lock.withPermits(1)(resumeWhere(() => true)),
+      resumeAll: lock
+        .withPermits(1)(resumeWhere(() => true))
+        .pipe(Effect.timeout(EXIT_RESUME_TIMEOUT), Effect.ignore),
     });
-
-    yield* Effect.addFinalizer(() => service.resumeAll);
-    return service;
   }),
 );

@@ -2,7 +2,6 @@ import * as Electron from "electron";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
-import * as ElectronApp from "../../electron/ElectronApp.ts";
 import * as MediaPlayback from "../../speech/MediaPlayback.ts";
 import * as IpcChannels from "../channels.ts";
 import * as DesktopIpc from "../DesktopIpc.ts";
@@ -23,9 +22,9 @@ export const mediaPlaybackPause = DesktopIpc.makeIpcMethod({
   handler: Effect.fn("desktop.ipc.mediaPlayback.pause")(function* (_, event) {
     const playback = yield* MediaPlayback.MediaPlayback;
     const owner = event?.sender.id ?? 0;
-    const token = yield* playback.pause(owner);
-    if (token !== null) yield* watchOwner(owner);
-    return token;
+    // Watched first, so a reload during the pause still resumes it.
+    yield* watchOwner(owner);
+    return yield* playback.pause(owner);
   }),
 });
 
@@ -47,16 +46,12 @@ const watchOwner = Effect.fn("desktop.ipc.mediaPlayback.watchOwner")(function* (
   if (contents === undefined || watchedOwners.has(owner)) return;
   watchedOwners.add(owner);
   const resume = () => Effect.runFork(playback.resumeOwner(owner));
-  // A reload ends the recording the page was running, so resume before the new page starts.
-  contents.on("did-start-loading", resume);
+  // A reload ends the page's recording. Frames loading inside the page do not.
+  contents.on("did-start-navigation", (details) => {
+    if (details.isMainFrame && !details.isSameDocument) resume();
+  });
   contents.once("destroyed", () => {
     watchedOwners.delete(owner);
     resume();
   });
-});
-
-export const installMediaPlayback = Effect.fn("desktop.ipc.installMediaPlayback")(function* () {
-  const app = yield* ElectronApp.ElectronApp;
-  const playback = yield* MediaPlayback.MediaPlayback;
-  yield* app.on("before-quit", () => Effect.runFork(playback.resumeAll));
 });

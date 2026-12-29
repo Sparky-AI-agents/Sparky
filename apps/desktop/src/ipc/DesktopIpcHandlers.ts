@@ -9,7 +9,6 @@ import {
   appleSpeechTranscribe,
 } from "./methods/appleSpeech.ts";
 import {
-  installMediaPlayback,
   mediaPlaybackAvailable,
   mediaPlaybackPause,
   mediaPlaybackResume,
@@ -157,7 +156,6 @@ export const installDesktopIpcHandlers = Effect.fn("desktop.ipc.installHandlers"
   yield* ipc.handle(mediaPlaybackAvailable);
   yield* ipc.handle(mediaPlaybackPause);
   yield* ipc.handle(mediaPlaybackResume);
-  yield* installMediaPlayback();
   yield* ipc.handle(pasteAsText);
   yield* ipc.handle(revealWindow);
   yield* ipc.handle(allowThreadPopout);
