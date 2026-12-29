@@ -59,3 +59,9 @@ export function expandBundledSkillCommand(
   const rest = (match[2] ?? "").trim();
   return rest ? `${skill.instructions}\n\n${rest}` : skill.instructions;
 }
+
+/** The `/name [text]` a sent message came from, so the chat shows that and not the instructions. */
+export function collapseBundledSkillMessage(text: string): string {
+  const skill = BUNDLED_SKILLS.find((candidate) => text.startsWith(candidate.instructions));
+  return skill ? `/${skill.name} ${text.slice(skill.instructions.length).trim()}`.trim() : text;
+}
