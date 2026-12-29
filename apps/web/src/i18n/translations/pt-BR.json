@@ -13051,6 +13051,14 @@
   "da7dbb06eb0521bc": "Atualizado",
   "1d45e88138b4a837": "Atualização pronta para baixar",
   "f44a122983fb1952": "Atualização pronta para instalar",
+  "6f108bddf006b2d6": [
+    "Instalar a atualização ",
+    [
+      "version"
+    ],
+    " quando os agentes em execução terminarem?\n\nO Sparky reinicia quando nenhum agente está trabalhando. Nada é interrompido."
+  ],
+  "72dddd1ba83446db": "Instalar a atualização quando os agentes em execução terminarem?\n\nO Sparky reinicia quando nenhum agente está trabalhando. Nada é interrompido.",
   "592fa6b64e637926": "Atualizações automáticas não estão disponíveis nesta versão.",
   "21f3082feec7a4a3": "Atualizações indisponíveis",
   "785d723afe13e35d": "Verificar atualizações",
@@ -25884,6 +25892,7 @@
   "44f0287ad13c4ac1": "Nunca",
   "2fcaef7c15ea7ab2": "Não foi possível confirmar a atualização",
   "a03f1edc7c67a30c": "A confirmação da atualização falhou.",
+  "d4ae241d3fb50f5a": "A atualização aguarda os agentes em execução",
   "d37284be709c98cf": "Não foi possível instalar a atualização",
   "922783a6b2755f58": "A instalação falhou.",
   "3ef224a6d1edb064": "Não foi possível verificar atualizações",
@@ -25943,6 +25952,7 @@
   "43ce31475247915b": "Atualizar CLIs de provedores automaticamente",
   "f1dda22dd1fee9bf": "Instale CLIs de provedores mais recentes quando nenhum agente estiver trabalhando. Requer verificações de atualização de provedores; CLIs fixadas ou instaladas manualmente não são alteradas.",
   "57f49234792f5ab8": "Continuar threads após reinícios",
+  "8b3d918842e2fe03": "Instalar atualizações quando os agentes terminarem",
   "786cf46a0c226dc5": "Atividade em segundo plano",
   "ed2b58aa84b4ca1c": "Manter ativo enquanto os agentes trabalham",
   "cdc4bd4153a3c440": "Modo de nova thread",
@@ -26102,6 +26112,8 @@
   "300f34b1fe2a3b6a": "Retoma automaticamente as threads interrompidas após uma atualização, uma falha ou uma reinicialização da máquina nos ambientes selecionados.",
   "e65136ce506339f5": "Todos os ambientes conectados selecionados precisam suportar a continuação após reinícios.",
   "2bcccc63d8bf9734": "Redefinir a continuação de threads após reinicializações para o padrão",
+  "48031df38fafe360": "Ao instalar uma atualização baixada enquanto agentes trabalham, esperar até que nenhum trabalhe por alguns segundos e então reiniciar o Sparky e instalá-la.",
+  "8c609c7766feb11b": "Redefinir a instalação de atualizações quando os agentes terminarem para o padrão",
   "648e1a87627b7bf8": "Impede que o computador entre em repouso enquanto os agentes trabalham e permite o repouso quando terminam. Fechar a tampa do notebook ainda o coloca em repouso.",
   "6c79046ad1a11f7d": "Redefinir manter acordado enquanto os agentes trabalham para o padrão",
   "a468efeb1dea3419": "Inspecione processos, uso de recursos e logs neste ambiente.",
@@ -28992,6 +29004,7 @@
   "638e14382e89a758": "subagente chat paralelo thread vinculada clique painel direito painel lateral visualização principal comando ctrl clique do meio",
   "dc537c6650e2c7b3": "cli instaladas versões mais novas disponíveis codex claude cursor grok fx kiro opencode",
   "e53f6cbec5550e10": "retomar em execução ativo interrompido trabalho reiniciar reboot máquina falha atualização do desktop automaticamente",
+  "d9928531df0e6bc8": "atualização reiniciar esperar ocioso agentes em execução terminar instalar depois",
   "613eaeb9848690c9": "caffeinate repouso impedir manter acordado energia notebook tampa inibir",
   "97da9f198299a802": "equilibrado desempenho economia de bateria avançado git fetch verificação de provedores atualizar host energia monitor política de ociosidade",
   "2daed4667c7dad3b": "workspace padrão modo rascunho local worktree",
@@ -29506,6 +29519,9 @@
   ],
   "27800417c1db21cd": "Notas da versão da atualização",
   "9dd53d8800e2c835": "Build Intel no Apple Silicon",
+  "60d7d85b66142b9d": "A atualização aguarda os agentes em execução",
+  "a91007c0808c0a48": "O Sparky reinicia quando nenhum agente trabalhar por alguns segundos.",
+  "4c0fe26a3113568e": "Reiniciar agora",
   "e5c53813e256fccc": "hoje",
   "9775810a912ece0a": [
     "há ",

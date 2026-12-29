@@ -4,7 +4,6 @@ import { Atom } from "effect/reactivity";
 import { isDesktopLocalConnectionTarget } from "../connection/desktopLocal";
 import { environmentPresentations } from "./presentation";
 import { liveShellEnvironmentIdsAtom } from "./shell";
-import { primaryServerSettingsAtom } from "./server";
 import { environmentThreadShells } from "./threads";
 
 /** The version the user chose to install once agents finish, or null. */
