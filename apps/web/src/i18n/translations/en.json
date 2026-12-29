@@ -16099,6 +16099,29 @@
   "6db1a671fe0d556c": "Machine load",
   "a249c54a2e2de3b4": "CPU",
   "15166c1be00d83be": "Unavailable",
+  "220cf14987b4eb17": "Ready to use",
+  "87dd9d83fc337a6f": "Running low",
+  "fa6071e1ad775a07": [
+    "Limit reached, ",
+    [
+      "reset"
+    ]
+  ],
+  "a945a6b908426a80": "Limit reached",
+  "f08c4212020a8ca1": "Limits unknown",
+  "eae237fb2628c008": "Usage cost",
+  "47a1925a4873b33b": "Lowest of the models you've used",
+  "d84832e9b3c46a34": [
+    [
+      "multiple"
+    ],
+    "× the price of ",
+    [
+      "model"
+    ]
+  ],
+  "5a7682cc1c300f1c": "Context",
+  "92862bdf56e6a829": "Effort",
   "9086c514bf648d6b": [
     [
       "count",
@@ -24701,6 +24724,9 @@
   ],
   "b534d4cd528ede39": "Model preferences and custom models are saved on the selected environment and shared across connected devices.",
   "7a011c17a2c1423b": "Fast mode",
+  "8ac7383058617d75": "Available",
+  "f549d8d1aae91d79": "Audio input",
+  "8b1043da9b164f49": "Supported",
   "5d6fbee1bb17357c": "No reasoning",
   "b04661ee57be5a4b": "Enter a model slug.",
   "e636ebfc847ff8c6": "That model is already built in.",

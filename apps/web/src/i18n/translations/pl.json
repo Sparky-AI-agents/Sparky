@@ -20844,6 +20844,29 @@
   "6db1a671fe0d556c": "Obciążenie maszyny",
   "a249c54a2e2de3b4": "CPU",
   "15166c1be00d83be": "Niedostępne",
+  "220cf14987b4eb17": "Gotowy do użycia",
+  "87dd9d83fc337a6f": "Kończy się",
+  "fa6071e1ad775a07": [
+    "Osiągnięto limit, ",
+    [
+      "reset"
+    ]
+  ],
+  "a945a6b908426a80": "Osiągnięto limit",
+  "f08c4212020a8ca1": "Limity nieznane",
+  "eae237fb2628c008": "Koszt użycia",
+  "47a1925a4873b33b": "Najniższy z użytych modeli",
+  "d84832e9b3c46a34": [
+    [
+      "multiple"
+    ],
+    "× cena ",
+    [
+      "model"
+    ]
+  ],
+  "5a7682cc1c300f1c": "Kontekst",
+  "92862bdf56e6a829": "Wysiłek",
   "9086c514bf648d6b": [
     [
       "count",
@@ -30500,6 +30523,9 @@
   ],
   "b534d4cd528ede39": "Preferencje modeli i modele niestandardowe są zapisywane na wybranym środowisku i współdzielone między połączonymi urządzeniami.",
   "7a011c17a2c1423b": "Tryb szybki",
+  "8ac7383058617d75": "Dostępny",
+  "f549d8d1aae91d79": "Wejście audio",
+  "8b1043da9b164f49": "Obsługiwane",
   "5d6fbee1bb17357c": "Bez rozumowania",
   "b04661ee57be5a4b": "Wpisz slug modelu.",
   "e636ebfc847ff8c6": "Ten model jest już wbudowany.",

@@ -16086,6 +16086,29 @@
   "6db1a671fe0d556c": "Datorns belastning",
   "a249c54a2e2de3b4": "Processor",
   "15166c1be00d83be": "Inte tillgänglig",
+  "220cf14987b4eb17": "Redo att använda",
+  "87dd9d83fc337a6f": "Börjar ta slut",
+  "fa6071e1ad775a07": [
+    "Gränsen är nådd, ",
+    [
+      "reset"
+    ]
+  ],
+  "a945a6b908426a80": "Gränsen är nådd",
+  "f08c4212020a8ca1": "Okända gränser",
+  "eae237fb2628c008": "Användningskostnad",
+  "47a1925a4873b33b": "Lägst av modellerna du har använt",
+  "d84832e9b3c46a34": [
+    [
+      "multiple"
+    ],
+    "× priset för ",
+    [
+      "model"
+    ]
+  ],
+  "5a7682cc1c300f1c": "Kontext",
+  "92862bdf56e6a829": "Ansträngning",
   "9086c514bf648d6b": [
     [
       "count",
@@ -24658,6 +24681,9 @@
   ],
   "b534d4cd528ede39": "Modellinställningar och anpassade modeller sparas i den valda miljön och delas mellan anslutna enheter.",
   "7a011c17a2c1423b": "Snabbläge",
+  "8ac7383058617d75": "Tillgängligt",
+  "f549d8d1aae91d79": "Ljudinmatning",
+  "8b1043da9b164f49": "Stöds",
   "5d6fbee1bb17357c": "Inget resonerande",
   "b04661ee57be5a4b": "Ange en modell-slug.",
   "e636ebfc847ff8c6": "Den modellen är redan inbyggd.",
