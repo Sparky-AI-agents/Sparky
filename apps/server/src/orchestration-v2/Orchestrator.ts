@@ -2,6 +2,7 @@ import { graphemeSegmenter } from "../utils/graphemePrefix.ts";
 
 import type {
   OrchestrationV2ThreadLinkMetadata,
+  OrchestrationV2ThreadTokenUsage,
   OrchestrationV2SearchThreadInput,
   OrchestrationV2SearchThreadResult,
   OrchestrationV2ThreadHistoryPage,
@@ -99,7 +100,11 @@ import * as KeyedLock from "@sparky/shared/KeyedLock";
 import { threadToolOverridesEqual } from "@sparky/shared/agentTools";
 import { modelSelectionsEqual } from "@sparky/shared/model";
 import { countProjectMonogramGraphemes } from "@sparky/shared/projectMonogram";
-import { htmlRenderAnswerSummaries } from "@sparky/shared/composerContextReferences";
+import {
+  HTML_APP_MAX_QUEUED_MESSAGES,
+  htmlAppQueuedMessageCount,
+  htmlRenderAnswerSummaries,
+} from "@sparky/shared/composerContextReferences";
 import { expandAssistantCitationsForProvider } from "@sparky/shared/assistantCitations";
 import { modelSwitchSince } from "./modelSwitch.ts";
 import {
@@ -117,6 +122,7 @@ import {
 import { isPlaceholderThreadTitle } from "./placeholderThreadTitle.ts";
 import { combinePullRequestWatchWakes, type PullRequestWatchWake } from "./pullRequestWatch.ts";
 import { outputRequestProblem } from "./runOutput.ts";
+import { summarizeThreadTokenUsage } from "./threadTokenUsage.ts";
 import { userFacingDispatchErrorMessage } from "./UserFacingErrors.ts";
 import * as WorktreeSetupTracker from "../project/WorktreeSetupTracker.ts";
 import { withoutParentSpan } from "../serverActivation.ts";
@@ -652,6 +658,10 @@ export interface OrchestratorV2Shape {
   readonly getThreadShell: (
     threadId: ThreadId,
   ) => Effect.Effect<OrchestrationV2ThreadShell | null, OrchestratorV2Error>;
+  /** The tokens a chat used, its subagents included, summed from its stored turns. */
+  readonly getThreadTokenUsage: (
+    threadId: ThreadId,
+  ) => Effect.Effect<OrchestrationV2ThreadTokenUsage, OrchestratorV2Error>;
   /** Titles of the given threads that exist, archived ones included. */
   readonly getThreadLinkMetadata: (
     threadIds: ReadonlyArray<ThreadId>,
@@ -8304,14 +8314,14 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     }
   });
 
-  // A page takes one answer. This runs under the thread's dispatch lock, so of two clients answering
-  // at once, the first recorded wins and the other is refused.
-  const refuseRepeatedHtmlRenderResult = Effect.fn("Orchestrator.refuseRepeatedHtmlRenderResult")(
+  // A page takes one answer, and an app may hold only a few queued messages. This runs under the
+  // thread's dispatch lock, so of two clients sending at once, the first recorded wins.
+  const refuseExcessHtmlRenderResult = Effect.fn("Orchestrator.refuseExcessHtmlRenderResult")(
     function* (command: Extract<OrchestrationV2Command, { readonly type: "message.dispatch" }>) {
-      const pages = (command.context?.records ?? []).flatMap((record) =>
-        record.kind === "html-render-result" && "pageId" in record ? [record.pageId] : [],
+      const results = (command.context?.records ?? []).flatMap((record) =>
+        record.kind === "html-render-result" && "pageId" in record ? [record] : [],
       );
-      if (pages.length === 0) return;
+      if (results.length === 0) return;
       const records = yield* projectionStore
         .getThreadRecords(command.threadId, ["messages", "runs"], { messageRoles: ["user"] })
         .pipe(
@@ -8320,7 +8330,21 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           ),
         );
       const answered = htmlRenderAnswerSummaries(records.messages, records.runs);
-      if (pages.some((page) => answered.has(page))) {
+      if (
+        results.some(
+          ({ app }) =>
+            app !== undefined &&
+            htmlAppQueuedMessageCount(app, records.messages, records.runs) >=
+              HTML_APP_MAX_QUEUED_MESSAGES,
+        )
+      ) {
+        return yield* new OrchestratorCommandRejectedError({
+          commandId: command.commandId,
+          commandType: command.type,
+          cause: "This app already has messages waiting in the queue.",
+        });
+      }
+      if (results.some(({ app, pageId }) => app === undefined && answered.has(pageId))) {
         return yield* new OrchestratorCommandRejectedError({
           commandId: command.commandId,
           commandType: command.type,
@@ -8389,7 +8413,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         return;
       }
     }
-    yield* refuseRepeatedHtmlRenderResult(command);
+    yield* refuseExcessHtmlRenderResult(command);
     if (yield* isStaleQuestionWake(projection, command.messageId, command.notification)) {
       yield* emit(
         events,
@@ -20345,6 +20369,12 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       return projectionStore
         .getThreadShell(threadId)
         .pipe(Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })));
+    }),
+    getThreadTokenUsage: Effect.fn("OrchestratorV2.getThreadTokenUsage")(function (threadId) {
+      return projectionStore.getThreadTokenUsageSources(threadId).pipe(
+        Effect.map((sources) => summarizeThreadTokenUsage(sources)),
+        Effect.mapError(shellProjectionError),
+      );
     }),
     getThreadLinkMetadata: Effect.fn("OrchestratorV2.getThreadLinkMetadata")(function (threadIds) {
       return projectionStore

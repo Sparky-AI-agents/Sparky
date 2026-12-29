@@ -28,6 +28,7 @@ import { useEffect, useSyncExternalStore } from "react";
 
 import { toastManager } from "../components/ui/toast";
 import { chooseRecordingMicrophone } from "./browserMicrophones";
+import { pauseMediaForDictation } from "./mediaPlayback";
 import {
   createAppleSpeechVoiceInputPlatform,
   createBrowserVoiceInputPlatform,
@@ -159,6 +160,7 @@ export class VoiceInputSession {
   private readonly activityListeners = new Set<() => void>();
   private readonly levelListeners = new Set<() => void>();
   private disposed = false;
+  private stopMediaPause: (() => void) | null = null;
   private onSpeechStatus: ((status: EnvironmentSpeechStatus) => void) | undefined;
 
   constructor(key: SessionKey) {
@@ -316,6 +318,7 @@ export class VoiceInputSession {
       },
       onStateChange: (state) => {
         if (this.disposed) return;
+        this.syncMediaPause(state.phase);
         const recordingStartedAt =
           state.phase !== "recording" ? null : (this.snapshot.recordingStartedAt ?? Date.now());
         this.publish({
@@ -451,9 +454,28 @@ export class VoiceInputSession {
   dispose(): void {
     this.disposed = true;
     this.pendingSubmission = null;
+    this.releaseMediaPause();
     this.controller.dispose();
     this.listeners.clear();
     this.activityListeners.clear();
+  }
+
+  /** Media pauses for the length of the recording, and resumes however it ends. */
+  private syncMediaPause(phase: VoiceInputState["phase"]): void {
+    if (phase !== "recording") {
+      this.releaseMediaPause();
+      return;
+    }
+    if (this.stopMediaPause !== null) return;
+    const enabled =
+      this.target?.readContext().clientSettings.voicePauseMediaWhileDictating ??
+      DEFAULT_CLIENT_SETTINGS.voicePauseMediaWhileDictating;
+    if (enabled) this.stopMediaPause = pauseMediaForDictation();
+  }
+
+  private releaseMediaPause(): void {
+    this.stopMediaPause?.();
+    this.stopMediaPause = null;
   }
 
   private publish(snapshot: VoiceInputSessionSnapshot): void {

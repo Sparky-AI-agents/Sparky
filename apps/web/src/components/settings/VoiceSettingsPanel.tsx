@@ -64,6 +64,7 @@ import { msg, T, useGT, useLocale, useMessages, Var, plural, part, type Msg } fr
 
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { supportsAppleSpeechLocale, useAppleSpeechLocales } from "../../speech/appleSpeech";
+import { useMediaPauseSupported } from "../../speech/mediaPlayback";
 import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
 import {
@@ -1412,6 +1413,7 @@ export function VoiceSettingsPanel() {
   const settingsScope = useOptionalSettingsScope();
   const destination = useVoiceTranscriptionDestination();
   const appleSpeechLocales = useAppleSpeechLocales();
+  const mediaPauseSupported = useMediaPauseSupported();
   const appleSpeechLanguages =
     !appleSpeechLocales.includes(settings.speechLanguage) &&
     supportsAppleSpeechLocale(appleSpeechLocales, settings.speechLanguage)
@@ -1515,6 +1517,7 @@ export function VoiceSettingsPanel() {
     "voice-microphone",
     "microphone-test",
     "dictation-shortcut-mode",
+    "dictation-media-pause",
     "speech-silence-filtering",
     "remove-filler-words",
     "speech-streaming",
@@ -1895,6 +1898,22 @@ export function VoiceSettingsPanel() {
                 </Select>
               }
             />
+            {mediaPauseSupported ? (
+              <SettingsRow
+                {...setting("dictation-media-pause")}
+                title={gt`Pause media while dictating`}
+                description={gt`Pauses music and videos playing on this computer, then resumes them.`}
+                control={
+                  <Switch
+                    aria-label={gt`Pause media while dictating`}
+                    checked={settings.voicePauseMediaWhileDictating}
+                    onCheckedChange={(checked) =>
+                      void updateClientSettings({ voicePauseMediaWhileDictating: checked })
+                    }
+                  />
+                }
+              />
+            ) : null}
           </AdvancedGroup>
           <AdvancedGroup title={gt`Recognition`}>
             {model?.supportsTranslation ? (

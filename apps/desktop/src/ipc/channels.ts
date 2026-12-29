@@ -119,6 +119,9 @@ export const PREVIEW_FIND_RESULT_CHANNEL = "desktop:preview-find-result";
 export const MAC_PERMISSION_HELPER_CHANNEL = "desktop:mac-permission-helper";
 
 export const CHECK_SYSTEM_PERMISSION_CHANNEL = "desktop:check-system-permission";
+export const MEDIA_PLAYBACK_AVAILABLE_CHANNEL = "desktop:media-playback-available";
+export const MEDIA_PLAYBACK_PAUSE_CHANNEL = "desktop:media-playback-pause";
+export const MEDIA_PLAYBACK_RESUME_CHANNEL = "desktop:media-playback-resume";
 export const APPLE_SPEECH_AVAILABLE_CHANNEL = "desktop:apple-speech-available";
 export const APPLE_SPEECH_PREPARE_CHANNEL = "desktop:apple-speech-prepare";
 export const APPLE_SPEECH_TRANSCRIBE_CHANNEL = "desktop:apple-speech-transcribe";

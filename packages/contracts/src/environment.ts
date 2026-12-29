@@ -101,6 +101,8 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
   sideChats: Schema.optionalKey(Schema.Boolean),
   /** Serves `thread.promote-side-chat`; the "Move to main list" action is hidden where absent. */
   sideChatPromotion: Schema.optionalKey(Schema.Boolean),
+  /** Serves `getThreadTokenUsage`; the "Tokens used" block is hidden where absent. */
+  threadTokenUsage: Schema.optionalKey(Schema.Boolean),
   vcsBranchStatus: Schema.optionalKey(Schema.Boolean),
   /** Every protocol-2 server sends this; older mobile builds still read it. */
   inlineMessageContext: Schema.optionalKey(Schema.Boolean),

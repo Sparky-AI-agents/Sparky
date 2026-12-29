@@ -8,6 +8,11 @@ import {
   appleSpeechPrepare,
   appleSpeechTranscribe,
 } from "./methods/appleSpeech.ts";
+import {
+  mediaPlaybackAvailable,
+  mediaPlaybackPause,
+  mediaPlaybackResume,
+} from "./methods/mediaPlayback.ts";
 import * as DesktopIpc from "./DesktopIpc.ts";
 import { installNotificationBadge } from "./methods/notificationBadge.ts";
 import { getClientSettings, setClientSettings } from "./methods/clientSettings.ts";
@@ -148,6 +153,9 @@ export const installDesktopIpcHandlers = Effect.fn("desktop.ipc.installHandlers"
   yield* ipc.handle(appleSpeechAvailable);
   yield* ipc.handle(appleSpeechPrepare);
   yield* ipc.handle(appleSpeechTranscribe);
+  yield* ipc.handle(mediaPlaybackAvailable);
+  yield* ipc.handle(mediaPlaybackPause);
+  yield* ipc.handle(mediaPlaybackResume);
   yield* ipc.handle(pasteAsText);
   yield* ipc.handle(revealWindow);
   yield* ipc.handle(allowThreadPopout);

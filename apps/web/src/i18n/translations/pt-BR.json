@@ -15257,6 +15257,21 @@
     " foi fechado"
   ],
   "dff97202cbdaec5b": "Mostrar app",
+  "15cb30cb4af0a7f8": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " não foi concluído"
+  ],
+  "957e261ec59b0c5a": [
+    "Criando ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "423993b828a473d1": "Ocultar app",
   "7989f0baf0758d24": [
     "O app ",
     {
@@ -16094,6 +16109,29 @@
   "6db1a671fe0d556c": "Carga da máquina",
   "a249c54a2e2de3b4": "CPU",
   "15166c1be00d83be": "Indisponível",
+  "220cf14987b4eb17": "Pronto para usar",
+  "87dd9d83fc337a6f": "Acabando",
+  "fa6071e1ad775a07": [
+    "Limite atingido, ",
+    [
+      "reset"
+    ]
+  ],
+  "a945a6b908426a80": "Limite atingido",
+  "f08c4212020a8ca1": "Limites desconhecidos",
+  "eae237fb2628c008": "Custo de uso",
+  "47a1925a4873b33b": "O menor entre os modelos que você usou",
+  "d84832e9b3c46a34": [
+    [
+      "multiple"
+    ],
+    "× o preço de ",
+    [
+      "model"
+    ]
+  ],
+  "5a7682cc1c300f1c": "Contexto",
+  "92862bdf56e6a829": "Esforço",
   "9086c514bf648d6b": [
     [
       "count",
@@ -16330,6 +16368,8 @@
     ],
     " concluídas"
   ],
+  "de40458bf3d50e6f": "Modelo não informado",
+  "fd93d1db673a5ea5": "Entrada nova",
   "b00acc791a8e0a29": "Acima do ritmo",
   "552e139c0166cffe": "No ritmo",
   "e9a32d3bc6c4b17d": "Abaixo do ritmo",
@@ -17376,6 +17416,7 @@
   "89b47ad6c14843e3": "Servidores",
   "bc3eb65b3b8e1dd9": "Linhagem",
   "ae019410a77801db": "Tarefas do agente",
+  "a80e8d7f1b036d9c": "Tokens usados",
   "8adb8d5bf0dd8021": "Carga da máquina",
   "65ffeb57c792abf4": "Linhagem e conversas paralelas",
   "be81ceabbb653b72": [
@@ -17595,6 +17636,8 @@
   "8165e9cbb12d15bc": "Abrir",
   "2fc7da2ccaeffac9": "A mensagem pode não ter sido enviada",
   "28846ef77c2a6f87": "Mensagem não enviada",
+  "030aeedafb6518b3": "O agente ainda pode ter mensagens deste app em espera. Tente novamente em instantes.",
+  "7141c85f3a127ab6": "Ocultar app",
   "8ffd6203ffaceda4": "Seu novo rascunho foi mantido. Copie a mensagem que falhou para enviá-la novamente.",
   "c069c56a37d2e044": "Seu novo rascunho foi mantido.",
   "39ca71ea767d048c": "A API da área de transferência não está disponível ao copiar a mensagem com falha.",
@@ -24662,6 +24705,9 @@
   ],
   "b534d4cd528ede39": "As preferências de modelo e os modelos personalizados são salvos no ambiente selecionado e compartilhados entre os dispositivos conectados.",
   "7a011c17a2c1423b": "Modo rápido",
+  "8ac7383058617d75": "Disponível",
+  "f549d8d1aae91d79": "Entrada de áudio",
+  "8b1043da9b164f49": "Compatível",
   "5d6fbee1bb17357c": "Sem raciocínio",
   "b04661ee57be5a4b": "Informe o slug de um modelo.",
   "e636ebfc847ff8c6": "Esse modelo já é integrado.",
@@ -28488,6 +28534,7 @@
   "c24ee4d1a8a1787a": "A entrada de voz usa o primeiro microfone conectado desta lista.",
   "6b881c141776e1a9": "Atalho de ditado",
   "e8cf331376ab432d": "Modo do atalho de ditado",
+  "6e174ba804573a7a": "Pausa músicas e vídeos em reprodução neste computador e depois os retoma.",
   "f48607f0cd00eb41": "Transcrição",
   "4bd49aa9ad3673e4": "Transcrever com",
   "d8f0cf01b570f653": [
@@ -28979,6 +29026,8 @@
   "7980d0b2268783f3": "enviar áudio do microfone ditado destino fala voz stt transcrição ambiente máquina consentimento privacidade nuvem OpenAI Grok OpenRouter",
   "3645943f4c91d7ff": "microfone entrada áudio dispositivo ordem prioridade preferido",
   "a2fbf8687257120c": "fala voz teclado atalho manter pressionado alternar automático",
+  "d97a7bc3638a79b5": "Pausar mídia ao ditar",
+  "df24ada171f98183": "voz fala ditado música vídeo pausar retomar player mídia",
   "4313846f0ecda368": "fala voz traduzir inglês detectar automaticamente",
   "81770023a27be38a": "fala voz transcrição vocabulário nomes glossário alias",
   "85ee6e84044167f7": "fala voz transcrição vocabulário dicionário compartilhado equipe ambiente glossário",
@@ -29975,6 +30024,12 @@
   "49d64133cd934a93": "Custo por dia",
   "1970dd579f8318a4": "Tokens processados",
   "30337227be32fc13": "Entrada em cache",
+  "ad9b1434f0156057": "Não foi possível carregar o uso de tokens.",
+  "e050f4aa371e7fb9": "Total",
+  "9de5a362e9a6797f": "Alguns turnos não informaram o uso, então este total é parcial.",
+  "37e444f8d00ef5ab": "Subagentes nativos e compactação",
+  "aba43af6d2de9503": "Subagentes, incluídos acima",
+  "9c774c025c34022c": "Sem título",
   "75c9bfc379dc7215": "Entrada sem cache",
   "4d2f2a8680252882": "Saída",
   "3871b65032981a52": "Economia com cache",

@@ -5,6 +5,7 @@ import {
   enabledEnvironmentIds,
 } from "@sparky/client-runtime/state/connections";
 import { arrayElementsEqual } from "@sparky/client-runtime/state/entities";
+import { createEnvironmentRpcQueryAtomFamily } from "@sparky/client-runtime/state/runtime";
 import {
   createEnvironmentThreadDetailAtoms,
   createEnvironmentThreadShellAtoms,
@@ -17,7 +18,12 @@ import {
 } from "@sparky/client-runtime/state/threads";
 import { isBranchPullRequestLinkedElsewhere } from "@sparky/client-runtime/thread-pull-requests";
 import type { EnvironmentThreadShell } from "@sparky/client-runtime/state/shell";
-import type { EnvironmentId, OrchestrationV2ThreadShell, ThreadId } from "@sparky/contracts";
+import {
+  type EnvironmentId,
+  ORCHESTRATION_V2_WS_METHODS,
+  type OrchestrationV2ThreadShell,
+  type ThreadId,
+} from "@sparky/contracts";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import { AsyncResult, Atom, AtomRegistry } from "effect/reactivity";
@@ -88,6 +94,17 @@ export const environmentThreadShells = createEnvironmentThreadShellAtoms({
   threadFamilyAtom: threadFamilies.familyAtom,
   hiddenThreadTagsAtom: serverEnvironment.hiddenThreadTagsAtom,
   threadGroupsEnabledAtom: serverEnvironment.threadGroupsEnabledAtom,
+});
+export const threadTokenUsage = createEnvironmentRpcQueryAtomFamily(connectionAtomRuntime, {
+  label: "environment-data:orchestration:thread-token-usage",
+  tag: ORCHESTRATION_V2_WS_METHODS.getThreadTokenUsage,
+  // A turn's count is stored when it ends, so read again when the latest run does.
+  refreshTrigger: ({ environmentId, input }) =>
+    Atom.make((get) => {
+      const ref = { environmentId, threadId: input.threadId };
+      const run = get(environmentThreadShells.quietThreadShellAtom(ref))?.latestRun;
+      return `${run?.runId} ${run?.completedAt}`;
+    }),
 });
 export const childThreadApprovalsAtom = createChildThreadApprovalsAtom({
   childThreadInputsAtom: environmentThreadShells.childThreadInputsAtom,

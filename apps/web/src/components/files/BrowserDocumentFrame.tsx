@@ -48,6 +48,7 @@ import { createPositionMemory, PreviewPositionKey } from "./previewPosition";
 import type { PdfViewState } from "./PdfViewer";
 
 import { useOpenLink } from "~/browser/useOpenLink";
+import { claimHtmlAppSend, HTML_APP_SEND_INTERVAL_MS, watchHostInput } from "./htmlAppSendGate";
 import { ExpandedImageDialog } from "~/components/chat/ExpandedImageDialog";
 import type { ExpandedImagePreview } from "~/components/chat/ExpandedImagePreview";
 import { useHtmlRenderTheme } from "~/hooks/useHtmlRenderTheme";
@@ -366,6 +367,8 @@ export function HtmlRenderDocument(props: {
   readonly onAnswer?: ((value: unknown, summary: string) => Promise<void>) | undefined;
   /** The reader's answer is recorded, so the page turns its controls off. */
   readonly answered?: boolean | undefined;
+  /** Names the app this page is a version of. An app can send again; any other page answers once. */
+  readonly appKey?: string | undefined;
 }) {
   const theme = useHtmlRenderTheme();
   const internalFrameRef = useRef<HTMLIFrameElement>(null);
@@ -505,9 +508,20 @@ export function HtmlRenderDocument(props: {
       else if (props.onAnswer === undefined) reply("Sending is not available here.");
       else if (props.answered) reply("This page's answer was already sent.");
       else if (!clicked) reply("Send from a click in this page.");
-      else {
+      else if (props.appKey !== undefined && !claimHtmlAppSend(props.appKey, frame, view)) {
+        reply("Wait a few seconds, then click again.");
+      } else {
+        const sentAt = Date.now();
         void props.onAnswer(submit.value, submit.summary).then(
-          () => reply(),
+          () => {
+            reply();
+            if (props.appKey === undefined) return;
+            // A page locks its controls once its send succeeds, so an app needs them back.
+            setTimeout(
+              postSubmitState,
+              Math.max(0, sentAt + HTML_APP_SEND_INTERVAL_MS - Date.now()),
+            );
+          },
           (cause: unknown) => reply(cause instanceof Error ? cause.message : "Not sent."),
         );
       }
@@ -541,6 +555,7 @@ export function HtmlRenderDocument(props: {
       setExpandedImage({ images: [...imageRequest.images], index: imageRequest.index });
     }
   });
+  const isApp = props.appKey !== undefined;
   // Attach at commit because a fast page may post its initial height before passive effects run.
   // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- attaches a window message listener for the iframe at commit, before its first height post
   useLayoutEffect(() => {
@@ -551,9 +566,10 @@ export function HtmlRenderDocument(props: {
     };
     // A frame in a thread pop-out posts to the pop-out's window.
     const view = frame.ownerDocument.defaultView ?? window;
+    if (isApp) watchHostInput(view);
     view.addEventListener("message", onMessage);
     return () => view.removeEventListener("message", onMessage);
-  }, [frameRef]);
+  }, [frameRef, isApp]);
   return (
     <>
       <iframe

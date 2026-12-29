@@ -10,6 +10,7 @@ import { RegistryContext } from "@effect/atom-react";
 import { T, useGT } from "gt-react";
 import {
   memo,
+  type FocusEvent,
   type ReactNode,
   useContext,
   useEffect,
@@ -53,8 +54,10 @@ import {
 } from "./compactModelPicker";
 import { usePrimarySettings } from "../../hooks/useSettings";
 import { resolveModelPickerSelectedModel, shouldOfferModelPickerSetup } from "./ModelPickerContent";
+import { ModelStatsCard, type ModelStatsTarget } from "./ModelStatsCard";
 import { retainedModelWhileProviderLocked } from "./ProviderModelPicker.logic";
 import { useComposerMenuProps } from "./composerEventScope";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { shortcutLabelForCommand } from "../../keybindings";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
@@ -148,18 +151,38 @@ function UnsupportedFastModeControl({ placement }: { placement: "trigger" | "pop
 }
 
 function ModelMenuItems({
+  environmentId,
+  instance,
   models,
   isMultiSelect,
   isChecked,
   disabledReason,
   onPick,
 }: {
+  environmentId: EnvironmentId | null;
+  instance: ProviderInstanceEntry;
   models: ReadonlyArray<ModelEsque>;
   isMultiSelect: boolean;
   isChecked: (model: string) => boolean;
   disabledReason: (model: string) => string | null;
   onPick: (model: string) => void;
 }) {
+  const [statsTarget, setStatsTarget] = useState<ModelStatsTarget | null>(null);
+  // A tap picks the model, so a touch screen has no hover to open the card with.
+  const isCoarsePointer = useMediaQuery({ pointer: "coarse" });
+  // The menu focuses the row under the pointer, so focus covers both hover and arrow keys.
+  const statsRowProps = (slug: string) => ({
+    onFocus: (event: FocusEvent<HTMLElement>) => setStatsTarget({ slug, row: event.currentTarget }),
+    onBlur: () => setStatsTarget((current) => (current?.slug === slug ? null : current)),
+  });
+  const statsCard = isCoarsePointer ? null : (
+    <ModelStatsCard
+      environmentId={environmentId}
+      instance={instance}
+      models={models}
+      target={statsTarget}
+    />
+  );
   const rowLabel = (model: ModelEsque, checked = false) => {
     const Icon = getModelProviderPresentation(model)?.Icon;
     return (
@@ -172,18 +195,24 @@ function ModelMenuItems({
   };
 
   if (isMultiSelect) {
-    return models.map((model) => (
-      <MenuCheckboxItem
-        key={model.slug}
-        checked={isChecked(model.slug)}
-        closeOnClick={false}
-        disabled={Boolean(disabledReason(model.slug))}
-        title={disabledReason(model.slug) ?? undefined}
-        onCheckedChange={() => onPick(model.slug)}
-      >
-        {rowLabel(model)}
-      </MenuCheckboxItem>
-    ));
+    return (
+      <>
+        {models.map((model) => (
+          <MenuCheckboxItem
+            key={model.slug}
+            checked={isChecked(model.slug)}
+            closeOnClick={false}
+            disabled={Boolean(disabledReason(model.slug))}
+            title={disabledReason(model.slug) ?? undefined}
+            onCheckedChange={() => onPick(model.slug)}
+            {...statsRowProps(model.slug)}
+          >
+            {rowLabel(model)}
+          </MenuCheckboxItem>
+        ))}
+        {statsCard}
+      </>
+    );
   }
 
   const checkedSlug = models.find((model) => isChecked(model.slug))?.slug ?? "";
@@ -196,10 +225,12 @@ function ModelMenuItems({
           hideIndicator
           disabled={Boolean(disabledReason(model.slug))}
           title={disabledReason(model.slug) ?? undefined}
+          {...statsRowProps(model.slug)}
         >
           {rowLabel(model, model.slug === checkedSlug)}
         </MenuRadioItem>
       ))}
+      {statsCard}
     </MenuRadioGroup>
   );
 }
@@ -577,6 +608,8 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(
         <MenuSubPopup className="w-72">
           {selectedProviderGroup ? (
             <ModelMenuItems
+              environmentId={props.environmentId ?? null}
+              instance={selectedProviderGroup.instance}
               models={selectedProviderGroup.models}
               isMultiSelect={isMultiSelect}
               isChecked={(model) => isModelChecked(selectedProviderGroup.instanceId, model)}

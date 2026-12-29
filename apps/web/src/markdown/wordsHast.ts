@@ -17,6 +17,7 @@ import { taskListMarkerOffset } from "@sparky/shared/markdownTaskEdits";
 import { GITHUB_ALERT_MARKER } from "@sparky/shared/markdownGithubAlerts";
 import { isWindowsDrivePath } from "@sparky/shared/path";
 import { absoluteFilePathMatches, literalFileLinkLabel } from "@sparky/shared/markdownLinks";
+import { parseMarkdownWithMath } from "@sparky/shared/markdownMath";
 import {
   rehypeNormalizeLocalFileLinks,
   rehypePreserveImageSourceMeta,
@@ -75,7 +76,73 @@ export interface WordsHastOptions {
   readonly escapeHtml: boolean;
   /** `★ Insight ───` blocks render as insight callouts. */
   readonly insights: boolean;
+  /** Blocks carry their UTF-16 source offsets as `data-source-start` and `data-source-end`. */
+  readonly sourceOffsets?: boolean;
   readonly extensions: MarkdownExtensions;
+}
+
+const MDAST_BLOCK_TAGS: Record<string, string> = {
+  paragraph: "p",
+  blockquote: "blockquote",
+  code: "pre",
+  table: "table",
+  thematicBreak: "hr",
+};
+
+/**
+ * Words positions list items and code but no paragraph, heading or table, so top-level blocks
+ * take theirs from remark. Unless both parsers see the same blocks, none do.
+ */
+function markTopLevelSourceOffsets(root: Root, source: string) {
+  const blocks = parseMarkdownWithMath(source).children.filter(
+    (node) =>
+      node.type !== "definition" &&
+      node.type !== "footnoteDefinition" &&
+      !(node.type === "html" && /^<!--[\s\S]*-->$/.test(node.value)),
+  );
+  const elements = root.children.filter(
+    (child): child is Element => child.type === "element" && child.tagName !== "section",
+  );
+  const sameBlocks =
+    blocks.length === elements.length &&
+    blocks.every((block, index) => {
+      const tag =
+        block.type === "heading"
+          ? `h${block.depth}`
+          : block.type === "list"
+            ? block.ordered
+              ? "ol"
+              : "ul"
+            : MDAST_BLOCK_TAGS[block.type];
+      return tag === elements[index]!.tagName;
+    });
+  if (!sameBlocks) return;
+  for (const [index, { position }] of blocks.entries()) {
+    elements[index]!.properties.dataSourceStart = position?.start.offset;
+    elements[index]!.properties.dataSourceEnd = position?.end.offset;
+  }
+}
+
+function markBlockSourceOffsets(node: Root | Element) {
+  for (const [index, child] of node.children.entries()) {
+    if (child.type !== "element") continue;
+    const { position, properties } = child;
+    if (position && (child.tagName === "li" || child.tagName === "pre")) {
+      properties.dataSourceStart = position.start.offset;
+      properties.dataSourceEnd = position.end.offset;
+    }
+    markBlockSourceOffsets(child);
+    // The code block chrome drops the pre's attributes, so a wrapper keeps its offsets.
+    const { dataSourceStart, dataSourceEnd } = properties;
+    if (child.tagName === "pre" && dataSourceStart !== undefined) {
+      node.children[index] = {
+        type: "element",
+        tagName: "div",
+        properties: { className: ["contents"], dataSourceStart, dataSourceEnd },
+        children: [child],
+      };
+    }
+  }
 }
 
 const CODEX_DIRECTIVES = ["codex-file-citation", "codex-followup", "artifact-template"];
@@ -1620,6 +1687,10 @@ export function wordsHast(text: string, options: WordsHastOptions): Root {
   if (walk.math.size > 0) restoreMath(hast, walk.math);
   if (extensions.footnotes) applyFootnoteMode(hast, extensions.footnotes);
   if (extensions.inert) makeInert(hast);
+  if (options.sourceOffsets) {
+    markTopLevelSourceOffsets(hast, source);
+    markBlockSourceOffsets(hast);
+  }
   const covered = (root: Root) => {
     if (options.privateInfo) coverPrivateInfoInTree(root);
     return root;

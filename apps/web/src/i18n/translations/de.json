@@ -15232,6 +15232,21 @@
     " wurde geschlossen"
   ],
   "dff97202cbdaec5b": "App anzeigen",
+  "15cb30cb4af0a7f8": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " wurde nicht fertiggestellt"
+  ],
+  "957e261ec59b0c5a": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " wird erstellt"
+  ],
+  "423993b828a473d1": "App ausblenden",
   "7989f0baf0758d24": [
     "Die App ",
     {
@@ -16088,6 +16103,29 @@
   "6db1a671fe0d556c": "Rechnerauslastung",
   "a249c54a2e2de3b4": "CPU",
   "15166c1be00d83be": "Nicht verfügbar",
+  "220cf14987b4eb17": "Einsatzbereit",
+  "87dd9d83fc337a6f": "Wird knapp",
+  "fa6071e1ad775a07": [
+    "Limit erreicht, ",
+    [
+      "reset"
+    ]
+  ],
+  "a945a6b908426a80": "Limit erreicht",
+  "f08c4212020a8ca1": "Limits unbekannt",
+  "eae237fb2628c008": "Nutzungskosten",
+  "47a1925a4873b33b": "Am günstigsten unter deinen genutzten Modellen",
+  "d84832e9b3c46a34": [
+    [
+      "multiple"
+    ],
+    "× der Preis von ",
+    [
+      "model"
+    ]
+  ],
+  "5a7682cc1c300f1c": "Kontext",
+  "92862bdf56e6a829": "Aufwand",
   "9086c514bf648d6b": [
     [
       "count",
@@ -16349,6 +16387,8 @@
     ],
     " erledigt"
   ],
+  "de40458bf3d50e6f": "Modell nicht gemeldet",
+  "fd93d1db673a5ea5": "Neue Eingabe",
   "b00acc791a8e0a29": "Über dem Tempo",
   "552e139c0166cffe": "Im Tempo",
   "e9a32d3bc6c4b17d": "Unter dem Tempo",
@@ -17404,6 +17444,7 @@
   "89b47ad6c14843e3": "Server",
   "bc3eb65b3b8e1dd9": "Abstammung",
   "ae019410a77801db": "Aufgaben des Agenten",
+  "a80e8d7f1b036d9c": "Verwendete Tokens",
   "8adb8d5bf0dd8021": "Rechnerauslastung",
   "65ffeb57c792abf4": "Herkunft und Nebenchats",
   "be81ceabbb653b72": [
@@ -17620,6 +17661,8 @@
   "8165e9cbb12d15bc": "Öffnen",
   "2fc7da2ccaeffac9": "Nachricht wurde möglicherweise nicht gesendet",
   "28846ef77c2a6f87": "Nachricht nicht gesendet",
+  "030aeedafb6518b3": "Möglicherweise warten noch Nachrichten dieser App auf den Agenten. Versuche es gleich noch einmal.",
+  "7141c85f3a127ab6": "App ausblenden",
   "8ffd6203ffaceda4": "Dein neuer Entwurf wurde behalten. Kopiere die fehlgeschlagene Nachricht, um sie erneut zu senden.",
   "c069c56a37d2e044": "Dein neuer Entwurf wurde behalten.",
   "39ca71ea767d048c": "Die Zwischenablage-API ist beim Kopieren der fehlgeschlagenen Nachricht nicht verfügbar.",
@@ -24701,6 +24744,9 @@
   ],
   "b534d4cd528ede39": "Modelleinstellungen und benutzerdefinierte Modelle werden in der ausgewählten Umgebung gespeichert und mit verbundenen Geräten geteilt.",
   "7a011c17a2c1423b": "Schnellmodus",
+  "8ac7383058617d75": "Verfügbar",
+  "f549d8d1aae91d79": "Audioeingabe",
+  "8b1043da9b164f49": "Unterstützt",
   "5d6fbee1bb17357c": "Kein Reasoning",
   "b04661ee57be5a4b": "Gib einen Modell-Slug ein.",
   "e636ebfc847ff8c6": "Dieses Modell ist bereits integriert.",
@@ -28502,6 +28548,7 @@
   "c24ee4d1a8a1787a": "Die Spracheingabe verwendet das erste verbundene Mikrofon in dieser Liste.",
   "6b881c141776e1a9": "Tastenkürzel zum Diktieren",
   "e8cf331376ab432d": "Modus des Tastenkürzels zum Diktieren",
+  "6e174ba804573a7a": "Pausiert Musik und Videos auf diesem Computer und setzt sie danach fort.",
   "f48607f0cd00eb41": "Transkription",
   "4bd49aa9ad3673e4": "Transkribieren mit",
   "d8f0cf01b570f653": [
@@ -28996,6 +29043,8 @@
   "7980d0b2268783f3": "mikrofon audio senden diktat ziel sprache spracheingabe stt transkription umgebung rechner einwilligung datenschutz cloud OpenAI Grok OpenRouter",
   "3645943f4c91d7ff": "mikrofon eingabe audio gerät reihenfolge priorität bevorzugt",
   "a2fbf8687257120c": "sprache spracheingabe tastatur hotkey halten umschalten auto",
+  "d97a7bc3638a79b5": "Medien beim Diktieren pausieren",
+  "df24ada171f98183": "Stimme Sprache Diktat Musik Video pausieren fortsetzen Player Medien",
   "4313846f0ecda368": "sprache spracheingabe übersetzen englisch automatisch erkennen",
   "81770023a27be38a": "sprache spracheingabe transkription vokabular namen glossar alias",
   "85ee6e84044167f7": "sprache spracheingabe transkription vokabular gemeinsames wörterbuch team umgebung glossar",
@@ -29990,6 +30039,12 @@
   "49d64133cd934a93": "Kosten pro Tag",
   "1970dd579f8318a4": "Verarbeitete Tokens",
   "30337227be32fc13": "Gecachte Eingabe",
+  "ad9b1434f0156057": "Token-Nutzung konnte nicht geladen werden.",
+  "e050f4aa371e7fb9": "Gesamt",
+  "9de5a362e9a6797f": "Einige Durchläufe haben ihre Nutzung nicht gemeldet, daher ist die Summe nur teilweise bekannt.",
+  "37e444f8d00ef5ab": "Native Subagenten und Komprimierung",
+  "aba43af6d2de9503": "Subagenten, oben enthalten",
+  "9c774c025c34022c": "Ohne Titel",
   "75c9bfc379dc7215": "Nicht gecachte Eingabe",
   "4d2f2a8680252882": "Ausgabe",
   "3871b65032981a52": "Cache-Ersparnis",

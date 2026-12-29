@@ -1144,6 +1144,15 @@ export interface DesktopBridge {
     onRequest: (listener: (request: DesktopAppActivationRequest) => void) => () => void;
   };
   preview: DesktopPreviewBridge;
+  /**
+   * Pauses what this computer is playing while dictating and resumes exactly that. `pause`
+   * returns a token for `resume`, or null when nothing was paused. Absent in older desktop builds.
+   */
+  mediaPlayback?: {
+    available: () => Promise<boolean>;
+    pause: () => Promise<string | null>;
+    resume: (token: string) => Promise<void>;
+  };
   /** On-device dictation through macOS 26 SpeechAnalyzer; absent in older desktop builds. */
   appleSpeech?: {
     supportedLocales: () => Promise<readonly string[]>;

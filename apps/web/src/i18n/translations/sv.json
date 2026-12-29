@@ -15246,6 +15246,21 @@
     " stängdes"
   ],
   "dff97202cbdaec5b": "Visa app",
+  "15cb30cb4af0a7f8": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " blev inte klar"
+  ],
+  "957e261ec59b0c5a": [
+    "Skapar ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "423993b828a473d1": "Dölj appen",
   "7989f0baf0758d24": [
     "Appen ",
     {
@@ -16090,6 +16105,29 @@
   "6db1a671fe0d556c": "Datorns belastning",
   "a249c54a2e2de3b4": "Processor",
   "15166c1be00d83be": "Inte tillgänglig",
+  "220cf14987b4eb17": "Redo att använda",
+  "87dd9d83fc337a6f": "Börjar ta slut",
+  "fa6071e1ad775a07": [
+    "Gränsen är nådd, ",
+    [
+      "reset"
+    ]
+  ],
+  "a945a6b908426a80": "Gränsen är nådd",
+  "f08c4212020a8ca1": "Okända gränser",
+  "eae237fb2628c008": "Användningskostnad",
+  "47a1925a4873b33b": "Lägst av modellerna du har använt",
+  "d84832e9b3c46a34": [
+    [
+      "multiple"
+    ],
+    "× priset för ",
+    [
+      "model"
+    ]
+  ],
+  "5a7682cc1c300f1c": "Kontext",
+  "92862bdf56e6a829": "Ansträngning",
   "9086c514bf648d6b": [
     [
       "count",
@@ -16326,6 +16364,8 @@
     ],
     " slutförda"
   ],
+  "de40458bf3d50e6f": "Modellen rapporterades inte",
+  "fd93d1db673a5ea5": "Ny indata",
   "b00acc791a8e0a29": "Före takten",
   "552e139c0166cffe": "I takt",
   "e9a32d3bc6c4b17d": "Under takten",
@@ -17372,6 +17412,7 @@
   "89b47ad6c14843e3": "Servrar",
   "bc3eb65b3b8e1dd9": "Härkomst",
   "ae019410a77801db": "Agentuppgifter",
+  "a80e8d7f1b036d9c": "Använda tokens",
   "8adb8d5bf0dd8021": "Datorns belastning",
   "65ffeb57c792abf4": "Härkomst och sidochattar",
   "be81ceabbb653b72": [
@@ -17589,6 +17630,8 @@
   "8165e9cbb12d15bc": "Öppna",
   "2fc7da2ccaeffac9": "Meddelandet kanske inte skickades",
   "28846ef77c2a6f87": "Meddelandet skickades inte",
+  "030aeedafb6518b3": "Agenten kan fortfarande ha väntande meddelanden från appen. Försök igen om en stund.",
+  "7141c85f3a127ab6": "Dölj appen",
   "8ffd6203ffaceda4": "Ditt nya utkast behölls. Kopiera det misslyckade meddelandet för att skicka det igen.",
   "c069c56a37d2e044": "Ditt nya utkast behölls.",
   "39ca71ea767d048c": "Urklipps-API:t är inte tillgängligt vid kopiering av det misslyckade meddelandet.",
@@ -24662,6 +24705,9 @@
   ],
   "b534d4cd528ede39": "Modellinställningar och anpassade modeller sparas i den valda miljön och delas mellan anslutna enheter.",
   "7a011c17a2c1423b": "Snabbläge",
+  "8ac7383058617d75": "Tillgängligt",
+  "f549d8d1aae91d79": "Ljudinmatning",
+  "8b1043da9b164f49": "Stöds",
   "5d6fbee1bb17357c": "Inget resonerande",
   "b04661ee57be5a4b": "Ange en modell-slug.",
   "e636ebfc847ff8c6": "Den modellen är redan inbyggd.",
@@ -28480,6 +28526,7 @@
   "c24ee4d1a8a1787a": "Röstinmatning använder den första anslutna mikrofonen i listan.",
   "6b881c141776e1a9": "Kortkommando för diktering",
   "e8cf331376ab432d": "Läge för dikteringskortkommando",
+  "6e174ba804573a7a": "Pausar musik och videor som spelas på den här datorn och återupptar dem sedan.",
   "f48607f0cd00eb41": "Transkribering",
   "4bd49aa9ad3673e4": "Transkribera med",
   "d8f0cf01b570f653": [
@@ -28973,6 +29020,8 @@
   "7980d0b2268783f3": "skicka mikrofonljud diktering mål tal röst stt transkribering miljö dator samtycke integritet moln OpenAI Grok OpenRouter",
   "3645943f4c91d7ff": "mikrofon indata ljud enhet ordning prioritet föredragen",
   "a2fbf8687257120c": "tal röst tangentbord snabbtangent håll växla auto",
+  "d97a7bc3638a79b5": "Pausa media under diktering",
+  "df24ada171f98183": "röst tal diktering musik video pausa återuppta spelare media",
   "4313846f0ecda368": "tal röst översätt engelska identifiera automatiskt",
   "81770023a27be38a": "tal röst transkribering ordförråd namn ordlista alias",
   "85ee6e84044167f7": "tal röst transkribering ordförråd delad ordbok team miljö ordlista",
@@ -29950,6 +29999,12 @@
   "49d64133cd934a93": "Kostnad per dag",
   "1970dd579f8318a4": "Bearbetade token",
   "30337227be32fc13": "Cachad indata",
+  "ad9b1434f0156057": "Det gick inte att läsa in tokenanvändningen.",
+  "e050f4aa371e7fb9": "Totalt",
+  "9de5a362e9a6797f": "Vissa turer rapporterade inte sin användning, så summan är bara delvis känd.",
+  "37e444f8d00ef5ab": "Inbyggda underagenter och komprimering",
+  "aba43af6d2de9503": "Underagenter, ingår ovan",
+  "9c774c025c34022c": "Namnlös",
   "75c9bfc379dc7215": "Ej cachad indata",
   "4d2f2a8680252882": "Utdata",
   "3871b65032981a52": "Cachebesparingar",

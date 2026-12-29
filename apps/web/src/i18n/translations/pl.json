@@ -19930,6 +19930,21 @@
     " została zamknięta"
   ],
   "dff97202cbdaec5b": "Pokaż aplikację",
+  "15cb30cb4af0a7f8": [
+    "Nie ukończono: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "957e261ec59b0c5a": [
+    "Tworzenie: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "423993b828a473d1": "Ukryj aplikację",
   "7989f0baf0758d24": [
     "Aplikacja ",
     {
@@ -20848,6 +20863,29 @@
   "6db1a671fe0d556c": "Obciążenie maszyny",
   "a249c54a2e2de3b4": "CPU",
   "15166c1be00d83be": "Niedostępne",
+  "220cf14987b4eb17": "Gotowy do użycia",
+  "87dd9d83fc337a6f": "Kończy się",
+  "fa6071e1ad775a07": [
+    "Osiągnięto limit, ",
+    [
+      "reset"
+    ]
+  ],
+  "a945a6b908426a80": "Osiągnięto limit",
+  "f08c4212020a8ca1": "Limity nieznane",
+  "eae237fb2628c008": "Koszt użycia",
+  "47a1925a4873b33b": "Najniższy z użytych modeli",
+  "d84832e9b3c46a34": [
+    [
+      "multiple"
+    ],
+    "× cena ",
+    [
+      "model"
+    ]
+  ],
+  "5a7682cc1c300f1c": "Kontekst",
+  "92862bdf56e6a829": "Wysiłek",
   "9086c514bf648d6b": [
     [
       "count",
@@ -21106,6 +21144,8 @@
       "total"
     ]
   ],
+  "de40458bf3d50e6f": "Nie podano modelu",
+  "fd93d1db673a5ea5": "Nowe wejście",
   "b00acc791a8e0a29": "Powyżej tempa",
   "552e139c0166cffe": "W tempie",
   "e9a32d3bc6c4b17d": "Poniżej tempa",
@@ -22222,6 +22262,7 @@
   "89b47ad6c14843e3": "Serwery",
   "bc3eb65b3b8e1dd9": "Pochodzenie",
   "ae019410a77801db": "Zadania agenta",
+  "a80e8d7f1b036d9c": "Zużyte tokeny",
   "8adb8d5bf0dd8021": "Obciążenie maszyny",
   "65ffeb57c792abf4": "Pochodzenie i czaty poboczne",
   "be81ceabbb653b72": [
@@ -22441,6 +22482,8 @@
   "8165e9cbb12d15bc": "Otwórz",
   "2fc7da2ccaeffac9": "Wiadomość mogła nie zostać wysłana",
   "28846ef77c2a6f87": "Wiadomość nie została wysłana",
+  "030aeedafb6518b3": "Agent może mieć jeszcze oczekujące wiadomości z tej aplikacji. Spróbuj ponownie za chwilę.",
+  "7141c85f3a127ab6": "Ukryj aplikację",
   "8ffd6203ffaceda4": "Twoja nowa wersja robocza została zachowana. Skopiuj nieudaną wiadomość, aby wysłać ją ponownie.",
   "c069c56a37d2e044": "Twoja nowa wersja robocza została zachowana.",
   "39ca71ea767d048c": "Clipboard API jest niedostępne podczas kopiowania nieudanej wiadomości.",
@@ -30504,6 +30547,9 @@
   ],
   "b534d4cd528ede39": "Preferencje modeli i modele niestandardowe są zapisywane na wybranym środowisku i współdzielone między połączonymi urządzeniami.",
   "7a011c17a2c1423b": "Tryb szybki",
+  "8ac7383058617d75": "Dostępny",
+  "f549d8d1aae91d79": "Wejście audio",
+  "8b1043da9b164f49": "Obsługiwane",
   "5d6fbee1bb17357c": "Bez rozumowania",
   "b04661ee57be5a4b": "Wpisz slug modelu.",
   "e636ebfc847ff8c6": "Ten model jest już wbudowany.",
@@ -34647,6 +34693,7 @@
   "c24ee4d1a8a1787a": "Wejście głosowe używa pierwszego połączonego mikrofonu z tej listy.",
   "6b881c141776e1a9": "Skrót dyktowania",
   "e8cf331376ab432d": "Tryb skrótu dyktowania",
+  "6e174ba804573a7a": "Wstrzymuje muzykę i filmy odtwarzane na tym komputerze, a potem je wznawia.",
   "f48607f0cd00eb41": "Transkrypcja",
   "4bd49aa9ad3673e4": "Transkrybuj za pomocą",
   "d8f0cf01b570f653": [
@@ -35156,6 +35203,8 @@
   "7980d0b2268783f3": "wyślij mikrofon audio dyktowanie cel mowa głos stt transkrypcja środowisko maszyna zgoda prywatność chmura OpenAI Grok OpenRouter",
   "3645943f4c91d7ff": "mikrofon wejście urządzenie audio kolejność priorytet preferowany",
   "a2fbf8687257120c": "mowa głos klawiatura skrót przytrzymaj przełącz auto",
+  "d97a7bc3638a79b5": "Wstrzymuj multimedia podczas dyktowania",
+  "df24ada171f98183": "głos mowa dyktowanie muzyka wideo pauza wznów odtwarzacz multimedia",
   "4313846f0ecda368": "mowa głos tłumacz angielski auto wykryj",
   "81770023a27be38a": "mowa głos transkrypcja słownik nazwy glosariusz alias",
   "85ee6e84044167f7": "mowa głos transkrypcja słownik współdzielony słownik zespół środowisko glosariusz",
@@ -36403,6 +36452,12 @@
   "49d64133cd934a93": "Koszt dzienny",
   "1970dd579f8318a4": "Przetworzone tokeny",
   "30337227be32fc13": "Wejście z cache",
+  "ad9b1434f0156057": "Nie udało się wczytać zużycia tokenów.",
+  "e050f4aa371e7fb9": "Razem",
+  "9de5a362e9a6797f": "Niektóre tury nie podały zużycia, więc ta suma jest niepełna.",
+  "37e444f8d00ef5ab": "Natywni podagenci i kompaktowanie",
+  "aba43af6d2de9503": "Podagenci, uwzględnieni powyżej",
+  "9c774c025c34022c": "Bez tytułu",
   "75c9bfc379dc7215": "Wejście bez cache",
   "4d2f2a8680252882": "Wyjście",
   "3871b65032981a52": "Oszczędności cache",

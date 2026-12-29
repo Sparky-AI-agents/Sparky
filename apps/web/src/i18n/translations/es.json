@@ -15267,6 +15267,21 @@
     }
   ],
   "dff97202cbdaec5b": "Mostrar app",
+  "15cb30cb4af0a7f8": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " no se terminó"
+  ],
+  "957e261ec59b0c5a": [
+    "Creando ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "423993b828a473d1": "Ocultar app",
   "7989f0baf0758d24": [
     "La app ",
     {
@@ -16114,6 +16129,29 @@
   "6db1a671fe0d556c": "Carga del equipo",
   "a249c54a2e2de3b4": "CPU",
   "15166c1be00d83be": "No disponible",
+  "220cf14987b4eb17": "Listo para usar",
+  "87dd9d83fc337a6f": "Queda poco",
+  "fa6071e1ad775a07": [
+    "Límite alcanzado, ",
+    [
+      "reset"
+    ]
+  ],
+  "a945a6b908426a80": "Límite alcanzado",
+  "f08c4212020a8ca1": "Límites desconocidos",
+  "eae237fb2628c008": "Coste de uso",
+  "47a1925a4873b33b": "El más bajo de los modelos que has usado",
+  "d84832e9b3c46a34": [
+    [
+      "multiple"
+    ],
+    "× el precio de ",
+    [
+      "model"
+    ]
+  ],
+  "5a7682cc1c300f1c": "Contexto",
+  "92862bdf56e6a829": "Esfuerzo",
   "9086c514bf648d6b": [
     [
       "count",
@@ -16350,6 +16388,8 @@
     ],
     " completadas"
   ],
+  "de40458bf3d50e6f": "Modelo sin indicar",
+  "fd93d1db673a5ea5": "Entrada nueva",
   "b00acc791a8e0a29": "Por encima del ritmo",
   "552e139c0166cffe": "Al ritmo",
   "e9a32d3bc6c4b17d": "Por debajo del ritmo",
@@ -17398,6 +17438,7 @@
   "89b47ad6c14843e3": "Servidores",
   "bc3eb65b3b8e1dd9": "Linaje",
   "ae019410a77801db": "Tareas del agente",
+  "a80e8d7f1b036d9c": "Tokens usados",
   "8adb8d5bf0dd8021": "Carga del equipo",
   "65ffeb57c792abf4": "Linaje y chats laterales",
   "be81ceabbb653b72": [
@@ -17617,6 +17658,8 @@
   "8165e9cbb12d15bc": "Abrir",
   "2fc7da2ccaeffac9": "Puede que el mensaje no se haya enviado",
   "28846ef77c2a6f87": "Mensaje no enviado",
+  "030aeedafb6518b3": "Puede que el agente aún tenga mensajes pendientes de esta app. Inténtalo de nuevo en un momento.",
+  "7141c85f3a127ab6": "Ocultar app",
   "8ffd6203ffaceda4": "Se conservó tu borrador nuevo. Copia el mensaje fallido para volver a enviarlo.",
   "c069c56a37d2e044": "Se conservó tu borrador nuevo.",
   "39ca71ea767d048c": "La API del portapapeles no está disponible al copiar el mensaje fallido.",
@@ -24697,6 +24740,9 @@
   ],
   "b534d4cd528ede39": "Las preferencias de modelos y los modelos personalizados se guardan en el entorno seleccionado y se comparten entre los dispositivos conectados.",
   "7a011c17a2c1423b": "Modo rápido",
+  "8ac7383058617d75": "Disponible",
+  "f549d8d1aae91d79": "Entrada de audio",
+  "8b1043da9b164f49": "Compatible",
   "5d6fbee1bb17357c": "Sin razonamiento",
   "b04661ee57be5a4b": "Introduce el slug de un modelo.",
   "e636ebfc847ff8c6": "Ese modelo ya está integrado.",
@@ -28520,6 +28566,7 @@
   "c24ee4d1a8a1787a": "La entrada de voz usa el primer micrófono conectado de esta lista.",
   "6b881c141776e1a9": "Atajo de dictado",
   "e8cf331376ab432d": "Modo del atajo de dictado",
+  "6e174ba804573a7a": "Pausa la música y los vídeos que se reproducen en este ordenador y luego los reanuda.",
   "f48607f0cd00eb41": "Transcripción",
   "4bd49aa9ad3673e4": "Transcribir con",
   "d8f0cf01b570f653": [
@@ -29013,6 +29060,8 @@
   "7980d0b2268783f3": "enviar audio del micrófono dictado destino voz habla stt transcripción entorno máquina consentimiento privacidad nube OpenAI Grok OpenRouter",
   "3645943f4c91d7ff": "micrófono entrada audio dispositivo orden prioridad preferido",
   "a2fbf8687257120c": "voz habla teclado atajo mantener alternar automático",
+  "d97a7bc3638a79b5": "Pausar el contenido multimedia al dictar",
+  "df24ada171f98183": "voz habla dictado música vídeo pausar reanudar reproductor multimedia",
   "4313846f0ecda368": "voz habla traducir inglés detectar automáticamente",
   "81770023a27be38a": "voz habla transcripción vocabulario nombres glosario alias",
   "85ee6e84044167f7": "voz habla transcripción vocabulario diccionario compartido equipo entorno glosario",
@@ -30016,6 +30065,12 @@
   "49d64133cd934a93": "Coste por día",
   "1970dd579f8318a4": "Tokens procesados",
   "30337227be32fc13": "Entrada en caché",
+  "ad9b1434f0156057": "No se pudo cargar el uso de tokens.",
+  "e050f4aa371e7fb9": "Total",
+  "9de5a362e9a6797f": "Algunos turnos no informaron de su uso, así que este total es parcial.",
+  "37e444f8d00ef5ab": "Subagentes nativos y compactación",
+  "aba43af6d2de9503": "Subagentes, incluidos arriba",
+  "9c774c025c34022c": "Sin título",
   "75c9bfc379dc7215": "Entrada sin caché",
   "4d2f2a8680252882": "Salida",
   "3871b65032981a52": "Ahorro por caché",
