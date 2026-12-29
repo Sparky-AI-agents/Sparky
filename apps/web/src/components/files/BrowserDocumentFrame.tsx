@@ -18,12 +18,14 @@ import {
   htmlRenderThemeMessage,
   htmlRenderErrorResult,
   htmlRenderHeightFollower,
+  htmlRenderMediaResult,
   htmlRenderResult,
   htmlRenderSubmitStateMessage,
   readHtmlRenderContentHeight,
   readHtmlRenderImageRequest,
   readHtmlRenderKeyDown,
   readHtmlRenderLinkRequest,
+  readHtmlRenderMediaRequest,
   readHtmlRenderSubmitRequest,
 } from "@sparky/shared/htmlRender";
 import {
@@ -42,7 +44,9 @@ import {
   useRef,
   useState,
 } from "react";
+import { useGT } from "gt-react";
 import { isElectron } from "~/env";
+import { useAssetUrlMint } from "~/assets/assetUrls";
 import { FileSurfaceLoading } from "./fileSurfaceChrome";
 import { createPositionMemory, PreviewPositionKey } from "./previewPosition";
 import type { PdfViewState } from "./PdfViewer";
@@ -369,10 +373,25 @@ export function HtmlRenderDocument(props: {
   readonly answered?: boolean | undefined;
   /** Names the app this page is a version of. An app can send again; any other page answers once. */
   readonly appKey?: string | undefined;
+  /** Local media files the page plays, by the index its `data-sparky-src` names. */
+  readonly media?: ReadonlyArray<string> | undefined;
 }) {
   const theme = useHtmlRenderTheme();
+  const gt = useGT();
   const internalFrameRef = useRef<HTMLIFrameElement>(null);
   const frameRef = props.frameRef ?? internalFrameRef;
+  const mintAssetUrl = useAssetUrlMint(props.threadRef?.environmentId ?? null);
+  // Each request mints a fresh URL for one file the page named, so the page can retry a URL that expired.
+  const mintMediaUrl = async (index: number) => {
+    const path = props.media?.[index];
+    const threadRef = props.threadRef;
+    const url =
+      path === undefined || threadRef === undefined
+        ? null
+        : await mintAssetUrl({ _tag: "media-file", threadId: threadRef.threadId, path });
+    if (url === null) throw new Error("No URL");
+    return url;
+  };
   const [src] = useState(
     () =>
       `${props.src.split("#", 1)[0]}${htmlRenderThemeFragment(theme)}${props.containScroll ? HTML_RENDER_CONTAIN_SCROLL_FRAGMENT : ""}`,
@@ -525,6 +544,19 @@ export function HtmlRenderDocument(props: {
           (cause: unknown) => reply(cause instanceof Error ? cause.message : "Not sent."),
         );
       }
+      return;
+    }
+    const mediaRequest = readHtmlRenderMediaRequest(event.data);
+    if (mediaRequest !== undefined) {
+      // A moved or deleted file shows this note in place of the media.
+      void mintMediaUrl(mediaRequest.index).then(
+        (url) => frame.contentWindow?.postMessage(htmlRenderMediaResult(mediaRequest.id, url), "*"),
+        () =>
+          frame.contentWindow?.postMessage(
+            htmlRenderErrorResult(mediaRequest.id, gt`This file is unavailable.`),
+            "*",
+          ),
+      );
       return;
     }
     if (frame.ownerDocument.activeElement !== frame) return;

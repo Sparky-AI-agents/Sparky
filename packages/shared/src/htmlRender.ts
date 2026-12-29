@@ -20,6 +20,7 @@ import {
   FILE_PREVIEW_SCROLL_RESTORED_METHOD,
   SUBMIT_METHOD,
   SUBMIT_STATE_METHOD,
+  MEDIA_URL_METHOD,
 } from "./htmlRender/protocol.ts";
 import {
   base as baseCss,
@@ -27,6 +28,7 @@ import {
   escape,
   filePreviewScroll,
 } from "./htmlRender/assets.generated.ts";
+import { HTML_RENDER_MEDIA_SCRIPT } from "./htmlRender/media.ts";
 import { graphemeCutIndex } from "./String.ts";
 
 export const HTML_RENDER_TOOL_NAME = "html_render";
@@ -44,6 +46,8 @@ export interface HtmlRenderReference {
   readonly heights?: ReadonlyArray<readonly [width: number, height: number]>;
   /** Set when the page is one version of an app the thread keeps. */
   readonly app?: string;
+  /** Local video or sound files the page plays, by the index its `data-sparky-src` names. */
+  readonly media?: ReadonlyArray<string>;
 }
 
 export const isHtmlAppId = (value: unknown): value is string =>
@@ -77,7 +81,7 @@ function readMeasuredHeights(value: unknown) {
 
 export function readHtmlRenderReference(value: unknown): HtmlRenderReference | undefined {
   if (typeof value !== "object" || value === null) return undefined;
-  const { attachmentId, title, height, heights, app } = value as Record<string, unknown>;
+  const { attachmentId, title, height, heights, app, media } = value as Record<string, unknown>;
   if (
     typeof attachmentId !== "string" ||
     attachmentId.length === 0 ||
@@ -89,13 +93,23 @@ export function readHtmlRenderReference(value: unknown): HtmlRenderReference | u
     return undefined;
   }
   const measured = readMeasuredHeights(heights);
+  const mediaPaths = readMediaPaths(media);
   return {
     attachmentId,
     title: title.trim().slice(0, HTML_RENDER_MAX_TITLE_LENGTH) || "HTML",
     height: clampHtmlRenderHeight(height),
     ...(measured === undefined ? {} : { heights: measured }),
     ...(isHtmlAppId(app) ? { app } : {}),
+    ...(mediaPaths === undefined ? {} : { media: mediaPaths }),
   };
+}
+
+function readMediaPaths(value: unknown): ReadonlyArray<string> | undefined {
+  if (!Array.isArray(value) || value.length === 0) return undefined;
+  const paths = value.filter(
+    (entry): entry is string => typeof entry === "string" && entry.length > 0,
+  );
+  return paths.length === value.length ? paths : undefined;
 }
 
 export function htmlRenderReferencesEqual(left: HtmlRenderReference, right: HtmlRenderReference) {
@@ -104,6 +118,8 @@ export function htmlRenderReferencesEqual(left: HtmlRenderReference, right: Html
     left.title === right.title &&
     left.height === right.height &&
     left.app === right.app &&
+    (left.media ?? []).length === (right.media ?? []).length &&
+    (left.media ?? []).every((path, index) => path === right.media?.[index]) &&
     (left.heights ?? []).length === (right.heights ?? []).length &&
     (left.heights ?? []).every(
       ([width, height], index) =>
@@ -305,6 +321,9 @@ export const HTML_RENDER_LAYOUT_GUIDE = [
 export const HTML_RENDER_SUBMIT_GUIDE =
   "For the reader's answer, call t3.submit(value, {label}) from a click in the page. It sends the answer as their next message and locks the page. Use buttons, not Copy buttons.";
 
+export const HTML_RENDER_MEDIA_GUIDE =
+  "Local video or audio: an absolute src path with controls, played from disk. For several takes, show them side by side with a t3.submit button on each; the pick returns as the reader's next message.";
+
 export const HTML_RENDER_APP_GUIDE =
   "For a small app the user keeps using in this thread (to-do board, picker, live tracker), pass app. First reserve its place: app, title, and height with no page show a loading state under the user's message. Then build it and call again with the page. The app stays there. Calling with the same app later updates it in place and reloads it, so write its current state into the page. In an app, t3.submit never locks and can send again after 5 seconds.";
 
@@ -470,6 +489,25 @@ export function readHtmlRenderImageRequest(
     : { images: [clicked], index: 0 };
 }
 
+/** The page's request for the URL of one of its local media files. A bad index gets an error reply. */
+export function readHtmlRenderMediaRequest(
+  data: unknown,
+): { readonly id: string | number; readonly index: number } | undefined {
+  if (typeof data !== "object" || data === null) return undefined;
+  const { jsonrpc, id, method, params } = data as Record<string, unknown>;
+  if (jsonrpc !== "2.0" || method !== MEDIA_URL_METHOD) return undefined;
+  if (typeof id !== "string" && typeof id !== "number") return undefined;
+  const index =
+    typeof params === "object" && params !== null
+      ? (params as Record<string, unknown>).index
+      : undefined;
+  return { id, index: typeof index === "number" ? index : -1 };
+}
+
+export function htmlRenderMediaResult(id: string | number, url: string) {
+  return { jsonrpc: "2.0", id, result: { url } } as const;
+}
+
 export function readHtmlRenderKeyDown(data: unknown):
   | {
       readonly key: string;
@@ -570,7 +608,7 @@ function hasViewportMeta(markup: string): boolean {
   return false;
 }
 
-function bootstrapMarkup(markup: string): string {
+function bootstrapMarkup(markup: string, media: boolean): string {
   const dark = htmlRenderTheme(SPARKY_CODE_DARK_THEME_COLORS, "dark");
   const light = htmlRenderTheme(SPARKY_CODE_LIGHT_THEME_COLORS, "light");
   const defaultCss = `${rootRule(dark)}@media (prefers-color-scheme: light){${rootRule(light)}}`;
@@ -582,6 +620,7 @@ function bootstrapMarkup(markup: string): string {
     `<style id="sparky-theme">${defaultCss}</style>`,
     `<style>${baseCss}</style>`,
     `<script>${bootstrap}</script>`,
+    media ? `<script>${HTML_RENDER_MEDIA_SCRIPT}</script>` : "",
   ].join("");
 }
 
@@ -612,9 +651,12 @@ const blankNonMarkup = (html: string) => {
   return parts.join("");
 };
 
-export function injectHtmlRenderBootstrap(html: string): string {
+export function injectHtmlRenderBootstrap(
+  html: string,
+  options?: { readonly media?: boolean },
+): string {
   const scan = blankNonMarkup(html);
-  const markup = bootstrapMarkup(scan);
+  const markup = bootstrapMarkup(scan, options?.media === true);
   const headOpen = /<head(?:\s(?:[^"'<>]|"[^"]*"|'[^']*')*)?>/i.exec(scan);
   if (headOpen) {
     const at = headOpen.index + headOpen[0].length;

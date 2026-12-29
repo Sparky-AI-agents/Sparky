@@ -7,6 +7,8 @@ Agents can render self-contained HTML visuals (charts, diagrams, tables, image c
 Ask an agent for a visual (e.g. "show this as a chart" or "make a collage of these screenshots"). The rendered page appears above the agent's reply, adapts to your light/dark theme, and runs sandboxed away from your Sparky session.
 
 - **Local images**: Embedded when published so they stay intact even if the original files move or are deleted. Only threads with Full access can reference a local image by path; other threads embed it as a `data:` URI.
+- **Local video and sound**: Videos and sounds (MP4, WebM, MP3, WAV, M4A, OGG) play from where they are on disk and are not stored with the page, so a large video stays out of the page. If the file is later moved or deleted, a short note takes its place. Only Full access threads can reference one by path. Videos start paused, and starting one pauses the others.
+- **Takes**: An agent that made several versions can show them side by side, each with a button. The button you pick sends your choice to the agent as your next message.
 - **Preview browser**: Before publishing, agents verify their visual with Sparky's bundled headless Chromium (~120 MB one-time download).
 - **Network restrictions**: Previews can load public CDN assets but block private/local-network IPs. If Clash/Mihomo fake-IP DNS causes CDN loads to fail, inline the resource, add the host to `fake-ip-filter`, or switch proxy DNS to `redir-host`.
 

@@ -77,6 +77,7 @@ export function HtmlRenderDialog(props: {
                   onAnswer={props.onAnswer}
                   answered={props.answered}
                   appKey={props.appKey}
+                  media={props.htmlRender.media}
                 />
               </div>
             </div>

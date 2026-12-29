@@ -83,7 +83,7 @@ export class HtmlRenderImagesNotFoundError extends Schema.TaggedError<HtmlRender
   { paths: Schema.Array(Schema.String) },
 ) {
   override get message(): string {
-    return `These local images could not be read: ${this.paths.join(", ")}. Use absolute paths to existing image files, or remove them.`;
+    return `These local files could not be read: ${this.paths.join(", ")}. Use absolute paths to existing image, video, or sound files, or remove them.`;
   }
 }
 
@@ -92,7 +92,7 @@ export class HtmlRenderLocalImagesDeniedError extends Schema.TaggedError<HtmlRen
   { paths: Schema.Array(Schema.String) },
 ) {
   override get message(): string {
-    return `Embed these images as data: URIs instead of local paths: ${this.paths.join(", ")}. Only full-access threads may pass a local image path.`;
+    return `Only full-access threads may pass a local file path: ${this.paths.join(", ")}. Embed images as data: URIs instead. Videos and sounds need a full-access thread.`;
   }
 }
 
@@ -218,6 +218,7 @@ export interface HtmlPreview {
   readonly capturedHeight: number;
   readonly consoleMessages: ReadonlyArray<HeadlessChrome.ConsoleMessage>;
   readonly missingImages?: ReadonlyArray<string>;
+  readonly missingMedia?: ReadonlyArray<string>;
 }
 
 export class HtmlRender extends Context.Service<
@@ -343,6 +344,48 @@ const filePathCandidatesFor = (reference: string) => {
   return decoded !== literal && !decoded.includes("\0") && !isNetworkPath(decoded)
     ? [literal, decoded]
     : [literal];
+};
+
+// Video and sound a page plays from its file on disk, which Chromium plays and the asset route serves.
+const LOCAL_MEDIA_PATH = new RegExp(
+  String.raw`^${ABSOLUTE_PATH}[^\r\n]*\.(?:mp4|webm|mp3|wav|m4a|ogg)$`,
+  "i",
+);
+// Comments and raw text are skipped whole, so a media tag written there is left alone.
+const MEDIA_TAG_SCAN = new RegExp(
+  String.raw`<!--(?:-?>|[\s\S]*?(?:--!?>|$))|<(script|style|textarea|title|xmp|iframe|noembed|noframes|noscript)(?=[\s/>])${HTML_TAG_END}[\s\S]*?(?:</\1(?=[\s/>])${HTML_TAG_END}|$)|(<(?:video|audio|source)(?=[\s/>])${HTML_TAG_END})`,
+  "gi",
+);
+const unquotedAttribute = (value: string) => {
+  const quote = value[0];
+  return quote === '"' || quote === "'"
+    ? value.slice(1, value.endsWith(quote) && value.length > 1 ? -1 : undefined)
+    : value;
+};
+
+// Each local media `src` becomes `data-sparky-src="<index>"`, where the index names the file in the
+// reference's media list. The page asks the host for a URL, so the bytes stay on disk and load
+// only when the reader scrolls to them.
+const rewriteLocalMedia = (html: string) => {
+  const paths: string[] = [];
+  let rewritten = "";
+  let cursor = 0;
+  for (const match of html.matchAll(MEDIA_TAG_SCAN)) {
+    const tag = match[2];
+    if (tag === undefined) continue;
+    for (const attribute of tag.matchAll(HTML_TAG_ATTR)) {
+      const [text, name, value] = attribute;
+      if (name?.toLowerCase() !== "src" || value === undefined) continue;
+      const path = decodeHtmlAttribute(unquotedAttribute(value), true);
+      if (!LOCAL_MEDIA_PATH.test(path)) continue;
+      let index = paths.indexOf(path);
+      if (index === -1) index = paths.push(path) - 1;
+      const start = match.index + attribute.index;
+      rewritten += html.slice(cursor, start) + `data-sparky-src="${index}"`;
+      cursor = start + (text?.length ?? 0);
+    }
+  }
+  return { html: rewritten + html.slice(cursor), paths };
 };
 
 const dataUriPrefix = (path: string) =>
@@ -641,20 +684,56 @@ const make = Effect.gen(function* () {
   const readSource = (input: HtmlRenderSource) =>
     "path" in input ? readPageFile(input.path) : Effect.succeed(input.html);
 
-  // The bootstrap goes in first so its head scan never runs over inlined image data.
-  const inline = (html: string, localImages: boolean) =>
-    inlineLocalImages(injectHtmlRenderBootstrap(html), localImages).pipe(
-      Effect.provideContext(services),
-    );
+  // The media file a local media path names, as the asset route can serve it, or undefined.
+  const mediaFilePath = Effect.fn("HtmlRender.mediaFilePath")(function* (reference: string) {
+    for (const candidate of filePathCandidatesFor(reference)) {
+      const info = yield* fileSystem.stat(candidate).pipe(Effect.option);
+      if (Option.isNone(info) || info.value.type !== "File") continue;
+      const real = yield* fileSystem.realPath(candidate).pipe(Effect.option);
+      if (Option.isSome(real) && !(yield* isServerInternalPath(real.value))) return candidate;
+    }
+    return undefined;
+  });
 
-  const prepare = Effect.fn("HtmlRender.prepare")(function* (html: string, localImages: boolean) {
+  // The bootstrap goes in first so its head scan never runs over inlined image data. Media files
+  // are checked here, but never read: the page gets their URLs from the host when it shows them.
+  const inline = Effect.fn("HtmlRender.inline")(function* (html: string, localImages: boolean) {
+    const local = rewriteLocalMedia(html);
+    if (!localImages && local.paths.length > 0) {
+      return yield* new HtmlRenderLocalImagesDeniedError({ paths: local.paths });
+    }
+    const files = yield* Effect.forEach(
+      local.paths,
+      (path) => mediaFilePath(path).pipe(Effect.map((filePath) => ({ path, filePath }))),
+      { concurrency: 8 },
+    );
+    const inlined = yield* inlineLocalImages(
+      injectHtmlRenderBootstrap(local.html, { media: local.paths.length > 0 }),
+      localImages,
+    ).pipe(Effect.provideContext(services));
+    return {
+      html: inlined.html,
+      missing: inlined.missing,
+      missingMedia: files.flatMap(({ path, filePath }) => (filePath === undefined ? [path] : [])),
+      media: files.flatMap(({ filePath }) => (filePath === undefined ? [] : [filePath])),
+    };
+  });
+
+  const preparePage = Effect.fn("HtmlRender.prepare")(function* (
+    html: string,
+    localImages: boolean,
+  ) {
     yield* rejectViewportHeight(html);
     const inlined = yield* inline(html, localImages);
-    if (inlined.missing.length > 0) {
-      return yield* new HtmlRenderImagesNotFoundError({ paths: inlined.missing });
+    const missing = [...inlined.missing, ...inlined.missingMedia];
+    if (missing.length > 0) {
+      return yield* new HtmlRenderImagesNotFoundError({ paths: missing });
     }
-    return inlined.html;
+    return { html: inlined.html, media: inlined.media };
   });
+
+  const prepare = (html: string, localImages: boolean) =>
+    preparePage(html, localImages).pipe(Effect.map((prepared) => prepared.html));
 
   const publish = Effect.fn("HtmlRender.publish")(function* (
     input: HtmlRenderSource & {
@@ -666,7 +745,7 @@ const make = Effect.gen(function* () {
     },
   ) {
     const source = yield* readSource(input);
-    const html = yield* prepare(source, input.localImages);
+    const { html, media } = yield* preparePage(source, input.localImages);
     // The `-html` id suffix makes the asset route serve it as a sandboxed text/html document.
     const attachmentId = createAttachmentId(input.threadId, "html");
     const filePath =
@@ -684,6 +763,7 @@ const make = Effect.gen(function* () {
       title: input.title.trim().slice(0, HTML_RENDER_MAX_TITLE_LENGTH) || "HTML",
       height: clampHtmlRenderHeight(input.height),
       ...(input.app === undefined ? {} : { app: input.app }),
+      ...(media.length === 0 ? {} : { media }),
     };
     return yield* fileSystem.writeFileString(filePath, html).pipe(
       Effect.mapError((cause) => new HtmlRenderStoreError({ cause })),
@@ -772,6 +852,7 @@ const make = Effect.gen(function* () {
       ...screenshot,
       width,
       ...(inlined.missing.length === 0 ? {} : { missingImages: inlined.missing }),
+      ...(inlined.missingMedia.length === 0 ? {} : { missingMedia: inlined.missingMedia }),
     } satisfies HtmlPreview;
   });
 

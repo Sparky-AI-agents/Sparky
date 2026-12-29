@@ -5,6 +5,7 @@ export const SIZE_CHANGED_METHOD = "ui/notifications/size-changed";
 export const SHORTCUTS_METHOD = "sparky/notifications/shortcuts";
 export const KEY_DOWN_METHOD = "sparky/notifications/keydown";
 export const OPEN_IMAGE_METHOD = "sparky/notifications/open-image";
+export const MEDIA_URL_METHOD = "sparky/media/url";
 
 export const THEME_FRAGMENT_KEY = "sparky-theme";
 
