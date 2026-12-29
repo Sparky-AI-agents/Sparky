@@ -24,7 +24,8 @@ import {
   type ThreadContextRecord,
   type ThreadId,
 } from "@sparky/contracts";
-import { scopedThreadKey } from "@sparky/client-runtime/environment";
+import { scopedThreadKey, scopeThreadRef } from "@sparky/client-runtime/environment";
+import { browserTabContextsForSend } from "~/lib/browserTabContexts";
 import {
   restoreAttachmentOnlyBootstrapPrompt,
   stripAttachmentOnlyBootstrapPrompt,
@@ -197,7 +198,10 @@ async function submitQueuedRunEdit(input: {
         reviewComments: content.reviewComments,
         previewAnnotations: content.previewAnnotations,
         threadContexts: content.threadContexts,
-        browserTabContexts: content.browserTabContexts,
+        browserTabContexts: browserTabContextsForSend(
+          content.browserTabContexts,
+          scopeThreadRef(environmentId, editing.threadId),
+        ),
         environmentContexts: content.environmentContexts,
         replyTo: content.replyTo ?? null,
         attachments: newAttachments.map((attachment, index) => ({

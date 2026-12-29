@@ -7,6 +7,7 @@ import { msg, useMessages } from "gt-react";
 import { fileDisplayName } from "@sparky/shared/path";
 import {
   CircleDashedIcon,
+  GlobeIcon,
   ImageIcon,
   MessageCircleIcon,
   MessagesSquareIcon,
@@ -42,6 +43,7 @@ const CONTEXT_REFERENCE_ICONS: Record<
   "preview-annotation": () => <MousePointerClickIcon />,
   "review-comment": () => <MessageCircleIcon />,
   thread: () => <MessagesSquareIcon />,
+  "browser-tab": () => <GlobeIcon />,
   environment: () => <MonitorIcon />,
 };
 

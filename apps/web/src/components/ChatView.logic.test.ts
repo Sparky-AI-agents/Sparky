@@ -1060,6 +1060,7 @@ describe("snapshotComposerSend", () => {
     previewAnnotations: [],
     reviewComments: [],
     threadContexts: [],
+    browserTabContexts: [],
     environmentContexts: [],
     replyTo: null,
   });

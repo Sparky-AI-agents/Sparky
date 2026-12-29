@@ -142,8 +142,7 @@ function UserMessageBrowserTabChip(props: {
   const gt = useGT();
   const { record } = props;
   const ref = scopeThreadRef(record.environmentId, record.threadId);
-  const preview = useThreadPreviewState(ref);
-  const open = Object.values(preview.sessions).some((session) => session.tabId === record.tabId);
+  const open = useThreadPreviewState(ref).sessions[record.tabId] !== undefined;
   return (
     <ContextChip
       kind="neutral"
@@ -154,9 +153,7 @@ function UserMessageBrowserTabChip(props: {
       data-markdown-copy={props.copyMarkdown}
       onClick={() => {
         if (!open) return;
-        const rightPanel = useRightPanelStore.getState();
-        rightPanel.show(ref);
-        rightPanel.openBrowser(ref, record.tabId);
+        useRightPanelStore.getState().openBrowser(ref, record.tabId);
       }}
     >
       <GlobeIcon />

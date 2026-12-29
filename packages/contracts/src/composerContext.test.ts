@@ -112,6 +112,15 @@ const knownRecords: Record<(typeof COMPOSER_CONTEXT_KINDS)[number], Record<strin
     threadId: "thread-1",
     title: "Fix login flow",
   },
+  "browser-tab": {
+    ...base,
+    kind: "browser-tab",
+    label: "Checkout",
+    environmentId: "environment-1",
+    threadId: "thread-1",
+    tabId: "tab-1",
+    url: "http://localhost:3000/checkout",
+  },
   environment: {
     ...base,
     kind: "environment",

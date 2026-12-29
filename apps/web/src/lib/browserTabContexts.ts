@@ -24,23 +24,19 @@ export function browserTabContextForSession(
 
 /**
  * Marks the tabs the agent can use when a message goes to `ref`: the tab is open in that thread,
- * so the preview tools find it. Other tabs stay title and address only.
+ * so the preview tools find it. Other tabs, and a send to new threads (`null`), stay title and
+ * address only.
  */
 export function browserTabContextsForSend(
   records: ReadonlyArray<BrowserTabContextRecord>,
-  ref: ScopedThreadRef,
+  ref: ScopedThreadRef | null,
 ): BrowserTabContextRecord[] {
-  if (records.length === 0) return [];
-  const state = readThreadPreviewState(ref);
-  const openTabIds = new Set(
-    Object.values(state.sessions)
-      .map((session) => session.tabId)
-      .filter((tabId) => !state.closingTabIds.has(tabId)),
-  );
+  const state = ref && readThreadPreviewState(ref);
   return records.map(({ reachable: _previous, ...record }): BrowserTabContextRecord =>
-    record.threadId === ref.threadId &&
+    record.threadId === ref?.threadId &&
     record.environmentId === ref.environmentId &&
-    openTabIds.has(record.tabId)
+    state?.sessions[record.tabId] &&
+    !state.closingTabIds.has(record.tabId)
       ? { ...record, reachable: true }
       : record,
   );

@@ -256,7 +256,8 @@ import {
 } from "~/lib/composerContextRecords";
 import { rememberCopiedComposerAttachments } from "~/lib/copiedComposerAttachments";
 import {
-  useBrowserTabContextDrop,
+  BROWSER_TAB_CONTEXT_DROP_EVENT,
+  useContextDrop,
   useThreadContextDrop,
   threadContextDropTargetProps,
 } from "./threadContextDrag";
@@ -1520,6 +1521,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       composerPreviewAnnotations.length +
       composerReviewComments.length +
       composerThreadContexts.length +
+      composerBrowserTabContexts.length +
       composerEnvironmentContexts.length,
   });
   const composerTriggerKind = composerTrigger?.kind ?? null;
@@ -4431,11 +4433,12 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     }
   });
 
-  useBrowserTabContextDrop(
+  useContextDrop(
+    BROWSER_TAB_CONTEXT_DROP_EVENT,
     composerFormRef,
     environmentId,
     attachmentTargetKey,
-    (tabs, isActive) => {
+    (tabs: ReadonlyArray<BrowserTabContextRecord>, isActive) => {
       if (speechInput.freezesEditor || questionAttachmentTarget !== null || !isActive()) return;
       addComposerDraftBrowserTabContexts(composerDraftTarget, tabs);
     },

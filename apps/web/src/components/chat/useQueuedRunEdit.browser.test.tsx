@@ -256,6 +256,7 @@ const savedContent = (prompt: string) => ({
   reviewComments: [],
   previewAnnotations: [],
   threadContexts: [],
+  browserTabContexts: [],
   environmentContexts: [],
 });
 

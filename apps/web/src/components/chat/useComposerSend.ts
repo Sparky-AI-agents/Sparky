@@ -1232,7 +1232,8 @@ export function useComposerSend(input: ComposerSendInput) {
         threadContexts: composerThreadContextsSnapshot,
         browserTabContexts: browserTabContextsForSend(
           composerBrowserTabContextsSnapshot,
-          scopeThreadRef(environmentId, threadIdForSend),
+          // Several models each start a new thread, where these tabs are not open.
+          multipleModelSelections === null ? scopeThreadRef(environmentId, threadIdForSend) : null,
         ),
         environmentContexts: composerEnvironmentContextsSnapshot,
         replyTo,

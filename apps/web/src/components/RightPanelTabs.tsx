@@ -104,7 +104,11 @@ import {
   MenuTrigger,
 } from "~/components/ui/menu";
 import { useBrowserDefaults } from "~/browser/browserDefaults";
-import { dropBrowserTabContext } from "~/components/chat/threadContextDrag";
+import {
+  BROWSER_TAB_CONTEXT_DROP_EVENT,
+  dispatchContextDrop,
+  highlightContextDropTarget,
+} from "~/components/chat/threadContextDrag";
 import type { BrowserTabContextRecord } from "@sparky/contracts";
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { PanelTabCloseButton } from "~/components/ui/panel-tab-close-button";
@@ -1038,11 +1042,17 @@ function SortableTabList(props: {
   const mounted = useRef(false);
   // dnd-kit's modifiers clamp the drag to the row, so the composer lies outside its delta.
   const dragPointer = useRef<{ x: number; y: number } | null>(null);
+  const draggedTabs = useRef<BrowserTabContextRecord[]>([]);
   const trackDragPointer = useStableCallback((event: PointerEvent) => {
     dragPointer.current = { x: event.clientX, y: event.clientY };
+    if (draggedTabs.current.length > 0) highlightContextDropTarget(dragPointer.current);
   });
   const stopTrackingDragPointer = useStableCallback(() => {
     window.removeEventListener("pointermove", trackDragPointer);
+    highlightContextDropTarget(null);
+    const point = dragPointer.current;
+    dragPointer.current = null;
+    return point;
   });
   // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- the document-level pointer sensor can finish after this list unmounts
   useLayoutEffect(() => {
@@ -1057,24 +1067,14 @@ function SortableTabList(props: {
     surfaceIds.findIndex((id) => id === selectedIds[0]),
     selectedIds.length,
   );
-  // A browser tab dropped on the composer becomes a message chip; the tab stays where it was.
-  const dropTabsOnComposer = (activeId: string): boolean => {
-    const point = dragPointer.current;
-    const tabContext = props.browserTabContextFor;
-    if (point === null || tabContext === undefined) return false;
-    const movingIds = selectedIds.includes(activeId) ? selectedIds : [activeId];
-    const records = movingIds.flatMap((id) => {
-      const surface = props.surfaces.find((entry) => entry.id === id);
-      const record = surface ? tabContext(surface) : null;
-      return record ? [record] : [];
-    });
-    return dropBrowserTabContext(point, records);
-  };
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
-    stopTrackingDragPointer();
-    const droppedOnComposer = mounted.current && dropTabsOnComposer(String(active.id));
-    dragPointer.current = null;
-    if (!mounted.current || droppedOnComposer || !over) return;
+    const point = stopTrackingDragPointer();
+    if (!mounted.current) return;
+    // A browser tab dropped on the composer becomes a message chip; the tab stays where it was.
+    if (point && dispatchContextDrop(point, BROWSER_TAB_CONTEXT_DROP_EVENT, draggedTabs.current)) {
+      return;
+    }
+    if (!over) return;
     const activeId = String(active.id);
     const targetId = String(over.id);
     const movingIds = selectedIds.includes(activeId) ? selectedIds : [activeId];
@@ -1086,13 +1086,16 @@ function SortableTabList(props: {
       collisionDetection={closestCenter}
       modifiers={TAB_DRAG_MODIFIERS}
       onDragStart={({ active }) => {
-        if (mounted.current && !selectedIds.includes(String(active.id))) props.onClearSelection();
+        const activeId = String(active.id);
+        if (mounted.current && !selectedIds.includes(activeId)) props.onClearSelection();
+        const movingIds = selectedIds.includes(activeId) ? selectedIds : [activeId];
+        draggedTabs.current = movingIds.flatMap((id) => {
+          const surface = props.surfaces.find((entry) => entry.id === id);
+          return (surface && props.browserTabContextFor?.(surface)) ?? [];
+        });
         window.addEventListener("pointermove", trackDragPointer);
       }}
-      onDragCancel={() => {
-        stopTrackingDragPointer();
-        dragPointer.current = null;
-      }}
+      onDragCancel={stopTrackingDragPointer}
       onDragEnd={handleDragEnd}
     >
       <SortableContext items={surfaceIds} strategy={strategy}>

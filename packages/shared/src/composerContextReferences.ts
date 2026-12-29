@@ -548,7 +548,7 @@ function formatComposerContextProviderPayload(record: KnownComposerContextRecord
       if (record.reachable === true) {
         lines.push(
           `tabId: ${record.tabId}`,
-          `The user added this tab, which is open in this thread. Use it with the preview_* tools by passing tabId "${record.tabId}" instead of opening a new tab.`,
+          `The user added this tab, which was open in this thread when they sent it. Use it with the preview_* tools by passing tabId "${record.tabId}" instead of opening a new tab. If that tab is gone, open the address above instead.`,
         );
       }
       return lines.join("\n");

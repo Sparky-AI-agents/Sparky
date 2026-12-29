@@ -1,4 +1,4 @@
-import type { BrowserTabContextRecord, EnvironmentId } from "@sparky/contracts";
+import type { EnvironmentId } from "@sparky/contracts";
 import { type RefObject, useEffect, useEffectEvent, useSyncExternalStore } from "react";
 
 import type { ThreadContextDropRef } from "./threadContextDrop.logic";
@@ -6,7 +6,7 @@ import type { ThreadContextDropRef } from "./threadContextDrop.logic";
 export const THREAD_CONTEXT_DROP_EVENT = "sparky-thread-context-drop";
 export const BROWSER_TAB_CONTEXT_DROP_EVENT = "sparky-browser-tab-context-drop";
 
-function useContextDropEvent<T>(
+export function useContextDrop<T>(
   eventName: string,
   targetRef: RefObject<EventTarget | null>,
   environmentId: EnvironmentId,
@@ -41,16 +41,7 @@ export function useThreadContextDrop(
   targetKey: string,
   onDrop: (refs: ReadonlyArray<ThreadContextDropRef>, isActive: () => boolean) => void,
 ) {
-  useContextDropEvent(THREAD_CONTEXT_DROP_EVENT, targetRef, environmentId, targetKey, onDrop);
-}
-
-export function useBrowserTabContextDrop(
-  targetRef: RefObject<EventTarget | null>,
-  environmentId: EnvironmentId,
-  targetKey: string,
-  onDrop: (records: ReadonlyArray<BrowserTabContextRecord>, isActive: () => boolean) => void,
-) {
-  useContextDropEvent(BROWSER_TAB_CONTEXT_DROP_EVENT, targetRef, environmentId, targetKey, onDrop);
+  useContextDrop(THREAD_CONTEXT_DROP_EVENT, targetRef, environmentId, targetKey, onDrop);
 }
 
 const DROP_TARGET_ATTRIBUTE = "data-thread-context-drop";
@@ -93,26 +84,29 @@ function findDropTarget(point: { x: number; y: number }): HTMLElement | null {
   );
 }
 
+/** Marks the drop target under `point`; `null` clears the mark. */
+export function highlightContextDropTarget(point: { x: number; y: number } | null) {
+  const target = point && findDropTarget(point);
+  if (target === overTarget) return;
+  overTarget?.removeAttribute(DROP_OVER_ATTRIBUTE);
+  target?.setAttribute(DROP_OVER_ATTRIBUTE, "true");
+  overTarget = target;
+}
+
 export function moveThreadContextDrag(
   point: { x: number; y: number },
   label: { title: string; count: number },
 ) {
-  const target = findDropTarget(point);
-  if (target !== overTarget) {
-    overTarget?.removeAttribute(DROP_OVER_ATTRIBUTE);
-    target?.setAttribute(DROP_OVER_ATTRIBUTE, "true");
-    overTarget = target;
-  }
+  highlightContextDropTarget(point);
   setGhost({ x: point.x, y: point.y, ...label });
 }
 
 export function endThreadContextDrag() {
-  overTarget?.removeAttribute(DROP_OVER_ATTRIBUTE);
-  overTarget = null;
+  highlightContextDropTarget(null);
   setGhost(null);
 }
 
-function dispatchContextDrop<T>(
+export function dispatchContextDrop<T>(
   point: { x: number; y: number },
   eventName: string,
   items: ReadonlyArray<T>,
@@ -128,13 +122,6 @@ export function dropThreadContext(
   threads: ReadonlyArray<ThreadContextDropRef>,
 ): boolean {
   return dispatchContextDrop(point, THREAD_CONTEXT_DROP_EVENT, threads);
-}
-
-export function dropBrowserTabContext(
-  point: { x: number; y: number },
-  tabs: ReadonlyArray<BrowserTabContextRecord>,
-): boolean {
-  return dispatchContextDrop(point, BROWSER_TAB_CONTEXT_DROP_EVENT, tabs);
 }
 
 export function threadContextDropTargetProps() {

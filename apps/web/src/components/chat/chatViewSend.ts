@@ -360,6 +360,9 @@ export async function rewindToMessage(input: {
     store.setPrompt(draftTarget, nextPrompt);
     // The restored prompt already carries the chips; these add only their records.
     store.addThreadContexts(draftTarget, mentions.threadContexts, { appendReference: false });
+    store.addBrowserTabContexts(draftTarget, mentions.browserTabContexts, {
+      appendReference: false,
+    });
     store.addEnvironmentContexts(draftTarget, mentions.environmentContexts, {
       appendReference: false,
     });
