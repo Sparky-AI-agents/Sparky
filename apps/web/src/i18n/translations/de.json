@@ -13027,6 +13027,14 @@
   "da7dbb06eb0521bc": "Auf dem neuesten Stand",
   "1d45e88138b4a837": "Update bereit zum Herunterladen",
   "f44a122983fb1952": "Update bereit zum Installieren",
+  "6f108bddf006b2d6": [
+    "Update ",
+    [
+      "version"
+    ],
+    " installieren, sobald laufende Agenten fertig sind?\n\nSparky startet neu, wenn kein Agent mehr arbeitet. Nichts wird unterbrochen."
+  ],
+  "72dddd1ba83446db": "Update installieren, sobald laufende Agenten fertig sind?\n\nSparky startet neu, wenn kein Agent mehr arbeitet. Nichts wird unterbrochen.",
   "592fa6b64e637926": "Automatische Updates sind in diesem Build nicht verfügbar.",
   "21f3082feec7a4a3": "Updates nicht verfügbar",
   "785d723afe13e35d": "Nach Updates suchen",
@@ -25889,6 +25897,7 @@
   "44f0287ad13c4ac1": "Nie",
   "2fcaef7c15ea7ab2": "Update konnte nicht bestätigt werden",
   "a03f1edc7c67a30c": "Bestätigung des Updates fehlgeschlagen.",
+  "d4ae241d3fb50f5a": "Update wartet auf laufende Agenten",
   "d37284be709c98cf": "Update konnte nicht installiert werden",
   "922783a6b2755f58": "Installation fehlgeschlagen.",
   "3ef224a6d1edb064": "Es konnte nicht nach Updates gesucht werden",
@@ -25948,6 +25957,7 @@
   "43ce31475247915b": "Anbieter-CLIs automatisch aktualisieren",
   "f1dda22dd1fee9bf": "Neuere Anbieter-CLIs installieren, wenn kein Agent arbeitet. Erfordert Anbieter-Updateprüfungen; fixierte oder manuell installierte CLIs bleiben unverändert.",
   "57f49234792f5ab8": "Threads nach Neustarts fortsetzen",
+  "8b3d918842e2fe03": "Updates installieren, wenn Agenten fertig sind",
   "786cf46a0c226dc5": "Hintergrundaktivität",
   "ed2b58aa84b4ca1c": "Wach halten, während Agenten arbeiten",
   "cdc4bd4153a3c440": "Modus für neue Threads",
@@ -26108,6 +26118,8 @@
   "300f34b1fe2a3b6a": "Unterbrochene Threads nach einem Update, Absturz oder Neustart des Rechners in den ausgewählten Umgebungen automatisch fortsetzen.",
   "e65136ce506339f5": "Alle ausgewählten verbundenen Umgebungen müssen das Fortsetzen nach Neustarts unterstützen.",
   "2bcccc63d8bf9734": "Threads nach Neustarts fortsetzen auf Standard zurücksetzen",
+  "48031df38fafe360": "Wenn du ein heruntergeladenes Update installierst, während Agenten arbeiten, warten, bis einige Sekunden lang keiner mehr arbeitet, dann Sparky neu starten und das Update installieren.",
+  "8c609c7766feb11b": "„Updates installieren, wenn Agenten fertig sind“ auf Standard zurücksetzen",
   "648e1a87627b7bf8": "Verhindern, dass der Computer in den Ruhezustand wechselt, während Agenten arbeiten, und ihn danach wieder schlafen lassen. Das Zuklappen eines Laptops versetzt ihn trotzdem in den Ruhezustand.",
   "6c79046ad1a11f7d": "Wach halten, während Agenten arbeiten auf Standard zurücksetzen",
   "a468efeb1dea3419": "Prozesse, Ressourcennutzung und Logs in dieser Umgebung untersuchen.",
@@ -29009,6 +29021,7 @@
   "638e14382e89a758": "subagent nebenchat verknüpfter thread klick rechte leiste seitenleiste hauptansicht befehl strg mittelklick",
   "dc537c6650e2c7b3": "installierte cli versionen neuer verfügbar codex claude cursor grok fx kiro opencode",
   "e53f6cbec5550e10": "fortsetzen laufende aktive unterbrochene arbeit neustart rechner absturz desktop update automatisch",
+  "d9928531df0e6bc8": "update neustart warten leerlauf laufende agenten fertig installieren später",
   "613eaeb9848690c9": "caffeinate ruhezustand verhindern wach bleiben energie laptop deckel inhibit",
   "97da9f198299a802": "ausgewogen leistung akku sparen erweitert git fetch anbieter zustand aktualisieren host energie überwachen inaktiv richtlinie",
   "2daed4667c7dad3b": "standard arbeitsbereich modus entwurf lokal worktree",
@@ -29523,6 +29536,9 @@
   ],
   "27800417c1db21cd": "Versionshinweise zum Update",
   "9dd53d8800e2c835": "Intel-Build auf Apple Silicon",
+  "60d7d85b66142b9d": "Update wartet auf laufende Agenten",
+  "a91007c0808c0a48": "Sparky startet neu, sobald einige Sekunden lang kein Agent gearbeitet hat.",
+  "4c0fe26a3113568e": "Jetzt neu starten",
   "e5c53813e256fccc": "heute",
   "9775810a912ece0a": [
     "vor ",

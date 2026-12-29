@@ -553,6 +553,10 @@ export function useSettingsRestore(onRestored?: () => void) {
     DEFAULT_UNIFIED_SETTINGS.continueThreadsAfterServerUpdate
       ? [gt`Continue threads after restarts`]
       : []),
+    ...(settings.installUpdateWhenAgentsIdle !==
+    DEFAULT_UNIFIED_SETTINGS.installUpdateWhenAgentsIdle
+      ? [gt`Install updates after agents finish`]
+      : []),
     ...(isBackgroundActivityDirty ? [gt`Background activity`] : []),
     ...(settings.keepAwakeWhileAgentsWork !== DEFAULT_UNIFIED_SETTINGS.keepAwakeWhileAgentsWork
       ? [gt`Keep awake while agents work`]
@@ -687,6 +691,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       responseStreamingMode: DEFAULT_UNIFIED_SETTINGS.responseStreamingMode,
       enableProviderUpdateChecks: DEFAULT_UNIFIED_SETTINGS.enableProviderUpdateChecks,
       continueThreadsAfterServerUpdate: DEFAULT_UNIFIED_SETTINGS.continueThreadsAfterServerUpdate,
+      installUpdateWhenAgentsIdle: DEFAULT_UNIFIED_SETTINGS.installUpdateWhenAgentsIdle,
       backgroundActivity: DEFAULT_UNIFIED_SETTINGS.backgroundActivity,
       keepAwakeWhileAgentsWork: DEFAULT_UNIFIED_SETTINGS.keepAwakeWhileAgentsWork,
       backgroundActivityProfile: DEFAULT_UNIFIED_SETTINGS.backgroundActivityProfile,
@@ -2497,6 +2502,36 @@ export function MaintenanceSettingsPanel() {
                 updateSettings({ continueThreadsAfterServerUpdate: Boolean(checked) })
               }
               aria-label={gt`Continue threads after restarts`}
+            />
+          }
+        />
+        <SettingsRow
+          {...setting("install-updates-when-agents-idle")}
+          serverScoped
+          settingKeys={["installUpdateWhenAgentsIdle"]}
+          description={gt`When you install a downloaded update while agents are working, wait until none is working for a few seconds, then restart Sparky and install it.`}
+          resetAction={
+            settings.installUpdateWhenAgentsIdle !==
+            DEFAULT_UNIFIED_SETTINGS.installUpdateWhenAgentsIdle ? (
+              <SettingResetButton
+                ariaLabel={gt`Reset install updates after agents finish to default`}
+                onClick={() =>
+                  updateSettings({
+                    installUpdateWhenAgentsIdle:
+                      DEFAULT_UNIFIED_SETTINGS.installUpdateWhenAgentsIdle,
+                  })
+                }
+              />
+            ) : null
+          }
+          control={
+            <ScopedSwitch
+              settingKeys={["installUpdateWhenAgentsIdle"]}
+              checked={settings.installUpdateWhenAgentsIdle}
+              onCheckedChange={(checked) =>
+                updateSettings({ installUpdateWhenAgentsIdle: Boolean(checked) })
+              }
+              aria-label={gt`Install updates after agents finish`}
             />
           }
         />

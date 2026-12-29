@@ -13047,6 +13047,14 @@
   "da7dbb06eb0521bc": "Actualizado",
   "1d45e88138b4a837": "Actualización lista para descargar",
   "f44a122983fb1952": "Actualización lista para instalar",
+  "6f108bddf006b2d6": [
+    "¿Instalar la actualización ",
+    [
+      "version"
+    ],
+    " cuando terminen los agentes en ejecución?\n\nSparky se reinicia cuando ningún agente está trabajando. No se interrumpe nada."
+  ],
+  "72dddd1ba83446db": "¿Instalar la actualización cuando terminen los agentes en ejecución?\n\nSparky se reinicia cuando ningún agente está trabajando. No se interrumpe nada.",
   "592fa6b64e637926": "Las actualizaciones automáticas no están disponibles en esta compilación.",
   "21f3082feec7a4a3": "Actualizaciones no disponibles",
   "785d723afe13e35d": "Buscar actualizaciones",
@@ -25919,6 +25927,7 @@
   "44f0287ad13c4ac1": "Nunca",
   "2fcaef7c15ea7ab2": "No se pudo confirmar la actualización",
   "a03f1edc7c67a30c": "Falló la confirmación de la actualización.",
+  "d4ae241d3fb50f5a": "La actualización espera a los agentes en ejecución",
   "d37284be709c98cf": "No se pudo instalar la actualización",
   "922783a6b2755f58": "Falló la instalación.",
   "3ef224a6d1edb064": "No se pudo buscar actualizaciones",
@@ -25978,6 +25987,7 @@
   "43ce31475247915b": "Actualizar automáticamente las CLI de proveedores",
   "f1dda22dd1fee9bf": "Instala las CLI de proveedores más recientes cuando ningún agente esté trabajando. Requiere comprobaciones de actualización de proveedores; las CLI fijadas o instaladas manualmente no se modifican.",
   "57f49234792f5ab8": "Continuar los hilos tras los reinicios",
+  "8b3d918842e2fe03": "Instalar actualizaciones cuando terminen los agentes",
   "786cf46a0c226dc5": "Actividad en segundo plano",
   "ed2b58aa84b4ca1c": "Mantener activo mientras trabajan los agentes",
   "cdc4bd4153a3c440": "Modo de los hilos nuevos",
@@ -26137,6 +26147,8 @@
   "300f34b1fe2a3b6a": "Reanuda automáticamente los hilos interrumpidos tras una actualización, un fallo o un reinicio de la máquina en los entornos seleccionados.",
   "e65136ce506339f5": "Todos los entornos conectados seleccionados deben admitir la continuación tras reinicios.",
   "2bcccc63d8bf9734": "Restablecer continuar hilos tras reiniciar al valor predeterminado",
+  "48031df38fafe360": "Cuando instales una actualización descargada mientras hay agentes trabajando, esperar a que ninguno trabaje durante unos segundos y luego reiniciar Sparky e instalarla.",
+  "8c609c7766feb11b": "Restablecer la instalación de actualizaciones cuando terminen los agentes al valor predeterminado",
   "648e1a87627b7bf8": "Evita que el equipo entre en reposo mientras los agentes trabajan y deja que lo haga cuando terminen. Cerrar la tapa de un portátil lo pone en reposo igualmente.",
   "6c79046ad1a11f7d": "Restablecer mantener activo mientras los agentes trabajan al valor predeterminado",
   "a468efeb1dea3419": "Inspecciona los procesos, el uso de recursos y los registros de este entorno.",
@@ -29026,6 +29038,7 @@
   "638e14382e89a758": "subagente chat lateral hilo vinculado clic panel derecho panel lateral vista principal comando ctrl clic central",
   "dc537c6650e2c7b3": "instalado cli versiones más recientes disponibles codex claude cursor grok fx kiro opencode",
   "e53f6cbec5550e10": "reanudar en ejecución activo interrumpido trabajo reiniciar máquina fallo actualización de escritorio automáticamente",
+  "d9928531df0e6bc8": "actualización reiniciar esperar inactivo agentes en ejecución terminar instalar más tarde",
   "613eaeb9848690c9": "caffeinate reposo evitar mantener activo energía portátil tapa inhibir",
   "97da9f198299a802": "equilibrado rendimiento ahorro de batería avanzado git fetch proveedor estado actualizar host energía monitor inactivo política",
   "2daed4667c7dad3b": "espacio de trabajo predeterminado modo borrador local worktree",
@@ -29545,6 +29558,9 @@
   ],
   "27800417c1db21cd": "Notas de la versión de la actualización",
   "9dd53d8800e2c835": "Compilación para Intel en Apple Silicon",
+  "60d7d85b66142b9d": "La actualización espera a los agentes en ejecución",
+  "a91007c0808c0a48": "Sparky se reinicia cuando ningún agente ha trabajado durante unos segundos.",
+  "4c0fe26a3113568e": "Reiniciar ahora",
   "e5c53813e256fccc": "hoy",
   "9775810a912ece0a": [
     "hace ",

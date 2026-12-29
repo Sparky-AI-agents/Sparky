@@ -13037,6 +13037,14 @@
   "da7dbb06eb0521bc": "Up to date",
   "1d45e88138b4a837": "Update ready to download",
   "f44a122983fb1952": "Update ready to install",
+  "6f108bddf006b2d6": [
+    "Install update ",
+    [
+      "version"
+    ],
+    " once running agents finish?\n\nSparky restarts when no agent is working. Nothing is interrupted."
+  ],
+  "72dddd1ba83446db": "Install update once running agents finish?\n\nSparky restarts when no agent is working. Nothing is interrupted.",
   "592fa6b64e637926": "Automatic updates are not available in this build.",
   "21f3082feec7a4a3": "Updates unavailable",
   "785d723afe13e35d": "Check for updates",
@@ -25925,6 +25933,7 @@
   "44f0287ad13c4ac1": "Never",
   "2fcaef7c15ea7ab2": "Could not confirm update",
   "a03f1edc7c67a30c": "Update confirmation failed.",
+  "d4ae241d3fb50f5a": "Update waiting for running agents",
   "d37284be709c98cf": "Could not install update",
   "922783a6b2755f58": "Install failed.",
   "3ef224a6d1edb064": "Could not check for updates",
@@ -25984,6 +25993,7 @@
   "43ce31475247915b": "Automatically update provider CLIs",
   "f1dda22dd1fee9bf": "Install newer provider CLIs when no agent is working. Needs provider update checks; pinned or manually installed CLIs are left alone.",
   "57f49234792f5ab8": "Continue threads after restarts",
+  "8b3d918842e2fe03": "Install updates after agents finish",
   "786cf46a0c226dc5": "Background activity",
   "ed2b58aa84b4ca1c": "Keep awake while agents work",
   "cdc4bd4153a3c440": "New thread mode",
@@ -26143,6 +26153,8 @@
   "300f34b1fe2a3b6a": "Automatically resume interrupted threads after an update, crash, or machine restart on the selected environments.",
   "e65136ce506339f5": "All selected connected environments must support restart continuation.",
   "2bcccc63d8bf9734": "Reset continue threads after restarts to default",
+  "48031df38fafe360": "When you install a downloaded update while agents are working, wait until none is working for a few seconds, then restart Sparky and install it.",
+  "8c609c7766feb11b": "Reset install updates after agents finish to default",
   "648e1a87627b7bf8": "Stop the computer from going to sleep while agents are working, and let it sleep once they finish. Closing a laptop lid still puts it to sleep.",
   "6c79046ad1a11f7d": "Reset keep awake while agents work to default",
   "a468efeb1dea3419": "Inspect processes, resource use, and logs on this environment.",
@@ -29049,6 +29061,7 @@
   "638e14382e89a758": "subagent side chat linked thread click right panel side panel main view command ctrl middle click",
   "dc537c6650e2c7b3": "installed cli versions newer available codex claude cursor grok fx kiro opencode",
   "e53f6cbec5550e10": "resume running active interrupted work restart reboot machine crash desktop update automatically",
+  "d9928531df0e6bc8": "update restart wait idle running agents finish install later",
   "613eaeb9848690c9": "caffeinate sleep prevent stay awake power laptop lid inhibit",
   "97da9f198299a802": "balanced performance battery saver advanced git fetch provider health refresh host power monitor idle policy",
   "2daed4667c7dad3b": "default workspace mode draft local worktree",
@@ -29567,6 +29580,9 @@
   ],
   "27800417c1db21cd": "Update release notes",
   "9dd53d8800e2c835": "Intel build on Apple Silicon",
+  "60d7d85b66142b9d": "Update waiting for running agents",
+  "a91007c0808c0a48": "Sparky restarts once no agent has been working for a few seconds.",
+  "4c0fe26a3113568e": "Restart now",
   "e5c53813e256fccc": "today",
   "9775810a912ece0a": [
     [

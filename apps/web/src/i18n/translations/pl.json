@@ -17409,6 +17409,14 @@
   "da7dbb06eb0521bc": "Aktualne",
   "1d45e88138b4a837": "Aktualizacja gotowa do pobrania",
   "f44a122983fb1952": "Aktualizacja gotowa do instalacji",
+  "6f108bddf006b2d6": [
+    "Zainstalować aktualizację ",
+    [
+      "version"
+    ],
+    " po zakończeniu pracy agentów?\n\nSparky uruchomi się ponownie, gdy żaden agent nie będzie pracować. Nic nie zostanie przerwane."
+  ],
+  "72dddd1ba83446db": "Zainstalować aktualizację po zakończeniu pracy agentów?\n\nSparky uruchomi się ponownie, gdy żaden agent nie będzie pracować. Nic nie zostanie przerwane.",
   "592fa6b64e637926": "Automatyczne aktualizacje nie są dostępne w tej wersji.",
   "21f3082feec7a4a3": "Aktualizacje niedostępne",
   "785d723afe13e35d": "Sprawdź aktualizacje",
@@ -31845,6 +31853,7 @@
   "44f0287ad13c4ac1": "Nigdy",
   "2fcaef7c15ea7ab2": "Nie udało się potwierdzić aktualizacji",
   "a03f1edc7c67a30c": "Potwierdzenie aktualizacji nie powiodło się.",
+  "d4ae241d3fb50f5a": "Aktualizacja czeka na działających agentów",
   "d37284be709c98cf": "Nie udało się zainstalować aktualizacji",
   "922783a6b2755f58": "Instalacja nie powiodła się.",
   "3ef224a6d1edb064": "Nie udało się sprawdzić aktualizacji",
@@ -31904,6 +31913,7 @@
   "43ce31475247915b": "Automatycznie aktualizuj CLI dostawców",
   "f1dda22dd1fee9bf": "Instaluj nowsze narzędzia CLI dostawców, gdy żaden agent nie pracuje. Wymaga sprawdzania aktualizacji dostawców; przypięte lub ręcznie zainstalowane CLI pozostają bez zmian.",
   "57f49234792f5ab8": "Kontynuuj wątki po restartach",
+  "8b3d918842e2fe03": "Instaluj aktualizacje po zakończeniu pracy agentów",
   "786cf46a0c226dc5": "Aktywność w tle",
   "ed2b58aa84b4ca1c": "Nie usypiaj podczas pracy agentów",
   "cdc4bd4153a3c440": "Tryb nowego wątku",
@@ -32063,6 +32073,8 @@
   "300f34b1fe2a3b6a": "Automatycznie wznawiaj przerwane wątki po aktualizacji, awarii lub restarcie komputera na wybranych środowiskach.",
   "e65136ce506339f5": "Wszystkie wybrane połączone środowiska muszą obsługiwać kontynuację po restarcie.",
   "2bcccc63d8bf9734": "Zresetuj kontynuowanie wątków po restartach do domyślnego",
+  "48031df38fafe360": "Gdy instalujesz pobraną aktualizację podczas pracy agentów, poczekaj, aż przez kilka sekund żaden nie będzie pracować, a potem uruchom ponownie Sparky i ją zainstaluj.",
+  "8c609c7766feb11b": "Przywróć domyślne ustawienie instalowania aktualizacji po zakończeniu pracy agentów",
   "648e1a87627b7bf8": "Nie pozwalaj komputerowi przechodzić w tryb uśpienia, gdy agenci pracują, i pozwól mu zasnąć po ich zakończeniu. Zamknięcie pokrywy laptopa nadal go usypia.",
   "6c79046ad1a11f7d": "Zresetuj nieusypianie podczas pracy agentów do domyślnego",
   "a468efeb1dea3419": "Sprawdzaj procesy, użycie zasobów i logi w tym środowisku.",
@@ -35169,6 +35181,7 @@
   "638e14382e89a758": "podagent czat boczny powiązany wątek kliknięcie prawy panel panel boczny widok główny komenda ctrl środkowe kliknięcie",
   "dc537c6650e2c7b3": "zainstalowane wersje cli nowsza dostępna codex claude cursor grok fx kiro opencode",
   "e53f6cbec5550e10": "wznów uruchomione aktywne przerwane praca restart ponowne uruchomienie maszyna awaria pulpit aktualizacja automatycznie",
+  "d9928531df0e6bc8": "aktualizacja restart czekaj bezczynny działający agenci zakończ zainstaluj później",
   "613eaeb9848690c9": "caffeinate uśpienie zapobiegaj nie usypiaj zasilanie laptop pokrywa blokuj",
   "97da9f198299a802": "zrównoważony wydajność oszczędzanie baterii zaawansowane git fetch dostawca zdrowie odśwież host zasilanie monitor bezczynność zasady",
   "2daed4667c7dad3b": "domyślny obszar roboczy tryb szkic lokalny worktree",
@@ -35909,6 +35922,9 @@
   ],
   "27800417c1db21cd": "Informacje o wydaniu aktualizacji",
   "9dd53d8800e2c835": "Wersja Intel na Apple Silicon",
+  "60d7d85b66142b9d": "Aktualizacja czeka na działających agentów",
+  "a91007c0808c0a48": "Sparky uruchomi się ponownie, gdy przez kilka sekund żaden agent nie będzie pracować.",
+  "4c0fe26a3113568e": "Uruchom ponownie teraz",
   "e5c53813e256fccc": "dziś",
   "9775810a912ece0a": [
     [

@@ -13033,6 +13033,14 @@
   "da7dbb06eb0521bc": "Uppdaterad",
   "1d45e88138b4a837": "Uppdatering redo att laddas ned",
   "f44a122983fb1952": "Uppdatering redo att installeras",
+  "6f108bddf006b2d6": [
+    "Installera uppdatering ",
+    [
+      "version"
+    ],
+    " när agenterna som körs är klara?\n\nSparky startar om när ingen agent arbetar. Inget avbryts."
+  ],
+  "72dddd1ba83446db": "Installera uppdateringen när agenterna som körs är klara?\n\nSparky startar om när ingen agent arbetar. Inget avbryts.",
   "592fa6b64e637926": "Automatiska uppdateringar är inte tillgängliga i den här versionen.",
   "21f3082feec7a4a3": "Uppdateringar är inte tillgängliga",
   "785d723afe13e35d": "Sök efter uppdateringar",
@@ -25872,6 +25880,7 @@
   "44f0287ad13c4ac1": "Aldrig",
   "2fcaef7c15ea7ab2": "Kunde inte bekräfta uppdateringen",
   "a03f1edc7c67a30c": "Bekräftelsen av uppdateringen misslyckades.",
+  "d4ae241d3fb50f5a": "Uppdateringen väntar på agenter som körs",
   "d37284be709c98cf": "Kunde inte installera uppdateringen",
   "922783a6b2755f58": "Installationen misslyckades.",
   "3ef224a6d1edb064": "Kunde inte söka efter uppdateringar",
@@ -25931,6 +25940,7 @@
   "43ce31475247915b": "Uppdatera leverantörs-CLI:er automatiskt",
   "f1dda22dd1fee9bf": "Installera nyare leverantörs-CLI:er när ingen agent arbetar. Kräver uppdateringskontroller för leverantörer; fästa eller manuellt installerade CLI:er lämnas orörda.",
   "57f49234792f5ab8": "Fortsätt trådar efter omstarter",
+  "8b3d918842e2fe03": "Installera uppdateringar när agenterna är klara",
   "786cf46a0c226dc5": "Bakgrundsaktivitet",
   "ed2b58aa84b4ca1c": "Håll vaken medan agenter arbetar",
   "cdc4bd4153a3c440": "Läge för nya trådar",
@@ -26091,6 +26101,8 @@
   "300f34b1fe2a3b6a": "Återuppta avbrutna trådar automatiskt efter en uppdatering, krasch eller omstart av datorn i de valda miljöerna.",
   "e65136ce506339f5": "Alla valda anslutna miljöer måste stödja fortsättning efter omstart.",
   "2bcccc63d8bf9734": "Återställ fortsätt trådar efter omstarter till standard",
+  "48031df38fafe360": "När du installerar en nedladdad uppdatering medan agenter arbetar, vänta tills ingen har arbetat på några sekunder och starta sedan om Sparky och installera den.",
+  "8c609c7766feb11b": "Återställ installation av uppdateringar när agenterna är klara till standard",
   "648e1a87627b7bf8": "Hindra datorn från att gå i viloläge medan agenter arbetar, och låt den vila när de är klara. Att stänga locket på en bärbar dator försätter den ändå i viloläge.",
   "6c79046ad1a11f7d": "Återställ håll vaken medan agenter arbetar till standard",
   "a468efeb1dea3419": "Granska processer, resursanvändning och loggar i den här miljön.",
@@ -28986,6 +28998,7 @@
   "638e14382e89a758": "subagent sidochatt länkad tråd klick högerpanel sidopanel huvudvy kommando ctrl mittenklick",
   "dc537c6650e2c7b3": "installerade cli versioner nyare tillgänglig codex claude cursor grok fx kiro opencode",
   "e53f6cbec5550e10": "återuppta pågående aktiv avbrutet arbete omstart starta om dator krasch skrivbord uppdatering automatiskt",
+  "d9928531df0e6bc8": "uppdatering omstart vänta inaktiv agenter körs klar installera senare",
   "613eaeb9848690c9": "caffeinate viloläge förhindra håll vaken ström laptop lock förhindra",
   "97da9f198299a802": "balanserad prestanda batterisparläge avancerat git fetch leverantör hälsa uppdatera värd ström övervakning inaktiv policy",
   "2daed4667c7dad3b": "standard arbetsyta läge utkast lokal worktree",
@@ -29505,6 +29518,9 @@
   ],
   "27800417c1db21cd": "Versionsinformation för uppdateringen",
   "9dd53d8800e2c835": "Intel-version på Apple Silicon",
+  "60d7d85b66142b9d": "Uppdateringen väntar på agenter som körs",
+  "a91007c0808c0a48": "Sparky startar om när ingen agent har arbetat på några sekunder.",
+  "4c0fe26a3113568e": "Starta om nu",
   "e5c53813e256fccc": "i dag",
   "9775810a912ece0a": [
     "för ",

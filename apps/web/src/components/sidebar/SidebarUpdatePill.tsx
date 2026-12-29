@@ -3,8 +3,9 @@ import { thrownErrorMessage } from "@sparky/client-runtime/errors";
 import { managedUpdatesDenial } from "@sparky/client-runtime/contract-labels";
 import { type DesktopBridge, type DesktopUpdateState } from "@sparky/contracts";
 import { desktopDownloadPage } from "@sparky/shared/cliRelease";
+import type { AtomRegistry } from "effect/reactivity";
 import * as Schema from "effect/Schema";
-import { ArrowUpCircleIcon, TriangleAlertIcon } from "lucide-react";
+import { ArrowUpCircleIcon, ClockIcon, TriangleAlertIcon } from "lucide-react";
 import { getMessages, msg, T, useGT, useMessages } from "gt-react";
 import { type ComponentProps, type ReactNode, useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -13,8 +14,14 @@ import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { cn } from "../../lib/utils";
 import { ensureLocalApi } from "../../localApi";
+import { appAtomRegistry } from "../../rpc/atomRegistry";
 import { useDesktopUpdateState } from "../../state/desktopUpdate";
+import {
+  desktopUpdateInstallWaitAtom,
+  localAgentStateAtom,
+} from "../../state/desktopUpdateInstallWait";
 import { usePrimaryManagedPolicy } from "../../state/managedPolicy";
+import { primaryServerSettingsAtom } from "../../state/server";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import {
   canCheckForUpdate,
@@ -195,10 +202,13 @@ export async function confirmAndInstallLocalUpdate(
 ) {
   const version = state.downloadedVersion;
   if (!version) return;
+  const waitsForAgents =
+    appAtomRegistry.get(primaryServerSettingsAtom).installUpdateWhenAgentsIdle &&
+    appAtomRegistry.get(localAgentStateAtom) === "working";
   const m = await getMessages();
   try {
     const confirmed = await ensureLocalApi().dialogs.confirm(
-      getDesktopUpdateInstallConfirmationMessage(state, m),
+      getDesktopUpdateInstallConfirmationMessage(state, m, waitsForAgents),
       { initialFocus: "confirm" },
     );
     if (!confirmed) return;
@@ -209,7 +219,86 @@ export async function confirmAndInstallLocalUpdate(
     );
     return;
   }
-  await installLocalUpdate(bridge, version);
+  if (waitsForAgents) appAtomRegistry.set(desktopUpdateInstallWaitAtom, version);
+  else await installLocalUpdate(bridge, version);
+}
+
+const INSTALL_AFTER_AGENTS_QUIET_MS = 5_000;
+
+function installWaitingUpdate(registry: AtomRegistry.AtomRegistry) {
+  const version = registry.get(desktopUpdateInstallWaitAtom);
+  const bridge = window.desktopBridge;
+  registry.set(desktopUpdateInstallWaitAtom, null);
+  if (version !== null && bridge) void installLocalUpdate(bridge, version);
+}
+
+/**
+ * Installs a waiting update once no agent on this machine has been working for a few seconds.
+ * A dropped connection reads as unknown and keeps waiting, since agents may still be working.
+ */
+export function startDesktopUpdateInstallWaiter(registry: AtomRegistry.AtomRegistry): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const update = () => {
+    if (
+      registry.get(desktopUpdateInstallWaitAtom) === null ||
+      registry.get(localAgentStateAtom) !== "idle"
+    ) {
+      clearTimeout(timer);
+      timer = undefined;
+      return;
+    }
+    timer ??= setTimeout(() => installWaitingUpdate(registry), INSTALL_AFTER_AGENTS_QUIET_MS);
+  };
+  const unsubscribes = [
+    registry.subscribe(desktopUpdateInstallWaitAtom, update),
+    registry.subscribe(localAgentStateAtom, update),
+  ];
+  update();
+  return () => {
+    clearTimeout(timer);
+    for (const unsubscribe of unsubscribes) unsubscribe();
+  };
+}
+
+function InstallWaitingNotice() {
+  const gt = useGT();
+  return (
+    <SidebarMenuItem data-sidebar-update="" className="ms-auto shrink-0">
+      <Popover>
+        <PopoverTrigger
+          render={
+            <Button
+              variant="outline"
+              size="icon-sm-pill"
+              aria-label={gt`Update waiting for running agents`}
+            />
+          }
+        >
+          <ClockIcon />
+        </PopoverTrigger>
+        <PopoverPopup side="top" align="end" width="md">
+          <PopoverTitle>
+            <T>Update waiting for running agents</T>
+          </PopoverTitle>
+          <p className="mt-2 text-sm text-muted-foreground">
+            <T>Sparky restarts once no agent has been working for a few seconds.</T>
+          </p>
+          <div className="mt-3 flex justify-end gap-2">
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => appAtomRegistry.set(desktopUpdateInstallWaitAtom, null)}
+            >
+              <T>Cancel</T>
+            </Button>
+            <Button size="sm" onClick={() => installWaitingUpdate(appAtomRegistry)}>
+              <T>Restart now</T>
+            </Button>
+          </div>
+        </PopoverPopup>
+      </Popover>
+    </SidebarMenuItem>
+  );
 }
 
 function ManualUpdateNotice({
@@ -268,6 +357,7 @@ function SidebarUpdateControl() {
   const messages = useMessages();
   // The desktop updates this machine, whose policy the primary environment reports.
   const updatesDenial = managedUpdatesDenial(usePrimaryManagedPolicy(), messages);
+  const waitingVersion = useAtomValue(desktopUpdateInstallWaitAtom);
   const [isActionPending, setIsActionPending] = useState(false);
   const [providerCheck, setProviderCheck] = useState<"button" | null>(null);
   const isCheckingProviders = providerCheck === "button";
@@ -557,8 +647,10 @@ function SidebarUpdateControl() {
       {manualVersion && state ? (
         <ManualUpdateNotice version={manualVersion} channel={state.channel} />
       ) : null}
-      {control}
-      <SidebarWhatsNewPill updateSignShown={control !== null || manualVersion !== null} />
+      {waitingVersion !== null ? <InstallWaitingNotice /> : control}
+      <SidebarWhatsNewPill
+        updateSignShown={waitingVersion !== null || control !== null || manualVersion !== null}
+      />
     </>
   );
 }

@@ -971,6 +971,13 @@ const SETTINGS_SEARCH_ITEMS = [
     ],
   },
   {
+    id: "install-updates-when-agents-idle",
+    title: msg("Install updates after agents finish"),
+    to: "/settings/maintenance",
+    scope: "environment-defaults",
+    searchTerms: [msg("update restart wait idle running agents finish install later")],
+  },
+  {
     id: "keep-awake-while-agents-work",
     title: msg("Keep awake while agents work"),
     to: "/settings/maintenance",

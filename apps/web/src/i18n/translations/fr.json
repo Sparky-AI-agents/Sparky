@@ -12923,6 +12923,14 @@
   "da7dbb06eb0521bc": "À jour",
   "1d45e88138b4a837": "Mise à jour prête à être téléchargée",
   "f44a122983fb1952": "Mise à jour prête à être installée",
+  "6f108bddf006b2d6": [
+    "Installer la mise à jour ",
+    [
+      "version"
+    ],
+    " une fois les agents en cours terminés ?\n\nSparky redémarre lorsqu’aucun agent ne travaille. Rien n’est interrompu."
+  ],
+  "72dddd1ba83446db": "Installer la mise à jour une fois les agents en cours terminés ?\n\nSparky redémarre lorsqu’aucun agent ne travaille. Rien n’est interrompu.",
   "592fa6b64e637926": "Les mises à jour automatiques ne sont pas disponibles dans cette version.",
   "21f3082feec7a4a3": "Mises à jour indisponibles",
   "785d723afe13e35d": "Rechercher des mises à jour",
@@ -25732,6 +25740,7 @@
   "44f0287ad13c4ac1": "Jamais",
   "2fcaef7c15ea7ab2": "Impossible de confirmer la mise à jour",
   "a03f1edc7c67a30c": "La confirmation de la mise à jour a échoué.",
+  "d4ae241d3fb50f5a": "La mise à jour attend les agents en cours",
   "d37284be709c98cf": "Impossible d’installer la mise à jour",
   "922783a6b2755f58": "L’installation a échoué.",
   "3ef224a6d1edb064": "Impossible de rechercher des mises à jour",
@@ -25791,6 +25800,7 @@
   "43ce31475247915b": "Mettre à jour automatiquement les CLI des fournisseurs",
   "f1dda22dd1fee9bf": "Installer les CLI des fournisseurs plus récentes lorsqu'aucun agent ne travaille. Nécessite la vérification des mises à jour des fournisseurs ; les CLI épinglées ou installées manuellement ne sont pas modifiées.",
   "57f49234792f5ab8": "Poursuivre les fils après un redémarrage",
+  "8b3d918842e2fe03": "Installer les mises à jour une fois les agents terminés",
   "786cf46a0c226dc5": "Activité en arrière-plan",
   "ed2b58aa84b4ca1c": "Empêcher la mise en veille pendant que les agents travaillent",
   "cdc4bd4153a3c440": "Mode des nouveaux fils",
@@ -25950,6 +25960,8 @@
   "300f34b1fe2a3b6a": "Reprend automatiquement les fils interrompus après une mise à jour, un plantage ou un redémarrage de la machine dans les environnements sélectionnés.",
   "e65136ce506339f5": "Tous les environnements connectés sélectionnés doivent prendre en charge la reprise après redémarrage.",
   "2bcccc63d8bf9734": "Réinitialiser la reprise des fils après un redémarrage à la valeur par défaut",
+  "48031df38fafe360": "Lorsque vous installez une mise à jour téléchargée pendant que des agents travaillent, attendre qu’aucun ne travaille pendant quelques secondes, puis redémarrer Sparky et l’installer.",
+  "8c609c7766feb11b": "Rétablir la valeur par défaut de l’installation des mises à jour une fois les agents terminés",
   "648e1a87627b7bf8": "Empêche l’ordinateur de se mettre en veille pendant que les agents travaillent, puis le laisse se mettre en veille quand ils ont terminé. Fermer le capot d’un portable le met quand même en veille.",
   "6c79046ad1a11f7d": "Réinitialiser le maintien en éveil pendant que les agents travaillent à la valeur par défaut",
   "a468efeb1dea3419": "Inspectez les processus, l’utilisation des ressources et les journaux de cet environnement.",
@@ -28843,6 +28855,7 @@
   "638e14382e89a758": "sous-agent discussion annexe fil associé clic panneau droit panneau latéral vue principale commande ctrl clic du milieu",
   "dc537c6650e2c7b3": "installé cli versions plus récentes disponibles codex claude cursor grok fx kiro opencode",
   "e53f6cbec5550e10": "reprendre en cours actif interrompu travail redémarrer redémarrage machine plantage mise à jour bureau automatiquement",
+  "d9928531df0e6bc8": "mise à jour redémarrer attendre inactif agents en cours terminer installer plus tard",
   "613eaeb9848690c9": "caffeinate veille empêcher rester éveillé alimentation portable capot inhiber",
   "97da9f198299a802": "équilibré performances économie batterie avancé git fetch fournisseur état actualisation hôte énergie surveillance inactif politique",
   "2daed4667c7dad3b": "espace de travail par défaut mode brouillon local worktree",
@@ -29357,6 +29370,9 @@
   ],
   "27800417c1db21cd": "Notes de version de la mise à jour",
   "9dd53d8800e2c835": "Build Intel sur Apple Silicon",
+  "60d7d85b66142b9d": "La mise à jour attend les agents en cours",
+  "a91007c0808c0a48": "Sparky redémarre dès qu’aucun agent n’a travaillé pendant quelques secondes.",
+  "4c0fe26a3113568e": "Redémarrer maintenant",
   "e5c53813e256fccc": "aujourd’hui",
   "9775810a912ece0a": [
     "il y a ",

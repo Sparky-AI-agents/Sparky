@@ -1,6 +1,7 @@
 import { RouterProvider } from "@tanstack/react-router";
 import { isElectron } from "./env";
 import { startDesktopUpdateLaunchNotice } from "./components/desktopUpdate.toast";
+import { startDesktopUpdateInstallWaiter } from "./components/sidebar/SidebarUpdatePill";
 import { useMessages } from "gt-react";
 import { useEffect } from "react";
 
@@ -31,7 +32,12 @@ function AppNotifications({ router }: { readonly router: AppRouter }) {
       startLegacyThreadMigrationToast(m),
       startGuideRunNotifications(appAtomRegistry, router, m),
     ];
-    if (isElectron) stop.push(startDesktopUpdateLaunchNotice(m));
+    if (isElectron) {
+      stop.push(
+        startDesktopUpdateLaunchNotice(m),
+        startDesktopUpdateInstallWaiter(appAtomRegistry),
+      );
+    }
     return () => {
       for (const unsubscribe of stop) unsubscribe();
     };
