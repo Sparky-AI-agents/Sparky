@@ -20,6 +20,7 @@ import { OpenMediaLink } from "../media/OpenMediaLink";
 import { MediaActions, type MediaActionSource, useMediaActions } from "../media/MediaActions";
 import type { AttachPreviewFile } from "../media/mediaContent";
 import { MediaVideoPlayer } from "../media/MediaVideoPlayer";
+import { MarkVideoMomentButton } from "../media/VideoMoment";
 import { isContextMenuOpen } from "../../contextMenuFallback";
 import {
   SnapShotAccessibilityData,
@@ -103,6 +104,16 @@ function itemMimeType(item: ExpandedImageItem): string | undefined {
   return mediaMimeType(item.src ?? "") ?? undefined;
 }
 
+/** How the agent finds the video: its path or URL, else its name and attachment id. */
+function videoMomentPath(item: ExpandedImageItem): string {
+  const reference = item.actionsSource?.reference;
+  if (reference) return reference.kind === "file" ? reference.path : reference.url;
+  const resource = item.actionsSource?.asset?.resource;
+  return resource?._tag === "attachment"
+    ? `${item.name} (attachment ${resource.attachmentId})`
+    : item.name;
+}
+
 function ExpandedVideo({ item }: { readonly item: ExpandedImageItem }) {
   const asset = item.actionsSource?.asset;
   const assetUrl = useAssetUrlState(asset?.environmentId ?? null, asset?.resource ?? null);
@@ -119,6 +130,7 @@ function ExpandedVideo({ item }: { readonly item: ExpandedImageItem }) {
       sourceFailed={assetUrl._tag === "Failure"}
       originalUrl={item.originalUrl}
       preload="metadata"
+      crossOrigin={asset ? "anonymous" : undefined}
       autoPlay={item.autoPlay ?? true}
       className="block max-h-[var(--media-height)] max-w-[var(--media-width)] text-center"
       videoClassName="aspect-auto max-h-[var(--media-height)] w-auto max-w-[var(--media-width)] rounded-lg border border-border/70 shadow-2xl"
@@ -147,6 +159,7 @@ export const ExpandedImageDialog = memo(function ExpandedImageDialog({
   // A saved edit replaces the draft's bytes; show them here without reopening the preview.
   const [editedImages, setEditedImages] = useState<Readonly<Record<number, EditedImage>>>({});
   const editButtonRef = useRef<HTMLButtonElement>(null);
+  const videoBoxRef = useRef<HTMLDivElement>(null);
   const [returnFocus] = useState(() => {
     const target = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     return { target, focusVisible: target?.matches(":focus-visible") ?? false };
@@ -399,6 +412,15 @@ export const ExpandedImageDialog = memo(function ExpandedImageDialog({
                   <PencilIcon aria-hidden="true" />
                 </SharedTooltipTrigger>
               ) : null}
+              {isVideo ? (
+                <MarkVideoMomentButton
+                  key={index}
+                  compact
+                  getVideo={() => videoBoxRef.current?.querySelector("video") ?? null}
+                  videoName={item.name}
+                  videoPath={videoMomentPath(item)}
+                />
+              ) : null}
               <Button
                 type="button"
                 ref={closeButtonRef}
@@ -411,7 +433,9 @@ export const ExpandedImageDialog = memo(function ExpandedImageDialog({
               </Button>
             </div>
             {item.type === "video" ? (
-              <ExpandedVideo key={index} item={item} />
+              <div ref={videoBoxRef} className="contents">
+                <ExpandedVideo key={index} item={item} />
+              </div>
             ) : showingAccessibilityDetails ? (
               accessibilityDetails ? (
                 <SnapShotAccessibilityData

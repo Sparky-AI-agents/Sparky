@@ -355,6 +355,7 @@ import { DraftHeroHeadline } from "./chat/DraftHeroHeadline";
 import { CommanderSetupTranscript } from "./chat/CommanderSetupTranscript";
 import { useCommanderSetupChat } from "./chat/useCommanderSetupChat";
 import { ExpandedImageDialogHost, openExpandedImagePreview } from "./chat/ExpandedImageDialog";
+import { type VideoMoment, VideoMomentContext } from "./media/VideoMoment";
 import { pendingDraftWork } from "./chat/pendingDraftWork";
 import {
   BranchRestoreConfirmHost,
@@ -3791,6 +3792,10 @@ export default function ChatView(props: ChatViewProps) {
         pendingDraftWork.end(draftKey);
       });
   });
+  const onAddVideoMoment = useStableCallback(
+    (moment: VideoMoment) =>
+      composerRef.current?.addVideoMoment(routeThreadRef, moment) ?? Promise.resolve(false),
+  );
   const steerShortcuts = effectiveShortcutsForCommand(keybindings, "thread.steerQueuedMessage", {
     context: { terminalFocus: false },
   });
@@ -4957,7 +4962,9 @@ export default function ChatView(props: ChatViewProps) {
       checkpoints={serverProjection?.checkpoints}
       checkpointScopes={serverProjection?.checkpointScopes}
     >
-      {content}
+      <VideoMomentContext value={canAttachPreviewFile ? onAddVideoMoment : null}>
+        {content}
+      </VideoMomentContext>
     </FileMetadataThreadProvider>
   );
 }

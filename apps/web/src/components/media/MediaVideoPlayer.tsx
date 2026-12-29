@@ -28,6 +28,8 @@ interface MediaVideoPlayerProps {
   readonly copyMarkdown?: string | undefined;
   readonly onRetry?: (() => Promise<unknown>) | undefined;
   readonly actionsSource?: MediaActionSource | undefined;
+  /** Lets the page read frames from a video another origin serves with CORS headers. */
+  readonly crossOrigin?: "anonymous" | undefined;
 }
 
 export function MediaVideoPlayer({
@@ -47,6 +49,7 @@ export function MediaVideoPlayer({
   copyMarkdown,
   onRetry,
   actionsSource,
+  crossOrigin,
 }: MediaVideoPlayerProps) {
   const gt = useGT();
   const [playbackSource, setPlaybackSource] = useState<{
@@ -169,6 +172,8 @@ export function MediaVideoPlayer({
         <video
           key={loadAttempt}
           ref={attachVideo}
+          // Before `src`, so the first request is already a CORS one.
+          crossOrigin={crossOrigin}
           src={src}
           aria-label={label || gt`Video preview`}
           aria-hidden={onOpen ? true : undefined}

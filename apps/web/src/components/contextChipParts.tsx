@@ -22,6 +22,15 @@ export const PULL_REQUEST_CHIP_KINDS = {
   unknown: "pull-request",
 } as const satisfies Record<PullRequestContextDisplayState | "unknown", ContextChipKind>;
 
+/** A marked video moment shows its frame in the chip, or a film strip without one. */
+export function VideoMomentChipIcon({ src }: { src: string | undefined }) {
+  return src ? (
+    <img src={src} alt="" className="h-[1.2em] w-[1.8em] shrink-0 self-center object-cover" />
+  ) : (
+    <FilmIcon />
+  );
+}
+
 export function ContextChipShell({
   icon,
   label,
