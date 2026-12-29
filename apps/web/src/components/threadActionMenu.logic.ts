@@ -25,6 +25,7 @@ export type ThreadActionMenuId =
   | "rename"
   | "regenerate-title"
   | "mark-unread"
+  | "move-to-main-list"
   | "organize"
   | "move-workspace"
   | "commander-notes"
@@ -137,6 +138,8 @@ export interface ThreadActionMenuState {
   };
   readonly snoozePresets: ReadonlyArray<SnoozePreset>;
   readonly canMoveWorkspace?: boolean;
+  /** A side chat the server can promote into the main list. */
+  readonly canMoveToMainList?: boolean;
   readonly isCommander?: boolean;
   /** A No project thread with its own folder, on a server that can promote it. */
   readonly canTurnIntoProject?: boolean;
@@ -688,6 +691,15 @@ export function buildThreadActionMenuItems(
       : []),
     ...(state.hasCompletedRun && !state.isRunning
       ? [{ id: "mark-unread" as const, label: resolve(msg("Mark unread")), icon: "mail-open" }]
+      : []),
+    ...(state.canMoveToMainList
+      ? [
+          {
+            id: "move-to-main-list" as const,
+            label: resolve(msg("Move to main list")),
+            icon: "message-square",
+          },
+        ]
       : []),
     ...(state.canMoveWorkspace
       ? [

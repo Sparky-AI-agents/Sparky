@@ -771,6 +771,7 @@ function commandThreadId(command: OrchestrationV2ServerCommand): ThreadId {
     case "thread.commander-chat.clear":
     case "thread.visit":
     case "thread.mark-unread":
+    case "thread.promote-side-chat":
     case "thread.metadata.update":
     case "thread.pull-request.link":
     case "thread.pull-request.unlink":
@@ -5014,6 +5015,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           | "thread.commander-notes.set"
           | "thread.active.reorder"
           | "thread.mark-unread"
+          | "thread.promote-side-chat"
           | "thread.metadata.update"
           | "thread.workspace.move"
           | "thread.pull-request.link"
@@ -5915,6 +5917,11 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
               : {}),
           };
         }
+        case "thread.promote-side-chat":
+          // A normal chat has nothing to promote, so a repeat (or a second tab) changes nothing.
+          return thread.lineage.sideChat !== true
+            ? thread
+            : { ...thread, lineage: { ...thread.lineage, sideChat: false }, updatedAt: now };
         case "thread.workspace.move":
           return {
             ...thread,
@@ -6499,7 +6506,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           return "thread.commander-notes-updated" as const;
         case "thread.mark-unread":
           return "thread.marked-unread" as const;
+        // Promotion carries the full thread payload, so older clients take the new lineage as is.
         case "thread.workspace.move":
+        case "thread.promote-side-chat":
         case "thread.metadata.update":
         case "thread.artifacts.update":
         case "thread.title.regeneration.complete":
@@ -18513,6 +18522,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       case "thread.tool-overrides.set":
       case "thread.commander-notes.set":
       case "thread.mark-unread":
+      case "thread.promote-side-chat":
       case "thread.pull-request.link":
       case "thread.pull-request.unlink":
       case "thread.pull-request-link.sync":
