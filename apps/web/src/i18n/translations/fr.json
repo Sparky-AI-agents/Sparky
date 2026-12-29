@@ -28333,6 +28333,7 @@
   "c24ee4d1a8a1787a": "La saisie vocale utilise le premier microphone connecté de cette liste.",
   "6b881c141776e1a9": "Raccourci de dictée",
   "e8cf331376ab432d": "Mode du raccourci de dictée",
+  "6e174ba804573a7a": "Met en pause la musique et les vidéos lues sur cet ordinateur, puis les reprend.",
   "f48607f0cd00eb41": "Transcription",
   "4bd49aa9ad3673e4": "Transcrire avec",
   "d8f0cf01b570f653": [
@@ -28826,6 +28827,8 @@
   "7980d0b2268783f3": "envoyer microphone audio dictée destination parole voix stt transcription environnement machine consentement confidentialité cloud OpenAI Grok OpenRouter",
   "3645943f4c91d7ff": "micro entrée audio appareil ordre priorité préféré",
   "a2fbf8687257120c": "parole voix clavier raccourci maintenir basculer auto",
+  "d97a7bc3638a79b5": "Mettre les médias en pause pendant la dictée",
+  "df24ada171f98183": "voix parole dictée musique vidéo pause reprendre lecteur médias",
   "4313846f0ecda368": "parole voix traduire anglais détection auto",
   "81770023a27be38a": "parole voix transcription vocabulaire noms glossaire alias",
   "85ee6e84044167f7": "parole voix transcription vocabulaire dictionnaire partagé équipe environnement glossaire",
