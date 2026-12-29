@@ -21,6 +21,7 @@ import {
   type ScheduledTaskMutationResult,
   type ScheduledTaskRunNowInput,
   type ScheduledTaskRunNowResult,
+  type ScheduledTaskSendLaterInput,
   type ScheduledTaskSetEnabledInput,
   type ScheduledTaskThreadMode,
   type ScheduledTaskUpsertInput,
@@ -259,6 +260,7 @@ interface ScheduledTaskRow {
   readonly webhook_secret: string | null;
   readonly consecutive_failures: number;
   readonly paused_reason: string | null;
+  readonly chat_message: number;
 }
 
 interface WebhookDeliveryRow {
@@ -291,6 +293,9 @@ export class ScheduledTaskService extends Context.Service<
     readonly subscribeList: () => Stream.Stream<ScheduledTaskListResult, ScheduledTaskError>;
     readonly upsert: (
       input: ScheduledTaskUpsertInput,
+    ) => Effect.Effect<ScheduledTaskMutationResult, ScheduledTaskError>;
+    readonly sendLater: (
+      input: ScheduledTaskSendLaterInput,
     ) => Effect.Effect<ScheduledTaskMutationResult, ScheduledTaskError>;
     readonly setEnabled: (
       input: ScheduledTaskSetEnabledInput,
@@ -343,6 +348,8 @@ function iso(value: DateTime.DateTime): string {
 const RUN_OUTCOME_WAIT_MS = 24 * 60 * 60 * 1_000;
 /** Failed runs in a row that pause a task. Fixed on purpose: there is no setting for it. */
 const PAUSE_AFTER_FAILED_RUNS = 3;
+/** A chat message that goes out this long after its time says it was late. */
+const CHAT_SEND_LATE_MS = 60_000;
 const PAUSED_BY_FAILURES_REASON = `Paused after ${PAUSE_AFTER_FAILED_RUNS} failed runs in a row.`;
 const HELD_OCCURRENCE_ERROR =
   "A previous occurrence is held in the thread queue. Resume or remove it to run this task again.";
@@ -484,6 +491,7 @@ const decodeRow = Effect.fnUntraced(
       ...(row.gate_script === null ? {} : { gateScript: row.gate_script }),
       ...(webhook === undefined ? {} : { webhook }),
       ...(row.paused_reason === null ? {} : { pausedReason: row.paused_reason }),
+      ...(row.chat_message === 1 ? { chatMessage: true } : {}),
     });
   },
   (effect, row, _origin?) =>
@@ -636,7 +644,8 @@ export const layer = Layer.effect(
         webhook_token,
         webhook_secret,
         consecutive_failures,
-        paused_reason
+        paused_reason,
+        chat_message
       FROM scheduled_tasks
       -- Not updated_at: toggles, runs and edits rewrite it, and clients render
       -- this order as-is, so rows would move under the pointer.
@@ -684,7 +693,8 @@ export const layer = Layer.effect(
         webhook_token,
         webhook_secret,
         consecutive_failures,
-        paused_reason
+        paused_reason,
+        chat_message
       FROM scheduled_tasks
       WHERE task_id = ${id}
     `.pipe(NodeSqliteClient.readOnly);
@@ -788,7 +798,8 @@ export const layer = Layer.effect(
           run_count,
           gate_script,
           webhook_token,
-          webhook_secret
+          webhook_secret,
+          chat_message
         )
         SELECT
           ${task.id},
@@ -815,7 +826,8 @@ export const layer = Layer.effect(
           ${task.runCount},
           ${task.gateScript ?? null},
           ${webhook.token},
-          ${webhook.secret}
+          ${webhook.secret},
+          ${task.chatMessage === true ? 1 : 0}
         WHERE ${requireExisting ? 0 : 1} = 1
            OR EXISTS (SELECT 1 FROM scheduled_tasks WHERE task_id = ${task.id})
         ON CONFLICT (task_id)
@@ -1545,6 +1557,17 @@ export const layer = Layer.effect(
         const prompt = webhook?.prompt ?? active.prompt;
         const threadMode = scheduledTaskThreadMode(active);
 
+        // A chat message due while Sparky was closed or busy says so in the thread.
+        const dueRunAt =
+          trigger === "scheduled" && active.chatMessage === true && active.schedule.type === "once"
+            ? DateTime.make(active.schedule.runAt)
+            : Option.none();
+        const scheduledFor =
+          Option.isSome(dueRunAt) &&
+          DateTime.toEpochMillis(startedAt) - DateTime.toEpochMillis(dueRunAt.value) >
+            CHAT_SEND_LATE_MS
+            ? DateTime.formatIso(dueRunAt.value)
+            : undefined;
         const boundThreadId = active.threadId === null ? null : ThreadId.make(active.threadId);
         // The orchestrator queues a steer-or-start prompt that would not join the running turn as is.
         const boundMode = scheduledTaskEffectiveSendMode(active);
@@ -1563,6 +1586,7 @@ export const layer = Layer.effect(
               threadId,
               messageId,
               scheduledTaskId: active.id,
+              ...(scheduledFor === undefined ? {} : { scheduledFor }),
               text: prompt,
               attachments: [],
               mode: boundMode,
@@ -2059,9 +2083,10 @@ export const layer = Layer.effect(
       },
     );
 
-    const upsert: ScheduledTaskService["Service"]["upsert"] = Effect.fn(
-      "ScheduledTaskService.upsert",
-    )(function* (input) {
+    const saveScheduledTask = Effect.fn("ScheduledTaskService.upsert")(function* (
+      input: ScheduledTaskUpsertInput,
+      chatMessage: boolean,
+    ) {
       // A webhook task the policy blocks can still be edited while it is off.
       if (input.enabled && input.schedule.type === "webhook" && webhookPolicyBlock !== undefined) {
         return yield* taskError(
@@ -2219,6 +2244,7 @@ export const layer = Layer.effect(
         ...(existingTask?.lastRunInProgress === true ? { lastRunInProgress: true } : {}),
         runCount: existingTask?.runCount ?? 0,
         ...(gateScript == null ? {} : { gateScript }),
+        ...(chatMessage || existingTask?.chatMessage === true ? { chatMessage: true } : {}),
       };
       yield* saveTask(
         task,
@@ -2230,6 +2256,44 @@ export const layer = Layer.effect(
       );
       yield* notifyChanged;
       return { task: (yield* findTask(id)) ?? task };
+    });
+
+    const upsert: ScheduledTaskService["Service"]["upsert"] = (input) =>
+      saveScheduledTask(input, false);
+
+    /** A message the user wrote in a chat, to go into that chat at `runAt`. */
+    const sendLater: ScheduledTaskService["Service"]["sendLater"] = Effect.fn(
+      "ScheduledTaskService.sendLater",
+    )(function* (input) {
+      const shell = yield* threadManagement
+        .getThreadShell(input.threadId)
+        .pipe(Effect.mapError((cause) => taskError("Could not read the chat.", { cause })));
+      if (shell === null || shell.deletedAt !== null) {
+        return yield* taskError("That chat no longer exists.");
+      }
+      if (shell.archivedAt !== null) {
+        return yield* taskError("That chat is archived. Unarchive it to send this message.");
+      }
+      return yield* saveScheduledTask(
+        {
+          commandId: input.commandId,
+          title: (input.text.split(/\r?\n/, 1)[0] ?? input.text).slice(0, 80),
+          prompt: input.text,
+          enabled: true,
+          schedule: { type: "once", runAt: input.runAt },
+          projectId: shell.projectId,
+          threadId: input.threadId,
+          threadMode: "continue",
+          sendMode: "queue",
+          workspaceStrategy: { type: "root" },
+          modelSelection: shell.modelSelection,
+          runtimeMode: shell.runtimeMode,
+          interactionMode: shell.interactionMode,
+          createdBy: "user",
+          creationSource: "web",
+        },
+        true,
+      );
     });
 
     const setEnabled: ScheduledTaskService["Service"]["setEnabled"] = Effect.fn(
@@ -2374,13 +2438,18 @@ export const layer = Layer.effect(
           taskId: input.id,
         });
       }
-      return yield* runTask(task, "manual").pipe(
+      const result = yield* runTask(task, "manual").pipe(
         Effect.mapError((cause) =>
           isScheduledTaskError(cause)
             ? cause
             : taskError("Could not run schedule task.", { taskId: input.id, cause }),
         ),
       );
+      // A chat message goes out once, so its waiting entry leaves when it is sent.
+      if (task.chatMessage === true && result.task.lastRunStatus === "succeeded") {
+        yield* deleteRow(input.id).pipe(Effect.andThen(notifyChanged));
+      }
+      return result;
     });
 
     const rotateWebhookToken: ScheduledTaskService["Service"]["rotateWebhookToken"] = Effect.fn(
@@ -3297,6 +3366,7 @@ export const layer = Layer.effect(
       findSettled,
       subscribeList,
       upsert,
+      sendLater,
       setEnabled,
       delete: deleteTask,
       deleteForThread,

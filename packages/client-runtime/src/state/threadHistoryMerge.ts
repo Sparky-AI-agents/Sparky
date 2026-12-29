@@ -332,6 +332,7 @@ function messageFromHistoryTurnItem(
       updatedAt: item.updatedAt,
       ...(item.context === undefined ? {} : { context: item.context }),
       ...(item.scheduledTaskId === undefined ? {} : { scheduledTaskId: item.scheduledTaskId }),
+      ...(item.scheduledFor === undefined ? {} : { scheduledFor: item.scheduledFor }),
       ...(item.senderThreadId === undefined ? {} : { senderThreadId: item.senderThreadId }),
       ...(item.linkedSender === undefined ? {} : { linkedSender: item.linkedSender }),
       ...(item.idleCompaction === undefined ? {} : { idleCompaction: item.idleCompaction }),

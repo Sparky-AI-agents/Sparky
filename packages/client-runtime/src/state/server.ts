@@ -1309,6 +1309,10 @@ export function createServerEnvironmentAtoms<R, E>(
       scheduler: configScheduler,
       concurrency: configConcurrency,
     }),
+    sendScheduledTaskLater: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:scheduled-task:send-later",
+      tag: WS_METHODS.scheduledTasksSendLater,
+    }),
     setScheduledTaskEnabled: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:scheduled-task:set-enabled",
       tag: WS_METHODS.scheduledTasksSetEnabled,

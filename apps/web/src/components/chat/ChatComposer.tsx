@@ -391,6 +391,9 @@ import {
   useComposerAttachmentIntake,
 } from "./useComposerAttachmentIntake";
 import { isQueuedFileAttachment, isQueuedImageAttachment } from "./queuedMessageEdit";
+import { ScheduledChatMessages } from "./ScheduledChatMessages";
+import { SendLaterMenu } from "./SendLaterMenu";
+import { restoreSendLaterText, useSendLater } from "./useSendLater";
 import {
   cancelHeldComposerSend,
   composerAttachmentCancelGeneration,
@@ -881,6 +884,13 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const isEditingQueuedMessage = editingQueuedAttachments !== null;
   const applyThreadModelPick = useApplyThreadModelPick();
   const composerDraft = useComposerThreadDraft(composerDraftTarget);
+  const sendLater = useSendLater({
+    draftTarget: composerDraftTarget,
+    onSent: () => {
+      promptRef.current = "";
+      composerRef.current?.resetCursorState();
+    },
+  });
   const composerDraftTargetKeyRef = useRef("");
   const committedComposerDraftTargetRef = useRef(composerDraftTarget);
   // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- publishes the committed draft target to refs read by async handlers
@@ -4969,6 +4979,13 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       });
   // Answering a question needs wider buttons, and a resting phone composer has its own.
   const actionsInBox = pendingPrimaryAction === null && !isComposerCollapsedMobile;
+  const sendLaterMenu =
+    sendLater.threadRef !== null && pendingPrimaryAction === null ? (
+      <SendLaterMenu
+        blockedReason={sendLater.blockedReason}
+        onSchedule={(runAt) => void sendLater.schedule(runAt)}
+      />
+    ) : null;
   const primaryActions = (
     <ComposerFooterPrimaryActions
       // Stop state belongs to one thread; the composer stays mounted across threads.
@@ -4994,6 +5011,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       canResume={showResumeAction}
       preserveComposerFocusOnPointerDown={isMobileViewport}
       isEditingQueuedMessage={isEditingQueuedMessage}
+      sendLaterMenu={sendLaterMenu}
       onSubmitMessage={handleSubmitMessageStable}
       onResume={onResume}
       onPreviousPendingQuestion={onPreviousActivePendingUserInputQuestion}
@@ -5596,8 +5614,22 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       </div>
     </form>
   );
+  // Edit puts the text back in the box: after what is typed, as a failed send does.
+  const restoreScheduledText = useStableCallback((text: string) => {
+    restoreSendLaterText(composerDraftTarget, text);
+    promptRef.current = readComposerDraftPrompt(composerDraftTarget);
+    composerRef.current?.resetCursorState({ prompt: promptRef.current });
+    composerRef.current?.focusAtEnd();
+  });
   return (
     <>
+      {sendLater.threadRef === null ? null : (
+        <ScheduledChatMessages
+          environmentId={sendLater.threadRef.environmentId}
+          threadId={sendLater.threadRef.threadId}
+          onRestore={restoreScheduledText}
+        />
+      )}
       {composerForm}
       {addProviderRequest ? (
         <Suspense fallback={null}>

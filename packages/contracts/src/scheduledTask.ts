@@ -309,8 +309,14 @@ export const ScheduledTask = Schema.Struct({
   blockedByPolicy: Schema.optionalKey(Schema.String),
   /** Set when repeated failed runs paused the task. Clears on resume, or when it is edited to run. */
   pausedReason: Schema.optionalKey(Schema.String),
+  /** A message written in a chat to send later into it. Settings leave these out. */
+  chatMessage: Schema.optional(Schema.Boolean),
 });
 export type ScheduledTask = typeof ScheduledTask.Type;
+
+/** Waiting chat messages are the ones not yet sent, or sent and refused, so they can be retried. */
+export const isWaitingChatMessage = (task: Pick<ScheduledTask, "chatMessage" | "lastRunStatus">) =>
+  task.chatMessage === true && (task.lastRunStatus === "never" || task.lastRunStatus === "failed");
 
 /** The last run's status, or `queued` while its accepted message still waits behind a turn. */
 export const reportedScheduledRunStatus = (
@@ -474,6 +480,15 @@ export const ScheduledTaskRunNowResult = Schema.Struct({
   task: ScheduledTask,
 });
 export type ScheduledTaskRunNowResult = typeof ScheduledTaskRunNowResult.Type;
+
+/** A message written in a chat now, sent into that chat at `runAt`. */
+export const ScheduledTaskSendLaterInput = Schema.Struct({
+  commandId: CommandId,
+  threadId: ThreadId,
+  text: TrimmedNonEmptyString,
+  runAt: ScheduledTaskOnceSchedule.fields.runAt,
+});
+export type ScheduledTaskSendLaterInput = typeof ScheduledTaskSendLaterInput.Type;
 
 export class ScheduledTaskError extends Schema.TaggedError<ScheduledTaskError>()(
   "ScheduledTaskError",

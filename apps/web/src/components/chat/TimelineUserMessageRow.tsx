@@ -7,6 +7,9 @@ import { isCommanderPeerSend } from "@sparky/shared/commanders";
 import { voiceMessageDuration } from "@sparky/shared/speech";
 import type { MarkdownExtensions } from "~/markdown/wordsHast";
 import { part, plural, T, useGT, useMessages, Var } from "gt-react";
+import type { TimestampFormat } from "@sparky/contracts/settings";
+import { useFormattingLocale } from "../../i18n/I18nProvider";
+import { formatShortTimestamp } from "../../timestampFormat";
 import { findRevealRef } from "./markdownFindContext";
 import {
   type EnvironmentId,
@@ -386,10 +389,31 @@ function UserVideoAttachment({
   );
 }
 
+/** A chat message that went out after the time it was set for, while Sparky was closed or busy. */
+function ScheduledLateNote(props: {
+  readonly scheduledFor: string;
+  readonly timestampFormat: TimestampFormat;
+}) {
+  const gt = useGT();
+  const locale = useFormattingLocale();
+  const time = formatShortTimestamp(props.scheduledFor, props.timestampFormat, locale);
+  return (
+    <p className="text-xs text-muted-foreground" data-scheduled-late="true">
+      {gt`Scheduled for ${{ time }}, sent late`}
+    </p>
+  );
+}
+
 export function UserMessageRow({ row }: { row: Extract<TimelineRow, { kind: "message" }> }) {
   const ctx = use(TimelineRowCtx);
   const item = row.projectedItem?.item;
-  const note = null;
+  const note =
+    row.message.scheduledFor === undefined ? null : (
+      <ScheduledLateNote
+        scheduledFor={row.message.scheduledFor}
+        timestampFormat={ctx.timestampFormat}
+      />
+    );
   const specialRow =
     ctx.workflowOpening?.messageId === row.message.id ? (
       <WorkflowOpeningBlock
