@@ -15,7 +15,7 @@ function Shell({ className, ...props }: ComponentProps<"div">) {
         "dark:[html[data-theme-id=sparky-chat]_&]:[--chat-composer-highlight:color-mix(in_srgb,#432d48_12%,transparent)] dark:[html[data-theme-id=sparky-chat]_&]:[--chat-composer-outline:#241e28]",
         "before:pointer-events-none before:absolute before:inset-0 before:z-0 before:rounded-3xl before:bg-(--chat-composer-glass-surface)/(--glass-opacity) before:backdrop-blur-(--glass-blur) before:backdrop-saturate-(--glass-saturation)",
         "not-supports-[((backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px)))]:before:bg-(--chat-composer-glass-surface)",
-        // The chat composer draws its own box, so its controls sit bare below it.
+        // The chat composer draws its own box around the prompt and its controls.
         "has-data-[chat-composer-main-surface=true]:before:hidden",
         className,
       )}
@@ -42,7 +42,7 @@ function Host({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
-/** The chat composer's outlined prompt box. */
+/** The chat composer's outlined box, holding the prompt and its controls. */
 export function composerCardClassName(className?: string) {
   return cn(
     "relative min-h-0 grow rounded-xl p-px shadow-composer dark:shadow-none",
