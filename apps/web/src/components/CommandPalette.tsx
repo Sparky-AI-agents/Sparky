@@ -78,7 +78,7 @@ import {
   FolderIcon,
   FolderPlusIcon,
   GaugeIcon,
-  SparklesIcon,
+  ShapesIcon,
   MessageSquareDashedIcon,
   LinkIcon,
   MessageSquareIcon,
@@ -2124,7 +2124,7 @@ function OpenCommandPaletteDialog(props: {
         "pages",
       ],
       title: gt`Open made for you`,
-      icon: <SparklesIcon className={ITEM_ICON_CLASS} />,
+      icon: <ShapesIcon className={ITEM_ICON_CLASS} />,
       run: async () => {
         await navigate({ to: "/made" });
       },

@@ -17,7 +17,7 @@ import {
   ImageIcon,
   MusicIcon,
 } from "lucide-react";
-import { memo, useCallback, useState } from "react";
+import { memo, useState } from "react";
 
 import { useAssetUrlState } from "~/assets/assetUrls";
 import { isBrowserPreviewFile, openFileInPreview } from "~/browser/openFileInPreview";
@@ -176,7 +176,7 @@ export const MadeItemRow = memo(function MadeItemRow({
       <button
         type="button"
         onClick={() => void open()}
-        className="flex min-w-0 flex-1 items-center gap-3 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex min-w-0 flex-1 items-center gap-3 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
         <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted text-muted-foreground">
           {item.kind === "image" && isFile ? (
@@ -220,7 +220,7 @@ function MadeImageThumb({
 }) {
   const gt = useGT();
   const [seen, setSeen] = useState(false);
-  const ref = useCallback((element: HTMLSpanElement) => {
+  const ref = (element: HTMLSpanElement) => {
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) setSeen(true);
@@ -229,7 +229,7 @@ function MadeImageThumb({
     );
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  };
   const state = useAssetUrlState(
     environmentId,
     seen ? { _tag: "media-file", threadId: item.threadId, path: item.location } : null,

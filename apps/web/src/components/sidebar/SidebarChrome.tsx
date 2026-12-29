@@ -1,4 +1,4 @@
-import { ArrowLeftIcon, ArrowRightIcon, GaugeIcon, SettingsIcon, SparklesIcon } from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon, GaugeIcon, SettingsIcon, ShapesIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { T, useGT } from "gt-react";
 import { memo } from "react";
@@ -328,7 +328,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
           ) : null}
           {madeForYouSupported && !hiddenEntries.includes("made") ? (
             <SidebarUtilityItem
-              icon={<SparklesIcon />}
+              icon={<ShapesIcon />}
               label={gt`Made for you`}
               onClick={handleMadeClick}
             />

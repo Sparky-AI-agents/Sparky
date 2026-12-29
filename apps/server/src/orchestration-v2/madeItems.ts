@@ -1,10 +1,6 @@
 /**
- * The "Made for you" page: result files a chat's final reply showed, and the Claude artifacts a
- * chat published. Read from stored messages when the page opens; nothing is written and the disk is
- * never scanned. Paths and titles come from model output, so they are only handed back as text.
- * Opening a file goes through the asset route, which decides what may be read.
- *
- * @module orchestration-v2/madeItems
+ * Paths and titles come from model output, so they are only handed back as text. Opening a file
+ * goes through the asset route, which decides what may be read.
  */
 import {
   ThreadArtifact,
@@ -147,7 +143,7 @@ const finalReplies = Effect.fn("MadeItems.finalReplies")(function* (sql: SqlClie
     FROM orchestration_v2_projection_messages AS messages
     INNER JOIN orchestration_v2_projection_threads AS threads
       ON threads.thread_id = messages.thread_id
-    WHERE messages.rowid IN (SELECT value FROM json_each(${JSON.stringify(candidates.map((row) => row.rowid))}))
+    WHERE messages.rowid IN ${sql.in(candidates.map((row) => row.rowid))}
       AND messages.role = 'assistant'
       AND messages.streaming = 0
       AND threads.deleted_at IS NULL

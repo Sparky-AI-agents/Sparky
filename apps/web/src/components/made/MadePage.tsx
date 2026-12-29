@@ -2,7 +2,7 @@ import { useAtomValue } from "@effect/atom-react";
 import type { EnvironmentId, OrchestrationV2ListMadeItemsInput } from "@sparky/contracts";
 import { AsyncResult } from "effect/reactivity";
 import { useGT } from "gt-react";
-import { SparklesIcon } from "lucide-react";
+import { ShapesIcon } from "lucide-react";
 import { useState } from "react";
 
 import type { ExpandedImagePreview } from "~/components/chat/ExpandedImagePreview";
@@ -152,7 +152,7 @@ function MadeItemsPage({
     <div className="flex flex-col gap-2">
       {page.items.length === 0 && cursor === null ? (
         <div className="flex flex-col items-center gap-2 py-12 text-center">
-          <SparklesIcon aria-hidden className="size-6 text-muted-foreground" />
+          <ShapesIcon aria-hidden className="size-6 text-muted-foreground" />
           <p className="text-sm font-medium text-foreground">
             {filtered ? gt`Nothing matches` : gt`Nothing made yet`}
           </p>
