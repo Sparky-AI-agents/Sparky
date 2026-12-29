@@ -10191,8 +10191,11 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           sourceProjection.attempts.find((candidate) => candidate.id === sourceRun.activeAttemptId)
             ?.providerTurnId ??
           undefined);
+    // Only side chats fork without a source run, so one promoted before its first send still does.
     const sideChatFork =
-      pendingForkTransfer !== undefined && projection.thread.lineage.sideChat === true;
+      pendingForkTransfer !== undefined &&
+      (projection.thread.lineage.sideChat === true ||
+        pendingForkTransfer.sourcePoint.runId === undefined);
     // Opened during the parent's first turn: the digest is the whole context.
     const sideChatWithoutSource =
       sideChatFork && pendingForkTransfer.sourcePoint.runId === undefined;
