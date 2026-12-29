@@ -21,6 +21,7 @@ export function HtmlRenderDialog(props: {
   readonly threadRef?: ScopedThreadRef | undefined;
   readonly onAnswer?: ((value: unknown, summary: string) => Promise<void>) | undefined;
   readonly answered?: boolean | undefined;
+  readonly appKey?: string | undefined;
   readonly onClose: () => void;
 }) {
   const gt = useGT();
@@ -75,6 +76,7 @@ export function HtmlRenderDialog(props: {
                   onUnhandledEscape={props.onClose}
                   onAnswer={props.onAnswer}
                   answered={props.answered}
+                  appKey={props.appKey}
                 />
               </div>
             </div>

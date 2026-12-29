@@ -5,7 +5,7 @@ import {
   type ThemeColors,
 } from "./themePalettes.ts";
 import { GENERIC_MIME_TYPES } from "./image.ts";
-import { HTML_RENDER_RESULT_MAX_CHARS } from "@sparky/contracts";
+import { HTML_APP_ID_PATTERN, HTML_RENDER_RESULT_MAX_CHARS } from "@sparky/contracts";
 import {
   HOST_CONTEXT_CHANGED_METHOD,
   OPEN_LINK_METHOD,
@@ -42,7 +42,12 @@ export interface HtmlRenderReference {
   readonly title: string;
   readonly height: number;
   readonly heights?: ReadonlyArray<readonly [width: number, height: number]>;
+  /** Set when the page is one version of an app the thread keeps. */
+  readonly app?: string;
 }
+
+export const isHtmlAppId = (value: unknown): value is string =>
+  typeof value === "string" && HTML_APP_ID_PATTERN.test(value);
 
 export const HTML_RENDER_MEASURE_WIDTHS = [320, 375, 430, 520, 640, 728, 860, 1000, 1144] as const;
 
@@ -72,7 +77,7 @@ function readMeasuredHeights(value: unknown) {
 
 export function readHtmlRenderReference(value: unknown): HtmlRenderReference | undefined {
   if (typeof value !== "object" || value === null) return undefined;
-  const { attachmentId, title, height, heights } = value as Record<string, unknown>;
+  const { attachmentId, title, height, heights, app } = value as Record<string, unknown>;
   if (
     typeof attachmentId !== "string" ||
     attachmentId.length === 0 ||
@@ -89,6 +94,7 @@ export function readHtmlRenderReference(value: unknown): HtmlRenderReference | u
     title: title.trim().slice(0, HTML_RENDER_MAX_TITLE_LENGTH) || "HTML",
     height: clampHtmlRenderHeight(height),
     ...(measured === undefined ? {} : { heights: measured }),
+    ...(isHtmlAppId(app) ? { app } : {}),
   };
 }
 
@@ -97,6 +103,7 @@ export function htmlRenderReferencesEqual(left: HtmlRenderReference, right: Html
     left.attachmentId === right.attachmentId &&
     left.title === right.title &&
     left.height === right.height &&
+    left.app === right.app &&
     (left.heights ?? []).length === (right.heights ?? []).length &&
     (left.heights ?? []).every(
       ([width, height], index) =>
@@ -297,6 +304,9 @@ export const HTML_RENDER_LAYOUT_GUIDE = [
 
 export const HTML_RENDER_SUBMIT_GUIDE =
   "For the reader's answer, call t3.submit(value, {label}) from a click in the page. It sends the answer as their next message and locks the page. Use buttons, not Copy buttons.";
+
+export const HTML_RENDER_APP_GUIDE =
+  "For a small app the user keeps using in this thread (to-do board, picker, live tracker), pass app. First reserve its place: app, title, and height with no page show a loading state under the user's message. Then build it and call again with the page. The app stays there. Calling with the same app later updates it in place and reloads it, so write its current state into the page. In an app, t3.submit never locks and can send again after 5 seconds.";
 
 export const HTML_RENDER_FULLSCREEN_PARAM = "sparky-fullscreen";
 

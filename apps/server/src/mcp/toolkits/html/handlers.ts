@@ -1,4 +1,5 @@
 import { OrchestratorMcpFailure } from "@sparky/contracts";
+import { isHtmlAppId } from "@sparky/shared/htmlRender";
 import * as Effect from "effect/Effect";
 
 import * as HtmlRender from "../../../htmlRender/HtmlRender.ts";
@@ -86,10 +87,38 @@ const handlers = {
       const scope = yield* McpInvocationContext.McpInvocationContext;
       const { thread } = yield* McpInvocationContext.requireThreadScope(scope, "html_render");
       const htmlRender = yield* HtmlRender.HtmlRender;
+      const { app } = input;
+      if (app !== undefined && !isHtmlAppId(app)) {
+        return yield* new OrchestratorMcpFailure({
+          code: "invalid_request",
+          message:
+            "app must be 1 to 48 lowercase letters, digits, or hyphens, and start with a letter or digit.",
+        });
+      }
+      if (app !== undefined && input.html === undefined && input.path === undefined) {
+        return {
+          htmlRenderReserved: app,
+          message:
+            "Reserved. The user sees a loading state until this turn ends. Build the app, then call html_render again with the same app and the page.",
+        };
+      }
       const source = yield* pageSource(input);
       const reference = yield* htmlRender
-        .publish({ ...source, threadId: thread.threadId, title: input.title, height: input.height })
+        .publish({
+          ...source,
+          threadId: thread.threadId,
+          title: input.title,
+          height: input.height,
+          app,
+        })
         .pipe(Effect.mapError(toFailure));
+      if (app !== undefined) {
+        return {
+          htmlRender: reference,
+          message:
+            "The app is under the user's message and stays there. Don't describe it. To update it, call html_render with the same app.",
+        };
+      }
       return {
         htmlRender: reference,
         message:

@@ -1839,11 +1839,28 @@ export const sparkyDefault = (
     }
     case "html_preview":
       return { width: 728, contentHeight: 560, capturedHeight: 560, consoleMessages: [] };
-    case "html_render":
+    case "html_render": {
+      const { app } = input;
+      if (app !== undefined && input.html === undefined && input.path === undefined) {
+        return {
+          htmlRenderReserved: app,
+          message:
+            "Reserved. The user sees a loading state until this turn ends. Build the app, then call html_render again with the same app and the page.",
+        };
+      }
       return {
-        htmlRender: { attachmentId: "att-1", title: input.title ?? "Visual", height: 560 },
-        message: HTML_RENDERED,
+        htmlRender: {
+          attachmentId: "att-1",
+          title: input.title ?? "Visual",
+          height: 560,
+          ...(app === undefined ? {} : { app }),
+        },
+        message:
+          app === undefined
+            ? HTML_RENDERED
+            : "The app is under the user's message and stays there. Don't describe it. To update it, call html_render with the same app.",
       };
+    }
     case "preview_status":
       return {
         available: false,

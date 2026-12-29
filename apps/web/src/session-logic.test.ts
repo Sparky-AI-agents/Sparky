@@ -1228,7 +1228,7 @@ describe("HTML renders in the timeline", () => {
       optimisticMessages: [],
     });
   };
-  const rowsFor = (entries: TimelineEntry[], expanded: boolean) =>
+  const derivedRows = (entries: TimelineEntry[], expanded: boolean) =>
     deriveMessagesTimelineRows({
       timelineEntries: entries,
       latestRun: {
@@ -1242,7 +1242,60 @@ describe("HTML renders in the timeline", () => {
       activeTurnStartedAt: null,
       turnDiffSummaries: [],
       supportsConversationRollback: false,
-    }).map((row) => row.kind);
+    });
+  const rowsFor = (entries: TimelineEntry[], expanded: boolean) =>
+    derivedRows(entries, expanded).map((row) => row.kind);
+
+  it("keeps one row for an app, under the message that led to it, at its latest version", () => {
+    const appCall = (
+      id: string,
+      second: number,
+      attachmentId: string,
+    ): OrchestrationV2TurnItem => ({
+      ...base(id, second),
+      type: "dynamic_tool",
+      toolName: "mcp__sparky__html_render",
+      input: { app: "todo", title: "To-do", height: 300 },
+      output: {
+        structuredContent: {
+          htmlRender: { attachmentId, title: "To-do", height: 300, app: "todo" },
+        },
+        content: [],
+      },
+    });
+    const laterRunId = RunId.make("later-run");
+    const later: OrchestrationV2TurnItem[] = [
+      {
+        ...base("later-prompt", 6),
+        runId: laterRunId,
+        type: "user_message",
+        messageId: MessageId.make("later-prompt"),
+        inputIntent: "turn_start",
+        text: "Add a row",
+        createdBy: "user",
+        creationSource: "server",
+        attachments: [],
+      },
+      { ...appCall("update", 7, "render-thread-todo-2.html"), runId: laterRunId },
+    ];
+    const rows = derivedRows(
+      [
+        ...turn(appCall("render", 2, "render-thread-todo-1.html")),
+        ...deriveTimelineEntriesFromVisibleTurnItems({
+          visibleTurnItems: later.map(visible),
+          optimisticMessages: [],
+        }),
+      ],
+      false,
+    );
+    expect(rows.filter((row) => row.kind === "html-app")).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ kind: "message", id: "prompt" });
+    expect(rows[1]).toMatchObject({
+      kind: "html-app",
+      building: false,
+      page: { attachmentId: "render-thread-todo-2.html" },
+    });
+  });
 
   it("shows a completed render in place, above the reply, through the turn fold", () => {
     const entries = turn(

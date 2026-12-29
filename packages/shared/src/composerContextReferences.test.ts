@@ -3,6 +3,7 @@ import {
   type ComposerContextRecord,
   EnvironmentId,
   MessageId,
+  RunId,
   ThreadId,
 } from "@sparky/contracts";
 import { describe, expect, it } from "vite-plus/test";
@@ -12,6 +13,9 @@ import {
   ATTACHMENT_ONLY_BOOTSTRAP_PROMPT,
   collectComposerContextReferences,
   formatComposerContextHref,
+  htmlAppQueuedMessageCount,
+  htmlRenderAnswerSummaries,
+  htmlRenderResultMessage,
   isImageReferencesOnly,
   parseComposerContextHref,
   projectComposerContextForProvider,
@@ -551,5 +555,37 @@ describe("threadLinkContextReferences", () => {
       threadContextRecord(thread("env-1", "t1"), "snake_case *notes*"),
       threadContextRecord(thread("env-1", "t2"), "first second"),
     ]);
+  });
+});
+
+describe("messages from html_render pages", () => {
+  it("caps what an app has queued without ever counting the app as answered", () => {
+    const sent = (runId: string, app?: string) => {
+      const { text, record } = htmlRenderResultMessage({
+        attachmentId: `page-${app ?? "plain"}`,
+        title: "To-do",
+        value: { done: 1 },
+        summary: "Done",
+        app,
+      });
+      return {
+        role: "user" as const,
+        runId: RunId.make(runId),
+        text,
+        context: { version: 1 as const, records: [record] },
+      };
+    };
+    const messages = [
+      sent("done", "todo"),
+      sent("next", "todo"),
+      sent("next", "other"),
+      sent("done"),
+    ];
+    const runs = [
+      { id: RunId.make("done"), status: "completed" as const, startedAt: null },
+      { id: RunId.make("next"), status: "queued" as const, startedAt: null },
+    ];
+    expect(htmlAppQueuedMessageCount("todo", messages, runs)).toBe(1);
+    expect([...htmlRenderAnswerSummaries(messages, runs).keys()]).toEqual(["page-plain"]);
   });
 });

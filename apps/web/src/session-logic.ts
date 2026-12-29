@@ -26,6 +26,8 @@ import type { McpAppReference } from "@sparky/shared/mcpApp";
 import {
   designFromToolItem,
   homeWidgetIdFromToolItem,
+  type HtmlAppCall,
+  htmlAppFromToolItem,
   htmlRenderFromToolItem,
   mcpAppFromToolItem,
   sentMessageFromToolItem,
@@ -165,6 +167,8 @@ export type TimelineEntry = (
       readonly kind: "work";
       readonly createdAt: string;
       readonly entry: WorkLogEntry;
+      /** Set on a call that builds an app, which the timeline draws under the user's message. */
+      readonly htmlApp?: HtmlAppCall;
     }
   | {
       readonly id: string;
@@ -778,7 +782,9 @@ export function deriveTimelineEntriesFromVisibleTurnItems(
       item.type === "dynamic_tool" && item.status === "completed"
         ? htmlRenderFromToolItem(item)
         : undefined;
-    if (htmlRender !== undefined) {
+    const htmlApp =
+      item.type === "dynamic_tool" ? htmlAppFromToolItem(item, htmlRender) : undefined;
+    if (htmlRender !== undefined && htmlApp === undefined) {
       entries.push({
         id: item.id,
         kind: "html-render",
@@ -858,6 +864,7 @@ export function deriveTimelineEntriesFromVisibleTurnItems(
       kind: "work",
       createdAt,
       entry: projectedWorkEntry(row, input.resolve ?? mSource, input.locale),
+      ...(htmlApp === undefined ? {} : { htmlApp }),
       ...attemptMetadata,
     });
 

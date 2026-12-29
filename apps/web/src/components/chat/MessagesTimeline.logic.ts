@@ -81,7 +81,7 @@ import type { ThreadRunSummary } from "@sparky/client-runtime/state/shell";
 import type { ThreadHistoryGapSeam } from "@sparky/client-runtime/state/threads";
 import type { ToolCallVisibility } from "@sparky/contracts/settings";
 import { resolveSparkyMcpToolDefinition } from "@sparky/shared/sparkyMcpToolPresentation";
-import { compactDynamicToolOutput } from "@sparky/shared/toolOutput";
+import { compactDynamicToolOutput, type HtmlAppCall } from "@sparky/shared/toolOutput";
 import { htmlRenderReferencesEqual, type HtmlRenderReference } from "@sparky/shared/htmlRender";
 import { mcpAppReferencesEqual, type McpAppReference } from "@sparky/shared/mcpApp";
 import { formatDuration } from "@sparky/shared/orchestrationTimingCopy";
@@ -747,6 +747,19 @@ type MessagesTimelineRowContent =
       id: string;
       createdAt: string;
       htmlRender: HtmlRenderReference;
+    }
+  | {
+      /** An app the agent keeps in the thread, drawn under the user message that led to it. */
+      kind: "html-app";
+      id: string;
+      createdAt: string;
+      app: string;
+      title: string;
+      height: number;
+      /** The latest version, or null until the first one is published. */
+      page: HtmlRenderReference | null;
+      /** The turn building the first version is still running. */
+      building: boolean;
     }
   | {
       kind: "sent-message";
@@ -1912,6 +1925,67 @@ function timelineRowEntries(
   return withoutSubagentDelegationRows(settleSupersededReasoning(shown));
 }
 
+/**
+ * One row per app, by the user message above it (null when none is loaded). An app keeps the place
+ * of its first published version however late a call comes, and shows its latest version there.
+ */
+function deriveHtmlAppRows(
+  entries: ReadonlyArray<TimelineEntry>,
+  runIsBuilding: (runId: RunId | null) => boolean,
+): ReadonlyMap<string | null, ReadonlyArray<Extract<MessagesTimelineRow, { kind: "html-app" }>>> {
+  const callsByApp = new Map<
+    string,
+    Array<{
+      readonly call: HtmlAppCall;
+      readonly runId: RunId | null;
+      readonly createdAt: string;
+      readonly promptEntryId: string | null;
+    }>
+  >();
+  let promptEntryId: string | null = null;
+  for (const entry of entries) {
+    if (entry.kind === "message") {
+      if (entry.message.role === "user" && !isCompactionCommandMessage(entry.message)) {
+        promptEntryId = entry.id;
+      }
+      continue;
+    }
+    if (entry.kind !== "work" || entry.htmlApp === undefined) continue;
+    const calls = callsByApp.get(entry.htmlApp.app) ?? [];
+    calls.push({
+      call: entry.htmlApp,
+      runId: entry.entry.runId ?? null,
+      createdAt: entry.createdAt,
+      promptEntryId,
+    });
+    callsByApp.set(entry.htmlApp.app, calls);
+  }
+  const rowsByPrompt = new Map<
+    string | null,
+    Array<Extract<MessagesTimelineRow, { kind: "html-app" }>>
+  >();
+  for (const [app, calls] of callsByApp) {
+    const latest = calls.findLast(({ call }) => call.page !== undefined) ?? calls.at(-1)!;
+    const home = calls.find(({ call }) => call.page !== undefined) ?? latest;
+    // The call that reserved the place came before the one that published.
+    const first = calls.find(({ runId }) => runId === home.runId) ?? home;
+    const page = latest.call.page ?? null;
+    const rows = rowsByPrompt.get(first.promptEntryId) ?? [];
+    rows.push({
+      kind: "html-app",
+      id: `html-app:${app}`,
+      createdAt: first.createdAt,
+      app,
+      title: latest.call.title,
+      height: latest.call.height,
+      page,
+      building: page === null && runIsBuilding(latest.runId),
+    });
+    rowsByPrompt.set(first.promptEntryId, rows);
+  }
+  return rowsByPrompt;
+}
+
 function deriveTimelineTurnFolds(
   input: Pick<
     MessagesTimelineRowsInput,
@@ -1979,9 +2053,11 @@ export function deriveMessagesTimelineRows(
 ): MessagesTimelineRow[] {
   const timelineEntries = timelineRowEntries(input);
   const embeddedResultRunIds = new Set<RunId>();
-  for (const entry of timelineEntries) {
+  for (const entry of input.timelineEntries) {
     if ((entry.kind === "html-render" || entry.kind === "mcp-app") && entry.runId !== null) {
       embeddedResultRunIds.add(entry.runId);
+    } else if (entry.kind === "work" && entry.htmlApp?.page !== undefined && entry.entry.runId) {
+      embeddedResultRunIds.add(entry.entry.runId);
     }
   }
   const isPendingApproval = (entry: WorkLogEntry) => {
@@ -2959,9 +3035,21 @@ export function deriveMessagesTimelineRows(
     }
   }
 
-  const result = attachTrailingToolGroupsToAssistant(
-    attachCreatedThreadSummaries(nextRows, timelineEntries, collapsedFoldMemberIds),
+  // Placed after folds and tool groups are built, so an app never joins or splits one. Reads the
+  // unfiltered entries, so hiding tool calls does not hide an app.
+  const appRows = deriveHtmlAppRows(
+    input.timelineEntries,
+    (runId) =>
+      input.isWorking && input.latestRun?.turnEnded !== true && runIdIsActiveResponse(runId),
   );
+  const result: MessagesTimelineRow[] = [
+    ...(appRows.get(null) ?? []),
+    ...attachTrailingToolGroupsToAssistant(
+      attachCreatedThreadSummaries(nextRows, timelineEntries, collapsedFoldMemberIds),
+    ).flatMap((row): MessagesTimelineRow[] =>
+      row.kind === "message" ? [row, ...(appRows.get(row.id) ?? [])] : [row],
+    ),
+  ];
   return result.map((row, index) => {
     if (timelineRowIsWorkLog(row) && timelineRowIsWorkLog(result[index + 1])) {
       return { ...row, continuesWorkLog: true };
@@ -3392,6 +3480,19 @@ function isRowUnchanged(a: MessagesTimelineRow, b: MessagesTimelineRow): boolean
       // Tool updates rebuild entries; preserve frames for unchanged pages.
       const bh = b as typeof a;
       return a.createdAt === bh.createdAt && htmlRenderReferencesEqual(a.htmlRender, bh.htmlRender);
+    }
+
+    case "html-app": {
+      const ba = b as typeof a;
+      return (
+        a.createdAt === ba.createdAt &&
+        a.title === ba.title &&
+        a.height === ba.height &&
+        a.building === ba.building &&
+        (a.page === null || ba.page === null
+          ? a.page === ba.page
+          : htmlRenderReferencesEqual(a.page, ba.page))
+      );
     }
 
     case "sent-message": {
