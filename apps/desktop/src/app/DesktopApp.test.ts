@@ -35,6 +35,7 @@ import * as DesktopLegacyLocalStorage from "./DesktopLegacyLocalStorage.ts";
 import * as DesktopLifecycle from "./DesktopLifecycle.ts";
 import * as DesktopLinuxUrlHandler from "./DesktopLinuxUrlHandler.ts";
 import * as DesktopPreReadyPlatform from "./DesktopPreReadyPlatform.ts";
+import * as DesktopQuitGuard from "./DesktopQuitGuard.ts";
 import * as DesktopShutdown from "./DesktopShutdown.ts";
 import * as DesktopState from "./DesktopState.ts";
 import * as DesktopBackendPool from "../backend/DesktopBackendPool.ts";
@@ -225,6 +226,7 @@ const runStubbedDesktop = (stub: StubbedDesktop) =>
               ),
           }),
           Layer.mock(DesktopManagedPolicy.DesktopManagedPolicy, {}),
+          Layer.mock(DesktopQuitGuard.DesktopQuitGuard, {}),
           Layer.succeed(DesktopPrimaryPaste.DesktopPrimaryPaste, { enabled: true }),
           Layer.succeed(DesktopClockFormat.DesktopClockFormat, { hourCycle: undefined }),
           Layer.mock(DesktopTelemetryPublisher.DesktopTelemetryPublisher, {}),
