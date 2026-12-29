@@ -478,6 +478,8 @@ interface CommentDraft {
   readonly endLine: number;
   /** The words the user selected, which the comment quotes in place of whole lines. */
   readonly selectedText: string;
+  /** The file the lines were read from. */
+  readonly contents: string;
 }
 
 /** Renders Markdown pieces in a virtualized list; task offsets are file offsets. */
@@ -604,8 +606,12 @@ export function ChunkedMarkdown(props: {
   };
 
   const commentable = props.commentTarget !== undefined;
-  // A draft whose row the list no longer has cannot be shown, so it must not hold the toolbar.
-  const activeDraft = draft !== null && draft.row < items.length ? draft : null;
+  // The box closes when the file changes under it, so its lines never point elsewhere.
+  const activeDraft = draft && draft.contents === joinMarkdownChunks(chunks) ? draft : null;
+  // The box holds the typed text, so its row stays mounted like a selected one.
+  const keptRows = activeDraft
+    ? [...new Set([...(selectedRows ?? []), activeDraft.row])]
+    : selectedRows;
 
   /** The piece row and file lines a selection end sits in, or null where lines are unknown. */
   const sourceBlockAt = (node: Node | null) => {
@@ -670,7 +676,8 @@ export function ChunkedMarkdown(props: {
         : null;
     selection?.removeAllRanges();
     if (!end || selectedText === "") return;
-    setDraft({ row: end.row, startLine, endLine, selectedText });
+    const contents = joinMarkdownChunks(chunks);
+    setDraft({ row: end.row, startLine, endLine, selectedText, contents });
     void listRef.current?.scrollToIndex({ index: end.row, viewPosition: 1, animated: false });
   };
 
@@ -684,7 +691,7 @@ export function ChunkedMarkdown(props: {
         startLine: activeDraft.startLine,
         endLine: activeDraft.endLine,
         text,
-        contents: joinMarkdownChunks(chunks),
+        contents: activeDraft.contents,
       }),
       // The comment quotes the words selected, not the whole lines they sit on.
       diff: activeDraft.selectedText,
@@ -807,7 +814,7 @@ export function ChunkedMarkdown(props: {
           });
         }}
         extraData={extraData}
-        {...(selectedRows && { alwaysRender: { indices: selectedRows } })}
+        {...(keptRows && { alwaysRender: { indices: keptRows } })}
         keyExtractor={(item) => (item.kind === "footnotes" ? "footnotes" : String(item.index))}
         estimatedItemSize={(lines / Math.max(items.length, 1)) * ESTIMATED_LINE_PX}
         drawDistance={800}
