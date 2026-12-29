@@ -191,6 +191,8 @@ export const PreviewAnnotationContextRecord = Schema.Struct({
     ).check(Schema.isMaxLength(COMPOSER_CONTEXT_PREVIEW_STYLE_CHANGES_MAX)),
   ),
   screenshotContextId: Schema.optionalKey(ComposerContextId),
+  /** Set for a moment marked in a video; `pageUrl` then names the video file. */
+  videoTimeSeconds: Schema.optionalKey(Schema.Finite),
 });
 export type PreviewAnnotationContextRecord = typeof PreviewAnnotationContextRecord.Type;
 

@@ -35,6 +35,7 @@ import {
   getProviderSlashCommandsForSlashMenu,
 } from "@sparky/client-runtime/providerSkills";
 import { searchProviderSkills } from "../../providerSkillSearch";
+import { unshadowedBundledSkills } from "~/bundledSkills";
 import { useProjects, useVisibleThreadShells } from "~/state/entities";
 import { useEnvironmentIdentities, useEnvironmentMachines } from "~/state/environments";
 import {
@@ -385,8 +386,24 @@ export function useComposerMenuItems({
           (item.command.name !== "clear" || !freshSessionAvailable) &&
           (item.command.name !== "swarm" || !swarmAvailable),
       );
+      // A provider's own skill or command of the same name takes the place of a bundled one.
+      const bundledSkillItems = unshadowedBundledSkills([
+        ...selectedProviderSkills.map((skill) => skill.name),
+        ...selectedProviderSlashCommands.map((command) => command.name),
+      ]).map((skill) => ({
+        id: `bundled-skill:${skill.name}`,
+        type: "bundled-skill" as const,
+        name: skill.name,
+        label: `/${skill.name}`,
+        description: skill.description,
+      }));
       const slashCommandItems = slashCommandItemsForPromptPosition(
-        [...builtInSlashCommandItems, ...visibleProviderSlashCommandItems, ...skillItems],
+        [
+          ...builtInSlashCommandItems,
+          ...bundledSkillItems,
+          ...visibleProviderSlashCommandItems,
+          ...skillItems,
+        ],
         slashCommandAtPromptStart,
       );
       return dedupeSlashMenuItems(searchSlashCommandItems(slashCommandItems, query));

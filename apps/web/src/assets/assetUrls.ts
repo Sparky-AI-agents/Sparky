@@ -88,22 +88,30 @@ export function useShownImageAssetUrlState(
   return state._tag === "Success" ? state : (next?.state ?? state);
 }
 
-export function useAssetUrlRefresh(
+/** Mints a fresh URL on each call, for a document that asks for files one at a time. */
+export function useAssetUrlMint(
   environmentId: EnvironmentId | null,
-  resource: AssetResource | null,
-): () => Promise<string | null> {
+): (resource: AssetResource) => Promise<string | null> {
   const connection = usePreparedConnection(environmentId);
   const httpBaseUrl = connection._tag === "Some" ? connection.value.httpBaseUrl : null;
   const refresh = useAtomQueryRunner(assetEnvironment.createUrl, {
     reportFailure: false,
     refresh: true,
   });
-  return async () => {
-    if (environmentId === null || resource === null || httpBaseUrl === null) return null;
+  return async (resource) => {
+    if (environmentId === null || httpBaseUrl === null) return null;
     const result = await refresh({ environmentId, input: { resource } });
     if (result._tag === "Failure") throw squashAtomCommandFailure(result);
     return resolveAssetUrl(httpBaseUrl, result.value.relativeUrl);
   };
+}
+
+export function useAssetUrlRefresh(
+  environmentId: EnvironmentId | null,
+  resource: AssetResource | null,
+): () => Promise<string | null> {
+  const mint = useAssetUrlMint(environmentId);
+  return async () => (resource === null ? null : mint(resource));
 }
 
 export function useAssetUrls(

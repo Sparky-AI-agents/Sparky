@@ -78,6 +78,7 @@ import { clientHostEnvironmentAtom } from "~/state/clientHostEnvironment";
 import { OpenInPicker } from "~/components/chat/OpenInPicker";
 import { fileManagerActionForPath } from "~/components/chat/OpenInPicker.logic";
 import { MediaVideoPlayer } from "~/components/media/MediaVideoPlayer";
+import { MarkVideoMomentButton } from "~/components/media/VideoMoment";
 import { MediaActions, type MediaActionSource } from "~/components/media/MediaActions";
 import { resolveRemoteOpenState } from "~/remoteOpen";
 import { useClientSettings } from "~/hooks/useSettings";
@@ -473,6 +474,7 @@ function WorkspaceVideoPreview(props: {
   readonly name: string;
   readonly workspaceMutationId: string | null;
 }) {
+  const videoBoxRef = useRef<HTMLDivElement>(null);
   const resource = workspaceAssetResource({
     kind: "media-file",
     threadRef: props.threadRef,
@@ -499,23 +501,31 @@ function WorkspaceVideoPreview(props: {
   const latestUrl = assetUrl._tag === "Success" ? `${assetUrl.url}${revisionSuffix}` : null;
 
   return (
-    <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden p-4">
-      <MediaVideoPlayer
-        src={latestUrl}
-        sourceFailed={assetUrl._tag === "Failure"}
-        label={props.name}
-        revision={revision}
-        preload="metadata"
-        className="flex h-full min-h-0 w-full max-w-5xl items-center justify-center"
-        videoClassName="aspect-auto max-h-full w-auto max-w-full"
-        onRetry={refreshAssetUrl}
-        actionsSource={{
-          kind: "video",
-          name: props.name,
-          src: latestUrl,
-          reference: mediaFileReference(props.absolutePath, props.workspaceRoot),
-          asset: { environmentId: props.environmentId, resource },
-        }}
+    <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 overflow-hidden p-4">
+      <div ref={videoBoxRef} className="flex min-h-0 w-full flex-1 items-center justify-center">
+        <MediaVideoPlayer
+          src={latestUrl}
+          sourceFailed={assetUrl._tag === "Failure"}
+          label={props.name}
+          revision={revision}
+          preload="metadata"
+          crossOrigin="anonymous"
+          className="flex h-full min-h-0 w-full max-w-5xl items-center justify-center"
+          videoClassName="aspect-auto max-h-full w-auto max-w-full"
+          onRetry={refreshAssetUrl}
+          actionsSource={{
+            kind: "video",
+            name: props.name,
+            src: latestUrl,
+            reference: mediaFileReference(props.absolutePath, props.workspaceRoot),
+            asset: { environmentId: props.environmentId, resource },
+          }}
+        />
+      </div>
+      <MarkVideoMomentButton
+        getVideo={() => videoBoxRef.current?.querySelector("video") ?? null}
+        videoName={props.name}
+        videoPath={props.absolutePath}
       />
     </div>
   );

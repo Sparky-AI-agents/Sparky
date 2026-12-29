@@ -10551,6 +10551,20 @@
     " (lokal)"
   ],
   "7160327ea6c0726c": "Öppna i webbläsaren",
+  "99976d93552123b3": "Markera det här ögonblicket",
+  "8df503087c73020e": "Det gick inte att markera ögonblicket",
+  "b5333bb95275b410": "Videon har inte läst in den här bildrutan än.",
+  "b9d75c8454cce07e": "Videon kommer från en annan webbplats, så dess bildrutor kan inte fångas.",
+  "e800d20446fd0592": "Bildrutan kunde inte fångas.",
+  "863d44bd26b4b66b": [
+    [
+      "time"
+    ],
+    " har lagts till i meddelandet"
+  ],
+  "4e19bca5d6bea0e6": "Meddelanderutan kan inte ta emot bilagan just nu.",
+  "45001d580cea5a95": "Anteckning om ögonblicket",
+  "2b32ca48c990923c": "Lägg till en anteckning (valfritt)",
   "f844c41fac2d339c": "Aktuellt",
   "69154433587763c0": "Inga matchande åtgärder.",
   "90c3a382ecefa0ce": "Inga matchande kommandon, projekt eller trådar.",
@@ -12891,6 +12905,7 @@
       }
     ]
   ],
+  "b5f3d7fe1600c090": "Videoögonblick",
   "293377eb25ebdf48": "Anteckning i förhandsvisning",
   "9ffc2b5860b3aaa4": "uppladdningen misslyckades",
   "5b472f57107b9a40": "bifoga igen",
@@ -17122,6 +17137,12 @@
   ],
   "3bc2316a45168232": [
     "Anteckning i förhandsvisning, ",
+    [
+      "label"
+    ]
+  ],
+  "611927563161767e": [
+    "Videoögonblick, ",
     [
       "label"
     ]

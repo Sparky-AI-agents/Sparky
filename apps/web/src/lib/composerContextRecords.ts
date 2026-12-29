@@ -39,6 +39,7 @@ import { graphemeCutIndex, trimCutPrefix } from "@sparky/shared/String";
 import { encodeComposerContextFragment } from "@sparky/shared/composerContextClipboard";
 import {
   collectComposerContextReferences,
+  formatVideoTime,
   sanitizeComposerContextLabel,
   toKindScopedComposerContextId,
 } from "@sparky/shared/composerContextReferences";
@@ -330,6 +331,9 @@ export function previewAnnotationContextLabel(
   annotation: PreviewAnnotationPayload,
   resolve?: MessageResolver,
 ): string {
+  if (annotation.videoTimeSeconds !== undefined) {
+    return formatVideoTime(annotation.videoTimeSeconds);
+  }
   const comment = annotation.comment.trim().replace(/\s+/g, " ");
   if (comment) {
     if (comment.length <= PREVIEW_LABEL_MAX_CHARS) return comment;
@@ -560,6 +564,9 @@ export function previewAnnotationContextRecord(
     ...(annotation.strokes.length > 0 ? { strokeCount: annotation.strokes.length } : {}),
     ...(options?.screenshotContextId !== undefined
       ? { screenshotContextId: toKindScopedComposerContextId("image", options.screenshotContextId) }
+      : {}),
+    ...(annotation.videoTimeSeconds !== undefined
+      ? { videoTimeSeconds: annotation.videoTimeSeconds }
       : {}),
   };
 }
@@ -827,6 +834,7 @@ export function previewAnnotationFromRecord(
       }),
     screenshot: null,
     createdAt: new Date().toISOString(),
+    ...(record.videoTimeSeconds !== undefined ? { videoTimeSeconds: record.videoTimeSeconds } : {}),
   };
 }
 
