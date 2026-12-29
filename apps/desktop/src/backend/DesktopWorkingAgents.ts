@@ -80,7 +80,7 @@ const make = Effect.gen(function* () {
   ) {
     return yield* readInstance(instance).pipe(
       Effect.timeout(READ_TIMEOUT),
-      Effect.map(Option.some),
+      Effect.asSome,
       Effect.catch((cause) =>
         logWorkingAgentsWarning("could not read working agents from backend", {
           instanceId: instance.id,
