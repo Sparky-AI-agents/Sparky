@@ -1,11 +1,8 @@
 // Declared here because protocol.ts feeds the generated page assets, which would need rebuilding.
 export const MEDIA_URL_METHOD = "sparky/media/url";
 
-// Runs inside the sandboxed page, where nothing from this package exists, so it is plain JavaScript
-// kept as a string. A local media element names its file by index (`data-sparky-src`); the host
-// mints a URL for that exact file when the element scrolls into view, so no bytes load before then.
-// Starting one media element pauses the others, and a file that can no longer be read is replaced
-// by a short note.
+// Plain JavaScript as a string: it runs inside the sandboxed page, where this package doesn't exist.
+// An element names its file by index (`data-sparky-src`), and the host mints a URL for only that file.
 const BODY = String.raw`
   if (window.parent === window) return;
   var sequence = 0;
