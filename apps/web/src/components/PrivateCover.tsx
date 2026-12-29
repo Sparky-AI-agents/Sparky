@@ -16,7 +16,7 @@ export function PrivateCover({
   className,
   children,
 }: {
-  readonly className?: string;
+  readonly className?: string | undefined;
   readonly children: ReactNode;
 }) {
   return <span className={cn("private-cover", className)}>{children}</span>;

@@ -2223,7 +2223,7 @@ function ComposerPromptEditorTiptapInner(
   const onClipboardPasteCaptureStable = useStableCallback(onClipboardPasteCapture);
 
   const privateInfoCovered = usePrivateInfoCovered();
-  // Layout, not passive: the first paint already covers what the setting covers.
+  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- mirrors the setting into the ProseMirror plugin, before paint so nothing private flashes
   useLayoutEffect(() => {
     if (!editor) return;
     editor.view.dispatch(editor.state.tr.setMeta(PrivateInfoPluginKey, privateInfoCovered));
