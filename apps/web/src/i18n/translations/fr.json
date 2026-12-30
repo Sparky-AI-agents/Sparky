@@ -14586,6 +14586,7 @@
   "aa1023c0da042671": "Skill système",
   "6f176bfd1cc995af": "Fournisseur",
   "a0723eefb9a880c7": "Skill du fournisseur",
+  "fb1ff2118d12cba6": "Styles",
   "cd358c393d027b01": "Aucun skill trouvé. Essayez / pour parcourir les commandes du fournisseur.",
   "9b58ae686ab3c847": "Aucun fichier ni dossier correspondant.",
   "c073826b4a985c97": "Aucune commande correspondante.",
@@ -29024,6 +29025,7 @@
   "3d6868c98d7d9bc1": "réduit développé réduire développer fichiers pull request pr onglet code",
   "569646fa8c570d95": "empilé scindé côte à côte unifié vue en ligne",
   "4a474a930795b92a": "commande menu dollar $ slash /",
+  "827b4d8b01095b86": "style étagère apparence @ supprimer",
   "6f260bda07e34519": "zone de saisie texte enrichi tiptap gras italique markdown stylé wysiwyg",
   "6aa85bf2d9d5f5e1": "entrée retour commande ctrl multiligne prompt nouvelle ligne zone de saisie",
   "f4746c09bca05263": "file d’attente réorienter tour en cours envoyer comportement par défaut zone de saisie",
@@ -31926,7 +31928,6 @@
   "3d7bbc303ccd2dd1": "Plus d’actions",
   "cc61c0e08d01bcfe": "Tout",
   "182130e739354d72": "Vidéos",
-  "1a1203287957a5a8": "Images",
   "25e2dcec9a44c420": "Sons",
   "4d8d20a73a8dc615": "Applications et jeux",
   "2f0785ddbef95e07": "Documents",
@@ -32654,6 +32655,30 @@
   "1011b1bdc29d1c23": "Sparky process",
   "28bbe43bfbadc67f": "Sparky system footprint",
   "285db2fbba668119": "Native counters identify which process is reading or writing. These application-level counters identify known Sparky operations so process spikes can be correlated with specific persistence and logging paths.",
+  "2b059efe5d13d2dc": "Styles enregistrés",
+  "caf4eacf8f583a8a": "Dites à un agent « enregistre ce style sous le nom Clean ad » dans n’importe quelle discussion, puis tapez @ pour l’utiliser.",
+  "6aacfa57e86f84d6": "Impossible de charger les styles enregistrés",
+  "6dc03c7d9b973609": "Aucun style enregistré pour l’instant",
+  "60d4122c977fa93f": [
+    "Impossible de supprimer ",
+    [
+      "style"
+    ]
+  ],
+  "b4b24694d597da06": [
+    "Supprimer ",
+    [
+      "style"
+    ]
+  ],
+  "52965d9587bdfa40": [
+    "Supprimer ",
+    [
+      "style"
+    ],
+    " ?"
+  ],
+  "fa83a6a5fecb17ea": "Ses instructions et ses images de référence sont supprimées. Les messages envoyés gardent son étiquette.",
   "64df88a1ab2e8775": "This environment runs an older Sparky. Update it to schedule a one-time task, or pick another schedule.",
   "04be43d753e9950e": [
     "Update Sparky on ",
@@ -32858,6 +32883,12 @@
   "03264d28a9b75203": "A tenté de mémoriser une information",
   "0c57ffe96551bda9": "A oublié une information",
   "1a1d57944083b341": "A tenté d’oublier une information",
+  "c1dbc9aff9b095b5": "A enregistré un style",
+  "f1eb22c08daf77b5": "A essayé d’enregistrer un style",
+  "2b6c4e3a49de611c": "A lu les styles enregistrés",
+  "8a9f47a86dd73e99": "A essayé de lire les styles enregistrés",
+  "b1fa57a52cfab56e": "A supprimé un style",
+  "5e80fc1bbc80715d": "A essayé de supprimer un style",
   "d63cce230145f551": [
     [
       "status",

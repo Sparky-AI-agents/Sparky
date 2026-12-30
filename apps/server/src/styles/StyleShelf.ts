@@ -51,7 +51,7 @@ const PICTURE_EXTENSIONS: Record<string, string> = {
  * The file-safe id of a style name, which is also its own id. A name that ASCII
  * cannot spell gets a digest so two of them never share a file.
  */
-export function savedStyleId(name: string): string {
+function savedStyleId(name: string): string {
   const normalized = name.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
   const slug = normalized
     .replace(/[^a-z0-9]+/g, "-")
@@ -91,7 +91,7 @@ const failed = (message: string) => (cause: unknown) => new SavedStyleError({ me
 const refuse = (message: string) => Effect.fail(new SavedStyleError({ message }));
 const oneLine = (value: string) => value.replace(/\s+/g, " ").trim();
 
-export const make = Effect.gen(function* () {
+const make = Effect.gen(function* () {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const config = yield* ServerConfig.ServerConfig;
@@ -105,7 +105,7 @@ export const make = Effect.gen(function* () {
 
   const readStored = Effect.fnUntraced(function* (id: string) {
     const raw = yield* fileSystem.readFileString(styleFile(id)).pipe(
-      Effect.map(Option.some),
+      Effect.asSome,
       Effect.catchIf(
         (error) => error.reason._tag === "NotFound",
         () => Effect.succeed(Option.none<string>()),
@@ -179,103 +179,95 @@ export const make = Effect.gen(function* () {
     return { bytes, extension };
   });
 
-  const save = Effect.fn("StyleShelf.save")(
-    function* (input: SaveStyleInput) {
-      // Brackets would break the chip that carries the name in a message.
-      const name = oneLine(input.name.replace(/[[\]\\]/g, " "));
-      const description = oneLine(input.description);
-      const directions = input.directions.trim();
-      for (const [field, value, limit] of [
-        ["name", name, SAVED_STYLE_LIMITS.nameChars],
-        ["description", description, SAVED_STYLE_LIMITS.descriptionChars],
-        ["directions", directions, SAVED_STYLE_LIMITS.directionsChars],
-      ] as const) {
-        if (value.length === 0 || value.length > limit) {
-          return yield* refuse(`A style's ${field} must be 1 to ${limit} characters.`);
-        }
+  const save = Effect.fn("StyleShelf.save")(function* (input: SaveStyleInput) {
+    // Brackets would break the chip that carries the name in a message.
+    const name = oneLine(input.name.replace(/[[\]\\]/g, " "));
+    const description = oneLine(input.description);
+    const directions = input.directions.trim();
+    for (const [field, value, limit] of [
+      ["name", name, SAVED_STYLE_LIMITS.nameChars],
+      ["description", description, SAVED_STYLE_LIMITS.descriptionChars],
+      ["directions", directions, SAVED_STYLE_LIMITS.directionsChars],
+    ] as const) {
+      if (value.length === 0 || value.length > limit) {
+        return yield* refuse(`A style's ${field} must be 1 to ${limit} characters.`);
       }
-      const sources = input.pictures ?? [];
-      if (sources.length > SAVED_STYLE_LIMITS.pictures) {
-        return yield* refuse(
-          `A style keeps at most ${SAVED_STYLE_LIMITS.pictures} reference pictures.`,
-        );
-      }
-      const id = savedStyleId(name);
-      const unwritable = failed("Could not save the style.");
-      const exists = yield* fileSystem
-        .exists(styleFile(id))
-        .pipe(Effect.mapError(unwritable));
-      if (exists && input.replace !== true) {
-        return yield* refuse(
-          `A style named "${name}" already exists. Ask the user whether to replace it, and save with replace: true only if they say yes.`,
-        );
-      }
-      if (!exists && (yield* storedIds).length >= SAVED_STYLE_LIMITS.styles) {
-        return yield* refuse(
-          `There are already ${SAVED_STYLE_LIMITS.styles} saved styles. Ask the user which to delete.`,
-        );
-      }
-      const pictures = yield* Effect.forEach(sources, readPicture);
-      // New names each save: the old pictures stay valid until the style file stops listing them.
-      const savedAt = yield* Clock.currentTimeMillis;
-      const files = pictures.map(
-        (picture, index) => `picture-${savedAt}-${index + 1}.${picture.extension}`,
+    }
+    const sources = input.pictures ?? [];
+    if (sources.length > SAVED_STYLE_LIMITS.pictures) {
+      return yield* refuse(
+        `A style keeps at most ${SAVED_STYLE_LIMITS.pictures} reference pictures.`,
       );
-      const directory = pictureDir(id);
+    }
+    const id = savedStyleId(name);
+    const unwritable = failed("Could not save the style.");
+    const exists = yield* fileSystem.exists(styleFile(id)).pipe(Effect.mapError(unwritable));
+    if (exists && input.replace !== true) {
+      return yield* refuse(
+        `A style named "${name}" already exists. Ask the user whether to replace it, and save with replace: true only if they say yes.`,
+      );
+    }
+    if (!exists && (yield* storedIds).length >= SAVED_STYLE_LIMITS.styles) {
+      return yield* refuse(
+        `There are already ${SAVED_STYLE_LIMITS.styles} saved styles. Ask the user which to delete.`,
+      );
+    }
+    const pictures = yield* Effect.forEach(sources, readPicture);
+    // New names each save: the old pictures stay valid until the style file stops listing them.
+    const savedAt = yield* Clock.currentTimeMillis;
+    const files = pictures.map(
+      (picture, index) => `picture-${savedAt}-${index + 1}.${picture.extension}`,
+    );
+    const directory = pictureDir(id);
+    yield* fileSystem
+      .makeDirectory(directory, { recursive: true })
+      .pipe(Effect.mapError(unwritable));
+    for (const [index, picture] of pictures.entries()) {
       yield* fileSystem
-        .makeDirectory(directory, { recursive: true })
+        .writeFile(path.join(directory, files[index]!), picture.bytes)
         .pipe(Effect.mapError(unwritable));
-      for (const [index, picture] of pictures.entries()) {
-        yield* fileSystem
-          .writeFile(path.join(directory, files[index]!), picture.bytes)
-          .pipe(Effect.mapError(unwritable));
-      }
-      const contents = yield* encodeStyleFile({
-        version: 1,
-        name,
-        description,
-        directions,
-        pictures: files,
-      }).pipe(Effect.mapError(unwritable));
-      yield* writeFileStringAtomically({ filePath: styleFile(id), contents }).pipe(
-        Effect.provideService(FileSystem.FileSystem, fileSystem),
-        Effect.provideService(Path.Path, path),
-        Effect.mapError(unwritable),
-      );
-      yield* fileSystem.readDirectory(directory).pipe(
-        Effect.flatMap((entries) =>
-          Effect.forEach(
-            entries.filter((entry) => !files.includes(entry)),
-            (entry) => fileSystem.remove(path.join(directory, entry), { force: true }),
-          ),
+    }
+    const contents = yield* encodeStyleFile({
+      version: 1,
+      name,
+      description,
+      directions,
+      pictures: files,
+    }).pipe(Effect.mapError(unwritable));
+    yield* writeFileStringAtomically({ filePath: styleFile(id), contents }).pipe(
+      Effect.provideService(FileSystem.FileSystem, fileSystem),
+      Effect.provideService(Path.Path, path),
+      Effect.mapError(unwritable),
+    );
+    yield* fileSystem.readDirectory(directory).pipe(
+      Effect.flatMap((entries) =>
+        Effect.forEach(
+          entries.filter((entry) => !files.includes(entry)),
+          (entry) => fileSystem.remove(path.join(directory, entry), { force: true }),
         ),
-        Effect.catch((cause) => Effect.logWarning("Could not remove a style's old pictures.", cause)),
-      );
-      return {
-        id,
-        name,
-        description,
-        directions,
-        pictures: files.map((file) => path.join(directory, file)),
-      } satisfies SavedStyle;
-    },
-    writeLock.withPermits(1),
-  );
+      ),
+      Effect.catch((cause) => Effect.logWarning("Could not remove a style's old pictures.", cause)),
+    );
+    return {
+      id,
+      name,
+      description,
+      directions,
+      pictures: files.map((file) => path.join(directory, file)),
+    } satisfies SavedStyle;
+  }, writeLock.withPermits(1));
 
-  const remove = Effect.fn("StyleShelf.remove")(
-    function* (nameOrId: string) {
-      const id = savedStyleId(nameOrId);
-      const unwritable = failed("Could not delete the style.");
-      const exists = yield* fileSystem.exists(styleFile(id)).pipe(Effect.mapError(unwritable));
-      if (!exists) return false;
-      yield* fileSystem.remove(styleFile(id)).pipe(Effect.mapError(unwritable));
-      yield* fileSystem
-        .remove(pictureDir(id), { recursive: true, force: true })
-        .pipe(Effect.mapError(unwritable));
-      return true;
-    },
-    writeLock.withPermits(1),
-  );
+  const remove = Effect.fn("StyleShelf.remove")(function* (nameOrId: string) {
+    const id = savedStyleId(nameOrId);
+    const unwritable = failed("Could not delete the style.");
+    const exists = yield* fileSystem.exists(styleFile(id)).pipe(Effect.mapError(unwritable));
+    if (!exists) return false;
+    yield* fileSystem.remove(styleFile(id)).pipe(Effect.mapError(unwritable));
+    yield* fileSystem
+      .remove(pictureDir(id), { recursive: true, force: true })
+      .pipe(Effect.mapError(unwritable));
+    return true;
+  }, writeLock.withPermits(1));
 
   const providerText = Effect.fn("StyleShelf.providerText")(function* (message: {
     readonly text: string;
@@ -313,16 +305,17 @@ export const layer = Layer.effect(StyleShelf, make);
 export const layerEmpty = Layer.succeed(
   StyleShelf,
   StyleShelf.of({
-    list: () => Effect.succeed([]),
-    read: () => Effect.succeed(Option.none()),
-    save: () => refuse("Saved styles are not available."),
-    remove: () => Effect.succeed(false),
-    providerText: (message) =>
+    list: Effect.fn("StyleShelf.list")(() => Effect.succeed([])),
+    read: Effect.fn("StyleShelf.read")(() => Effect.succeedNone),
+    save: Effect.fn("StyleShelf.save")(() => refuse("Saved styles are not available.")),
+    remove: Effect.fn("StyleShelf.remove")(() => Effect.succeed(false)),
+    providerText: Effect.fn("StyleShelf.providerText")((message) =>
       Effect.succeed(
         projectComposerContextForProvider({
           text: message.text,
           records: message.context?.records ?? [],
         }),
       ),
+    ),
   }),
 );

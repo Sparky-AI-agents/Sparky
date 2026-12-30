@@ -12483,6 +12483,7 @@
   "aa1023c0da042671": "시스템 스킬",
   "6f176bfd1cc995af": "제공자",
   "a0723eefb9a880c7": "제공자 스킬",
+  "fb1ff2118d12cba6": "스타일",
   "cd358c393d027b01": "스킬을 찾을 수 없습니다. 제공자 명령을 둘러보려면 /를 입력하세요.",
   "9b58ae686ab3c847": "일치하는 파일이나 폴더가 없습니다.",
   "c073826b4a985c97": "일치하는 명령이 없습니다.",
@@ -26109,6 +26110,7 @@
   "3d6868c98d7d9bc1": "접힘 펼침 접기 펼치기 파일 풀 리퀘스트 PR 코드 탭",
   "569646fa8c570d95": "세로 분할 나란히 통합 인라인 보기",
   "4a474a930795b92a": "명령 메뉴 달러 $ 슬래시 /",
+  "827b4d8b01095b86": "스타일 보관함 모양 @ 삭제",
   "6f260bda07e34519": "입력창 서식 있는 텍스트 tiptap 굵게 기울임 마크다운 스타일 wysiwyg",
   "6aa85bf2d9d5f5e1": "enter return command ctrl 여러 줄 프롬프트 새 줄 입력창",
   "f4746c09bca05263": "대기열 방향 조정 실행 중 턴 보내기 기본 동작 입력창",
@@ -28791,7 +28793,6 @@
   "3d7bbc303ccd2dd1": "추가 작업",
   "cc61c0e08d01bcfe": "전체",
   "182130e739354d72": "동영상",
-  "1a1203287957a5a8": "사진",
   "25e2dcec9a44c420": "소리",
   "4d8d20a73a8dc615": "앱 및 게임",
   "2f0785ddbef95e07": "문서",
@@ -29516,6 +29517,29 @@
   "1011b1bdc29d1c23": "Sparky process",
   "28bbe43bfbadc67f": "Sparky system footprint",
   "285db2fbba668119": "Native counters identify which process is reading or writing. These application-level counters identify known Sparky operations so process spikes can be correlated with specific persistence and logging paths.",
+  "2b059efe5d13d2dc": "저장된 스타일",
+  "caf4eacf8f583a8a": "아무 채팅에서나 에이전트에게 \"이 스타일을 Clean ad로 저장해 줘\"라고 말한 다음 @를 입력해 사용하세요.",
+  "6aacfa57e86f84d6": "저장된 스타일을 불러올 수 없습니다",
+  "6dc03c7d9b973609": "아직 저장된 스타일이 없습니다",
+  "60d4122c977fa93f": [
+    [
+      "style"
+    ],
+    "을(를) 삭제할 수 없습니다"
+  ],
+  "b4b24694d597da06": [
+    [
+      "style"
+    ],
+    " 삭제"
+  ],
+  "52965d9587bdfa40": [
+    [
+      "style"
+    ],
+    "을(를) 삭제할까요?"
+  ],
+  "fa83a6a5fecb17ea": "지침과 참고 이미지가 삭제됩니다. 보낸 메시지의 칩은 그대로 남습니다.",
   "64df88a1ab2e8775": "This environment runs an older Sparky. Update it to schedule a one-time task, or pick another schedule.",
   "04be43d753e9950e": [
     "Update Sparky on ",
@@ -29720,6 +29744,12 @@
   "03264d28a9b75203": "정보 기억을 시도했습니다",
   "0c57ffe96551bda9": "정보를 잊었습니다",
   "1a1d57944083b341": "정보 삭제를 시도했습니다",
+  "c1dbc9aff9b095b5": "스타일을 저장함",
+  "f1eb22c08daf77b5": "스타일 저장을 시도함",
+  "2b6c4e3a49de611c": "저장된 스타일을 읽음",
+  "8a9f47a86dd73e99": "저장된 스타일 읽기를 시도함",
+  "b1fa57a52cfab56e": "스타일을 삭제함",
+  "5e80fc1bbc80715d": "스타일 삭제를 시도함",
   "d63cce230145f551": [
     [
       "status",

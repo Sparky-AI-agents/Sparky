@@ -245,8 +245,7 @@ export function useComposerMenuItems({
     if (composerTrigger.kind === "path") {
       const pathQuery = composerTrigger.query.trim().toLowerCase();
       const secretEntryMatches =
-        pathQuery === "" ||
-        ["secret", "password", "key"].some((word) => word.includes(pathQuery));
+        pathQuery === "" || ["secret", "password", "key"].some((word) => word.includes(pathQuery));
       // First, so the menu draws them as one group above everything else.
       const styleItems = (savedStyles.data?.styles ?? [])
         .filter(

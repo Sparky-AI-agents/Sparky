@@ -14700,6 +14700,7 @@
   "aa1023c0da042671": "System-Skill",
   "6f176bfd1cc995af": "Anbieter",
   "a0723eefb9a880c7": "Anbieter-Skill",
+  "fb1ff2118d12cba6": "Stile",
   "cd358c393d027b01": "Keine Skills gefunden. Mit / kannst du Anbieterbefehle durchsuchen.",
   "9b58ae686ab3c847": "Keine passenden Dateien oder Ordner.",
   "c073826b4a985c97": "Kein passender Befehl.",
@@ -29190,6 +29191,7 @@
   "3d6868c98d7d9bc1": "eingeklappt ausgeklappt einklappen ausklappen dateien pull request pr code tab",
   "569646fa8c570d95": "untereinander nebeneinander geteilt vereinheitlicht inline ansicht",
   "4a474a930795b92a": "befehlsmenü dollar $ slash /",
+  "827b4d8b01095b86": "Stil Regal Aussehen @ löschen",
   "6f260bda07e34519": "eingabefeld rich text tiptap fett kursiv markdown formatiert wysiwyg",
   "6aa85bf2d9d5f5e1": "enter return befehl strg ctrl mehrzeilig prompt neue zeile eingabefeld",
   "f4746c09bca05263": "warteschlange einreihen umlenken laufende runde senden standardverhalten eingabefeld",
@@ -32083,7 +32085,6 @@
   "3d7bbc303ccd2dd1": "Weitere Aktionen",
   "cc61c0e08d01bcfe": "Alle",
   "182130e739354d72": "Videos",
-  "1a1203287957a5a8": "Bilder",
   "25e2dcec9a44c420": "Audio",
   "4d8d20a73a8dc615": "Apps und Spiele",
   "2f0785ddbef95e07": "Dokumente",
@@ -32813,6 +32814,29 @@
   "1011b1bdc29d1c23": "Sparky process",
   "28bbe43bfbadc67f": "Sparky system footprint",
   "285db2fbba668119": "Native counters identify which process is reading or writing. These application-level counters identify known Sparky operations so process spikes can be correlated with specific persistence and logging paths.",
+  "2b059efe5d13d2dc": "Gespeicherte Stile",
+  "caf4eacf8f583a8a": "Sag einem Agenten in einem beliebigen Chat „Speichere diesen Stil als Clean ad“ und tippe dann @, um ihn zu verwenden.",
+  "6aacfa57e86f84d6": "Gespeicherte Stile konnten nicht geladen werden",
+  "6dc03c7d9b973609": "Noch keine gespeicherten Stile",
+  "60d4122c977fa93f": [
+    [
+      "style"
+    ],
+    " konnte nicht gelöscht werden"
+  ],
+  "b4b24694d597da06": [
+    [
+      "style"
+    ],
+    " löschen"
+  ],
+  "52965d9587bdfa40": [
+    [
+      "style"
+    ],
+    " löschen?"
+  ],
+  "fa83a6a5fecb17ea": "Die Anweisungen und Referenzbilder werden entfernt. Gesendete Nachrichten behalten den Chip.",
   "64df88a1ab2e8775": "This environment runs an older Sparky. Update it to schedule a one-time task, or pick another schedule.",
   "04be43d753e9950e": [
     "Update Sparky on ",
@@ -33017,6 +33041,12 @@
   "03264d28a9b75203": "Versucht, sich eine Information zu merken",
   "0c57ffe96551bda9": "Eine Information vergessen",
   "1a1d57944083b341": "Versucht, eine Information zu vergessen",
+  "c1dbc9aff9b095b5": "Stil gespeichert",
+  "f1eb22c08daf77b5": "Versuchte, einen Stil zu speichern",
+  "2b6c4e3a49de611c": "Gespeicherte Stile gelesen",
+  "8a9f47a86dd73e99": "Versuchte, gespeicherte Stile zu lesen",
+  "b1fa57a52cfab56e": "Stil gelöscht",
+  "5e80fc1bbc80715d": "Versuchte, einen Stil zu löschen",
   "d63cce230145f551": [
     [
       "status",
