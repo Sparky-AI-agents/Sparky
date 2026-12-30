@@ -24,6 +24,7 @@ it("keeps lazy Linux imports and worker bundles from executing desktop startup t
       NodeFSP.mkdir(NodePath.join(directory, "src/backend"), { recursive: true }),
       NodeFSP.mkdir(NodePath.join(directory, "src/electron"), { recursive: true }),
       NodeFSP.mkdir(NodePath.join(directory, "src/snapShot"), { recursive: true }),
+      NodeFSP.mkdir(NodePath.join(directory, "src/skyDove"), { recursive: true }),
     ]);
     await Promise.all([
       NodeFSP.writeFile(

@@ -1572,6 +1572,7 @@ export const layerHtmlToolkit = Layer.mergeAll(
 /** Screen tools answer with text and any number of pictures. */
 const registerSkyDoveTools = Effect.fn("McpHttpServer.registerSkyDoveTools")(function* () {
   const server = yield* McpServer.McpServer;
+  const threads = yield* ThreadManagementService.ThreadManagementService;
   const built = yield* decodeAsAdvertised(SkyDoveToolkit);
   for (const tool of Object.values(SkyDoveToolkit.tools)) {
     yield* server.addTool({
@@ -1598,6 +1599,7 @@ const registerSkyDoveTools = Effect.fn("McpHttpServer.registerSkyDoveTools")(fun
             Stream.run(Sink.last()),
             Effect.flatMap(Effect.fromOption),
             Effect.provideService(McpInvocationContext.McpInvocationContext, invocation),
+            Effect.provideService(ThreadManagementService.ThreadManagementService, threads),
             Effect.matchCauseEffect({
               onFailure: imageToolFailure(tool.name, "skydove", "SkyDove could not do that."),
               onSuccess: ({ encodedResult }) => {
