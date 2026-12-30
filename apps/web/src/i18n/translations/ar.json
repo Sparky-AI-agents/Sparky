@@ -461,6 +461,7 @@
   "b1b6544a2908aef6": "المشكلات",
   "005207826ce7a53c": "ما صنعه لك الوكلاء",
   "883cb1fd1467ce6f": "الاستخدام",
+  "f82d85120fae21ea": "SkyDove",
   "59f4536684883ae6": [
     "No project in this environment can read ",
     [
@@ -10407,6 +10408,7 @@
   "6e63446be265174c": "Open issues",
   "c4a57796810f295b": "Open workflows",
   "ce13d801343db4b1": "فتح ما صنعه لك الوكلاء",
+  "53ad2213650880bf": "فتح SkyDove",
   "cb786d50180baabf": "Open usage",
   "43bf8f748f083289": "Focus Next Workspace Area",
   "b67bb846c01caafa": "Focus Previous Workspace Area",
@@ -14209,6 +14211,8 @@
       }
     ]
   ],
+  "6a2e03234602eb85": "ماذا أفعل؟",
+  "633c4ede2401a848": "ماذا ينبغي أن يفعل SkyDove؟",
   "81f473568aa60ee9": [
     "Microphone ",
     [
@@ -22654,6 +22658,32 @@
   "47ccc853f0820a36": "e.g. Personal or Work",
   "512373bedfc9726f": "Adding account…",
   "dcd0fc3afe1b15d5": "الإكمال لاحقًا",
+  "d1b4998f6cae4251": "امنح المزوّد اسمًا.",
+  "3ca6fef2cfb7468f": "أدخل عنوان http أو https.",
+  "eabeee22d17488b6": "أضف معرّف نموذج واحدًا على الأقل.",
+  "52c6d1845da4df52": "أدخل مفتاح API أو أوقف استخدام المفتاح.",
+  "d89570711a5dfbb0": "تعذّرت إضافة المزوّد.",
+  "1e8b388d3aa9000b": "تمت إضافة المزوّد",
+  "ac1119a01c147897": "إضافة مزوّد مخصص",
+  "7a0b983620240a0d": "نوع API",
+  "5a02ad4ac00efe5f": "معرّف النموذج",
+  "9c8e824a2a5848a2": "يرى الصور",
+  "abfaa0e6492010a6": [
+    "أي نقطة نهاية تدعم واجهة محادثة، مثل نموذج محلي أو خدمة مستضافة، على ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "."
+  ],
+  "2bb87d34ac6ec32d": "نوع API",
+  "474774458cbb272c": "العنوان",
+  "6af3b30604820829": "النماذج",
+  "aec622e8adfee8d7": "يرى الصور",
+  "d76f635ed9a84ba4": "إضافة نموذج",
+  "4c8868c913b4e624": "تحتاج نقطة النهاية هذه إلى مفتاح API",
+  "eb1a9dae31597bf2": "تُحفظ المفاتيح في مخزن الأسرار، ولا تحتوي إعدادات المزوّد إلا على اسم المفتاح. لا يرسل Sparky أي شيء إلى نقطة النهاية حتى تبدأ مهمة تستخدمها.",
+  "33707de56a75fa05": "استخدام وكيل محلي بدلًا من ذلك",
   "e147ee6a5a38e6cd": "Host",
   "1b623443ebf74d30": "المزوّد",
   "f52bb55b43d2db0c": "Identity",
@@ -23521,6 +23551,10 @@
   "b1137657751dd7f0": "Copy from…",
   "5bcce79726ce6ad8": "No custom options. The composer uses the provider's default options.",
   "b584f8e39d1179c7": "Custom option",
+  "b34df1c6edb9f0a9": "محادثة متوافقة مع OpenAI",
+  "1b6a55db2352d22a": "OpenAI Responses",
+  "c82577f0d0ae3ea0": "Anthropic",
+  "f81ff09cfd61f32f": "Gemini",
   "eb7bc66b7b9b37bf": "قاعدة البيانات",
   "42753134eeeb6c33": "Reclaim freed database space",
   "28a7fc63df8afd24": "These databases still hold space freed by history cleanup.",
@@ -24010,6 +24044,7 @@
   "51bd15d8252ba5c0": "File Picker: Toggle",
   "cee9ef2f56b8a6fe": "Project Search: Toggle",
   "f5ba039534aba954": "Usage: Toggle",
+  "33136e3202b8594e": "SkyDove: فتح مربع النص",
   "29da4b42e31e8c18": "Theme: Select",
   "3c179a2c2a4a2564": "Appearance: Cycle",
   "5e3be85aabbe71d4": "Theme Editor: Toggle",
@@ -25125,6 +25160,7 @@
     ],
     " provider settings to default"
   ],
+  "fa7986754f87c438": "نقطة نهاية مخصصة",
   "1a0c999db1e9896a": "إضافة مزوّد",
   "5f4280344b1853ea": "Refresh provider status",
   "2aa206bd0360e04e": [
@@ -26677,6 +26713,30 @@
   "fa7abddc6635a0c7": "معاينة",
   "25432b92f63341de": "Randomize",
   "819b8358f449c6c2": "Row height",
+  "76f6d9eb84d82e43": "يعمل SkyDove في تطبيق Sparky لسطح المكتب على Windows.",
+  "9b2cc3567936b786": "المزوّد والنموذج اللذان يشغّلان SkyDove. يحتاج إلى نموذج يرى الصور. إذا تُرك فارغًا، يُستخدم النموذج الافتراضي للمحادثات الجديدة.",
+  "5fc9c826aa7dd4c7": "تحدّث إلى SkyDove",
+  "23e2f8456ae67e31": "يستمع إلى صوتك. يستخدم إعدادات الإملاء، لذا فإن خدمة الكلام وما يُرسل إليها هما نفساهما في الإملاء.",
+  "2b8518b5c9bd571e": "بدء الاستماع عند الفتح",
+  "a689dfe40fc299df": "يعمل الميكروفون فور فتح الشريط، ويظهر دائمًا على الشريط عندما يستمع.",
+  "75c31febdd7180d7": "تعليمات إضافية",
+  "e1324dc5af0331f0": "تُضاف إلى كل مهمة ينفذها SkyDove.",
+  "4772736cdd7d4a44": "القواعد المحفوظة",
+  "da9114d252689d1b": "قواعد حفظها SkyDove عندما صحّحته أو أخبرته بما تفضّله. عدّل أو احذف ما لم تعد تريده.",
+  "871a23ac9044dbae": "قاعدة",
+  "4b1614cd5da17e44": "حذف القاعدة",
+  "c2fe10ee2ab71bc8": "يرى SkyDove شاشتك ويستخدم الفأرة ولوحة المفاتيح. تُرسل صورة للشاشة إلى النموذج الذي تختاره في كل مهمة، لذا قد يصل إليه أي شيء ظاهر على الشاشة.",
+  "280c65ecfc255331": "يمكنك إيقافه في أي وقت بزر الإيقاف أو بقول stop أو بإغلاق الشريط. لا يفعل شيئًا حتى تشغّله، ويسأل قبل الإرسال أو الشراء أو الحذف أو التثبيت أو تغيير حساب.",
+  "4a447168a7c6370d": "أفهم ذلك، شغّل SkyDove",
+  "af1a63ebb6eb1caa": "لا يوجد نموذج بعد",
+  "a3154ba0b7797379": [
+    "لا شيء بعد (",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " كحد أقصى)"
+  ],
   "aea955d43377a7fc": "Checking snapshots…",
   "47c140553625f808": "Not supported on this platform.",
   "b86ef3ff81126e2d": "Turn this on to set up snapshots.",
@@ -28720,6 +28780,10 @@
   "f08f50f15e5fb4d4": "Manage key",
   "a00f790f49e96b07": "Not downloaded",
   "5d91deb6e6c5cb88": "جاهز",
+  "aae2c72960d5d252": "ينظر إلى الشاشة",
+  "5f2b59387abbe972": "ما زال يعمل. اضغط على إيقاف لإنهائه",
+  "f8771dcc1421b84e": "لا إجابة خلال 4 دقائق، لذلك توقّف",
+  "bed8a71d6c4583e7": "تعذّر إرسال الرسالة",
   "d659486fcc3a2f0b": [
     "Your first dictation uses ",
     [
@@ -29847,6 +29911,21 @@
   "3921cceee05d5540": "ما الجديد",
   "8c99a53f6e21366c": "جارٍ تحميل سجل التغييرات…",
   "00f100cab165a2df": "ما الجديد",
+  "ae497e5ba1da372a": "إغلاق SkyDove",
+  "9bdb99e8c7c150f3": [
+    "توقّف: ",
+    [
+      "reason"
+    ]
+  ],
+  "62663354ba913430": [
+    "توقّف قبل الإجابة (",
+    [
+      "status"
+    ],
+    ")"
+  ],
+  "894fca5b463839eb": "الشاشة غير متاحة في هذه النافذة.",
   "936b24e87270b744": "Nightly",
   "e0b83984bb26f730": "مستقر",
   "702991d004304b1c": "waiting",
@@ -30824,6 +30903,7 @@
   "44d2da5f43eb82da": "Back to the list of runs",
   "653d4c0672c71cf7": "Cancel run",
   "d7d74ac6a9f96f6a": "إيقاف",
+  "2bdebc852ef7e781": "انقر للكتابة",
   "3ef72248aecef948": [
     "took ",
     [
@@ -32616,6 +32696,13 @@
       "environment"
     ],
     " sends the recording to OpenRouter. OpenRouter chooses who runs your model. Sparky requests zero data retention; your OpenRouter account may allow safety retention."
+  ],
+  "4a0e75c2e0f3ef60": [
+    "بعد أن تتوقف، يرسل ",
+    [
+      "environment"
+    ],
+    " تسجيلك والاسمين SkyDove وSparky إلى Groq. تسمح خطة Groq المجانية بنحو 10 طلبات في الدقيقة و100 في اليوم، وعند انشغالها يُستخدم النموذج المحلي."
   ],
   "5084530e96921716": "Version mismatch. Try syncing the client and server to the same Sparky version.",
   "3005d6184cda53f6": "Update this environment's Sparky server to use side chats.",

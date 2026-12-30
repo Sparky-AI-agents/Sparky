@@ -10,6 +10,7 @@ export * from "./environment.ts";
 export * from "./environmentHttp.ts";
 export * from "./desktopBootstrap.ts";
 export * from "./desktopBrowser.ts";
+export * from "./skyDove.ts";
 export * from "./desktopAppActivation.ts";
 export * from "./ipc.ts";
 export * from "./threadExport.ts";

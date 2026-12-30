@@ -430,6 +430,7 @@ const dependencies = Layer.mergeAll(
   }),
   PreviewBrowser.layer.pipe(Layer.provide(FetchHttpClient.layer)),
   Layer.succeed(DesktopChannel.DesktopBrowserChannel, {
+    skyDove: { events: Stream.empty, send: () => Effect.void },
     available: true,
     awaitAttached: (key) => Effect.sync(() => desktopRenders(key.tabId)),
     detached: Stream.callback<{ threadId: string; tabId: string }>((queue) =>

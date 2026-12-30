@@ -670,6 +670,8 @@ export function applyServerSettingsPatch(
     ...(patch.defaultProjectScripts !== undefined
       ? { defaultProjectScripts: patch.defaultProjectScripts }
       : {}),
+    // A partial patch changes only the fields it names; the others keep their saved values.
+    ...(patch.skyDove !== undefined ? { skyDove: { ...current.skyDove, ...patch.skyDove } } : {}),
     ...(usageLimitSourcesPatch !== undefined
       ? {
           usageLimitSources: mergeSettingsEntries(

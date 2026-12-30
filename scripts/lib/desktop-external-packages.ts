@@ -2,6 +2,7 @@
 const DESKTOP_RUNTIME_EXTERNAL_PREFIXES = [
   "@napi-rs/keyring",
   "@crowecawcaw/xa11y",
+  "@trycua/cua-driver",
   "electron-webauthn",
   "ffi-rs",
   "koffi",

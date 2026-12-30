@@ -152,6 +152,9 @@ export const make = (
     isListed: (providerSessionId, tool, mode = "deferred") =>
       mode === "deferred-proxy"
         ? PROXY_DIRECT_TOOLS.has(tool)
-        : DIRECT_TOOLS.has(tool) || loaded.get(providerSessionId)?.has(tool) === true,
+        : DIRECT_TOOLS.has(tool) ||
+          // Only SkyDove's thread is offered these, and it needs them from its first turn.
+          tool.startsWith("skydove_") ||
+          loaded.get(providerSessionId)?.has(tool) === true,
   });
 };

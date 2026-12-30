@@ -3,6 +3,7 @@
 import {
   DesktopBrowserCommand,
   DesktopBrowserEvent,
+  type DesktopBrowserCommand as DesktopBrowserCommandType,
   type DesktopBrowserEvent as DesktopBrowserEventType,
   type PreviewAutomationLoadError,
 } from "@sparky/contracts";
@@ -212,11 +213,23 @@ interface AttachedTab {
   stopWaiting: (() => void) | null;
 }
 
+type SkyDoveToolCommand = Extract<DesktopBrowserCommandType, { readonly type: "skyDoveTool" }>;
+
 export class DesktopBrowserHost extends Context.Service<
   DesktopBrowserHost,
   {
     readonly events: Stream.Stream<Uint8Array>;
     readonly handleCommandLine: (line: string) => Effect.Effect<void>;
+    /** SkyDove shares this private link to the server. */
+    readonly skyDove: {
+      readonly onTool: (handler: (command: SkyDoveToolCommand) => void) => void;
+      readonly send: (
+        event: Extract<
+          DesktopBrowserEventType,
+          { readonly type: "skyDoveSession" | "skyDoveResult" }
+        >,
+      ) => void;
+    };
     readonly attach: (key: DesktopBrowserTabKey, debuggee: DesktopBrowserTabDebugger) => void;
     readonly detach: (key: DesktopBrowserTabKey) => void;
     readonly loadFailed: (key: DesktopBrowserTabKey, failure: PreviewAutomationLoadError) => void;
@@ -1028,6 +1041,8 @@ export const make = Effect.gen(function* () {
     if (tabs.has(keyOf(key))) emit({ type: "loadFailed", ...key, ...failure });
   };
 
+  let skyDoveTool: ((command: SkyDoveToolCommand) => void) | undefined;
+
   const handleCommandLine = (line: string) =>
     Effect.sync(() => {
       const command = decodeCommand(line);
@@ -1035,6 +1050,10 @@ export const make = Effect.gen(function* () {
       if (command.value.type === "turn") {
         if (command.value.active) agentTurns.add(command.value.threadId);
         else endAgentTurn(command.value.threadId);
+        return;
+      }
+      if (command.value.type === "skyDoveTool") {
+        skyDoveTool?.(command.value);
         return;
       }
       const tab = tabs.get(keyOf(command.value));
@@ -1109,6 +1128,12 @@ export const make = Effect.gen(function* () {
       ),
     ),
     handleCommandLine,
+    skyDove: {
+      onTool: (handler) => {
+        skyDoveTool = handler;
+      },
+      send: emit,
+    },
     attach,
     detach,
     loadFailed,

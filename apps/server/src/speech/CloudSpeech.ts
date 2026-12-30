@@ -140,6 +140,10 @@ const endpoints = {
   xai: { url: "https://api.x.ai/v1/stt", model: "grok-voice-transcribe-2.0" },
   openrouter: { url: "https://openrouter.ai/api/v1/audio/transcriptions" },
   elevenlabs: { url: "https://api.elevenlabs.io/v1/speech-to-text", model: "scribe_v3" },
+  groq: {
+    url: "https://api.groq.com/openai/v1/audio/transcriptions",
+    model: "whisper-large-v3-turbo",
+  },
 };
 const ELEVENLABS_API = "https://api.elevenlabs.io";
 const ELEVENLABS_DEFAULT_MODEL = "eleven_multilingual_v2";
@@ -237,19 +241,30 @@ function elevenLabsAudioBody(
   return HttpClientRequest.bodyFormData(form);
 }
 
+/** Groq reads its vocabulary from a prompt, which is cut to about 224 tokens; the names come first. */
+const GROQ_PROMPT_CHARS = 800;
+const GROQ_PROMPT_NAMES = ["SkyDove", "Sparky"];
+
 function audioBody(
-  provider: "openai" | "xai",
+  provider: "openai" | "xai" | "groq",
   audio: ArrayBuffer,
   language: string,
   options: SpeechTranscriptionOptions,
 ) {
   const form = new FormData();
   form.set("model", endpoints[provider].model);
-  if (language !== "auto") form.set(provider === "openai" ? "languages[]" : "language", language);
-  for (const term of speechRecognitionWords(
+  if (language !== "auto") {
+    form.set(provider === "openai" ? "languages[]" : "language", language);
+  }
+  const terms = speechRecognitionWords(
     options.speechHints,
     options.speechCustomWords.map(({ term }) => term),
-  )) {
+  );
+  if (provider === "groq") {
+    const prompt = [...new Set([...GROQ_PROMPT_NAMES, ...terms])].join(", ");
+    form.set("prompt", prompt.slice(0, GROQ_PROMPT_CHARS));
+  }
+  for (const term of provider === "groq" ? [] : terms) {
     if (provider === "openai" && /[<>\r\n]/.test(term)) continue;
     form.append(provider === "openai" ? "keywords[]" : "keyterm", term);
   }
@@ -360,12 +375,13 @@ export const layer = Layer.effect(
       (exit) => (Exit.isSuccess(exit) ? "10 minutes" : 0),
     );
     const configured = Effect.fn("CloudSpeech.configured")(function* (warm?: CloudSpeechProvider) {
-      const { openai, xai, openrouter, elevenlabs } = yield* credentials;
+      const { openai, xai, openrouter, elevenlabs, groq } = yield* credentials;
       const keys: CloudSpeechKeys = {
         openai: Boolean(openai),
         xai: Boolean(xai),
         openrouter: Boolean(openrouter),
         elevenlabs: Boolean(elevenlabs),
+        groq: Boolean(groq),
       };
       // Warm the public ZDR catalog while the user records so stopping does not wait on a cold fetch.
       if (warm === "openrouter" && keys.openrouter) {

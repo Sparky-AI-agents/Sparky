@@ -135,6 +135,12 @@ export const GAME_MODE_ADD_PICTURE_CHANNEL = "desktop:game-mode-add-picture";
 export const GAME_MODE_SAVE_CHANNEL = "desktop:game-mode-save";
 export const GAME_MODE_CLOSE_CHANNEL = "desktop:game-mode-close";
 export const GAME_MODE_EVENT_CHANNEL = "desktop:game-mode-event";
+export const SKYDOVE_SET_SESSION_CHANNEL = "desktop:skydove-set-session";
+export const SKYDOVE_HALT_CHANNEL = "desktop:skydove-halt";
+export const SKYDOVE_CAPTURE_CHANNEL = "desktop:skydove-capture";
+export const SKYDOVE_NOTE_CHANNEL = "desktop:skydove-note";
+export const SKYDOVE_FOCUS_CHANNEL = "desktop:skydove-focus";
+export const SKYDOVE_MENU_CHANNEL = "desktop:skydove-menu";
 
 export const PREVIEW_RECORDING_INPUT_CHANNEL = "desktop:preview-recording-input";
 

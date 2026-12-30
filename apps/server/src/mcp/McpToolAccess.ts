@@ -390,6 +390,7 @@ const checkedHandlers = <Handlers>(declarations: Declarations<Handlers>): Handle
 const THREAD_ONLY = new Set<unknown>([
   McpInvocationContext.hiddenFromOutsideClients,
   McpInvocationContext.hiddenWithoutBackgroundWait,
+  McpInvocationContext.hiddenOutsideSkyDove,
 ]);
 
 const routed = Effect.fn("McpToolAccess.routed")(function* <Tools extends Record<string, Tool.Any>>(

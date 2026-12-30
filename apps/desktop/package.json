@@ -17,6 +17,7 @@
     "@sparky/client-runtime": "workspace:*",
     "@sparky/contracts": "workspace:*",
     "@sparky/shared": "workspace:*",
+    "@trycua/cua-driver": "0.76.7",
     "dbus-next": "0.10.2",
     "effect": "catalog:",
     "electron": "44.12.2",

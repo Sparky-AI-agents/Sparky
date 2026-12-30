@@ -5,6 +5,7 @@ import type { PreviewCaptureFailureEncoded } from "./previewCapture.ts";
 import { SnapShotSource } from "./chatAttachment.ts";
 import { EnvironmentId, TrimmedNonEmptyString } from "./baseSchemas.ts";
 import { BrowserProfileId } from "./browserProfile.ts";
+import type { SkyDoveMenu, SkyDoveNote, SkyDoveSession, SkyDoveTaskContext } from "./skyDove.ts";
 import type {
   BrowserImportResult,
   BrowserImportSource,
@@ -1109,6 +1110,19 @@ export const DesktopAppleSpeechTranscribeInputSchema = Schema.Struct({
 export const SystemSettingsPaneSchema = Schema.Literals(["full-disk-access"]);
 export type SystemSettingsPane = typeof SystemSettingsPaneSchema.Type;
 
+export interface DesktopSkyDoveBridge {
+  /** Opens, updates or closes the session whose thread may use the screen. */
+  setSession: (session: SkyDoveSession) => Promise<void>;
+  /** Stops whatever is being done on the screen. */
+  halt: () => Promise<void>;
+  capture: () => Promise<SkyDoveTaskContext>;
+  note: (note: SkyDoveNote | null) => Promise<void>;
+  /** Lets the bar take keyboard focus, for its text box. */
+  focus: () => Promise<void>;
+  /** Shows the bar's menu beside it; resolves with the chosen item's id, or null when none. */
+  menu: (menu: SkyDoveMenu) => Promise<string | null>;
+}
+
 export interface DesktopBridge {
   isCustomFrontend?: () => boolean;
   restoreBundledFrontend?: () => Promise<void>;
@@ -1244,6 +1258,8 @@ export interface DesktopBridge {
     onRequest: (listener: (request: DesktopAppActivationRequest) => void) => () => void;
   };
   preview: DesktopPreviewBridge;
+  /** Lets an agent use this computer's screen; absent off Windows and in older desktop builds. */
+  skyDove?: DesktopSkyDoveBridge;
   /** Records a play session for an agent; absent in older desktop builds. */
   gameMode?: DesktopGameModeBridge;
   /**
