@@ -17174,6 +17174,20 @@
   "80dfbd830cae1af9": "Zeitpunkt der Zurücksetzung nicht verfügbar; manuell erneut versuchen",
   "79a3055f03746fc2": "ChatGPT-Nutzungslimit erreicht",
   "17c5901350cb0438": "Du hast das Limit deines Workspaces für die Nutzung deines ChatGPT-Abos in anderen Apps erreicht.",
+  "becc4e922f95a1db": [
+    "Pausiert, um ",
+    [
+      "percent"
+    ],
+    " deines Limits für dich zu behalten."
+  ],
+  "169ff1d9da598920": [
+    "Geht um ",
+    [
+      "time"
+    ],
+    " weiter."
+  ],
   "c91d9833437dbf90": "Der Zeitpunkt der Zurücksetzung ist vorbei. Versuche den Thread manuell erneut.",
   "47e24e1cc965deb3": "Automatisches Fortsetzen konnte nicht geändert werden",
   "a1e2aa31871695e4": "Automatisches Fortsetzen abbrechen",
@@ -17181,6 +17195,7 @@
   "a6fa2e924e9b2ab2": "Bei Zurücksetzung fortsetzen",
   "f10b3c4292c41962": "Jetzt wecken",
   "ed41217140d59b44": "Bis zur Zurücksetzung zurückstellen",
+  "89a49adeaaa5f641": "Jetzt fortsetzen",
   "114274f13a0c0d40": "Dieser Kontext ist nicht mehr verfügbar.",
   "d709f5b9ca38b7d9": "Wird gesendet…",
   "2209c5cc5fccb393": [
@@ -26107,6 +26122,7 @@
   "b30df6c651944a20": "Gemergte Threads automatisch erledigen",
   "0b9bf3c26e587da8": "Nach Nutzungslimits fortsetzen",
   "f969738f6417c716": "Bis zum Zurücksetzen der Limits zurückstellen",
+  "c1fc381f74a84840": "Teil deines Limits behalten",
   "d5110e041bd41b25": "Optionen zum Zurückstellen",
   "ce4c1599719b5fd0": "Zeilenumbruch",
   "50ae4184e50fc9f0": "Kontext im Eingabefeld",
@@ -26268,6 +26284,7 @@
   "487cb8e319034ca3": "Zurückstellen",
   "537b13fd9a0e132a": "Threads automatisch fortsetzen, wenn ihre Nutzungslimits zurückgesetzt werden. Du kannst das automatische Fortsetzen in jedem Thread abbrechen.",
   "a2311e0445c5d648": "Threads zurückstellen, bis ihre Nutzungslimits zurückgesetzt werden. Aktiviere automatisches Fortsetzen, damit der Agent nach dem Zurücksetzen weiterarbeitet.",
+  "ef1dcc5e278a5a50": "Agenten pausieren, sobald nur noch so viel vom Limit eines Kontos übrig ist, und nach dem Zurücksetzen fortsetzen. Von dir gesendete Nachrichten laufen immer.",
   "c3f360650bc87130": "Automatisch erledigen",
   "228fbe1ed8abbc08": "Einen Thread erledigen, wenn sein Pull Request gemergt wird. Geschlossene Pull Requests werden weiterhin automatisch erledigt.",
   "044afcb0ca6a65e0": "Automatisch erledigen beim Mergen auf Standard zurücksetzen",
@@ -29141,6 +29158,7 @@
   "f1057208d1899124": "zurückstellen vorlagen zeiten später heute abend morgen nächste woche erinnern",
   "79cc709a153be9b7": "nutzung kontingent rate limit zurücksetzen aufwecken wiederherstellen fortsetzen",
   "97159b8f9c3349a4": "nutzung kontingent rate limit zurücksetzen wiederherstellen fortsetzen",
+  "6385cf9fc56e66aa": "Nutzung Kontingent Ratenlimit Reserve sparen behalten pausieren zurücksetzen fortsetzen",
   "cac7d70a0cd22347": "ausblenden einklappen laufende überwachende threads posteingang seitenleiste in arbeit ablage",
   "743dda5e37bdd614": "beta ordner projektbaum klassische seitenleiste",
   "ab33d905a95fcf41": "thread gruppe tönung farbe hintergrund hervorhebung seitenleiste tint colour background",

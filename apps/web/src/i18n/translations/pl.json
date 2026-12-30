@@ -21957,6 +21957,20 @@
   "80dfbd830cae1af9": "Czas resetu niedostępny; ponów ręcznie",
   "79a3055f03746fc2": "Osiągnięto limit użycia ChatGPT",
   "17c5901350cb0438": "Osiągnąłeś limit obszaru roboczego na używanie planu ChatGPT w innych aplikacjach.",
+  "becc4e922f95a1db": [
+    "Wstrzymano, aby zachować dla Ciebie ",
+    [
+      "percent"
+    ],
+    " limitu."
+  ],
+  "169ff1d9da598920": [
+    "Wznowienie: ",
+    [
+      "time"
+    ],
+    "."
+  ],
   "c91d9833437dbf90": "Czas resetu minął. Ponów wątek ręcznie.",
   "47e24e1cc965deb3": "Nie udało się zmienić automatycznego wznawiania",
   "a1e2aa31871695e4": "Anuluj automatyczne wznawianie",
@@ -21964,6 +21978,7 @@
   "a6fa2e924e9b2ab2": "Wznów przy resecie",
   "f10b3c4292c41962": "Obudź teraz",
   "ed41217140d59b44": "Uśpij do resetu",
+  "89a49adeaaa5f641": "Kontynuuj teraz",
   "114274f13a0c0d40": "Ten kontekst nie jest już dostępny.",
   "d709f5b9ca38b7d9": "Wysyłanie…",
   "2209c5cc5fccb393": [
@@ -32064,6 +32079,7 @@
   "b30df6c651944a20": "Automatyczne dokańczanie scalonych wątków",
   "0b9bf3c26e587da8": "Wznawianie po limitach użycia",
   "f969738f6417c716": "Uśpij do resetu limitów",
+  "c1fc381f74a84840": "Zachowaj część limitu",
   "d5110e041bd41b25": "Opcje uśpienia",
   "ce4c1599719b5fd0": "Zawijanie wierszy",
   "50ae4184e50fc9f0": "Kontekst composera",
@@ -32224,6 +32240,7 @@
   "487cb8e319034ca3": "Uśpij",
   "537b13fd9a0e132a": "Automatycznie wznawiaj wątki po zresetowaniu ich limitów użycia. Automatyczne wznawianie możesz anulować w każdym wątku.",
   "a2311e0445c5d648": "Usypiaj wątki do zresetowania ich limitów użycia. Włącz automatyczne wznawianie, aby kontynuować agenta po resecie.",
+  "ef1dcc5e278a5a50": "Wstrzymuj agentów, gdy zostanie tylko tyle limitu konta, i wznawiaj ich po jego odnowieniu. Wysłane przez Ciebie wiadomości działają zawsze.",
   "c3f360650bc87130": "Automatyczne dokańczanie",
   "228fbe1ed8abbc08": "Dokańczaj wątek po scaleniu jego pull requesta. Zamknięte pull requesty nadal są dokańczane automatycznie.",
   "044afcb0ca6a65e0": "Zresetuj automatyczne dokańczanie po scaleniu do domyślnego",
@@ -35302,6 +35319,7 @@
   "f1057208d1899124": "uśpij gotowe ustawienia czasy później dziś wieczorem jutro w przyszłym tygodniu przypomnij",
   "79cc709a153be9b7": "użycie limit limit zapytań reset obudź odzyskaj kontynuuj",
   "97159b8f9c3349a4": "użycie limit limit zapytań reset odzyskaj kontynuuj",
+  "6385cf9fc56e66aa": "użycie limit przydział rezerwa oszczędzanie zachowaj wstrzymaj odnowienie wznów",
   "cac7d70a0cd22347": "ukryj zwiń uruchomione monitorowane wątki skrzynka panel boczny półka",
   "743dda5e37bdd614": "beta foldery drzewo projektu klasyczny panel boczny",
   "ab33d905a95fcf41": "grupa wątków odcień kolor tło wyróżnienie pasek boczny tint colour background",

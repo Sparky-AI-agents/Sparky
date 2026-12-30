@@ -15673,7 +15673,10 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       }
       if (run.status !== "queued") continue;
       // Stop also drops a paused turn's continuation, so it is never resumed.
-      if (bufferedMessageIds.has(run.userMessageId) || run.manualContinuationOfRunId !== undefined) {
+      if (
+        bufferedMessageIds.has(run.userMessageId) ||
+        run.manualContinuationOfRunId !== undefined
+      ) {
         yield* dispatchQueuedRunCancel(
           {
             type: "queued-run.cancel",
