@@ -22,6 +22,7 @@ import { Dialog } from "../ui/dialog";
 import { Input } from "../ui/input";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Switch } from "../ui/switch";
+import { randomUUID } from "~/lib/utils";
 import { WizardFooter, WizardHeader, WizardPopup } from "../ui/wizard";
 import {
   buildCustomProviderConfig,
@@ -84,7 +85,7 @@ export function AddCustomProviderDialog(props: AddCustomProviderDialogProps) {
     setName(preset.name);
     setKind(preset.kind);
     setAddress(preset.address);
-    setModels(preset.models.map((model) => ({ ...model, rowKey: crypto.randomUUID() })));
+    setModels(preset.models.map((model) => ({ ...model, rowKey: randomUUID() })));
     setNeedsKey(preset.needsKey);
     setError(null);
   };
@@ -259,7 +260,7 @@ export function AddCustomProviderDialog(props: AddCustomProviderDialogProps) {
                 size="sm"
                 variant="outline"
                 onClick={() =>
-                  setModels([...models, { id: "", images: false, rowKey: crypto.randomUUID() }])
+                  setModels([...models, { id: "", images: false, rowKey: randomUUID() }])
                 }
               >
                 <T>Add model</T>

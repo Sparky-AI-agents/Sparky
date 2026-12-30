@@ -35,7 +35,7 @@ export interface SkyDoveState {
   readonly status: SkyDoveStatus;
   /** What the bar shows, in a few words. */
   /** What the bar says for this status; null shows the idle line. */
-  readonly line: Msg | null;
+  readonly line: string | Msg | null;
 }
 
 /** What the host provides, so this module needs no React and no router. */
@@ -119,7 +119,7 @@ function clearTimers() {
   pending = null;
 }
 
-function finish(status: SkyDoveStatus, line: Msg | null) {
+function finish(status: SkyDoveStatus, line: string | Msg | null) {
   clearTimers();
   awaiting = null;
   update({ status, line });
@@ -321,7 +321,7 @@ export function answered(text: string) {
 }
 
 /** The run ended without an answer, so the task ends with a short reason. */
-export function failed(line: Msg) {
+export function failed(line: string | Msg) {
   if (!deps || !pending) return;
   finish("error", line);
 }

@@ -85,10 +85,9 @@ export function SkyDoveHost() {
   const threadRef: ScopedThreadRef | null =
     environmentId !== null && threadId !== null ? { environmentId, threadId } : null;
   const shell = useQuietThreadShell(threadRef);
-  const thread = useEnvironmentThread(
-    threadRef?.environmentId ?? null,
-    threadRef?.threadId ?? null,
-  );
+  // Reading it subscribes to the thread's messages, so only while the bar is open.
+  const openRef = state.open ? threadRef : null;
+  const thread = useEnvironmentThread(openRef?.environmentId ?? null, openRef?.threadId ?? null);
   const projection = Option.getOrNull(thread.data);
 
   const popup = useRef<Window | null>(null);
@@ -324,12 +323,12 @@ export function SkyDoveHost() {
     return () => {
       cancelled = true;
     };
-  }, [state.open, bridge]);
+  }, [state.open, bridge, messages]);
 
   // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- paints the pop-out document, which only this effect can reach
   useEffect(() => {
     render.current?.update(state, messages);
-  }, [state]);
+  }, [state, messages]);
 
   return null;
 }

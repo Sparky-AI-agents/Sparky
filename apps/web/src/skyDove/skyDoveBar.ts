@@ -1,7 +1,9 @@
 // The bar: a white pill at the top of the screen with the Sparky cube, the state or a text box,
 // a stop button while it works, and a microphone. Drawn into the pop-up window the desktop opened.
 // Plain DOM on purpose: the pop-up is its own document, and nothing here animates while it waits.
-import { msg, type Msg } from "gt-react";
+import { msg } from "gt-react";
+
+import type { MessageResolver } from "~/i18n/messages";
 
 import logoUrl from "../assets/sparky-logo-mask-256.png?inline";
 import type { SkyDoveState } from "./skyDoveSession";
@@ -100,7 +102,7 @@ export function mountSkyDoveBar(doc: Document, handlers: SkyDoveBarHandlers) {
   $<HTMLButtonElement>("more").addEventListener("click", handlers.more);
 
   return {
-    update: (state: SkyDoveState, resolve: (message: Msg) => string) => {
+    update: (state: SkyDoveState, resolve: MessageResolver) => {
       bar.classList.toggle("busy", state.status === "working");
       words.textContent =
         state.line !== null

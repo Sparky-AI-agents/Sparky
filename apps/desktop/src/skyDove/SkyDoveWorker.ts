@@ -7,6 +7,7 @@ import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
 
 import type { ClickButton } from "@trycua/cua-driver";
+import type { Element } from "@crowecawcaw/xa11y";
 import type { SkyDoveCall } from "@sparky/contracts";
 
 export type SkyDoveScreen = {
@@ -588,14 +589,15 @@ async function start() {
 
   /**
    * The role of the control that has the keyboard, in xa11y's names. It walks the foreground app's
-   * controls, a few hundred at most, and gives up quietly where accessibility is not available.
+   * controls for a moment, and gives up quietly where accessibility is not available.
    */
   const focusedRole = async (): Promise<string | undefined> => {
     const xa11y = await import("@crowecawcaw/xa11y");
     const app = await xa11y.App.foreground({ timeout: 0 }).catch(() => undefined);
     if (app === undefined) return undefined;
-    const queue = await app.windows().catch(() => []);
-    for (let index = 0; index < queue.length && index < 400; index++) {
+    const queue: Element[] = await app.windows().catch(() => []);
+    const until = performance.now() + 400;
+    for (let index = 0; index < queue.length && performance.now() < until; index++) {
       const element = queue[index]!;
       if (element.focused) return element.role;
       queue.push(...(await element.children().catch(() => [])));
