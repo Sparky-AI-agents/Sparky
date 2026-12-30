@@ -740,7 +740,6 @@ const composerContextPresentationRegistry = createContextPresentationRegistry<
         ),
     },
   ],
-  // A saved style has no draft record: the server reads it when the message is sent.
   fallback: (kind, _entry, context) =>
     kind === "style" ? (
       <SavedStyleChip label={context.label} />

@@ -124,6 +124,13 @@ export const make = Effect.gen(function* () {
     });
   });
 
+  const readStoredOrNone = (id: string) =>
+    readStored(id).pipe(
+      Effect.catch((error) =>
+        Effect.logWarning(error.message, error).pipe(Effect.as(Option.none<SavedStyle>())),
+      ),
+    );
+
   const storedIds = fileSystem.readDirectory(stylesDir).pipe(
     Effect.catchIf(
       (error) => error.reason._tag === "NotFound",
@@ -141,11 +148,7 @@ export const make = Effect.gen(function* () {
   const list = Effect.fn("StyleShelf.list")(function* () {
     const styles: Array<SavedStyleSummary> = [];
     for (const id of yield* storedIds) {
-      const style = yield* readStored(id).pipe(
-        Effect.catch((error) =>
-          Effect.logWarning(error.message, error).pipe(Effect.as(Option.none<SavedStyle>())),
-        ),
-      );
+      const style = yield* readStoredOrNone(id);
       if (Option.isSome(style)) {
         const { name, description } = style.value;
         styles.push({ id, name, description });
@@ -280,11 +283,7 @@ export const make = Effect.gen(function* () {
     for (const contextId of picked) {
       const id = savedStyleIdFromContextId(contextId);
       if (!isStyleId(id)) continue;
-      const style = yield* readStored(id).pipe(
-        Effect.catch((error) =>
-          Effect.logWarning(error.message, error).pipe(Effect.as(Option.none<SavedStyle>())),
-        ),
-      );
+      const style = yield* readStoredOrNone(id);
       if (Option.isNone(style)) continue;
       records.push({
         version: 1,
