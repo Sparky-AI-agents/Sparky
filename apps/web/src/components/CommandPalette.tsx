@@ -78,7 +78,6 @@ import {
   FolderIcon,
   FolderPlusIcon,
   GaugeIcon,
-  MonitorIcon,
   ShapesIcon,
   MessageSquareDashedIcon,
   LinkIcon,

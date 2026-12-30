@@ -9,7 +9,7 @@ import {
   ProviderInstanceId,
   type ProviderInstanceEnvironmentVariable,
 } from "@sparky/contracts";
-import { T, useGT } from "gt-react";
+import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { useState } from "react";
 
 import {
@@ -37,6 +37,9 @@ import { useSecretSources } from "./SecretSourceInput";
 
 const OPENCODE_DRIVER = ProviderDriverKind.make("opencode");
 
+/** A model row in the form; the key keeps its field focused while the rows change around it. */
+type ModelRow = CustomModelDraft & { readonly rowKey: string };
+
 export interface AddCustomProviderDialogProps {
   readonly open: boolean;
   readonly environmentId: EnvironmentId;
@@ -50,13 +53,14 @@ export interface AddCustomProviderDialogProps {
 /** A custom endpoint: a name, an API kind, an address, its models, and the key in a secret. */
 export function AddCustomProviderDialog(props: AddCustomProviderDialogProps) {
   const gt = useGT();
+  const messages = useMessages();
   const settings = useEnvironmentSettings(props.environmentId);
   const persist = usePersistEnvironmentProviderInstanceMutation(props.environmentId);
   const secretSources = useSecretSources(props.environmentId);
   const [name, setName] = useState("");
   const [kind, setKind] = useState<CustomApiKind>("openai-compatible");
   const [address, setAddress] = useState("");
-  const [models, setModels] = useState<ReadonlyArray<CustomModelDraft>>([]);
+  const [models, setModels] = useState<ReadonlyArray<ModelRow>>([]);
   const [needsKey, setNeedsKey] = useState(true);
   const [storedKey, setStoredKey] = useState<ProviderInstanceEnvironmentVariable | undefined>();
   const [error, setError] = useState<string | null>(null);
@@ -80,7 +84,7 @@ export function AddCustomProviderDialog(props: AddCustomProviderDialogProps) {
     setName(preset.name);
     setKind(preset.kind);
     setAddress(preset.address);
-    setModels(preset.models.map((model) => ({ ...model })));
+    setModels(preset.models.map((model) => ({ ...model, rowKey: crypto.randomUUID() })));
     setNeedsKey(preset.needsKey);
     setError(null);
   };
@@ -100,7 +104,11 @@ export function AddCustomProviderDialog(props: AddCustomProviderDialogProps) {
       instanceId,
       kind,
       address: clean,
-      models: models.map((model) => ({ ...model, id: model.id.trim() })),
+      models: models.map(({ id, images, context }) => ({
+        id: id.trim(),
+        images,
+        ...(context === undefined ? {} : { context }),
+      })),
       keyVariable: needsKey ? keyVariableName(instanceId) : null,
     });
     setError(null);
@@ -138,7 +146,7 @@ export function AddCustomProviderDialog(props: AddCustomProviderDialogProps) {
           description={
             <T>
               Any endpoint that speaks a chat API, such as a local model or a hosted service, on{" "}
-              <>{props.environmentLabel}</>.
+              <Var>{props.environmentLabel}</Var>.
             </T>
           }
         >
@@ -174,14 +182,17 @@ export function AddCustomProviderDialog(props: AddCustomProviderDialogProps) {
               <SelectTrigger aria-label={gt`API kind`}>
                 <SelectValue>
                   {(value: CustomApiKind | null) =>
-                    CUSTOM_API_KINDS.find((candidate) => candidate.id === value)?.label ?? ""
+                    messages(
+                      CUSTOM_API_KINDS.find((candidate) => candidate.id === value)?.label ??
+                        msg(""),
+                    )
                   }
                 </SelectValue>
               </SelectTrigger>
               <SelectPopup>
                 {CUSTOM_API_KINDS.map((candidate) => (
                   <SelectItem key={candidate.id} value={candidate.id}>
-                    {candidate.label}
+                    {messages(candidate.label)}
                   </SelectItem>
                 ))}
               </SelectPopup>
@@ -202,16 +213,18 @@ export function AddCustomProviderDialog(props: AddCustomProviderDialogProps) {
             <span className="text-muted-foreground">
               <T>Models</T>
             </span>
-            {models.map((model, index) => (
-              <div key={index} className="flex items-center gap-2">
+            {models.map((model) => (
+              <div key={model.rowKey} className="flex items-center gap-2">
                 <Input
                   className="min-w-0 flex-1"
                   value={model.id}
                   aria-label={gt`Model id`}
                   onChange={(event) =>
                     setModels(
-                      models.map((entry, at) =>
-                        at === index ? { ...entry, id: event.target.value } : entry,
+                      models.map((entry) =>
+                        entry.rowKey === model.rowKey
+                          ? { ...entry, id: event.target.value }
+                          : entry,
                       ),
                     )
                   }
@@ -222,8 +235,10 @@ export function AddCustomProviderDialog(props: AddCustomProviderDialogProps) {
                     aria-label={gt`Sees images`}
                     onCheckedChange={(checked) =>
                       setModels(
-                        models.map((entry, at) =>
-                          at === index ? { ...entry, images: Boolean(checked) } : entry,
+                        models.map((entry) =>
+                          entry.rowKey === model.rowKey
+                            ? { ...entry, images: Boolean(checked) }
+                            : entry,
                         ),
                       )
                     }
@@ -233,7 +248,7 @@ export function AddCustomProviderDialog(props: AddCustomProviderDialogProps) {
                 <Button
                   size="sm"
                   variant="ghost"
-                  onClick={() => setModels(models.filter((_, at) => at !== index))}
+                  onClick={() => setModels(models.filter((entry) => entry.rowKey !== model.rowKey))}
                 >
                   <T>Remove</T>
                 </Button>
@@ -243,7 +258,9 @@ export function AddCustomProviderDialog(props: AddCustomProviderDialogProps) {
               <Button
                 size="sm"
                 variant="outline"
-                onClick={() => setModels([...models, { id: "", images: false }])}
+                onClick={() =>
+                  setModels([...models, { id: "", images: false, rowKey: crypto.randomUUID() }])
+                }
               >
                 <T>Add model</T>
               </Button>

@@ -1,5 +1,5 @@
 import { SKYDOVE_RULES_MAX, type ModelSelection } from "@sparky/contracts";
-import { T, useGT } from "gt-react";
+import { T, useGT, Var } from "gt-react";
 import { useState } from "react";
 
 import { usePrimarySettings, useUpdatePrimarySettings } from "../../hooks/useSettings";
@@ -190,7 +190,7 @@ function SkyDoveRulesRow() {
   const updateSettings = useUpdatePrimarySettings();
   const rules = settings.skyDove.rules;
   const replace = (next: ReadonlyArray<string>) =>
-    void updateSettings({ skyDove: { rules: [...next] } });
+    void updateSettings({ skyDove: { rules: [...new Set(next)] } });
   return (
     <SettingsRow
       serverScoped
@@ -199,13 +199,15 @@ function SkyDoveRulesRow() {
       control={
         rules.length === 0 ? (
           <span className="text-sm text-muted-foreground">
-            <T>None yet ({SKYDOVE_RULES_MAX} at most)</T>
+            <T>
+              None yet (<Var>{SKYDOVE_RULES_MAX}</Var> at most)
+            </T>
           </span>
         ) : (
           <ul className="w-96 space-y-2 text-sm">
             {rules.map((rule, index) => (
               <SkyDoveRuleRow
-                key={`${index}-${rule}`}
+                key={rule}
                 rule={rule}
                 onSave={(next) => replace(rules.map((entry, at) => (at === index ? next : entry)))}
                 onDelete={() => replace(rules.filter((_, at) => at !== index))}

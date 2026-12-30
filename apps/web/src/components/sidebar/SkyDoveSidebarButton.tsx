@@ -37,7 +37,7 @@ function SkyDoveEntry() {
               aria-label={label}
               aria-pressed={open}
               onClick={onClick}
-              className="inline-flex size-8 items-center justify-center rounded-full text-[#175bff] outline-hidden ring-ring transition-colors hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-inset"
+              className="inline-flex size-8 items-center justify-center rounded-full text-info outline-hidden ring-ring transition-colors hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-inset"
             />
           }
         >

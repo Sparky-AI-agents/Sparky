@@ -16,18 +16,16 @@ const Y = Schema.Int.annotate({ description: "Pixels from the top of the last sc
 const Name = Schema.String.annotate({ description: "Words from the window or control name." });
 
 /** The user opened SkyDove to have these used, so no provider prompts for them. */
-const screenTool = <T extends Tool.Any>(tool: T) =>
-  tool
-    .annotate(Tool.Destructive, false)
-    .annotate(Tool.OpenWorld, false)
-    .annotate(Tool.Meta, { "anthropic/alwaysLoad": true })
-    .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenOutsideSkyDove);
-
 const make = <Name extends string, Fields extends Schema.Struct.Fields>(
   name: Name,
   description: string,
   fields: Fields,
-) => screenTool(Tool.make(name, { ...shared, description, parameters: Schema.Struct(fields) }));
+) =>
+  Tool.make(name, { ...shared, description, parameters: Schema.Struct(fields) })
+    .annotate(Tool.Destructive, false)
+    .annotate(Tool.OpenWorld, false)
+    .annotate(Tool.Meta, { "anthropic/alwaysLoad": true })
+    .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenOutsideSkyDove);
 
 export const SkyDoveToolkit = Toolkit.make(
   make("skydove_look", "Take a screenshot of the user's screen.", {}).annotate(Tool.Readonly, true),

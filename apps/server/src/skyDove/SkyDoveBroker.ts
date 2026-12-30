@@ -3,6 +3,7 @@
  * over the private pipe it shares with browser automation. Remote clients cannot reach that pipe.
  */
 import {
+  SKYDOVE_RULE_MAX_CHARS,
   SKYDOVE_RULES_MAX,
   type SkyDoveCall,
   type SkyDoveResult,
@@ -117,7 +118,7 @@ const make = Effect.gen(function* () {
     isSessionThread: (threadId) => session?.threadId === threadId,
     call: (threadId, call) => guarded(threadId, send(call)),
     remember: (threadId, rule) => {
-      const trimmed = rule.trim().slice(0, 240);
+      const trimmed = rule.trim().slice(0, SKYDOVE_RULE_MAX_CHARS);
       return guarded(
         threadId,
         saveRules((rules) => [...rules.filter((entry) => entry !== trimmed), trimmed]),

@@ -37,7 +37,7 @@ export interface DesktopTabKey {
 const keyOf = ({ threadId, tabId }: DesktopTabKey) => `${threadId}\u0000${tabId}`;
 
 type SkyDoveEvent = Extract<
-  typeof DesktopBrowserEvent.Type,
+  DesktopBrowserEvent,
   { readonly type: "skyDoveSession" | "skyDoveResult" }
 >;
 

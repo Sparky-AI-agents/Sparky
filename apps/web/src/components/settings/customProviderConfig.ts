@@ -1,15 +1,21 @@
+import { msg } from "gt-react";
+
 // A custom endpoint is an OpenCode provider instance: its config names the address and the models,
 // and the key is read from an instance variable, so no key is ever written into the config.
 
 export const CUSTOM_API_KINDS = [
   {
     id: "openai-compatible",
-    label: "OpenAI-compatible chat",
+    label: msg("OpenAI-compatible chat"),
     package: "@opencode/ai/providers/openai-compatible",
   },
-  { id: "openai-responses", label: "OpenAI responses", package: "@opencode/ai/providers/openai" },
-  { id: "anthropic", label: "Anthropic", package: "@opencode/ai/providers/anthropic" },
-  { id: "gemini", label: "Gemini", package: "@opencode/ai/providers/google" },
+  {
+    id: "openai-responses",
+    label: msg("OpenAI responses"),
+    package: "@opencode/ai/providers/openai",
+  },
+  { id: "anthropic", label: msg("Anthropic"), package: "@opencode/ai/providers/anthropic" },
+  { id: "gemini", label: msg("Gemini"), package: "@opencode/ai/providers/google" },
 ] as const;
 
 export type CustomApiKind = (typeof CUSTOM_API_KINDS)[number]["id"];
@@ -20,7 +26,7 @@ export interface CustomModelDraft {
   readonly context?: number;
 }
 
-export interface CustomProviderPreset {
+interface CustomProviderPreset {
   readonly id: string;
   readonly name: string;
   readonly kind: CustomApiKind;

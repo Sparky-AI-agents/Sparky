@@ -131,6 +131,12 @@ const PROPER_NOUNS = [
   "OpenAI",
   "OpenRouter",
   "Anthropic",
+  // Model hosts and inference services, as names.
+  "Gemini",
+  "Groq",
+  "LM Studio",
+  "Nipux",
+  "Ollama",
   "Tailscale",
   "Simlock",
   "macOS",
