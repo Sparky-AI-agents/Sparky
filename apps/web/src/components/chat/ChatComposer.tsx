@@ -516,6 +516,7 @@ export interface ChatComposerHandle {
 export interface ChatComposerProps {
   contextUsage?: ContextWindowSnapshot | null | undefined;
   contextCategories?: ContextCategories | undefined;
+  contextEstimateTarget?: { environmentId: EnvironmentId; threadId: ThreadId } | undefined;
   contextPopover?: ComposerContextPopover | null | undefined;
   composerDraftTarget: ScopedThreadRef | DraftId;
   environmentId: EnvironmentId;
@@ -5679,6 +5680,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                   <ComposerContextUsage
                     usage={props.contextUsage ?? null}
                     categories={props.contextCategories}
+                    estimateTarget={props.contextEstimateTarget}
                   />
                   {actionsInBox ? null : primaryActions}
                   <VoiceInputSetup

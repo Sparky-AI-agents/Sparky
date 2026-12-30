@@ -2167,6 +2167,15 @@ const WsOrchestrationV2GetThreadTokenUsageRpc = Rpc.make(
   },
 );
 
+const WsOrchestrationV2GetThreadContextEstimateRpc = Rpc.make(
+  ORCHESTRATION_V2_WS_METHODS.getThreadContextEstimate,
+  {
+    payload: OrchestrationV2RpcSchemas.getThreadContextEstimate.input,
+    success: OrchestrationV2RpcSchemas.getThreadContextEstimate.output,
+    error: Schema.Union([OrchestrationV2GetShellSnapshotError, EnvironmentAuthorizationError]),
+  },
+);
+
 const WsOrchestrationV2ListMadeItemsRpc = Rpc.make(ORCHESTRATION_V2_WS_METHODS.listMadeItems, {
   payload: OrchestrationV2RpcSchemas.listMadeItems.input,
   success: OrchestrationV2RpcSchemas.listMadeItems.output,
@@ -2797,6 +2806,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsOrchestrationV2GetThreadTitlesRpc,
   WsOrchestrationV2GetThreadLinkMetadataRpc,
   WsOrchestrationV2GetThreadTokenUsageRpc,
+  WsOrchestrationV2GetThreadContextEstimateRpc,
   WsOrchestrationV2ListMadeItemsRpc,
   WsOrchestrationV2GetWorktreeThreadIdsRpc,
   WsOrchestrationV2GetOlderSettledThreadsRpc,
