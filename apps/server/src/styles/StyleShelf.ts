@@ -14,6 +14,7 @@ import {
   toComposerContextId,
 } from "@sparky/shared/composerContextReferences";
 import { imageMimeTypeFromBytes } from "@sparky/shared/image";
+import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -214,22 +215,20 @@ export const make = Effect.gen(function* () {
           `There are already ${SAVED_STYLE_LIMITS.styles} saved styles. Ask the user which to delete.`,
         );
       }
-      // Read before the old folder goes, so a replacement may reuse its pictures.
       const pictures = yield* Effect.forEach(sources, readPicture);
-      const files = pictures.map((picture, index) => `picture-${index + 1}.${picture.extension}`);
+      // New names each save: the old pictures stay valid until the style file stops listing them.
+      const savedAt = yield* Clock.currentTimeMillis;
+      const files = pictures.map(
+        (picture, index) => `picture-${savedAt}-${index + 1}.${picture.extension}`,
+      );
       const directory = pictureDir(id);
       yield* fileSystem
-        .remove(directory, { recursive: true, force: true })
+        .makeDirectory(directory, { recursive: true })
         .pipe(Effect.mapError(unwritable));
-      if (pictures.length > 0) {
+      for (const [index, picture] of pictures.entries()) {
         yield* fileSystem
-          .makeDirectory(directory, { recursive: true })
+          .writeFile(path.join(directory, files[index]!), picture.bytes)
           .pipe(Effect.mapError(unwritable));
-        for (const [index, picture] of pictures.entries()) {
-          yield* fileSystem
-            .writeFile(path.join(directory, files[index]!), picture.bytes)
-            .pipe(Effect.mapError(unwritable));
-        }
       }
       const contents = yield* encodeStyleFile({
         version: 1,
@@ -242,6 +241,15 @@ export const make = Effect.gen(function* () {
         Effect.provideService(FileSystem.FileSystem, fileSystem),
         Effect.provideService(Path.Path, path),
         Effect.mapError(unwritable),
+      );
+      yield* fileSystem.readDirectory(directory).pipe(
+        Effect.flatMap((entries) =>
+          Effect.forEach(
+            entries.filter((entry) => !files.includes(entry)),
+            (entry) => fileSystem.remove(path.join(directory, entry), { force: true }),
+          ),
+        ),
+        Effect.catch((cause) => Effect.logWarning("Could not remove a style's old pictures.", cause)),
       );
       return {
         id,
