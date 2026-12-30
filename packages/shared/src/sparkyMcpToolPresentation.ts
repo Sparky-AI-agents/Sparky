@@ -100,6 +100,9 @@ export type SparkyMcpToolSummaryAction =
   | "tool-search"
   | "memory-save"
   | "memory-forget"
+  | "style-save"
+  | "style-read"
+  | "style-delete"
   | "design";
 
 export interface SparkyMcpToolDefinition {
@@ -480,6 +483,9 @@ const SPARKY_MCP_TOOL_DEFINITIONS = {
   sparky_memory_save: tool(["Remember", "Remembering", "Remembered", "a fact"], "memory-save"),
   sparky_memory_forget: tool(["Forget", "Forgetting", "Forgot", "a fact"], "memory-forget"),
   sparky_theme_set: tool(["Set", "Setting", "Set", "the theme"], "theme-set"),
+  sparky_style_save: tool(["Save", "Saving", "Saved", "a style"], "style-save"),
+  sparky_style_read: tool(["Read", "Reading", "Read", "saved styles"], "style-read"),
+  sparky_style_delete: tool(["Delete", "Deleting", "Deleted", "a style"], "style-delete"),
   sparky_widget_set: tool(["Set", "Setting", "Set", "a Home Screen widget"], "widget-set"),
   sparky_widget_list: tool(["List", "Listing", "Listed", "Home Screen widgets"], "widget-list"),
   sparky_widget_delete: tool(

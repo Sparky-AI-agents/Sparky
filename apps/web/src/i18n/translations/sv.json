@@ -14710,6 +14710,7 @@
   "aa1023c0da042671": "Systemfärdighet",
   "6f176bfd1cc995af": "Leverantör",
   "a0723eefb9a880c7": "Leverantörsfärdighet",
+  "fb1ff2118d12cba6": "Stilar",
   "cd358c393d027b01": "Inga färdigheter hittades. Prova / för att bläddra bland leverantörens kommandon.",
   "9b58ae686ab3c847": "Inga matchande filer eller mappar.",
   "c073826b4a985c97": "Inget matchande kommando.",
@@ -29167,6 +29168,7 @@
   "3d6868c98d7d9bc1": "ihopfälld expanderad fäll ihop expandera filer pull request pr kodflik",
   "569646fa8c570d95": "staplad delad sida vid sida enhetlig inline vy",
   "4a474a930795b92a": "kommandomeny dollar $ snedstreck /",
+  "827b4d8b01095b86": "stil hylla utseende @ ta bort",
   "6f260bda07e34519": "inmatningsfält formaterad text tiptap fet kursiv markdown formaterad wysiwyg",
   "6aa85bf2d9d5f5e1": "enter retur command ctrl flera rader prompt ny rad inmatningsfält",
   "f4746c09bca05263": "kö styr om pågående omgång skicka standardbeteende inmatningsfält",
@@ -32045,7 +32047,6 @@
   "3d7bbc303ccd2dd1": "Fler åtgärder",
   "cc61c0e08d01bcfe": "Alla",
   "182130e739354d72": "Videor",
-  "1a1203287957a5a8": "Bilder",
   "25e2dcec9a44c420": "Ljud",
   "4d8d20a73a8dc615": "Appar och spel",
   "2f0785ddbef95e07": "Dokument",
@@ -32775,6 +32776,30 @@
   "1011b1bdc29d1c23": "Sparky process",
   "28bbe43bfbadc67f": "Sparky system footprint",
   "285db2fbba668119": "Native counters identify which process is reading or writing. These application-level counters identify known Sparky operations so process spikes can be correlated with specific persistence and logging paths.",
+  "2b059efe5d13d2dc": "Sparade stilar",
+  "caf4eacf8f583a8a": "Säg ”spara den här stilen som Clean ad” till en agent i valfri chatt och skriv sedan @ för att använda den.",
+  "6aacfa57e86f84d6": "Det gick inte att läsa in sparade stilar",
+  "6dc03c7d9b973609": "Inga sparade stilar än",
+  "60d4122c977fa93f": [
+    "Det gick inte att ta bort ",
+    [
+      "style"
+    ]
+  ],
+  "b4b24694d597da06": [
+    "Ta bort ",
+    [
+      "style"
+    ]
+  ],
+  "52965d9587bdfa40": [
+    "Ta bort ",
+    [
+      "style"
+    ],
+    "?"
+  ],
+  "fa83a6a5fecb17ea": "Dess anvisningar och referensbilder tas bort. Skickade meddelanden behåller sin etikett.",
   "64df88a1ab2e8775": "This environment runs an older Sparky. Update it to schedule a one-time task, or pick another schedule.",
   "04be43d753e9950e": [
     "Update Sparky on ",
@@ -32979,6 +33004,12 @@
   "03264d28a9b75203": "Försökte komma ihåg en uppgift",
   "0c57ffe96551bda9": "Glömde en uppgift",
   "1a1d57944083b341": "Försökte glömma en uppgift",
+  "c1dbc9aff9b095b5": "Sparade en stil",
+  "f1eb22c08daf77b5": "Försökte spara en stil",
+  "2b6c4e3a49de611c": "Läste sparade stilar",
+  "8a9f47a86dd73e99": "Försökte läsa sparade stilar",
+  "b1fa57a52cfab56e": "Tog bort en stil",
+  "5e80fc1bbc80715d": "Försökte ta bort en stil",
   "d63cce230145f551": [
     [
       "status",

@@ -3,9 +3,9 @@ import {
   type OrchestrationV2RunAttempt,
   withMessageSenderNote,
 } from "@sparky/contracts";
-import { projectComposerContextForProvider } from "@sparky/shared/composerContextReferences";
 import * as Effect from "effect/Effect";
 
+import * as StyleShelf from "../styles/StyleShelf.ts";
 import { isSlashCommandMessage } from "./ContextHandoffDelivery.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import { isProviderCommand } from "./runOutput.ts";
@@ -20,6 +20,7 @@ export const restartSteerPrompt = Effect.fn("ProviderTurnStartService.restartSte
   }) {
     const { attempt, providerMessage } = input;
     const store = yield* ProjectionStore.ProjectionStoreV2;
+    const styles = yield* StyleShelf.StyleShelf;
     // Read after the interrupt settles so late receipts from the previous turn are visible.
     const carriedSteers =
       attempt.reason === "steering_restart" &&
@@ -52,20 +53,17 @@ export const restartSteerPrompt = Effect.fn("ProviderTurnStartService.restartSte
             .toSorted((a, b) => a.ordinal - b.ordinal)
         : [];
     const promptMessages = [...carriedSteers, providerMessage];
-    const promptText = promptMessages
-      .map((part, index) => {
-        const text = withMessageSenderNote(
-          part,
-          projectComposerContextForProvider({
-            text: part.text,
-            records: part.context?.records ?? [],
-          }),
-        );
-        return part.createdBy === "user" && promptMessages[index - 1]?.createdBy === "agent"
-          ? `User message:\n${text}`
-          : text;
-      })
-      .join("\n\n");
+    const parts = yield* Effect.forEach(promptMessages, (part, index) =>
+      styles.providerText(part).pipe(
+        Effect.map((providerText) => {
+          const text = withMessageSenderNote(part, providerText);
+          return part.createdBy === "user" && promptMessages[index - 1]?.createdBy === "agent"
+            ? `User message:\n${text}`
+            : text;
+        }),
+      ),
+    );
+    const promptText = parts.join("\n\n");
     const promptAttachments = promptMessages.flatMap((part) => part.attachments);
     return {
       promptText,

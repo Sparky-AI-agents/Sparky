@@ -62,6 +62,7 @@ import {
 } from "@sparky/shared/composerContextReferences";
 import { ContextChip, ContextChipLabel, type ContextChipKind } from "../ContextChip";
 import { createContextPresentationRegistry } from "../contextPresentationRegistry";
+import { SavedStyleChip } from "./SavedStyleChip";
 import type { ChatMarkdownContextReference } from "../ChatMarkdown";
 import {
   SkillChipPopover,
@@ -683,7 +684,12 @@ const userMessageContextPresentationRegistry = createContextPresentationRegistry
         ),
     },
   ],
-  fallback: (_kind, _record, context) => <UnavailableUserMessageContextChip {...context} />,
+  fallback: (kind, _record, context) =>
+    kind === "style" ? (
+      <SavedStyleChip label={context.reference.label} copyMarkdown={context.copyMarkdown} />
+    ) : (
+      <UnavailableUserMessageContextChip {...context} />
+    ),
 });
 
 export function UserMessageContextReferenceChip(props: {

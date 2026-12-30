@@ -935,6 +935,12 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("command menu dollar $ slash /")],
   },
   {
+    id: "saved-styles",
+    title: msg("Saved styles"),
+    to: "/settings/chat",
+    searchTerms: [msg("style shelf look @ delete")],
+  },
+  {
     id: "composer-rich-text",
     title: msg("Rich text composer"),
     to: "/settings/chat",

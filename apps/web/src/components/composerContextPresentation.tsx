@@ -66,6 +66,7 @@ import {
   createContextPresentationRegistry,
   type ContextPresentationCapability,
 } from "./contextPresentationRegistry";
+import { SavedStyleChip } from "./chat/SavedStyleChip";
 import type { ContextChipKind } from "./ContextChip";
 import {
   ContextChipPopover,
@@ -739,7 +740,12 @@ const composerContextPresentationRegistry = createContextPresentationRegistry<
         ),
     },
   ],
-  fallback: (_kind, _entry, context) => <UnresolvedContextChip label={context.label} />,
+  fallback: (kind, _entry, context) =>
+    kind === "style" ? (
+      <SavedStyleChip label={context.label} />
+    ) : (
+      <UnresolvedContextChip label={context.label} />
+    ),
 });
 
 export function ComposerContextReferenceChip(props: {

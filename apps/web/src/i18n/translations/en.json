@@ -14715,6 +14715,7 @@
   "aa1023c0da042671": "System Skill",
   "6f176bfd1cc995af": "Provider",
   "a0723eefb9a880c7": "Provider Skill",
+  "fb1ff2118d12cba6": "Styles",
   "cd358c393d027b01": "No skills found. Try / to browse provider commands.",
   "9b58ae686ab3c847": "No matching files or folders.",
   "c073826b4a985c97": "No matching command.",
@@ -29231,6 +29232,7 @@
   "3d6868c98d7d9bc1": "collapsed expanded collapse expand files pull request pr code tab",
   "569646fa8c570d95": "stacked split side by side unified inline view",
   "4a474a930795b92a": "command menu dollar $ slash /",
+  "827b4d8b01095b86": "style shelf look @ delete",
   "6f260bda07e34519": "composer rich text tiptap bold italic markdown styled wysiwyg",
   "6aa85bf2d9d5f5e1": "enter return command ctrl multiline prompt new line composer",
   "f4746c09bca05263": "queue steer running turn send default behavior composer",
@@ -32151,7 +32153,6 @@
   "3d7bbc303ccd2dd1": "More actions",
   "cc61c0e08d01bcfe": "All",
   "182130e739354d72": "Videos",
-  "1a1203287957a5a8": "Pictures",
   "25e2dcec9a44c420": "Sounds",
   "4d8d20a73a8dc615": "Apps and games",
   "2f0785ddbef95e07": "Documents",
@@ -32881,6 +32882,30 @@
   "1011b1bdc29d1c23": "Sparky process",
   "28bbe43bfbadc67f": "Sparky system footprint",
   "285db2fbba668119": "Native counters identify which process is reading or writing. These application-level counters identify known Sparky operations so process spikes can be correlated with specific persistence and logging paths.",
+  "2b059efe5d13d2dc": "Saved styles",
+  "caf4eacf8f583a8a": "Tell an agent \"save this style as Clean ad\" in any chat, then type @ to use it.",
+  "6aacfa57e86f84d6": "Couldn't load saved styles",
+  "6dc03c7d9b973609": "No saved styles yet",
+  "60d4122c977fa93f": [
+    "Couldn't delete ",
+    [
+      "style"
+    ]
+  ],
+  "b4b24694d597da06": [
+    "Delete ",
+    [
+      "style"
+    ]
+  ],
+  "52965d9587bdfa40": [
+    "Delete ",
+    [
+      "style"
+    ],
+    "?"
+  ],
+  "fa83a6a5fecb17ea": "Its directions and reference pictures are removed. Sent messages keep its chip.",
   "64df88a1ab2e8775": "This environment runs an older Sparky. Update it to schedule a one-time task, or pick another schedule.",
   "04be43d753e9950e": [
     "Update Sparky on ",
@@ -33085,6 +33110,12 @@
   "03264d28a9b75203": "Tried to remember a fact",
   "0c57ffe96551bda9": "Forgot a fact",
   "1a1d57944083b341": "Tried to forget a fact",
+  "c1dbc9aff9b095b5": "Saved a style",
+  "f1eb22c08daf77b5": "Tried to save a style",
+  "2b6c4e3a49de611c": "Read saved styles",
+  "8a9f47a86dd73e99": "Tried to read saved styles",
+  "b1fa57a52cfab56e": "Deleted a style",
+  "5e80fc1bbc80715d": "Tried to delete a style",
   "d63cce230145f551": [
     [
       "status",

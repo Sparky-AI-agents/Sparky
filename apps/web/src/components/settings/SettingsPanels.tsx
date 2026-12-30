@@ -66,6 +66,7 @@ import {
   readThemePreference,
   useTheme,
 } from "../../hooks/useTheme";
+import { SavedStylesSettings } from "./SavedStylesSettings";
 import {
   useScopedSettings,
   useScopedSettingsMixed,
@@ -1410,6 +1411,8 @@ export function ChatSettingsPanel() {
           />
         </AdvancedSettings>
       </SettingsSection>
+
+      <SavedStylesSettings />
 
       <SettingsSection id="follow-ups" title={gt`Follow-ups`}>
         <SettingsRow

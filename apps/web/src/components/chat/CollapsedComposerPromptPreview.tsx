@@ -28,6 +28,7 @@ import { ContextChip, ContextChipLabel } from "../ContextChip";
 import { ContextChipShell } from "../contextChipParts";
 import { PierreEntryIcon } from "./PierreEntryIcon";
 import { SavedSecretChip } from "./SavedSecretChip";
+import { SavedStyleChip } from "./SavedStyleChip";
 import { SkillChipIcon } from "./SkillInlineText";
 
 type Theme = "light" | "dark";
@@ -107,6 +108,7 @@ function renderSegments(
           />
         );
       case "context-reference": {
+        if (segment.kind === "style") return <SavedStyleChip key={key} label={segment.label} />;
         const entry = resolvedContextRecord(props.contextRecords, segment.kind, segment.contextId);
         return entry ? (
           <ContextChipShell

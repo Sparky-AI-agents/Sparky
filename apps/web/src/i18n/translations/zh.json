@@ -12518,6 +12518,7 @@
   "aa1023c0da042671": "系统技能",
   "6f176bfd1cc995af": "提供方",
   "a0723eefb9a880c7": "提供方技能",
+  "fb1ff2118d12cba6": "样式",
   "cd358c393d027b01": "未找到技能。试试输入 / 浏览提供方命令。",
   "9b58ae686ab3c847": "没有匹配的文件或文件夹。",
   "c073826b4a985c97": "没有匹配的命令。",
@@ -26296,6 +26297,7 @@
   "3d6868c98d7d9bc1": "折叠 展开 收起 文件 PR pr 代码 标签页",
   "569646fa8c570d95": "堆叠 拆分 并排 统一 内联 视图",
   "4a474a930795b92a": "命令 菜单 美元 $ 斜杠 /",
+  "827b4d8b01095b86": "样式 收藏 外观 @ 删除",
   "6f260bda07e34519": "输入框 富文本 tiptap 粗体 斜体 markdown 样式 所见即所得",
   "6aa85bf2d9d5f5e1": "enter 回车 command ctrl 多行 提示词 换行 输入框",
   "f4746c09bca05263": "排队 引导 运行中 轮次 发送 默认行为 输入框",
@@ -28999,7 +29001,6 @@
   "3d7bbc303ccd2dd1": "更多操作",
   "cc61c0e08d01bcfe": "全部",
   "182130e739354d72": "视频",
-  "1a1203287957a5a8": "图片",
   "25e2dcec9a44c420": "音频",
   "4d8d20a73a8dc615": "应用和游戏",
   "2f0785ddbef95e07": "文档",
@@ -29728,6 +29729,30 @@
   "1011b1bdc29d1c23": "Sparky process",
   "28bbe43bfbadc67f": "Sparky system footprint",
   "285db2fbba668119": "Native counters identify which process is reading or writing. These application-level counters identify known Sparky operations so process spikes can be correlated with specific persistence and logging paths.",
+  "2b059efe5d13d2dc": "已保存的样式",
+  "caf4eacf8f583a8a": "在任意聊天中告诉智能体“把这个样式保存为 Clean ad”，然后输入 @ 即可使用。",
+  "6aacfa57e86f84d6": "无法加载已保存的样式",
+  "6dc03c7d9b973609": "还没有已保存的样式",
+  "60d4122c977fa93f": [
+    "无法删除 ",
+    [
+      "style"
+    ]
+  ],
+  "b4b24694d597da06": [
+    "删除 ",
+    [
+      "style"
+    ]
+  ],
+  "52965d9587bdfa40": [
+    "删除 ",
+    [
+      "style"
+    ],
+    "？"
+  ],
+  "fa83a6a5fecb17ea": "其说明和参考图片将被移除。已发送的消息会保留其标签。",
   "64df88a1ab2e8775": "This environment runs an older Sparky. Update it to schedule a one-time task, or pick another schedule.",
   "04be43d753e9950e": [
     "Update Sparky on ",
@@ -29933,6 +29958,12 @@
   "03264d28a9b75203": "尝试记住一条信息",
   "0c57ffe96551bda9": "忘记了一条信息",
   "1a1d57944083b341": "尝试忘记一条信息",
+  "c1dbc9aff9b095b5": "已保存样式",
+  "f1eb22c08daf77b5": "尝试保存样式",
+  "2b6c4e3a49de611c": "已读取保存的样式",
+  "8a9f47a86dd73e99": "尝试读取保存的样式",
+  "b1fa57a52cfab56e": "已删除样式",
+  "5e80fc1bbc80715d": "尝试删除样式",
   "d63cce230145f551": [
     [
       "status",

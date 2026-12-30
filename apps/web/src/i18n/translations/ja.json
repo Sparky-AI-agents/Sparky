@@ -12420,6 +12420,7 @@
   "aa1023c0da042671": "システムのスキル",
   "6f176bfd1cc995af": "プロバイダー",
   "a0723eefb9a880c7": "プロバイダーのスキル",
+  "fb1ff2118d12cba6": "スタイル",
   "cd358c393d027b01": "スキルが見つかりません。/ を入力してプロバイダーのコマンドを参照してください。",
   "9b58ae686ab3c847": "一致するファイルやフォルダーはありません。",
   "c073826b4a985c97": "一致するコマンドはありません。",
@@ -26075,6 +26076,7 @@
   "3d6868c98d7d9bc1": "折りたたみ 展開 ファイル プルリクエスト PR コード タブ collapsed expanded",
   "569646fa8c570d95": "縦並び 分割 左右 統合 インライン 表示 stacked split unified",
   "4a474a930795b92a": "コマンドメニュー ドル $ スラッシュ / command menu",
+  "827b4d8b01095b86": "スタイル 棚 見た目 @ 削除",
   "6f260bda07e34519": "入力欄 リッチテキスト Tiptap 太字 斜体 Markdown スタイル WYSIWYG rich text",
   "6aa85bf2d9d5f5e1": "Enter Return Command Ctrl 複数行 プロンプト 改行 入力欄 shortcut",
   "f4746c09bca05263": "キュー 軌道修正 実行中 ターン 送信 デフォルト 動作 入力欄 queue steer",
@@ -28751,7 +28753,6 @@
   "3d7bbc303ccd2dd1": "その他の操作",
   "cc61c0e08d01bcfe": "すべて",
   "182130e739354d72": "動画",
-  "1a1203287957a5a8": "画像",
   "25e2dcec9a44c420": "音声",
   "4d8d20a73a8dc615": "アプリとゲーム",
   "2f0785ddbef95e07": "ドキュメント",
@@ -29476,6 +29477,29 @@
   "1011b1bdc29d1c23": "Sparky process",
   "28bbe43bfbadc67f": "Sparky system footprint",
   "285db2fbba668119": "Native counters identify which process is reading or writing. These application-level counters identify known Sparky operations so process spikes can be correlated with specific persistence and logging paths.",
+  "2b059efe5d13d2dc": "保存したスタイル",
+  "caf4eacf8f583a8a": "どのチャットでもエージェントに「このスタイルをClean adとして保存して」と伝え、@を入力して使います。",
+  "6aacfa57e86f84d6": "保存したスタイルを読み込めませんでした",
+  "6dc03c7d9b973609": "保存したスタイルはまだありません",
+  "60d4122c977fa93f": [
+    [
+      "style"
+    ],
+    "を削除できませんでした"
+  ],
+  "b4b24694d597da06": [
+    [
+      "style"
+    ],
+    "を削除"
+  ],
+  "52965d9587bdfa40": [
+    [
+      "style"
+    ],
+    "を削除しますか？"
+  ],
+  "fa83a6a5fecb17ea": "指示と参考画像が削除されます。送信済みのメッセージのチップは残ります。",
   "64df88a1ab2e8775": "This environment runs an older Sparky. Update it to schedule a one-time task, or pick another schedule.",
   "04be43d753e9950e": [
     "Update Sparky on ",
@@ -29680,6 +29704,12 @@
   "03264d28a9b75203": "情報の記憶を試みました",
   "0c57ffe96551bda9": "情報を忘れました",
   "1a1d57944083b341": "情報の消去を試みました",
+  "c1dbc9aff9b095b5": "スタイルを保存しました",
+  "f1eb22c08daf77b5": "スタイルの保存を試みました",
+  "2b6c4e3a49de611c": "保存したスタイルを読み取りました",
+  "8a9f47a86dd73e99": "保存したスタイルの読み取りを試みました",
+  "b1fa57a52cfab56e": "スタイルを削除しました",
+  "5e80fc1bbc80715d": "スタイルの削除を試みました",
   "d63cce230145f551": [
     [
       "status",

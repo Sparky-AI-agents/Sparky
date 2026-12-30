@@ -29,6 +29,7 @@ import * as Tracer from "effect/Tracer";
 
 import * as McpAppModelContext from "../mcpApps/McpAppModelContext.ts";
 import * as ProjectMemory from "../project/ProjectMemory.ts";
+import * as StyleShelf from "../styles/StyleShelf.ts";
 import * as EventSink from "./EventSink.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import * as ProviderSessionManager from "./ProviderSessionManager.ts";
@@ -489,6 +490,7 @@ it.effect("controls and replies read only their exact durable targets", () =>
               layerEvents,
               McpAppModelContext.layerEmpty,
               ProjectMemory.layerEmpty,
+              StyleShelf.layerEmpty,
             ),
           ),
         ),

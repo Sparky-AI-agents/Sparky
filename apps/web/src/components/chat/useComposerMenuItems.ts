@@ -1,3 +1,4 @@
+import { useAtomValue } from "@effect/atom-react";
 import { msg, useGT, useMessages } from "gt-react";
 import {
   legacyThreadPullRequestKey,
@@ -44,6 +45,7 @@ import {
   type EnvironmentQueryTarget,
 } from "~/state/pullRequests";
 import { useEnvironmentQuery } from "~/state/query";
+import { serverEnvironment } from "~/state/server";
 import { useComposerPathSearch, useDebouncedValue, useThreadSearch } from "~/state/queries";
 import {
   matchesPullRequestQuery,
@@ -60,6 +62,8 @@ import {
 
 const COMPOSER_PULL_REQUEST_LIST_LIMIT = 99;
 const COMPOSER_PULL_REQUEST_RESULT_LIMIT = 12;
+/** A bare `@` stays mostly files and threads; typing a name shows every matching style. */
+const COMPOSER_UNTYPED_STYLE_LIMIT = 5;
 // React Compiler will not cache `items` around inline gt`` calls, which re-rendered every row per keypress.
 const MODEL_COMMAND_DESCRIPTION = msg("Switch response model for this thread");
 const COMMANDER_COMMAND_DESCRIPTION = msg("Create a Commander");
@@ -141,6 +145,17 @@ export function useComposerMenuItems({
     pullRequestTextQuery === debouncedPullRequestTextQuery ? pullRequestTextQuery : null;
   const isPathTrigger = composerTriggerKind === "path";
   const environmentThreadShells = useVisibleThreadShells(isPathTrigger);
+  const savedStylesSupported = useAtomValue(
+    serverEnvironment.configValueAtom(environmentId),
+    (config) => config?.environment.capabilities.savedStyles === true,
+  );
+  // An answer to an agent's question is not expanded with a style's directions.
+  const savedStyles = useEnvironmentQuery(
+    isPathTrigger && savedStylesSupported && questionAttachmentTarget === null
+      ? serverEnvironment.savedStyles({ environmentId, input: {} })
+      : null,
+    messages,
+  );
   const projects = useProjects();
   // Mounts older settled threads matching the mention, here and on linked machines, which shells
   // may leave out.
@@ -228,11 +243,24 @@ export function useComposerMenuItems({
   const items = ((): ComposerCommandItem[] => {
     if (!composerTrigger) return [];
     if (composerTrigger.kind === "path") {
-      const secretQuery = composerTrigger.query.trim().toLowerCase();
+      const pathQuery = composerTrigger.query.trim().toLowerCase();
       const secretEntryMatches =
-        secretQuery === "" ||
-        ["secret", "password", "key"].some((word) => word.includes(secretQuery));
+        pathQuery === "" || ["secret", "password", "key"].some((word) => word.includes(pathQuery));
+      // First, so the menu draws them as one group above everything else.
+      const styleItems = (savedStyles.data?.styles ?? [])
+        .filter(
+          (style) => style.name.toLowerCase().includes(pathQuery) || style.id.includes(pathQuery),
+        )
+        .slice(0, pathQuery === "" ? COMPOSER_UNTYPED_STYLE_LIMIT : undefined)
+        .map((style) => ({
+          id: `style:${style.id}`,
+          type: "style" as const,
+          style: { id: style.id, name: style.name },
+          label: style.name,
+          description: style.description,
+        }));
       return [
+        ...styleItems,
         ...(secretEntryAvailable && secretEntryMatches
           ? [
               {
