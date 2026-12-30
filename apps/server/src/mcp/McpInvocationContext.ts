@@ -170,6 +170,8 @@ export interface McpInvocationScope {
   readonly runtimeModeCeiling?: RuntimeMode | undefined;
   /** True while Labs → Workflows is on here; `/mcp` reads it per request. Unset is off. */
   readonly workflows?: boolean;
+  /** True when the calling thread is SkyDove's session; `/mcp` reads it per request. */
+  readonly skyDove?: boolean;
   /**
    * The origin this `/mcp` request reached, e.g. a Sparky Connect tunnel. Hosted clients cannot
    * see the URL they were configured with, so links they must fetch carry it. Unset in-process.
@@ -265,6 +267,13 @@ export const hiddenUnlessWorkflowEvents = (): boolean => {
   const fiber = Fiber.getCurrent();
   const scope = fiber && Context.getOrUndefined(fiber.context, McpInvocationContext);
   return scope !== undefined && scope.thread === undefined && scope.workflows === true;
+};
+
+/** `McpSchema.EnabledWhen` for the screen tools, which only SkyDove's own thread is offered. */
+export const hiddenOutsideSkyDove = (): boolean => {
+  const fiber = Fiber.getCurrent();
+  const scope = fiber && Context.getOrUndefined(fiber.context, McpInvocationContext);
+  return scope === undefined || scope.skyDove === true;
 };
 
 /** `McpSchema.EnabledWhen` for tools that act on the thread's forge, hidden where it has none. */

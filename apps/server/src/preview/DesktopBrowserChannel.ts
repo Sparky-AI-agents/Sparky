@@ -36,6 +36,11 @@ export interface DesktopTabKey {
 
 const keyOf = ({ threadId, tabId }: DesktopTabKey) => `${threadId}\u0000${tabId}`;
 
+type SkyDoveEvent = Extract<
+  typeof DesktopBrowserEvent.Type,
+  { readonly type: "skyDoveSession" | "skyDoveResult" }
+>;
+
 export class DesktopBrowserChannel extends Context.Service<
   DesktopBrowserChannel,
   {
@@ -62,6 +67,13 @@ export class DesktopBrowserChannel extends Context.Service<
     ) => Effect.Effect<void>;
     /** Never fails. A failed write means a broken channel; the next backend starts with no turns. */
     readonly turn: (threadId: string, active: boolean) => Effect.Effect<void>;
+    /** SkyDove shares this private pipe to the desktop app. */
+    readonly skyDove: {
+      readonly events: Stream.Stream<SkyDoveEvent>;
+      readonly send: (
+        command: Extract<DesktopBrowserCommandType, { readonly type: "skyDoveTool" }>,
+      ) => Effect.Effect<void>;
+    };
   }
 >()("sparky/preview/DesktopBrowserChannel") {}
 
@@ -76,6 +88,7 @@ export const makeFromInput = Effect.fn("DesktopBrowserChannel.makeFromInput")(fu
   const shownReports = yield* PubSub.unbounded<string>();
   const loadFailures = new Map<string, PreviewAutomationLoadError>();
   const inbound = new Map<string, Queue.Queue<string>>();
+  const skyDoveEvents = yield* Queue.unbounded<SkyDoveEvent>();
   const writeLock = yield* Semaphore.make(1);
 
   const command = (message: DesktopBrowserCommandType) =>
@@ -94,6 +107,9 @@ export const makeFromInput = Effect.fn("DesktopBrowserChannel.makeFromInput")(fu
     Stream.runForEach((decoded) => {
       if (Option.isNone(decoded)) return Effect.void;
       const event = decoded.value;
+      if (event.type === "skyDoveSession" || event.type === "skyDoveResult") {
+        return Queue.offer(skyDoveEvents, event).pipe(Effect.asVoid);
+      }
       const key = { threadId: event.threadId, tabId: event.tabId };
       const id = keyOf(key);
       switch (event.type) {
@@ -228,6 +244,10 @@ export const makeFromInput = Effect.fn("DesktopBrowserChannel.makeFromInput")(fu
       return Effect.sync(() => attachedTabs.has(keyOf(key)));
     }),
     isShown,
+    skyDove: {
+      events: Stream.fromQueue(skyDoveEvents),
+      send: command,
+    },
     awaitShown: Effect.fn("DesktopBrowserChannel.awaitShown")(function (key, timeout) {
       return Effect.scoped(
         Effect.gen(function* () {
@@ -286,6 +306,7 @@ const make = Effect.gen(function* () {
         return Effect.void;
       }),
       isShown: () => false,
+      skyDove: { events: Stream.empty, send: () => Effect.void },
       awaitShown: Effect.fn("DesktopBrowserChannel.awaitShown")(function () {
         return Effect.succeed(false);
       }),

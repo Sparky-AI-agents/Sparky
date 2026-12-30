@@ -21,6 +21,7 @@ import type * as Types from "effect/Types";
 import { AiError, McpProtocol, McpSchema, McpServer, Tool, Toolkit } from "effect/ai";
 import { HttpBody, HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
 import {
+  type SkyDoveResult,
   AuthSessionId,
   OrchestratorMcpFailure,
   PreviewAutomationError,
@@ -56,6 +57,9 @@ import {
 import { advertisedJsonSchema } from "./advertisedJsonSchema.ts";
 import * as McpClientInput from "./McpClientInput.ts";
 import * as McpInvocationContext from "./McpInvocationContext.ts";
+import * as SkyDoveBroker from "../skyDove/SkyDoveBroker.ts";
+import * as SkyDoveHandlers from "./toolkits/skyDove/handlers.ts";
+import { SkyDoveToolkit } from "./toolkits/skyDove/tools.ts";
 import * as McpToolAccess from "./McpToolAccess.ts";
 import * as McpToolExposure from "./McpToolExposure.ts";
 import * as ToolFailures from "./ToolFailures.ts";
@@ -338,6 +342,7 @@ const makeMcpAuthMiddleware = Effect.gen(function* () {
       workflows: false,
     })),
   );
+  const skyDove = yield* SkyDoveBroker.SkyDoveBroker;
   const pullRequests = yield* Effect.serviceOption(PullRequestService.PullRequestService);
   const projections = yield* Effect.serviceOption(ProjectionStore.ProjectionStoreV2);
   const sessions = yield* Effect.serviceOption(SessionStore.SessionStore);
@@ -474,6 +479,9 @@ const makeMcpAuthMiddleware = Effect.gen(function* () {
       agentFeedback,
       workflows,
       origin,
+      ...(limited.thread !== undefined && skyDove.isSessionThread(limited.thread.threadId)
+        ? { skyDove: true }
+        : {}),
       ...(forge === undefined ? {} : { forge }),
       ...(toolExposure === undefined ? {} : { toolExposure }),
     };
@@ -1561,6 +1569,65 @@ export const layerHtmlToolkit = Layer.mergeAll(
   imageToolRegistration(registerHtmlPreview(), HtmlHandlers.layerPreview),
 ).pipe(Layer.provide(HtmlRender.layer));
 
+/** Screen tools answer with text and any number of pictures. */
+const registerSkyDoveTools = Effect.fn("McpHttpServer.registerSkyDoveTools")(function* () {
+  const server = yield* McpServer.McpServer;
+  const built = yield* decodeAsAdvertised(SkyDoveToolkit);
+  for (const tool of Object.values(SkyDoveToolkit.tools)) {
+    yield* server.addTool({
+      tool: new McpSchema.Tool({
+        name: tool.name,
+        description: Tool.getDescription(tool),
+        inputSchema: advertisedJsonSchema(tool),
+        annotations: {
+          readOnlyHint: Context.get(tool.annotations, Tool.Readonly),
+          destructiveHint: Context.get(tool.annotations, Tool.Destructive),
+          idempotentHint: Context.get(tool.annotations, Tool.Idempotent),
+          openWorldHint: Context.get(tool.annotations, Tool.OpenWorld),
+        },
+      }),
+      annotations: tool.annotations,
+      handle: (payload) =>
+        Effect.withFiber((fiber) => {
+          const invocation = Context.getUnsafe(
+            fiber.context,
+            McpInvocationContext.McpInvocationContext,
+          );
+          return built.handle(tool.name, payload).pipe(
+            Stream.unwrap,
+            Stream.run(Sink.last()),
+            Effect.flatMap(Effect.fromOption),
+            Effect.provideService(McpInvocationContext.McpInvocationContext, invocation),
+            Effect.matchCauseEffect({
+              onFailure: imageToolFailure(tool.name, "skydove", "SkyDove could not do that."),
+              onSuccess: ({ encodedResult }) => {
+                const result = encodedResult as Partial<SkyDoveResult> & { message?: string };
+                return Effect.succeed(
+                  new McpSchema.CallToolResult({
+                    isError: result.ok !== true,
+                    content: [
+                      { type: "text", text: result.text ?? result.message ?? "Refused." },
+                      ...(result.images ?? []).map((image) => ({
+                        type: "image" as const,
+                        data: new Uint8Array(Buffer.from(image.data, "base64")),
+                        mimeType: image.mimeType,
+                      })),
+                    ],
+                  }),
+                );
+              },
+            }),
+          );
+        }),
+    });
+  }
+});
+
+const layerSkyDoveRegistration = imageToolRegistration(
+  registerSkyDoveTools(),
+  SkyDoveHandlers.layer,
+);
+
 const layerPreviewStandardToolkitRegistration = servedToolkitRegistration(
   PreviewStandardToolkit,
   PreviewHandlers.layerStandard,
@@ -1988,7 +2055,8 @@ export const layerMilestoneEvents = Layer.effectDiscard(
 );
 
 export const layer = layerMcpTransport(
-  Layer.mergeAll(layerTools, layerToolSearch, layerMilestoneEvents).pipe(
+  // SkyDove's tools sit outside `layerTools`: no other thread lists them, so they cost no context.
+  Layer.mergeAll(layerTools, layerToolSearch, layerSkyDoveRegistration, layerMilestoneEvents).pipe(
     Layer.provide(ToolFailures.layer),
   ),
 );
