@@ -17014,6 +17014,20 @@
   "80dfbd830cae1af9": "Heure de réinitialisation indisponible ; réessayez manuellement",
   "79a3055f03746fc2": "Limite d’utilisation ChatGPT atteinte",
   "17c5901350cb0438": "Vous avez atteint la limite de votre espace de travail pour l’utilisation de votre forfait ChatGPT dans d’autres apps.",
+  "becc4e922f95a1db": [
+    "En pause pour vous garder ",
+    [
+      "percent"
+    ],
+    " de votre limite."
+  ],
+  "169ff1d9da598920": [
+    "Reprend à ",
+    [
+      "time"
+    ],
+    "."
+  ],
   "c91d9833437dbf90": "L’heure de réinitialisation est passée. Relancez le fil manuellement.",
   "47e24e1cc965deb3": "Impossible de modifier la reprise automatique",
   "a1e2aa31871695e4": "Annuler la reprise automatique",
@@ -17021,6 +17035,7 @@
   "a6fa2e924e9b2ab2": "Reprendre à la réinitialisation",
   "f10b3c4292c41962": "Réveiller maintenant",
   "ed41217140d59b44": "Reporter jusqu’à la réinitialisation",
+  "89a49adeaaa5f641": "Continuer maintenant",
   "114274f13a0c0d40": "Ce contexte n’est plus disponible.",
   "d709f5b9ca38b7d9": "Envoi…",
   "2209c5cc5fccb393": [
@@ -25950,6 +25965,7 @@
   "b30df6c651944a20": "Clore automatiquement les fils fusionnés",
   "0b9bf3c26e587da8": "Reprendre après les limites d’utilisation",
   "f969738f6417c716": "Reporter jusqu’à la réinitialisation des limites",
+  "c1fc381f74a84840": "Garder une partie de votre limite",
   "d5110e041bd41b25": "Options de report",
   "ce4c1599719b5fd0": "Retour à la ligne",
   "50ae4184e50fc9f0": "Contexte de la zone de saisie",
@@ -26110,6 +26126,7 @@
   "487cb8e319034ca3": "Report",
   "537b13fd9a0e132a": "Reprend automatiquement les fils quand leurs limites d’utilisation sont réinitialisées. Vous pouvez annuler la reprise automatique dans chaque fil.",
   "a2311e0445c5d648": "Reporte les fils jusqu’à la réinitialisation de leurs limites d’utilisation. Activez la reprise automatique pour que l’agent continue après la réinitialisation.",
+  "ef1dcc5e278a5a50": "Met les agents en pause quand il ne reste que cette part de la limite d’un compte, et les reprend à sa réinitialisation. Les messages que vous envoyez s’exécutent toujours.",
   "c3f360650bc87130": "Clôture automatique",
   "228fbe1ed8abbc08": "Clôt un fil quand sa pull request est fusionnée. Les pull requests fermées sont toujours closes automatiquement.",
   "044afcb0ca6a65e0": "Réinitialiser la clôture automatique à la fusion à la valeur par défaut",
@@ -28975,6 +28992,7 @@
   "f1057208d1899124": "reporter préréglages heures plus tard ce soir demain semaine prochaine rappel",
   "79cc709a153be9b7": "utilisation quota limite de débit réinitialisation réveil récupérer continuer",
   "97159b8f9c3349a4": "utilisation quota limite de débit réinitialisation récupérer continuer",
+  "6385cf9fc56e66aa": "utilisation quota limite réserve économiser garder pause réinitialisation reprendre",
   "cac7d70a0cd22347": "masquer regrouper en cours surveillance fils boîte de réception barre latérale étagère",
   "743dda5e37bdd614": "bêta dossiers arborescence de projets barre latérale classique",
   "ab33d905a95fcf41": "groupe fils teinte couleur fond surlignage barre latérale tint colour background",

@@ -151,6 +151,43 @@ function usageLimitRecoveryBannerItem(
   };
 }
 
+type UsageReservePause = {
+  runId: RunId;
+  keepPercent: number;
+  resumesAt: string;
+  timestampFormat: TimestampFormat;
+  onContinue: () => void;
+};
+
+export function useUsageReserveBannerItem(
+  pause: UsageReservePause | null,
+): ComposerBannerStackItem | null {
+  const resolve = useMessages();
+  if (pause === null) return null;
+  const formattedTime = formatUpcomingTimestamp(
+    pause.resumesAt,
+    pause.timestampFormat,
+    undefined,
+    undefined,
+    resolve,
+  );
+  return {
+    id: `usage-reserve:${pause.runId}`,
+    variant: "warning",
+    group: "environment",
+    icon: <GaugeIcon />,
+    title: resolve(
+      msg`Paused to keep ${{ percent: `${pause.keepPercent}%` }} of your limit for you.`,
+    ),
+    description: resolve(msg`Carries on at ${{ time: formattedTime }}.`),
+    actions: (
+      <Button size="xs" variant="ghost" onClick={pause.onContinue}>
+        <T>Continue now</T>
+      </Button>
+    ),
+  };
+}
+
 function RecoveryActions({ runId, resetAt, recovery, snoozedUntil, onChange }: RecoveryProps) {
   const m = useMessages();
   const gt = useGT();

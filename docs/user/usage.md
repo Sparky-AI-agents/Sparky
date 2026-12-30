@@ -51,6 +51,17 @@ Check whether a cheaper model really saves your limit. The **Tokens used** block
   - **Muse Code**: Reports session/weekly limits after running in a thread (not persisted across restarts).
   - Pure API-key accounts generally do not report subscription limits.
 
+## Keep part of your limit for yourself
+
+**Settings → Threads → Keep part of your limit** (off by default) keeps 10%, 20%, 30% or 50% of each account's limit for you. With 20%, the line is 80% used in any limit window.
+
+- A turn running when its account reaches the line is paused, and carries on by itself after that window resets. **Continue now** carries it on sooner, and so does sending your own message.
+- Other work that would start without you (agents, scheduled tasks, scheduled messages, queued follow-ups and wakes) waits for the reset, then runs.
+- Messages you send yourself always run.
+- Stopping a turn yourself never schedules a carry-on. Turning the setting off or lowering it releases what it was holding.
+- Nothing is paused for an account that reports no limits or reset time. Sparky does not check usage more often for this.
+- A turn keeps running if the agent cannot resume it (Muse Code, Pi and ACP agents), if the account was already past the line at Sparky's first reading since it started, or if the only reading is more than 10 minutes old.
+
 ## Connect a CLIProxyAPI hub
 
 Open **Settings → Providers → Usage providers → Add hub**, choose the environment, and enter the hub URL and management key. Pools Codex, Claude, and Grok accounts under **Usage → Limits** (including Codex **Use reset**). Configure the provider's endpoint to the same URL if you want threads to display that hub's limits.

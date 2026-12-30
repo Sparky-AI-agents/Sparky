@@ -591,7 +591,9 @@ export const make = Effect.gen(function* () {
           runs.push(run);
           continue;
         }
-        if (run.queueHeld === true && retryableRuns.length === 0) continue;
+        // Work waiting for the usage reserve starts by itself, so a restart does not hold it.
+        const waits = run.queueHeld === true || run.usageReserveHeldUntil !== undefined;
+        if (waits && retryableRuns.length === 0) continue;
         events.push({
           id: yield* allocateEventId(),
           type: "run.updated",

@@ -42,7 +42,10 @@ import { useComposerResume } from "./chat/useComposerResume";
 import { ThreadFind, ThreadFindCanvas } from "./chat/ThreadFindProvider";
 import { closeThreadFindIn, openThreadFind, useThreadFindOpen } from "./chat/threadFindStore";
 import { THREAD_FIND_BAR_RESERVED_HEIGHT } from "./chat/ThreadFindBar";
-import { useUsageLimitRecoveryBannerItem } from "./chat/UsageLimitRecoveryBanner";
+import {
+  useUsageLimitRecoveryBannerItem,
+  useUsageReserveBannerItem,
+} from "./chat/UsageLimitRecoveryBanner";
 import {
   isThreadEnvironmentLocked,
   resolveDraftHeroState,
@@ -3197,6 +3200,30 @@ export default function ChatView(props: ChatViewProps) {
       : null,
     messages,
   );
+  // A turn paused for the usage reserve waits as a queued continuation.
+  const reservedRun = serverProjection?.runs.find(
+    (run) =>
+      run.status === "queued" &&
+      run.queueHeld !== true &&
+      run.manualContinuationOfRunId !== undefined &&
+      run.usageReserveHeldUntil !== undefined,
+  );
+  const startQueuedRun = useAtomCommand(threadEnvironment.resumeThreadQueue);
+  const usageReserveBanner = useUsageReserveBannerItem(
+    reservedRun?.usageReserveHeldUntil
+      ? {
+          runId: reservedRun.id,
+          keepPercent: settings.reserveUsageLimitPercent,
+          resumesAt: reservedRun.usageReserveHeldUntil,
+          timestampFormat,
+          onContinue: () =>
+            void startQueuedRun({
+              environmentId,
+              input: { threadId: reservedRun.threadId, runId: reservedRun.id },
+            }),
+        }
+      : null,
+  );
   const composerBannerItems = (() => {
     const fallbackSelection = draftFallback?.selection;
     const defaultSelection =
@@ -3246,7 +3273,9 @@ export default function ChatView(props: ChatViewProps) {
             ),
           ]
         : [];
-    const limitRecoveryItems = limitRecoveryBanner === null ? [] : [limitRecoveryBanner];
+    const limitRecoveryItems = [usageReserveBanner, limitRecoveryBanner].filter(
+      (item) => item !== null,
+    );
     const extensionStatusBanner = extensionStatusBannerItem(
       deriveProviderExtensionStatuses(serverProjection),
     );
