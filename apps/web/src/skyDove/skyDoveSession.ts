@@ -61,6 +61,8 @@ export interface SkyDoveDeps {
   readonly listenOnOpen: boolean;
   readonly newMessageId: () => MessageId;
   readonly halt: () => void;
+  /** The rules and extra instructions the user set, with the guide. Sent with each new task. */
+  readonly guide: string;
 }
 
 let deps: SkyDoveDeps | null = null;
@@ -199,7 +201,7 @@ export async function submit(text: string) {
   deps.setSession({ threadId, open: true, messageIds });
   const body = steer
     ? `The user said this while you work: ${clean}\n\nIt belongs to what you are doing now, so change course from your next step on. Do not start over or repeat what is done. If it was not meant for you, answer only: -`
-    : `The user said: ${clean}\n\n${context?.text ?? ""}`;
+    : `The user said: ${clean}\n\n${context?.text ?? ""}\n\n${deps.guide}`;
   const image = context?.image
     ? {
         type: "image" as const,

@@ -11,6 +11,7 @@ import { useQuietThreadShell } from "../../state/entities";
 import { usePrimaryEnvironmentId } from "../../state/environments";
 import { threadEnvironment } from "../../state/threads";
 import { useOrchestrationCommand } from "../../state/use-orchestration-command";
+import { SKYDOVE_GUIDE } from "../../skyDove/voiceRules";
 import { pauseMediaForDictation } from "../../speech/mediaPlayback";
 import { useVoiceTranscriptionDestination } from "../../speech/useEnvironmentSpeechInput";
 import { DEFAULT_INTERACTION_MODE } from "../../types";
@@ -68,6 +69,9 @@ export function SkyDoveHost() {
       listenOnOpen: settings.skyDove.listenOnOpen,
       newMessageId,
       halt: () => bridge?.halt(),
+      guide: [SKYDOVE_GUIDE, settings.skyDove.instructions, ...settings.skyDove.rules.map((rule) => `Remembered rule: ${rule}`)]
+        .filter(Boolean)
+        .join("\n"),
       capture: () =>
         bridge
           ? bridge.capture()
