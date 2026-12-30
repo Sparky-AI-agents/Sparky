@@ -23,7 +23,8 @@ import {
 const TASK_LIMIT_MS = 4 * 60_000;
 const STILL_WORKING_MS = 60_000;
 const CLOSE_WORDS = /^\W*(okay\W+|now\W+)*(close|quit|exit) (the )?sky ?d[io]ve\W*$/i;
-const PAUSE_WORDS = /^\W*(okay\W+|now\W+|sky ?d[io]ve\W+)*((stop|pause) (listening|sky ?d[io]ve)\W*)+$/i;
+const PAUSE_WORDS =
+  /^\W*(okay\W+|now\W+|sky ?d[io]ve\W+)*((stop|pause) (listening|sky ?d[io]ve)\W*)+$/i;
 
 export type SkyDoveStatus = "idle" | "working" | "done" | "error";
 
@@ -69,7 +70,13 @@ let deps: SkyDoveDeps | null = null;
 let state: SkyDoveState = { open: false, mic: false, status: "idle", line: "" };
 const listeners = new Set<() => void>();
 let messageIds: string[] = [];
-let pending: { readonly messageId: MessageId; readonly timers: Array<ReturnType<typeof setTimeout>> } | null = null;
+let pending: { readonly timers: Array<ReturnType<typeof setTimeout>> } | null = null;
+/** Counts the tasks: a stop or a new task moves it on, so a late step of an old task does nothing. */
+let taskSeq = 0;
+/** The first send of the running task, until it lands. A message that steers waits for it. */
+let launch: Promise<void> | null = null;
+/** The thread this session created, until the settings know its id. */
+let createdThread: ThreadId | null = null;
 let utterance: { text: string; timer: ReturnType<typeof setTimeout> | undefined } | null = null;
 let stoppedAt = 0;
 
@@ -146,7 +153,8 @@ export async function setMic(on: boolean) {
 /** Stops the running turn at once, and the screen work with it. */
 export function stopCurrentTurn() {
   if (!deps) return;
-  const threadId = deps.threadId;
+  taskSeq += 1;
+  const threadId = createdThread ?? deps.threadId;
   if (threadId !== null && state.status === "working") deps.interrupt(threadId);
   deps.halt();
   stoppedAt = Date.now();
@@ -191,18 +199,38 @@ export async function submit(text: string) {
   if (!deps) return;
   const clean = text.trim();
   if (!clean) return;
-  const steer = state.status === "working";
-  const context = steer ? null : await deps.capture();
-  const create = deps.threadId === null;
-  const threadId = deps.threadId ?? deps.newThreadId();
+  if (state.status === "working") return steer(clean);
+  const task = ++taskSeq;
+  pending = { timers: [] };
+  update({ status: "working", line: "Looking at the screen" });
+  pending.timers.push(
+    setTimeout(() => {
+      if (task === taskSeq) update({ line: "Still working. Press stop to end it" });
+    }, STILL_WORKING_MS),
+    setTimeout(() => {
+      if (task !== taskSeq) return;
+      stopCurrentTurn();
+      finish("error", "No answer in 4 minutes, so it stopped");
+    }, TASK_LIMIT_MS),
+  );
+  launch = start(task, clean);
+  await launch;
+}
+
+async function start(task: number, clean: string) {
+  if (!deps) return;
+  const context = await deps.capture();
+  // A stop said or pressed while the screen was read ends the task before it is sent.
+  if (task !== taskSeq || !deps) return;
+  const create = deps.threadId === null && createdThread === null;
+  const threadId = deps.threadId ?? createdThread ?? deps.newThreadId();
+  createdThread = threadId;
   const messageId = deps.newMessageId();
   messageIds = [...messageIds, messageId].slice(-20);
   // The desktop must know the message before the turn starts, or the screen tools refuse it.
   deps.setSession({ threadId, open: true, messageIds });
-  const body = steer
-    ? `The user said this while you work: ${clean}\n\nIt belongs to what you are doing now, so change course from your next step on. Do not start over or repeat what is done. If it was not meant for you, answer only: -`
-    : `The user said: ${clean}\n\n${context?.text ?? ""}\n\n${deps.guide}`;
-  const image = context?.image
+  const text = `The user said: ${clean}\n\n${context.text}\n\n${deps.guide}`;
+  const image = context.image
     ? {
         type: "image" as const,
         name: "screen.jpg",
@@ -211,22 +239,35 @@ export async function submit(text: string) {
         dataUrl: `data:${context.image.mimeType};base64,${context.image.data}`,
       }
     : null;
-  const sent = await deps.send({ threadId, create, messageId, text: `${body}\n\n${ANSWER_LIMIT}`, image, steer });
-  if (!sent) return finish("error", "The message could not be sent");
-  if (!steer) {
-    clearTimers();
-    pending = {
-      messageId,
-      timers: [
-        setTimeout(() => update({ line: "Still working. Press stop to end it" }), STILL_WORKING_MS),
-        setTimeout(() => {
-          stopCurrentTurn();
-          finish("error", "No answer in 4 minutes, so it stopped");
-        }, TASK_LIMIT_MS),
-      ],
-    };
-    update({ status: "working", line: "Looking at the screen" });
+  const sent = await deps.send({
+    threadId,
+    create,
+    messageId,
+    text: `${text}\n\n${ANSWER_LIMIT}`,
+    image,
+    steer: false,
+  });
+  if (task !== taskSeq) {
+    // Stopped while it was sent: the turn that just started is interrupted at once.
+    if (sent) deps.interrupt(threadId);
+    return;
   }
+  if (!sent) {
+    if (create) createdThread = null;
+    finish("error", "The message could not be sent");
+  }
+}
+
+async function steer(clean: string) {
+  await launch;
+  if (state.status !== "working" || !deps) return submit(clean);
+  const threadId = createdThread ?? deps.threadId;
+  if (threadId === null) return;
+  const messageId = deps.newMessageId();
+  messageIds = [...messageIds, messageId].slice(-20);
+  deps.setSession({ threadId, open: true, messageIds });
+  const text = `The user said this while you work: ${clean}\n\nIt belongs to what you are doing now, so change course from your next step on. Do not start over or repeat what is done. If it was not meant for you, answer only: -\n\n${ANSWER_LIMIT}`;
+  await deps.send({ threadId, create: false, messageId, text, image: null, steer: true });
 }
 
 /** The thread's newest answer, once the turn that asked has ended. The host calls this. */
@@ -238,4 +279,3 @@ export function answered(text: string) {
   deps.note({ text: answer, big: answer.length < 90 });
   finish("done", "Done");
 }
-

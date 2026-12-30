@@ -1,13 +1,32 @@
 import { useAtomValue } from "@effect/atom-react";
-import { DEFAULT_CLIENT_SETTINGS, SKYDOVE_FRAME_NAME, type ScopedThreadRef } from "@sparky/contracts";
+import {
+  DEFAULT_CLIENT_SETTINGS,
+  SKYDOVE_FRAME_NAME,
+  type ProviderInstanceId,
+  type ScopedThreadRef,
+} from "@sparky/contracts";
+import { createModelSelection } from "@sparky/shared/model";
 import { useNavigate } from "@tanstack/react-router";
+import { useGT } from "gt-react";
 import { useEffect, useRef } from "react";
 
-import { checkVoiceDestination, hasVoiceDestination, startSpeechCapture, transcriberFor } from "../../gameMode/speechCapture";
-import { useClientSettings, usePrimarySettings, useUpdatePrimarySettings } from "../../hooks/useSettings";
+import {
+  checkVoiceDestination,
+  hasVoiceDestination,
+  startSpeechCapture,
+  transcriberFor,
+} from "../../gameMode/speechCapture";
+import {
+  useClientSettings,
+  usePrimarySettings,
+  useUpdatePrimarySettings,
+} from "../../hooks/useSettings";
 import { useScratchProject } from "../../hooks/useScratchProject";
 import { newMessageId, newThreadId } from "../../lib/utils";
 import { useQuietThreadShell } from "../../state/entities";
+import { primaryServerProvidersAtom } from "../../state/server";
+import { providerInstanceEntriesFor } from "../../providerInstances";
+import { getCustomModelOptionsByInstance } from "../../modelSelection";
 import { usePrimaryEnvironmentId } from "../../state/environments";
 import { threadEnvironment } from "../../state/threads";
 import { useOrchestrationCommand } from "../../state/use-orchestration-command";
@@ -39,10 +58,14 @@ export function SkyDoveHost() {
   const settings = usePrimarySettings();
   const updateSettings = useUpdatePrimarySettings();
   const { scratchEnvironmentId, openScratchProject } = useScratchProject();
+  const gt = useGT();
   const destination = useVoiceTranscriptionDestination();
+  const providers = useAtomValue(primaryServerProvidersAtom);
   const clientSettings = useClientSettings();
   const startTurn = useOrchestrationCommand(threadEnvironment.startTurn, { reportFailure: false });
-  const interruptTurn = useOrchestrationCommand(threadEnvironment.interruptTurn, { reportFailure: false });
+  const interruptTurn = useOrchestrationCommand(threadEnvironment.interruptTurn, {
+    reportFailure: false,
+  });
 
   const threadId = settings.skyDove.threadId;
   const environmentId = scratchEnvironmentId(primaryEnvironmentId);
@@ -69,7 +92,11 @@ export function SkyDoveHost() {
       listenOnOpen: settings.skyDove.listenOnOpen,
       newMessageId,
       halt: () => bridge?.halt(),
-      guide: [SKYDOVE_GUIDE, settings.skyDove.instructions, ...settings.skyDove.rules.map((rule) => `Remembered rule: ${rule}`)]
+      guide: [
+        SKYDOVE_GUIDE,
+        settings.skyDove.instructions,
+        ...settings.skyDove.rules.map((rule) => `Remembered rule: ${rule}`),
+      ]
         .filter(Boolean)
         .join("\n"),
       capture: () =>
@@ -88,7 +115,10 @@ export function SkyDoveHost() {
         }
         const transcribe = transcriberFor(destination);
         if (!transcribe) return false;
-        if (clientSettings.voicePauseMediaWhileDictating ?? DEFAULT_CLIENT_SETTINGS.voicePauseMediaWhileDictating) {
+        if (
+          clientSettings.voicePauseMediaWhileDictating ??
+          DEFAULT_CLIENT_SETTINGS.voicePauseMediaWhileDictating
+        ) {
           releaseMedia.current = pauseMediaForDictation();
         }
         capture.current = await startSpeechCapture({
@@ -106,9 +136,15 @@ export function SkyDoveHost() {
         releaseMedia.current = null;
       },
       send: async ({ threadId: id, create, messageId, text, image, steer }) => {
-        const modelSelection = settings.skyDove.modelSelection ?? settings.defaultModelSelection ?? null;
+        const modelSelection =
+          settings.skyDove.modelSelection ?? settings.defaultModelSelection ?? null;
         if (environmentId === null || (create && modelSelection === null)) return false;
-        const message = { messageId, role: "user" as const, text, attachments: image ? [image] : [] };
+        const message = {
+          messageId,
+          role: "user" as const,
+          text,
+          attachments: image ? [image] : [],
+        };
         const createdAt = new Date().toISOString();
         baseline.current = latest ? { id: latest.id, text: latest.text } : null;
         const project = create ? await openScratchProject(environmentId) : null;
@@ -156,6 +192,55 @@ export function SkyDoveHost() {
     answered(latest.text);
   }, [latest, runLive]);
 
+  // The bar's handlers are made once per pop-out, so they call the menu through this ref.
+  const openMenuRef = useRef<() => Promise<void>>(async () => undefined);
+  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- keeps the pop-out's menu handler on the current settings and providers, which only React holds
+  useEffect(() => {
+    openMenuRef.current = openMenu;
+  });
+
+  /** The bar's "…" menu: the model choices, Settings, and Close SkyDove. The bar stays open. */
+  const openMenu = async () => {
+    const menu = window.desktopBridge?.skyDove;
+    if (!menu) return;
+    const current = settings.skyDove.modelSelection ?? settings.defaultModelSelection ?? null;
+    const options = getCustomModelOptionsByInstance(settings, providers, null, null);
+    const models = providerInstanceEntriesFor(providers, settings, null)
+      .filter((entry) => entry.enabled && entry.isAvailable)
+      .flatMap((entry) =>
+        (options.get(entry.instanceId) ?? []).map((model) => ({
+          id: `model:${entry.instanceId}\n${model.slug}`,
+          label: `${entry.displayName} · ${model.name}`,
+          kind: "radio" as const,
+          checked: current?.instanceId === entry.instanceId && current.model === model.slug,
+        })),
+      );
+    const items = [
+      ...models,
+      ...(models.length > 0
+        ? [{ id: "separator", label: "-", kind: "separator" as const, checked: false }]
+        : []),
+      { id: "settings", label: gt`Settings`, kind: "action" as const, checked: false },
+      { id: "close", label: gt`Close SkyDove`, kind: "action" as const, checked: false },
+    ];
+    const choice = await menu.menu({ items });
+    if (choice === "close") return void closeBar();
+    if (choice === "settings") {
+      void window.desktopBridge?.revealWindow();
+      return void navigate({ to: "/settings/skydove" });
+    }
+    if (choice?.startsWith("model:")) {
+      const [instanceId, model] = choice.slice("model:".length).split("\n");
+      if (instanceId && model) {
+        void updateSettings({
+          skyDove: {
+            modelSelection: createModelSelection(instanceId as ProviderInstanceId, model),
+          },
+        });
+      }
+    }
+  };
+
   // The bar is a pop-out the desktop opens when the session opens, and closes when it closes.
   useEffect(() => {
     if (!state.open) {
@@ -183,10 +268,7 @@ export function SkyDoveHost() {
         text: (text) => hear(text, false),
         stop: stopCurrentTurn,
         mic: () => void setMic(!getSkyDoveState().mic),
-        more: () => {
-          void closeBar();
-          void navigate({ to: "/settings/skydove" });
-        },
+        more: () => void openMenuRef.current(),
         focusInput: () => void bridge.focus(),
         blurInput: () => undefined,
       });
@@ -195,7 +277,7 @@ export function SkyDoveHost() {
     return () => {
       cancelled = true;
     };
-  }, [state.open, bridge, navigate]);
+  }, [state.open, bridge]);
 
   // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- paints the pop-out document, which only this effect can reach
   useEffect(() => {
