@@ -31,6 +31,7 @@ and ceilings hold, not what a full-scope session can do once issued.
 | Signed asset URL                                                  | Minted with `filesystem:read`                               | One file, by device and inode identity, until it expires.                                                             |
 | Webhook sender                                                    | A task's webhook URL, plus its signing secret when required | Start that one task's run with content of its choosing. Nothing in the request is trusted beyond the signature check. |
 | Managed policy                                                    | Admin-deployed file, read at startup                        | Ceilings and locks the server enforces for every client.                                                              |
+| SkyDove screen control (desktop, Windows)                         | Its own thread, for a message SkyDove sent from its bar     | Look at, click and type on the user's screen through the desktop's private pipe. Refused for Sparky's approvals and settings toggles, and for closing Sparky without asking. Other threads and remote clients never see these tools. |
 | Preview pages, HTML renders, file previews, agent output          | Rendered by clients                                         | Untrusted content. It must never run script in the app's origin or reach Electron IPC or Node.                        |
 
 ## A real finding crosses one of these
@@ -118,6 +119,7 @@ and ceilings hold, not what a full-scope session can do once issued.
 - Files and assets: [`workspace/WorkspaceFileSystem.ts`](apps/server/src/workspace/WorkspaceFileSystem.ts), [`assets/AssetAccess.ts`](apps/server/src/assets/AssetAccess.ts)
 - Managed policy: [`apps/server/src/policy`](apps/server/src/policy)
 - Desktop preview isolation: [`preview/WebviewPreferences.ts`](apps/desktop/src/preview/WebviewPreferences.ts)
+- SkyDove screen control: [`skyDove/SkyDoveBroker.ts`](apps/server/src/skyDove/SkyDoveBroker.ts), [`mcp/toolkits/skyDove`](apps/server/src/mcp/toolkits/skyDove), [`skyDove/SkyDoveWorker.ts`](apps/desktop/src/skyDove/SkyDoveWorker.ts)
 
 ## How to audit and triage
 

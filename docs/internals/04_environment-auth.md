@@ -41,6 +41,7 @@ for the overall threat model.
 
 ## Non-standard principals
 
+- **SkyDove screen tools are a thread principal with one thread.** They are offered only to the SkyDove thread (`hiddenOutsideSkyDove`), and the broker refuses them unless the newest user message is one SkyDove sent from its bar. They travel only over the desktop's private pipe, which remote clients cannot reach. Approvals and settings toggles in Sparky are refused in the worker, not by the model.
 - **MCP clients (`mcp-client`) are a separate audience.** Outside agents authenticate on `/mcp` via
   PKCE OAuth ([McpOAuth](../../apps/server/src/auth/McpOAuth.ts)), with stateless client
   registration so unauthenticated callers cannot grow server state. Users grant read-only access or
