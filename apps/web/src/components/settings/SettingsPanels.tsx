@@ -2194,7 +2194,7 @@ export function ThreadsSettingsPanel() {
         <SettingsRow
           serverScoped
           {...setting("reserve-usage-limit")}
-          description={gt`Pause agents on an account once its usage reaches this share of its limit, and carry them on when the limit resets. Messages you send always run.`}
+          description={gt`Pause agents once only this much of an account’s limit is left, and carry them on when it resets. Messages you send always run.`}
           settingKeys={["reserveUsageLimitPercent"]}
           control={
             <Select
