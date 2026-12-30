@@ -3,6 +3,26 @@
     {
       "bundles": ["desktop"],
       "license": "MIT",
+      "name": "Cua Driver (screen control for SkyDove)",
+      "sourceUrl": "https://github.com/trycua/cua",
+      "noticeFile": "third-party-licenses/cua-driver-LICENSE.md"
+    },
+    {
+      "bundles": ["desktop"],
+      "license": "MPL-2.0",
+      "name": "Cua Driver Node runtime (derived from uniffi-bindgen-react-native)",
+      "sourceUrl": "https://github.com/trycua/cua",
+      "noticeFile": "third-party-licenses/cua-driver-node-runtime-NOTICE.md"
+    },
+    {
+      "bundles": ["desktop"],
+      "license": "MIT",
+      "name": "skydove-sdk (screen control rules ported to SkyDove)",
+      "noticeFile": "third-party-licenses/skydove-sdk-LICENSE.txt"
+    },
+    {
+      "bundles": ["desktop"],
+      "license": "MIT",
       "name": "Apple Speech engine (adapted from @react-native-ai/apple)",
       "sourceUrl": "https://github.com/callstackincubator/ai",
       "generatedNotices": [

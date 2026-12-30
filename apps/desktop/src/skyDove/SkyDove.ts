@@ -17,8 +17,8 @@ import * as DesktopBrowserHost from "../preview/DesktopBrowserHost.ts";
 import type { SkyDoveScreen, SkyDoveWorkerReply, SkyDoveWorkerRequest } from "./SkyDoveWorker.ts";
 
 const REPLY_TIMEOUT_MS = 90_000;
-const BAR_WIDTH = 620;
-const BAR_HEIGHT = 76;
+const BAR_WIDTH = 520;
+const BAR_HEIGHT = 74;
 
 /** The bar is a pop-out the main page draws, so the window layer opens it and reports it here. */
 export const skyDoveBar = { onClosed: () => {} };
@@ -67,10 +67,7 @@ function physicalScreens(): Array<SkyDoveScreen> {
   return Electron.screen
     .getAllDisplays()
     .sort((left, right) => Number(right.id === primary) - Number(left.id === primary))
-    .map((display) => ({
-      bounds: Electron.screen.dipToScreenRect(null, display.bounds),
-      workArea: Electron.screen.dipToScreenRect(null, display.workArea),
-    }));
+    .map((display) => ({ bounds: Electron.screen.dipToScreenRect(null, display.bounds) }));
 }
 
 const toJpeg = (image: SkyDoveWorkerReply["images"][number]): SkyDoveImage => ({
@@ -141,7 +138,7 @@ function makeWorker(workerPath: string) {
           id,
           call,
           screens: physicalScreens(),
-          ownPid: process.pid,
+          ownPids: Electron.app.getAppMetrics().map((metric) => metric.pid),
         };
         target.send(message);
       });
