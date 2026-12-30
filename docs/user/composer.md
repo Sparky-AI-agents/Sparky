@@ -38,6 +38,12 @@ in place.
 
 See [images and videos](#images-and-videos-in-messages) for previewing and saving media.
 
+## Draw a sketch
+
+To show an idea, such as a layout, a game map or a button, draw it. Choose **Draw a sketch** from the attach button or the command palette, draw with the pen, shapes, arrows and text, then select **Add to message**. The sketch joins your message as a picture.
+
+To keep drawing, select the picture in your draft and choose **Draw on image**. You can add to it, but marks from before are now part of the picture, so undo and erase no longer reach them.
+
 ## Send while the agent is working
 
 Choose your default follow-up behavior in **Settings → Chat → Follow-up behavior** (per client):

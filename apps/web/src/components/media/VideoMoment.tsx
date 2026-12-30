@@ -9,7 +9,7 @@ import { createCanvas } from "../../lib/imageCanvas";
 import { encodeCanvas, readFileAsDataUrl } from "../../lib/imageCompression";
 import { composerFloatingLayerProps } from "../chat/composerEventScope";
 import { type EditedImage, ImageAnnotationOverlay } from "../chat/ImageAnnotationOverlay";
-import { ZoomableImage } from "../chat/ZoomableImage";
+import { MEDIA_EDITOR_POPUP_CLASS_NAME, ZoomableImage } from "../chat/ZoomableImage";
 import { Button } from "../ui/button";
 import { Dialog, DialogPopup, DialogTitle } from "../ui/dialog";
 import { Input } from "../ui/input";
@@ -188,7 +188,7 @@ export function MarkVideoMomentButton({
             mediaControlsPlacement="inside"
             showCloseButton={false}
             bottomStickOnMobile={false}
-            className="row-start-1 h-full max-h-[92vh] w-[92vw] max-w-[92vw] items-center justify-center overflow-visible [--media-width:92vw] [--media-height:min(calc((100vh-var(--native-titlebar-height,0px))*0.86),calc(100vh-var(--native-titlebar-height,0px)-160px))] sm:[--media-width:calc(92vw-96px)]"
+            className={MEDIA_EDITOR_POPUP_CLASS_NAME}
             // The preview underneath pages through its media on arrow keys.
             onKeyDown={(event) => {
               if (event.key === "ArrowLeft" || event.key === "ArrowRight") event.stopPropagation();

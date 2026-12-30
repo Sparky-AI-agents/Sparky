@@ -83,6 +83,7 @@ import {
   LinkIcon,
   MessageSquareIcon,
   PaletteIcon,
+  PencilLineIcon,
   RotateCcwIcon,
   SettingsIcon,
   MonitorIcon,
@@ -445,6 +446,8 @@ function CommandPaletteDialog(props: {
         if (restoreWorkspaceFocusFromPalette()) return false;
         const returnFocus = getCommandPaletteReturnFocus();
         if (returnFocus === false) return false;
+        // A command that opened the sketch sheet leaves focus in it.
+        if (document.querySelector("[data-sketch-sheet]")) return false;
         const composer = composerHandleRef?.current;
         // Behind the Settings modal the composer is inert and cannot take focus.
         if (!composer || document.querySelector("[data-app-modal]")) return returnFocus;
@@ -586,6 +589,8 @@ function OpenCommandPaletteDialog(props: {
   const { activeDraftThread, activeThread, defaultProjectRef, handleNewThread } =
     useHandleNewThread();
   const paletteRouteTarget = useThreadRouteTarget();
+  const composerHandleRef = useComposerHandleContext();
+  const openSketch = useStableCallback(() => composerHandleRef?.current?.openSketch());
   const projects = useProjects();
   const issuesPanelEnvironmentId =
     environments.find((environment) => environment.serverConfig?.environment.capabilities.issues)
@@ -1907,6 +1912,17 @@ function OpenCommandPaletteDialog(props: {
   }
 
   actionItems.push(...currentThreadActionItems);
+
+  if (activeThread != null || activeDraftThread !== null) {
+    actionItems.push({
+      kind: "action",
+      value: "action:draw-sketch",
+      searchTerms: ["draw", "sketch", "drawing", "picture", "whiteboard", "attach"],
+      title: gt`Draw a sketch`,
+      icon: <PencilLineIcon className={ITEM_ICON_CLASS} />,
+      run: async () => openSketch(),
+    });
+  }
 
   if (openNextThreadNeedingYou) {
     actionItems.push({
