@@ -58,6 +58,7 @@ import {
   shouldShowDesktopUpdateCheckIcon,
 } from "./DesktopUpdateStatusIcon";
 import { SidebarUpdateReleaseNotes } from "./SidebarUpdateReleaseNotes";
+import { SkyDoveSidebarButton } from "./SkyDoveSidebarButton";
 import { SidebarWhatsNewPill } from "./SidebarWhatsNew";
 
 type SidebarUpdatePopoverChangeDetails = Parameters<
@@ -647,7 +648,7 @@ function SidebarUpdateControl() {
       {manualVersion && state ? (
         <ManualUpdateNotice version={manualVersion} channel={state.channel} />
       ) : null}
-      {waitingVersion !== null ? <InstallWaitingNotice /> : control}
+      {waitingVersion !== null ? <InstallWaitingNotice /> : (control ?? <SkyDoveSidebarButton />)}
       <SidebarWhatsNewPill
         updateSignShown={waitingVersion !== null || control !== null || manualVersion !== null}
       />
