@@ -81,6 +81,7 @@ import {
   McpServers,
 } from "./agentTools.ts";
 import { Commander, CommanderHome } from "./commander.ts";
+import { SKYDOVE_RULES_MAX, SkyDoveRule } from "./skyDove.ts";
 
 export const TimestampFormat = Schema.Literals(["locale", "12-hour", "24-hour"]);
 export type TimestampFormat = typeof TimestampFormat.Type;
@@ -1502,6 +1503,37 @@ export function codexMcpToolApprovalKey(approval: CodexMcpToolApproval): string 
   return JSON.stringify([approval.projectId, approval.instanceId, approval.server, approval.tool]);
 }
 
+export const SkyDoveSettings = Schema.Struct({
+  /** Null follows the model new threads start with. */
+  modelSelection: Schema.NullOr(ModelSelection).pipe(
+    Schema.withDecodingDefault(Effect.succeed(null)),
+  ),
+  threadId: Schema.NullOr(ThreadId).pipe(Schema.withDecodingDefault(Effect.succeed(null))),
+  voice: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
+  listenOnOpen: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
+  /** The user agreed that SkyDove sees the screen and uses the mouse and keyboard. */
+  accepted: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
+  instructions: TrimmedString.check(Schema.isMaxLength(4_000)).pipe(
+    Schema.withDecodingDefault(Effect.succeed("")),
+  ),
+  rules: Schema.Array(SkyDoveRule)
+    .check(Schema.isMaxLength(SKYDOVE_RULES_MAX))
+    .pipe(Schema.withDecodingDefault(Effect.succeed([]))),
+}).pipe(Schema.withDecodingDefault(Effect.succeed({})));
+export type SkyDoveSettings = typeof SkyDoveSettings.Type;
+
+const SkyDoveSettingsPatch = Schema.Struct({
+  modelSelection: Schema.optionalKey(Schema.NullOr(ModelSelection)),
+  threadId: Schema.optionalKey(Schema.NullOr(ThreadId)),
+  voice: Schema.optionalKey(Schema.Boolean),
+  listenOnOpen: Schema.optionalKey(Schema.Boolean),
+  accepted: Schema.optionalKey(Schema.Boolean),
+  instructions: Schema.optionalKey(TrimmedString.check(Schema.isMaxLength(4_000))),
+  rules: Schema.optionalKey(
+    Schema.Array(SkyDoveRule).check(Schema.isMaxLength(SKYDOVE_RULES_MAX)),
+  ),
+});
+
 export const ServerSettings = Schema.Struct({
   // Null means unmigrated; empty is authoritative and must not resurrect cleared preferences.
   favorites: Schema.NullOr(ModelFavorites).pipe(Schema.withDecodingDefault(Effect.succeed(null))),
@@ -1634,6 +1666,7 @@ export const ServerSettings = Schema.Struct({
   ),
   /** Beta: durable workflows from the workflows folder of the Sparky home. Off runs none of them. */
   workflowsEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
+  skyDove: SkyDoveSettings,
   /** Skipped top-level runs kept per workflow; older ones are deleted. */
   workflowSkippedRunsKept: WorkflowSkippedRunsKept.pipe(
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_WORKFLOW_SKIPPED_RUNS_KEPT)),
@@ -2424,6 +2457,7 @@ export const ServerSettingsPatch = Schema.Struct({
   hiddenThreadTags: Schema.optionalKey(Schema.Array(Schema.String)),
   hideTaggedThreads: Schema.optionalKey(Schema.Boolean),
   workflowsEnabled: Schema.optionalKey(Schema.Boolean),
+  skyDove: Schema.optionalKey(SkyDoveSettingsPatch),
   workflowSkippedRunsKept: Schema.optionalKey(WorkflowSkippedRunsKept),
   promptSuggestionsEnabled: Schema.optionalKey(Schema.Boolean),
   backgroundCompactionEnabled: Schema.optionalKey(Schema.Boolean),

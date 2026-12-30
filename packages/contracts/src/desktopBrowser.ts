@@ -1,6 +1,7 @@
 import * as Schema from "effect/Schema";
 
 import { TrimmedNonEmptyString } from "./baseSchemas.ts";
+import { SkyDoveCall, SkyDoveResult, SkyDoveSession } from "./skyDove.ts";
 
 const TabKey = {
   threadId: TrimmedNonEmptyString,
@@ -25,6 +26,12 @@ export const DesktopBrowserEvent = Schema.Union([
   }),
   /** Its `<webview>` started or stopped being on screen in a desktop window. */
   Schema.Struct({ type: Schema.Literal("shown"), ...TabKey, shown: Schema.Boolean }),
+  Schema.Struct({ type: Schema.Literal("skyDoveSession"), session: SkyDoveSession }),
+  Schema.Struct({
+    type: Schema.Literal("skyDoveResult"),
+    requestId: Schema.String,
+    result: SkyDoveResult,
+  }),
 ]);
 export type DesktopBrowserEvent = typeof DesktopBrowserEvent.Type;
 
@@ -49,6 +56,11 @@ export const DesktopBrowserCommand = Schema.Union([
     type: Schema.Literal("turn"),
     threadId: TrimmedNonEmptyString,
     active: Schema.Boolean,
+  }),
+  Schema.Struct({
+    type: Schema.Literal("skyDoveTool"),
+    requestId: Schema.String,
+    call: SkyDoveCall,
   }),
 ]);
 export type DesktopBrowserCommand = typeof DesktopBrowserCommand.Type;
