@@ -28,9 +28,17 @@ export function skyDoveBarOptions(): Electron.BrowserWindowConstructorOptions {
   };
 }
 
+const TEXT_BOX_SHORTCUT = "CommandOrControl+Shift+Space";
+
 export function setUpSkyDoveBar(window: Electron.BrowserWindow): void {
   window.setAlwaysOnTop(true, "screen-saver");
   window.setContentProtection(true);
   window.showInactive();
   window.on("blur", () => window.setFocusable(false));
+  // Works from any app while the bar is open. The bar's page shows its text box when it gets focus.
+  Electron.globalShortcut.register(TEXT_BOX_SHORTCUT, () => {
+    window.setFocusable(true);
+    window.focus();
+  });
+  window.once("closed", () => Electron.globalShortcut.unregister(TEXT_BOX_SHORTCUT));
 }

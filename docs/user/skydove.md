@@ -10,7 +10,7 @@ SkyDove lets you talk or type to a model and have it do things on your Windows s
 
 ## Use it
 
-- Talk with the microphone on, or type in the bar's text box. **Ctrl+Shift+Space** opens the text box while Sparky has focus.
+- Talk with the microphone on, or type in the bar's text box. **Ctrl+Shift+Space** opens the text box from any app while the bar is open, and opens the bar when Sparky has focus.
 - Say **stop** to stop at once, or press the stop button. A task ends by itself after 4 minutes.
 - Talking while it works changes the task from its next step.
 - It asks before it sends, buys, deletes, installs or changes an account. It never answers Sparky's approval prompts or changes Sparky's settings for itself.

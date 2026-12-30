@@ -51,34 +51,27 @@ const SESSION = "skydove";
 const TYPE_SPEED = 40;
 const TYPE_MAX_MS = 5_000;
 const CLOSE_BUTTON = 20;
+/** The driver names controls as Windows does ("ListItem", "Hyperlink"); compared in lower case. */
+const kindOf = (role: string) => role.toLowerCase().replace(/[^a-z]/g, "");
+const TOGGLE_ROLES = new Set(["checkbox", "radiobutton", "combobox", "slider"]);
+const LIST_ROLES = new Set(["listitem", "hyperlink", "treeitem", "dataitem"]);
 const CONTROL_ROLES = new Set([
-  "AXButton",
+  ...TOGGLE_ROLES,
+  ...LIST_ROLES,
   "button",
-  "check_box",
-  "checkbox",
-  "combo_box",
-  "combobox",
-  "link",
-  "list_item",
-  "menu_item",
-  "radio_button",
-  "radio",
-  "slider",
-  "tab",
-  "text_field",
-  "textfield",
-  "tree_item",
+  "splitbutton",
+  "menuitem",
+  "tabitem",
+  "edit",
 ]);
-const LIST_ROLES = new Set(["list_item", "link", "tree_item", "listitem", "treeitem"]);
 const NO_TYPING = new Set([
   "button",
-  "check_box",
+  "splitbutton",
   "checkbox",
-  "link",
-  "radio_button",
-  "radio",
+  "hyperlink",
+  "radiobutton",
   "slider",
-  "tab",
+  "tabitem",
 ]);
 const SHELL_FOLDERS: Record<string, string> = {
   desktop: "shell:Desktop",
@@ -97,16 +90,6 @@ const INPUT_METHODS = new Set([
   "hotkey",
   "typeText",
   "moveCursor",
-]);
-const TOGGLE_ROLES = new Set([
-  "check_box",
-  "checkbox",
-  "radio_button",
-  "radio",
-  "combo_box",
-  "combobox",
-  "slider",
-  "switch",
 ]);
 /** Approvals and permission answers in Sparky are never SkyDove's to give. */
 const APPROVAL = /\b(allow|approve|deny|decline|reject)\b/i;
@@ -200,6 +183,15 @@ async function loadNative() {
     "intptr",
   ]);
   const foreground = user32.func("__stdcall", "SetForegroundWindow", "int", ["intptr"]);
+  const getForeground = user32.func("__stdcall", "GetForegroundWindow", "intptr", []);
+  const isIconic = user32.func("__stdcall", "IsIconic", "int", ["intptr"]);
+  const isVisible = user32.func("__stdcall", "IsWindowVisible", "int", ["intptr"]);
+  const keyEvent = user32.func("__stdcall", "keybd_event", "void", [
+    "uint8",
+    "uint8",
+    "uint32",
+    "uintptr",
+  ]);
   const showWindow = user32.func("__stdcall", "ShowWindow", "int", ["intptr", "int"]);
   const rootAt = (x: number, y: number) => getAncestor(windowFromPoint({ x, y }), 2);
   return {
@@ -239,7 +231,23 @@ async function loadNative() {
       clientToScreen(info.caret, point);
       return { x: point.x, y: point.y, height: info.caretRect.bottom - info.caretRect.top };
     },
-    activate: (handle: bigint) => foreground(Number(handle)) !== 0,
+    front: (): bigint => BigInt(getForeground()),
+    windowAt: (x: number, y: number): bigint => BigInt(rootAt(x, y)),
+    minimized: (handle: bigint): boolean => isIconic(Number(handle)) !== 0,
+    visible: (handle: bigint): boolean => isVisible(Number(handle)) !== 0,
+    /** Windows lets only the program with the last input do this, so an unassigned key goes first. */
+    activate: async (handle: bigint): Promise<boolean> => {
+      if (isIconic(Number(handle)) !== 0) showWindow(Number(handle), 9);
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if (foreground(Number(handle)) === 0) {
+          keyEvent(0xe8, 0, 0, 0);
+          keyEvent(0xe8, 0, 2, 0);
+        }
+        await sleep(100);
+        if (BigInt(getForeground()) === handle) return true;
+      }
+      return false;
+    },
     /** SW_MINIMIZE 6, SW_MAXIMIZE 3, SW_RESTORE 9. */
     setState: (handle: bigint, command: 3 | 6 | 9) => showWindow(Number(handle), command) !== 0,
   };
@@ -302,19 +310,37 @@ async function start() {
 
   /** Refuses clicks on Sparky's approvals and its settings toggles, wherever they are. */
   const sparkyControlRefusal = (control: { role: string; name: string }) =>
-    APPROVAL.test(control.name) || TOGGLE_ROLES.has(control.role)
+    (control.role === "button" && APPROVAL.test(control.name)) || TOGGLE_ROLES.has(control.role)
       ? refused("Not clicked: Sparky's approvals and settings are the user's to change. Ask them.")
       : undefined;
 
-  const windows = async () => {
-    const listed = await driver.listWindows({ onScreenOnly: true, pid: undefined });
+  /** Open windows, the front one first. Minimized ones only when they are looked for by name. */
+  const windows = async (withMinimized = false) => {
+    const listed = await driver.listWindows({ onScreenOnly: !withMinimized, pid: undefined });
     return listed.windows
-      .filter((win) => !isOwnBar(win) && !win.minimized && win.title.trim() !== "")
-      .filter((win) => win.bounds.width >= 100 && win.bounds.height >= 50)
-      .sort((left, right) => Number(left.zIndex ?? 0n) - Number(right.zIndex ?? 0n));
+      .filter((win) => !isOwnBar(win) && win.title.trim() !== "" && native.visible(win.windowId))
+      .filter((win) =>
+        native.minimized(win.windowId)
+          ? withMinimized
+          : win.bounds.width >= 100 && win.bounds.height >= 50,
+      )
+      .sort((left, right) => Number(right.zIndex ?? 0n) - Number(left.zIndex ?? 0n));
   };
 
-  const front = async () => (await windows())[0];
+  /** The window that has the keyboard: another program's overlay can lie on top of it. */
+  const front = async () => {
+    const open = await windows();
+    const active = native.front();
+    return open.find((win) => win.windowId === active) ?? open[0];
+  };
+
+  const activate = async (win: { windowId: bigint; title: string }): Promise<Reply> => {
+    const shown = await native.activate(win.windowId);
+    seenInput = native.lastInput();
+    return shown
+      ? done(`Switched to ${win.title}.`)
+      : refused(`Windows did not bring ${win.title} to the front. Look.`);
+  };
 
   /** Controls of one window, with the picture point of their middle, in picture pixels. */
   const controlsOf = async (
@@ -331,13 +357,13 @@ async function start() {
     return (state.elements ?? []).flatMap((element) => {
       const frame = element.frame;
       const name = (element.label ?? element.value ?? "").replace(/\s+/g, " ").trim().slice(0, 60);
-      if (!frame || !name || !CONTROL_ROLES.has(element.role)) return [];
+      if (!frame || !name || !CONTROL_ROLES.has(kindOf(element.role))) return [];
       const x = frame.x + frame.w / 2;
       const y = frame.y + frame.h / 2;
       if (!inside(screen, x, y)) return [];
       return [
         {
-          role: element.role,
+          role: kindOf(element.role),
           name,
           x: Math.round((x - screen.x) / scale),
           y: Math.round((y - screen.y) / scale),
@@ -350,7 +376,7 @@ async function start() {
 
   const describe = (
     controls: ReadonlyArray<{ role: string; name: string; x: number; y: number }>,
-  ) => controls.map((c) => `${c.x},${c.y} ${c.role.replaceAll("_", " ")} "${c.name}"`).join("\n");
+  ) => controls.map((c) => `${c.x},${c.y} ${c.role} "${c.name}"`).join("\n");
 
   /** Converts a point of the last picture to a screen point. */
   const toScreen = (x: number, y: number): [number, number] => {
@@ -359,10 +385,8 @@ async function start() {
     return [Math.round(screen.x + x * scale), Math.round(screen.y + y * scale)];
   };
   let lastScale = 1;
-  let lastScreen: Rect = { x: 0, y: 0, width: 0, height: 0 };
   const remember = (look: { screen: Rect; scale: number }) => {
     lastScale = look.scale;
-    lastScreen = look.screen;
     seenInput = native.lastInput();
   };
 
@@ -376,8 +400,8 @@ async function start() {
 
   /** The refusal for a click on Sparky's approvals or settings, if the point is on one. */
   const sparkyRefusalAt = async (sx: number, sy: number) => {
-    const win = (await windows()).find((entry) => isSparky(entry) && inside(entry.bounds, sx, sy));
-    if (!win) return undefined;
+    const win = (await windows()).find((entry) => entry.windowId === native.windowAt(sx, sy));
+    if (!win || !isSparky(win)) return undefined;
     const controls = await controlsOf(win, 1, win.bounds);
     const hit = controls.find(
       (control) =>
@@ -413,7 +437,7 @@ async function start() {
   };
 
   const findWindow = async (name: string) => {
-    const all = await windows();
+    const all = await windows(true);
     const found = all.filter((win) => matches(name, `${win.title} ${win.appName}`));
     const exact = found.find((win) => win.title.toLowerCase() === name.toLowerCase());
     const win = exact ?? found[0];
@@ -425,7 +449,7 @@ async function start() {
   };
 
   const closeWindows = async (name: string, all: boolean): Promise<Reply> => {
-    const list = await windows();
+    const list = await windows(true);
     const found = list.filter((win) => matches(name, `${win.title} ${win.appName}`));
     const exact = found.filter((win) => win.title.toLowerCase() === name.toLowerCase());
     const targets = all ? found.filter((win) => !TERMINAL.test(win.appName)) : exact;
@@ -459,7 +483,7 @@ async function start() {
   const closeTab = async (name: string): Promise<Reply> => {
     const found: Array<{
       tab: { label?: string; frame?: { x: number; y: number; w: number; h: number } };
-      win: { windowId: bigint; pid?: number };
+      win: { windowId: bigint; pid?: number; title: string };
       siblings: number;
     }> = [];
     for (const win of await windows()) {
@@ -470,7 +494,7 @@ async function start() {
         maxElements: 600,
       });
       const tabs = (state.elements ?? []).filter(
-        (element) => (element.role === "tab" || element.role === "tab_item") && element.label,
+        (element) => kindOf(element.role) === "tabitem" && element.label,
       );
       for (const tab of tabs)
         if (matches(name, tab.label ?? "")) found.push({ tab, win, siblings: tabs.length });
@@ -485,8 +509,8 @@ async function start() {
     const { tab, win, siblings } = found[0]!;
     if (siblings < 2) return refused("Not closed: it is the only tab, so the window would close.");
     if (!tab.frame) return refused("That tab is not on screen.");
-    native.activate(BigInt(win.windowId));
-    await sleep(200);
+    const shown = await activate(win);
+    if (!shown.ok) return shown;
     const x = tab.frame.x + tab.frame.w / 2;
     const y = tab.frame.y + tab.frame.h / 2;
     await hands.click({
@@ -519,11 +543,10 @@ async function start() {
       return done("Opened in the browser.");
     }
     if (!newWindow) {
-      const open = (await windows()).find((win) => matches(name, `${win.title} ${win.appName}`));
-      if (open) {
-        native.activate(BigInt(open.windowId));
-        return done(`Switched to ${open.title}.`);
-      }
+      const open = (await windows(true)).find((win) =>
+        matches(name, `${win.title} ${win.appName}`),
+      );
+      if (open) return activate(open);
     }
     const query = name.toLowerCase();
     const apps = await startApps();
@@ -573,7 +596,8 @@ async function start() {
       const cursor = (state.elements ?? []).find((element) => element.focused === true);
       if (
         cursor &&
-        (NO_TYPING.has(cursor.role) || (isSparky(win) && TOGGLE_ROLES.has(cursor.role)))
+        (NO_TYPING.has(kindOf(cursor.role)) ||
+          (isSparky(win) && TOGGLE_ROLES.has(kindOf(cursor.role))))
       ) {
         return refused("Not typed: the cursor is not in a text box. Click the box first.");
       }
@@ -761,8 +785,7 @@ async function start() {
         return openFolder(call.name);
       case "switch_window": {
         const { win } = await findWindow(call.name);
-        native.activate(BigInt(win.windowId));
-        return done(`Switched to ${win.title}.`);
+        return activate(win);
       }
       case "close_window":
         return closeWindows(call.name, call.all_of_them === true);
@@ -798,7 +821,7 @@ async function start() {
             height: screen.height,
             session: SESSION,
           });
-          native.activate(BigInt(win.windowId));
+          await activate(win);
         }
         return done("Side by side.");
       }

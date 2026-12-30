@@ -79,6 +79,8 @@ export function mountSkyDoveBar(doc: Document, handlers: SkyDoveBarHandlers) {
     writing(false);
     handlers.blurInput();
   });
+  // The window takes focus only for its text box, also when the system-wide shortcut gives it focus.
+  doc.defaultView?.addEventListener("focus", () => writing(true));
   $<HTMLButtonElement>("stop").addEventListener("click", handlers.stop);
   mic.addEventListener("click", handlers.mic);
   $<HTMLButtonElement>("more").addEventListener("click", handlers.more);
