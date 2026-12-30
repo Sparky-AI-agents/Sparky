@@ -16448,7 +16448,14 @@
     ],
     " % usado"
   ],
-  "6d86a027eab7f27d": "El desglose aparece tras la próxima respuesta de Claude.",
+  "fe1c1f28d52ecb5c": "Tus mensajes",
+  "e4cd0c186e2e32da": "Respuestas del agente",
+  "9d336ead9c640fe4": "Llamadas a herramientas y resultados",
+  "833032efbf9f1045": "Archivos e imágenes",
+  "56600d284ec00251": "Resumen de mensajes anteriores",
+  "08f78ff64fbbabde": "Instrucciones y herramientas",
+  "33ca2955ef490a23": "Espacio libre",
+  "3dd4bbf9043a53e3": "El desglose es una estimación de Sparky.",
   "dd447f5d45485234": [
     [
       "usedTokens"

@@ -16437,7 +16437,14 @@
     ],
     "% used"
   ],
-  "6d86a027eab7f27d": "The breakdown appears after Claude's next reply.",
+  "fe1c1f28d52ecb5c": "Your messages",
+  "e4cd0c186e2e32da": "Agent replies",
+  "9d336ead9c640fe4": "Tool calls and output",
+  "833032efbf9f1045": "Files and pictures",
+  "56600d284ec00251": "Summary of earlier messages",
+  "08f78ff64fbbabde": "Instructions and tools",
+  "33ca2955ef490a23": "Free space",
+  "3dd4bbf9043a53e3": "The split is estimated by Sparky.",
   "dd447f5d45485234": [
     [
       "usedTokens"
