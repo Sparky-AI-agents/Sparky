@@ -137,10 +137,11 @@ export class DesktopSkyDove extends Context.Service<
     /** Shows the bar's menu; resolves with the chosen id, or null when it is dismissed. */
     readonly menu: (menu: SkyDoveMenu) => Effect.Effect<string | null>;
   }
->()("sparky/desktop/skyDove/DesktopSkyDove") {}
+>()("@sparky/desktop/skyDove/SkyDove/DesktopSkyDove") {}
 
 const make = Effect.gen(function* () {
   const host = yield* DesktopBrowserHost.DesktopBrowserHost;
+  const windows = yield* DesktopWindow.DesktopWindow;
   let cube: Electron.BrowserWindow | undefined;
   const hideCube = () => {
     if (cube && !cube.isDestroyed()) cube.destroy();
@@ -298,7 +299,7 @@ const make = Effect.gen(function* () {
       return { image: reply.images[0] ? toJpeg(reply.images[0]) : null, text: reply.text };
     }),
     menu: Effect.fn("DesktopSkyDove.menu")(function* (menu) {
-      const bar = yield* (yield* DesktopWindow.DesktopWindow).threadPopout(SKYDOVE_FRAME_NAME);
+      const bar = yield* windows.threadPopout(SKYDOVE_FRAME_NAME);
       return yield* Effect.promise(
         () =>
           new Promise<string | null>((resolve) => {
@@ -306,7 +307,8 @@ const make = Effect.gen(function* () {
             const template = menu.items.map((item): Electron.MenuItemConstructorOptions => ({
               id: item.id,
               label: item.label,
-              type: item.kind,
+              // Electron has no "action" item: a plain item is "normal".
+              type: item.kind === "action" ? "normal" : item.kind,
               checked: item.checked,
               click: () => {
                 chosen = item.id;

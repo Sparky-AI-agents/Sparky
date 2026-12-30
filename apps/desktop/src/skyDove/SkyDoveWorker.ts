@@ -6,6 +6,7 @@ import * as NodeCrypto from "node:crypto";
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
 
+import type { ClickButton } from "@trycua/cua-driver";
 import type { SkyDoveCall } from "@sparky/contracts";
 
 export type SkyDoveScreen = {
@@ -21,7 +22,7 @@ export type SkyDoveWorkerRequest = {
   readonly ownPids: ReadonlyArray<number>;
 };
 
-export type SkyDoveWorkerImage = { readonly data: string; readonly mimeType: string };
+type SkyDoveWorkerImage = { readonly data: string; readonly mimeType: string };
 
 export type SkyDoveWorkerReply = {
   readonly id: number;
@@ -64,15 +65,17 @@ const CONTROL_ROLES = new Set([
   "tabitem",
   "edit",
 ]);
+/** Controls that take a click, not text, in xa11y's role names. */
 const NO_TYPING = new Set([
   "button",
-  "splitbutton",
-  "checkbox",
-  "hyperlink",
-  "radiobutton",
+  "check_box",
+  "link",
+  "radio_button",
   "slider",
-  "tabitem",
+  "tab",
+  "split_button",
 ]);
+const XA11Y_TOGGLES = new Set(["check_box", "radio_button", "combo_box", "slider"]);
 const SHELL_FOLDERS: Record<string, string> = {
   desktop: "shell:Desktop",
   documents: "shell:Personal",
@@ -316,7 +319,7 @@ async function start() {
 
   /** Open windows, the front one first. Minimized ones only when they are looked for by name. */
   const windows = async (withMinimized = false) => {
-    const listed = await driver.listWindows({ onScreenOnly: !withMinimized, pid: undefined });
+    const listed = await driver.listWindows({ onScreenOnly: !withMinimized });
     return listed.windows
       .filter((win) => !isOwnBar(win) && win.title.trim() !== "" && native.visible(win.windowId))
       .filter((win) =>
@@ -417,7 +420,7 @@ async function start() {
   const clickAt = async (
     x: number,
     y: number,
-    button: cua.ClickButton = cua.ClickButton.Left,
+    button: ClickButton = cua.ClickButton.Left,
     count = 1,
   ): Promise<Reply> => {
     const [sx, sy] = toScreen(x, y);
@@ -461,8 +464,8 @@ async function start() {
     }
     if (targets.some((win) => context.ownPids.includes(win.pid ?? -1))) {
       const asked = askedToCloseSparky;
-      if (!asked || asked.task >= task || Date.now() - asked.at > 180_000) {
-        askedToCloseSparky = { task, at: Date.now() };
+      if (!asked || asked.task >= task || performance.now() - asked.at > 180_000) {
+        askedToCloseSparky = { task, at: performance.now() };
         return refused(
           "Not closed: that is Sparky itself. Ask in your final answer whether they really want to close it, and wait for their reply.",
         );
@@ -583,24 +586,32 @@ async function start() {
     return done("Pressed.");
   };
 
+  /**
+   * The role of the control that has the keyboard, in xa11y's names. It walks the foreground app's
+   * controls, a few hundred at most, and gives up quietly where accessibility is not available.
+   */
+  const focusedRole = async (): Promise<string | undefined> => {
+    const xa11y = await import("@crowecawcaw/xa11y");
+    const app = await xa11y.App.foreground({ timeout: 0 }).catch(() => undefined);
+    if (app === undefined) return undefined;
+    const queue = await app.windows().catch(() => []);
+    for (let index = 0; index < queue.length && index < 400; index++) {
+      const element = queue[index]!;
+      if (element.focused) return element.role;
+      queue.push(...(await element.children().catch(() => [])));
+    }
+    return undefined;
+  };
+
   /** Types like on a keyboard: about 40 characters a second, faster when it would take over 5 seconds. */
   const typeText = async (text: string, replace: boolean): Promise<Reply> => {
     const win = await front();
-    if (win) {
-      const state = await driver.getWindowState({
-        pid: win.pid ?? 0,
-        windowId: win.windowId,
-        includeScreenshot: false,
-        maxElements: 600,
-      });
-      const cursor = (state.elements ?? []).find((element) => element.focused === true);
-      if (
-        cursor &&
-        (NO_TYPING.has(kindOf(cursor.role)) ||
-          (isSparky(win) && TOGGLE_ROLES.has(kindOf(cursor.role))))
-      ) {
-        return refused("Not typed: the cursor is not in a text box. Click the box first.");
-      }
+    const role = await focusedRole();
+    if (
+      role !== undefined &&
+      (NO_TYPING.has(role) || (win !== undefined && isSparky(win) && XA11Y_TOGGLES.has(role)))
+    ) {
+      return refused("Not typed: the cursor is not in a text box. Click the box first.");
     }
     if (replace) await hands.hotkey({ keys: ["ctrl", "a"], session: SESSION });
     const size = Math.max(1, Math.ceil(text.length / (TYPE_SPEED * (TYPE_MAX_MS / 1000))));

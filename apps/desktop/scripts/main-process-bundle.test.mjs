@@ -17,6 +17,7 @@ it("keeps lazy Linux imports and worker bundles from executing desktop startup t
       "src/electron/WindowsForegroundFocusWorker.ts",
       "src/snapShot/GlobalShiftShortcutWorker.ts",
       "src/snapShot/RegionSnapShotWorker.ts",
+      "src/skyDove/SkyDoveWorker.ts",
       "src/snapShot/SnapShotAccessibilityWorker.ts",
     ];
     await Promise.all([
