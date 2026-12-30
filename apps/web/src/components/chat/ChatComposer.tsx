@@ -4037,12 +4037,11 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     else toastManager.add({ type: "error", title: gt`Couldn't open a sketch` });
   };
   const openSketchStable = useStableCallback(() => void openSketch());
-  const attachSketch = async (file: File) => {
+  const attachSketchStable = useStableCallback(async (file: File) => {
     if (speechInput.freezesEditor) return false;
     const { staged } = await stageComposerAttachments([file]);
     return staged > 0;
-  };
-  const attachSketchStable = useStableCallback(attachSketch);
+  });
   const closeSketchStable = useStableCallback(() => {
     // The dialog unmounts outright, so it cannot return focus itself.
     flushSync(() => setSketchSheet(null));

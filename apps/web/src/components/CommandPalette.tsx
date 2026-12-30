@@ -590,7 +590,6 @@ function OpenCommandPaletteDialog(props: {
     useHandleNewThread();
   const paletteRouteTarget = useThreadRouteTarget();
   const composerHandleRef = useComposerHandleContext();
-  const openSketch = useStableCallback(() => composerHandleRef?.current?.openSketch());
   const projects = useProjects();
   const issuesPanelEnvironmentId =
     environments.find((environment) => environment.serverConfig?.environment.capabilities.issues)
@@ -1920,7 +1919,7 @@ function OpenCommandPaletteDialog(props: {
       searchTerms: ["draw", "sketch", "drawing", "picture", "whiteboard", "attach"],
       title: gt`Draw a sketch`,
       icon: <PencilLineIcon className={ITEM_ICON_CLASS} />,
-      run: async () => openSketch(),
+      run: async () => composerHandleRef?.current?.openSketch(),
     });
   }
 
