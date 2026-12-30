@@ -419,6 +419,12 @@ import {
   WorkflowRunsSubscribeInput,
 } from "./workflow.ts";
 import {
+  SavedStyleDeleteInput,
+  SavedStyleDeleteResult,
+  SavedStyleError,
+  SavedStylesListResult,
+} from "./styles.ts";
+import {
   ScheduledTaskDeleteInput,
   ScheduledTaskDeleteResult,
   ScheduledTaskError,
@@ -587,6 +593,8 @@ export const WS_METHODS = {
   serverRefreshProviders: "server.refreshProviders",
   toolsList: "tools.list",
   toolsAgentMcpServers: "tools.agentMcpServers",
+  savedStylesList: "savedStyles.list",
+  savedStylesDelete: "savedStyles.delete",
   serverGetProviderRuntimeModeLimits: "server.getProviderRuntimeModeLimits",
   serverUpdateProvider: "server.updateProvider",
   serverUpsertKeybinding: "server.upsertKeybinding",
@@ -931,6 +939,18 @@ const WsToolsAgentMcpServersRpc = Rpc.make(WS_METHODS.toolsAgentMcpServers, {
   payload: Schema.Struct({}),
   success: AgentMcpServers,
   error: EnvironmentAuthorizationError,
+});
+
+const WsSavedStylesListRpc = Rpc.make(WS_METHODS.savedStylesList, {
+  payload: Schema.Struct({}),
+  success: SavedStylesListResult,
+  error: Schema.Union([SavedStyleError, EnvironmentAuthorizationError]),
+});
+
+const WsSavedStylesDeleteRpc = Rpc.make(WS_METHODS.savedStylesDelete, {
+  payload: SavedStyleDeleteInput,
+  success: SavedStyleDeleteResult,
+  error: Schema.Union([SavedStyleError, EnvironmentAuthorizationError]),
 });
 
 const WsServerRunStorageCleanupRpc = Rpc.make(WS_METHODS.serverRunStorageCleanup, {
@@ -2545,6 +2565,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsServerRefreshProvidersRpc,
   WsToolsListRpc,
   WsToolsAgentMcpServersRpc,
+  WsSavedStylesListRpc,
+  WsSavedStylesDeleteRpc,
   WsServerUpdateProviderRpc,
   WsProviderConsumeResetCreditRpc,
   WsProviderAuthStartRpc,

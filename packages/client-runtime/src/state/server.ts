@@ -793,6 +793,16 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:agent-mcp-servers",
       tag: WS_METHODS.toolsAgentMcpServers,
     }),
+    savedStyles: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:saved-styles",
+      tag: WS_METHODS.savedStylesList,
+      // An agent saves a style at any moment, so each reader asks again.
+      staleTimeMs: 0,
+    }),
+    deleteSavedStyle: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:delete-saved-style",
+      tag: WS_METHODS.savedStylesDelete,
+    }),
     mcpGatewaySignInStart: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:mcp-gateway-sign-in-start",
       tag: WS_METHODS.mcpGatewaySignInStart,

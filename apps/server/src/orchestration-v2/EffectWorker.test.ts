@@ -42,6 +42,7 @@ import * as RuntimeRequestService from "./RuntimeRequestService.ts";
 import * as ThreadManagementService from "./ThreadManagementService.ts";
 import { makePersistenceLayers } from "../../testkit/PersistenceFixtures.ts";
 import * as ProviderReplayHarness from "../../testkit/ProviderReplayHarness.ts";
+import * as StyleShelf from "../styles/StyleShelf.ts";
 
 const threadId = ThreadId.make("thread:effect-worker-restart");
 const providerThreadId = ProviderThreadId.make("provider-thread:effect-worker-restart");
@@ -81,6 +82,7 @@ function makeExecutorLayer(input: {
     ProviderTurnControlService.layer.pipe(
       Layer.provide(McpAppModelContext.layer.pipe(Layer.provide(layerDatabase))),
       Layer.provide(ProjectMemory.layerEmpty),
+      Layer.provide(StyleShelf.layerEmpty),
       Layer.provide(baseRuntime),
     ),
     Layer.succeed(

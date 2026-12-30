@@ -162,9 +162,9 @@ export function recallableComposerPrompt(
   }
   prompt = stripInlineTerminalLabels(prompt.slice(0, end), terminalHeaders);
 
-  // Chips without a record the draft can hold would render as unavailable.
+  // Chips without a record the draft can hold would render as unavailable. A style needs none.
   for (const reference of collectComposerContextReferences(prompt).toReversed()) {
-    if (keptContextIds.has(reference.contextId)) continue;
+    if (reference.kind === "style" || keptContextIds.has(reference.contextId)) continue;
     let { start, end } = reference;
     if (prompt[end] === " ") end += 1;
     else if (prompt[start - 1] === " ") start -= 1;

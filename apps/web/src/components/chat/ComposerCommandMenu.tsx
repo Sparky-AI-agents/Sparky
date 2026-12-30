@@ -21,6 +21,7 @@ import {
   KeyRoundIcon,
   MessagesSquareIcon,
   PackageIcon,
+  PaletteIcon,
   SettingsIcon,
   UserRoundIcon,
   type LucideIcon,
@@ -32,7 +33,7 @@ import { type ComposerSlashCommand, type ComposerTriggerKind } from "../../compo
 import { observeResize } from "~/lib/observeResize";
 import { cn } from "~/lib/utils";
 import { Badge } from "../ui/badge";
-import { Command, CommandGroup, CommandItem, CommandList } from "../ui/command";
+import { Command, CommandGroup, CommandGroupLabel, CommandItem, CommandList } from "../ui/command";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import { PierreEntryIcon } from "./PierreEntryIcon";
@@ -75,6 +76,13 @@ export type ComposerCommandItem =
       id: string;
       type: "bundled-skill";
       name: string;
+      label: string;
+      description: string;
+    }
+  | {
+      id: string;
+      type: "style";
+      style: { readonly id: string; readonly name: string };
       label: string;
       description: string;
     }
@@ -221,6 +229,23 @@ export const ComposerCommandMenu = memo(function ComposerCommandMenu(props: {
     };
   }, [props.listId]);
 
+  // Saved styles lead the list, so splitting it here keeps the keyboard order.
+  const styleItems = props.items.filter((item) => item.type === "style");
+  const renderItem = (item: ComposerCommandItem) => (
+    <ComposerCommandMenuItem
+      key={item.id}
+      optionId={composerSuggestionOptionId(props.listId, item.id)}
+      item={item}
+      triggerKind={props.triggerKind}
+      resolvedTheme={props.resolvedTheme}
+      isActive={props.activeItemId === item.id}
+      descriptionDismissed={props.activeItemId === item.id && descriptionDismissed}
+      onDescriptionDismissedChange={setDescriptionDismissed}
+      onPointerHighlight={onPointerHighlight}
+      onSelect={props.onSelect}
+    />
+  );
+
   return (
     <Command
       autoHighlight={false}
@@ -259,21 +284,14 @@ export const ComposerCommandMenu = memo(function ComposerCommandMenu(props: {
             className="min-h-0 scroll-pb-6"
             scrollAreaClassName="max-h-72"
           >
+            {styleItems.length > 0 ? (
+              <CommandGroup>
+                <CommandGroupLabel>{gt`Styles`}</CommandGroupLabel>
+                {styleItems.map(renderItem)}
+              </CommandGroup>
+            ) : null}
             <CommandGroup>
-              {props.items.map((item) => (
-                <ComposerCommandMenuItem
-                  key={item.id}
-                  optionId={composerSuggestionOptionId(props.listId, item.id)}
-                  item={item}
-                  triggerKind={props.triggerKind}
-                  resolvedTheme={props.resolvedTheme}
-                  isActive={props.activeItemId === item.id}
-                  descriptionDismissed={props.activeItemId === item.id && descriptionDismissed}
-                  onDescriptionDismissedChange={setDescriptionDismissed}
-                  onPointerHighlight={onPointerHighlight}
-                  onSelect={props.onSelect}
-                />
-              ))}
+              {props.items.filter((item) => item.type !== "style").map(renderItem)}
             </CommandGroup>
           </CommandList>
         ) : (
@@ -364,6 +382,9 @@ const ComposerCommandMenuItem = memo(function ComposerCommandMenuItem(props: {
       ) : null}
       {props.item.type === "secret" ? (
         <KeyRoundIcon aria-hidden="true" className="size-4 shrink-0 text-secondary-label" />
+      ) : null}
+      {props.item.type === "style" ? (
+        <PaletteIcon aria-hidden="true" className="size-4 shrink-0 text-secondary-label" />
       ) : null}
       {props.item.type === "thread" ? (
         <MessagesSquareIcon aria-hidden="true" className="size-4 shrink-0 text-secondary-label" />

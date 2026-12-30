@@ -89,6 +89,9 @@ import { ThemeToolkit } from "./toolkits/theme/tools.ts";
 import { MemoryToolkit } from "./toolkits/memory/tools.ts";
 import * as MemoryHandlers from "./toolkits/memory/handlers.ts";
 import * as SparkyMemory from "../memory/SparkyMemory.ts";
+import { StylesToolkit } from "./toolkits/styles/tools.ts";
+import * as StylesHandlers from "./toolkits/styles/handlers.ts";
+import * as StyleShelf from "../styles/StyleShelf.ts";
 import * as ThemeHandlers from "./toolkits/theme/handlers.ts";
 import { ProjectToolkit } from "./toolkits/project/tools.ts";
 import * as ProjectHandlers from "./toolkits/project/handlers.ts";
@@ -1606,6 +1609,10 @@ const layerThemeToolkit = servedToolkitRegistration(ThemeToolkit, ThemeHandlers.
 
 const layerProjectRegistration = servedToolkitRegistration(ProjectToolkit, ProjectHandlers.layer);
 
+const layerStylesToolkit = servedToolkitRegistration(StylesToolkit, StylesHandlers.layer).pipe(
+  Layer.provide(StyleShelf.layer),
+);
+
 // Behind the memory_across_chats feature flag, so the default tool list does not change.
 const layerMemoryToolkit = Layer.unwrap(
   SparkyMemory.enabled.pipe(
@@ -1686,6 +1693,7 @@ export const layerTools = Layer.mergeAll(
   layerEnvironmentToolkit,
   layerThemeToolkit,
   layerMemoryToolkit,
+  layerStylesToolkit,
   layerPreviewControlsRegistration,
   layerWorktreeToolkitRegistration,
   layerPullRequestsToolkit,
