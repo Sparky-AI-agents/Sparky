@@ -21204,7 +21204,14 @@
     ],
     "% w użyciu"
   ],
-  "6d86a027eab7f27d": "Podział pojawi się po następnej odpowiedzi Claude.",
+  "fe1c1f28d52ecb5c": "Twoje wiadomości",
+  "e4cd0c186e2e32da": "Odpowiedzi agenta",
+  "9d336ead9c640fe4": "Wywołania narzędzi i wyniki",
+  "833032efbf9f1045": "Pliki i obrazy",
+  "56600d284ec00251": "Podsumowanie wcześniejszych wiadomości",
+  "08f78ff64fbbabde": "Instrukcje i narzędzia",
+  "33ca2955ef490a23": "Wolne miejsce",
+  "3dd4bbf9043a53e3": "Podział jest szacowany przez Sparky.",
   "dd447f5d45485234": [
     [
       "usedTokens"

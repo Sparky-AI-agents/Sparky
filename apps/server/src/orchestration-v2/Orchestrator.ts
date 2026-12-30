@@ -2,6 +2,7 @@ import { graphemeSegmenter } from "../utils/graphemePrefix.ts";
 
 import type {
   OrchestrationV2ThreadLinkMetadata,
+  OrchestrationV2ThreadContextEstimate,
   OrchestrationV2ThreadTokenUsage,
   OrchestrationV2SearchThreadInput,
   OrchestrationV2SearchThreadResult,
@@ -124,6 +125,7 @@ import {
 import { isPlaceholderThreadTitle } from "./placeholderThreadTitle.ts";
 import { combinePullRequestWatchWakes, type PullRequestWatchWake } from "./pullRequestWatch.ts";
 import { outputRequestProblem } from "./runOutput.ts";
+import { CONTEXT_ESTIMATE_ITEM_TYPES, estimateThreadContext } from "./contextEstimate.ts";
 import { summarizeThreadTokenUsage } from "./threadTokenUsage.ts";
 import { userFacingDispatchErrorMessage } from "./UserFacingErrors.ts";
 import * as WorktreeSetupTracker from "../project/WorktreeSetupTracker.ts";
@@ -665,6 +667,10 @@ export interface OrchestratorV2Shape {
   readonly getThreadTokenUsage: (
     threadId: ThreadId,
   ) => Effect.Effect<OrchestrationV2ThreadTokenUsage, OrchestratorV2Error>;
+  /** Estimated tokens per part of what the thread's context window holds. */
+  readonly getThreadContextEstimate: (
+    threadId: ThreadId,
+  ) => Effect.Effect<OrchestrationV2ThreadContextEstimate, OrchestratorV2Error>;
   /** Titles of the given threads that exist, archived ones included. */
   readonly getThreadLinkMetadata: (
     threadIds: ReadonlyArray<ThreadId>,
@@ -20509,6 +20515,21 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         Effect.mapError(shellProjectionError),
       );
     }),
+    getThreadContextEstimate: Effect.fn("OrchestratorV2.getThreadContextEstimate")(
+      function* (threadId: ThreadId) {
+        const projection = yield* projectionStore.getThreadRecords(
+          threadId,
+          ["runs", "attempts", "providerThreads", "contextHandoffs", "turnItems"],
+          { turnItemTypes: CONTEXT_ESTIMATE_ITEM_TYPES },
+        );
+        const inheritedItems = yield* readInheritedHandoffItems(projectionStore, projection.thread);
+        return estimateThreadContext({ projection, inheritedItems });
+      },
+      (effect, threadId) =>
+        effect.pipe(
+          Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })),
+        ),
+    ),
     getThreadLinkMetadata: Effect.fn("OrchestratorV2.getThreadLinkMetadata")(function (threadIds) {
       return projectionStore
         .getThreadLinkMetadata(threadIds)

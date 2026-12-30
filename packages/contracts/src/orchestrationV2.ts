@@ -4505,6 +4505,7 @@ export const ORCHESTRATION_V2_WS_METHODS = {
   getThreadTitles: "orchestration.getThreadTitles",
   getThreadLinkMetadata: "orchestration.getThreadLinkMetadata",
   getThreadTokenUsage: "orchestration.getThreadTokenUsage",
+  getThreadContextEstimate: "orchestration.getThreadContextEstimate",
   listMadeItems: "orchestration.listMadeItems",
   getWorktreeThreadIds: "orchestration.getWorktreeThreadIds",
   getOlderSettledThreads: "orchestration.getOlderSettledThreads",
@@ -4745,6 +4746,23 @@ export const OrchestrationV2GetThreadTokenUsageInput = Schema.Struct({
 });
 export type OrchestrationV2GetThreadTokenUsageInput =
   typeof OrchestrationV2GetThreadTokenUsageInput.Type;
+
+/**
+ * Sparky's own guess at the tokens each part of a thread holds in the context window, for providers
+ * that report only a total. Unscaled, so clients fit it to the total they show.
+ */
+export const OrchestrationV2ThreadContextEstimate = Schema.Struct({
+  userMessages: NonNegativeInt,
+  agentReplies: NonNegativeInt,
+  toolCalls: NonNegativeInt,
+  attachments: NonNegativeInt,
+  summary: NonNegativeInt,
+});
+export type OrchestrationV2ThreadContextEstimate = typeof OrchestrationV2ThreadContextEstimate.Type;
+
+export const OrchestrationV2GetThreadContextEstimateInput = Schema.Struct({
+  threadId: ThreadId,
+});
 
 /** What a made item is, by how the user opens it. */
 export const OrchestrationV2MadeKind = Schema.Literals([
@@ -5444,6 +5462,10 @@ export const OrchestrationV2RpcSchemas = {
   getThreadTokenUsage: {
     input: OrchestrationV2GetThreadTokenUsageInput,
     output: OrchestrationV2ThreadTokenUsage,
+  },
+  getThreadContextEstimate: {
+    input: OrchestrationV2GetThreadContextEstimateInput,
+    output: OrchestrationV2ThreadContextEstimate,
   },
   listMadeItems: {
     input: OrchestrationV2ListMadeItemsInput,

@@ -16296,7 +16296,14 @@
     ],
     " % utilisé"
   ],
-  "6d86a027eab7f27d": "Le détail apparaît après la prochaine réponse de Claude.",
+  "fe1c1f28d52ecb5c": "Vos messages",
+  "e4cd0c186e2e32da": "Réponses de l’agent",
+  "9d336ead9c640fe4": "Appels d’outils et résultats",
+  "833032efbf9f1045": "Fichiers et images",
+  "56600d284ec00251": "Résumé des messages précédents",
+  "08f78ff64fbbabde": "Instructions et outils",
+  "33ca2955ef490a23": "Espace libre",
+  "3dd4bbf9043a53e3": "La répartition est estimée par Sparky.",
   "dd447f5d45485234": [
     [
       "usedTokens"

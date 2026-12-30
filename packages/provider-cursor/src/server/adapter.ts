@@ -10,6 +10,7 @@ import type {
   ToolCall,
 } from "@cursor/sdk";
 import { splitsSurrogatePair } from "@sparky/shared/assistantCitations";
+import { fitContextCategories } from "@sparky/shared/contextBreakdown";
 import { imageMimeTypeFromBytes } from "@sparky/shared/image";
 import { formatReadToolLabel, formatSearchToolLabel } from "@sparky/shared/toolActivity";
 import * as HostProcess from "@sparky/shared/HostProcess";
@@ -2679,6 +2680,17 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
                     tokenUsage: {
                       usedTokens: contextUsage.usedTokens,
                       maxTokens: contextUsage.maxTokens,
+                      ...(contextUsage.categories === undefined
+                        ? {}
+                        : {
+                            categories: fitContextCategories({
+                              parts: contextUsage.categories,
+                              rest: { id: "unlisted", name: "Unlisted" },
+                              freeName: "Free space",
+                              usedTokens: contextUsage.usedTokens,
+                              maxTokens: contextUsage.maxTokens,
+                            }),
+                          }),
                       updatedAt: DateTime.formatIso(completedAt),
                     },
                   }),

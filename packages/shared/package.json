@@ -346,6 +346,10 @@
       "types": "./src/composerContextReferences.ts",
       "import": "./src/composerContextReferences.ts"
     },
+    "./contextBreakdown": {
+      "types": "./src/contextBreakdown.ts",
+      "import": "./src/contextBreakdown.ts"
+    },
     "./diffExcerpt": {
       "types": "./src/diffExcerpt.ts",
       "import": "./src/diffExcerpt.ts"

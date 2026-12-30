@@ -162,13 +162,32 @@ export interface CursorAgentSdkRun {
 export interface CursorContextUsage {
   readonly usedTokens: number;
   readonly maxTokens: number;
+  /** Cursor's own split of the fill, when the checkpoint carries one. */
+  readonly categories?: ReadonlyArray<{
+    readonly id: string;
+    readonly name: string;
+    readonly tokens: number;
+  }>;
 }
 
 // The SDK types a checkpoint as `unknown`; Cursor keeps the conversation's context fill on it.
 const CursorCheckpoint = Schema.Struct({
-  tokenDetails: Schema.Struct({ usedTokens: NonNegativeInt, maxTokens: NonNegativeInt }),
+  tokenDetails: Schema.Struct({
+    usedTokens: NonNegativeInt,
+    maxTokens: NonNegativeInt,
+    breakdown: Schema.optional(Schema.Unknown),
+  }),
 });
 const decodeCursorCheckpoint = Schema.decodeUnknownOption(CursorCheckpoint);
+
+// Decoded apart from the totals, so an unfamiliar split never costs them.
+const decodeCursorBreakdown = Schema.decodeUnknownOption(
+  Schema.Struct({
+    categories: Schema.Array(
+      Schema.Struct({ id: Schema.String, label: Schema.String, estimatedTokens: NonNegativeInt }),
+    ),
+  }),
+);
 
 export interface CursorAgentSdkSession {
   readonly agentId: string;
@@ -1030,7 +1049,18 @@ export const makeCursorAgentSdkRunner = Effect.fn("makeCursorAgentSdkRunner")(fu
           Effect.map((checkpoint) => {
             const usage = Option.getOrUndefined(decodeCursorCheckpoint(checkpoint))?.tokenDetails;
             // An unset protobuf message reads as zeros.
-            return usage === undefined || usage.maxTokens === 0 ? undefined : usage;
+            if (usage === undefined || usage.maxTokens === 0) return undefined;
+            const { breakdown, ...totals } = usage;
+            const categories = Option.getOrUndefined(
+              decodeCursorBreakdown(breakdown),
+            )?.categories.map(({ id, label, estimatedTokens }) => ({
+              id,
+              name: label,
+              tokens: estimatedTokens,
+            }));
+            return categories === undefined || categories.length === 0
+              ? totals
+              : { ...totals, categories };
           }),
         ),
         runCheckpointed: (runId) =>

@@ -106,6 +106,12 @@ export const threadTokenUsage = createEnvironmentRpcQueryAtomFamily(connectionAt
       return `${run?.runId} ${run?.completedAt}`;
     }),
 });
+export const threadContextEstimate = createEnvironmentRpcQueryAtomFamily(connectionAtomRuntime, {
+  label: "environment-data:orchestration:thread-context-estimate",
+  tag: ORCHESTRATION_V2_WS_METHODS.getThreadContextEstimate,
+  // Counted again each time the context popover opens.
+  staleTimeMs: 0,
+});
 export const childThreadApprovalsAtom = createChildThreadApprovalsAtom({
   childThreadInputsAtom: environmentThreadShells.childThreadInputsAtom,
   pendingRequestsAtom: environmentThreadDetails.pendingRequestsAtom,

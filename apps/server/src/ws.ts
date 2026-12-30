@@ -3570,6 +3570,16 @@ const layerWsRpc = (
                   }),
               ),
             ),
+          [ORCHESTRATION_V2_WS_METHODS.getThreadContextEstimate]: (input) =>
+            threadManagement.getThreadContextEstimate(input.threadId).pipe(
+              Effect.mapError(
+                (cause) =>
+                  new OrchestrationV2GetShellSnapshotError({
+                    message: "Failed to estimate the thread context",
+                    cause,
+                  }),
+              ),
+            ),
           [ORCHESTRATION_V2_WS_METHODS.listMadeItems]: (input) =>
             MadeItems.listMadeItems({ sql, request: input }).pipe(
               Effect.mapError(

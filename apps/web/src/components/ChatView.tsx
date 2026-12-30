@@ -1884,7 +1884,7 @@ export default function ChatView(props: ChatViewProps) {
     activeThreadLiveTokenUsage,
     activeProviderThread,
   );
-  // Claude reports the split when a reply ends, so a running turn keeps the last one.
+  // A provider's own split arrives when a reply ends, so a running turn keeps the last one.
   const activeContextCategories = (
     serverProjection ? keptProviderTurns(serverProjection) : []
   ).findLast(
@@ -4588,6 +4588,13 @@ export default function ChatView(props: ChatViewProps) {
                                 resumeCompactionTokens={resumeCompactionTokens}
                                 contextUsage={activeContextWindow}
                                 contextCategories={activeContextCategories}
+                                contextEstimateTarget={
+                                  isServerThread &&
+                                  serverConfig?.environment.capabilities.threadContextEstimate ===
+                                    true
+                                    ? (activeThreadRef ?? undefined)
+                                    : undefined
+                                }
                                 keepFullHistory={keepFullHistory}
                                 onToggleKeepFullHistory={toggleKeepFullHistoryStable}
                                 sideChatAvailable={sideChat.available}
