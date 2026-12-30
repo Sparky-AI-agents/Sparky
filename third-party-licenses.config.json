@@ -3,20 +3,6 @@
     {
       "bundles": ["desktop"],
       "license": "MIT",
-      "name": "Cua Driver (screen control for SkyDove)",
-      "sourceUrl": "https://github.com/trycua/cua",
-      "noticeFile": "third-party-licenses/cua-driver-LICENSE.md"
-    },
-    {
-      "bundles": ["desktop"],
-      "license": "MPL-2.0",
-      "name": "Cua Driver Node runtime (derived from uniffi-bindgen-react-native)",
-      "sourceUrl": "https://github.com/trycua/cua",
-      "noticeFile": "third-party-licenses/cua-driver-node-runtime-NOTICE.md"
-    },
-    {
-      "bundles": ["desktop"],
-      "license": "MIT",
       "name": "skydove-sdk (screen control rules ported to SkyDove)",
       "noticeFile": "third-party-licenses/skydove-sdk-LICENSE.txt"
     },
@@ -349,6 +335,30 @@
       "generatedNotice": {
         "licenseId": "BSD-2-Clause",
         "copyrights": ["Copyright (c) 2026 Samuel Attard and Electron contributors"]
+      }
+    },
+    {
+      "repositoryUrl": "https://github.com/trycua/cua",
+      "generatedNotices": [
+        {
+          "licenseId": "MIT",
+          "copyrights": ["Copyright (c) 2025 Cua AI, Inc."]
+        },
+        {
+          "licenseId": "MPL-2.0",
+          "preamble": [
+            "cua_driver_node_runtime.node is derived from the N-API runtime of uniffi-bindgen-react-native, copyright its contributors. Its source and build script are in the Cua repository at the release tag that matches this package:\nhttps://github.com/trycua/cua"
+          ]
+        }
+      ]
+    },
+    {
+      "repositoryUrl": "https://github.com/jhugman/uniffi-bindgen-react-native",
+      "generatedNotice": {
+        "licenseId": "MPL-2.0",
+        "preamble": [
+          "Copyright the uniffi-bindgen-react-native contributors. The source is available at:\nhttps://github.com/jhugman/uniffi-bindgen-react-native"
+        ]
       }
     },
     {
