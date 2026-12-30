@@ -1,8 +1,22 @@
 // The bar: a white pill at the top of the screen with the Sparky cube, the state or a text box,
 // a stop button while it works, and a microphone. Drawn into the pop-up window the desktop opened.
 // Plain DOM on purpose: the pop-up is its own document, and nothing here animates while it waits.
+import { msg, type Msg } from "gt-react";
+
 import logoUrl from "../assets/sparky-logo-mask-256.png?inline";
 import type { SkyDoveState } from "./skyDoveSession";
+
+/** The bar's own words; the host resolves them into the user's language on each update. */
+const BAR_TEXT = {
+  placeholder: msg("What should I do?"),
+  inputLabel: msg("What should SkyDove do?"),
+  stop: msg("Stop"),
+  settings: msg("Settings"),
+  micOn: msg("Turn the microphone on"),
+  micOff: msg("Turn the microphone off"),
+  clickToType: msg("Click to type"),
+  listening: msg("Listening"),
+} as const;
 
 interface SkyDoveBarHandlers {
   readonly text: (text: string) => void;
@@ -47,7 +61,7 @@ export function mountSkyDoveBar(doc: Document, handlers: SkyDoveBarHandlers) {
   const style = doc.createElement("style");
   style.textContent = STYLE;
   doc.head.append(style);
-  doc.body.innerHTML = `<div id="bar"><span id="cube"></span><div id="text"><span id="words"></span><input id="input" placeholder="What should I do?" aria-label="What should SkyDove do?" spellcheck="false" maxlength="4000"></div><button id="stop" title="Stop" aria-label="Stop">${STOP}</button><button id="mic" aria-pressed="false">${MIC}</button><button id="more" title="Settings" aria-label="Settings">${MORE}</button></div>`;
+  doc.body.innerHTML = `<div id="bar"><span id="cube"></span><div id="text"><span id="words"></span><input id="input" spellcheck="false" maxlength="4000"></div><button id="stop">${STOP}</button><button id="mic" aria-pressed="false">${MIC}</button><button id="more">${MORE}</button></div>`;
   const $ = <T extends Element>(id: string) => doc.getElementById(id) as unknown as T;
   const bar = $<HTMLDivElement>("bar");
   const input = $<HTMLInputElement>("input");
@@ -86,12 +100,23 @@ export function mountSkyDoveBar(doc: Document, handlers: SkyDoveBarHandlers) {
   $<HTMLButtonElement>("more").addEventListener("click", handlers.more);
 
   return {
-    update: (state: SkyDoveState) => {
+    update: (state: SkyDoveState, resolve: (message: Msg) => string) => {
       bar.classList.toggle("busy", state.status === "working");
-      words.textContent = state.line || (state.mic ? "Listening" : "Click to type");
+      words.textContent =
+        state.line !== null
+          ? resolve(state.line)
+          : resolve(state.mic ? BAR_TEXT.listening : BAR_TEXT.clickToType);
+      input.placeholder = resolve(BAR_TEXT.placeholder);
+      input.setAttribute("aria-label", resolve(BAR_TEXT.inputLabel));
+      const stop = $<HTMLButtonElement>("stop");
+      stop.title = resolve(BAR_TEXT.stop);
+      stop.setAttribute("aria-label", resolve(BAR_TEXT.stop));
+      const more = $<HTMLButtonElement>("more");
+      more.title = resolve(BAR_TEXT.settings);
+      more.setAttribute("aria-label", resolve(BAR_TEXT.settings));
       mic.classList.toggle("on", state.mic);
       mic.setAttribute("aria-pressed", String(state.mic));
-      mic.title = state.mic ? "Turn the microphone off" : "Turn the microphone on";
+      mic.title = resolve(state.mic ? BAR_TEXT.micOff : BAR_TEXT.micOn);
     },
     /** Switches to the text box and gives it the keyboard. */
     focusText: () => writing(true),

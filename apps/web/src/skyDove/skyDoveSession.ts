@@ -1,5 +1,6 @@
 // The SkyDove session in the app: what the bar shows, what each task sends, and when it stops.
 // The host (SkyDoveHost) registers the things it needs; nothing here renders.
+import { msg, type Msg } from "gt-react";
 import { useSyncExternalStore } from "react";
 
 import type {
@@ -33,7 +34,8 @@ export interface SkyDoveState {
   readonly mic: boolean;
   readonly status: SkyDoveStatus;
   /** What the bar shows, in a few words. */
-  readonly line: string;
+  /** What the bar says for this status; null shows the idle line. */
+  readonly line: Msg | null;
 }
 
 /** What the host provides, so this module needs no React and no router. */
@@ -71,7 +73,7 @@ interface SkyDoveDeps {
 }
 
 let deps: SkyDoveDeps | null = null;
-let state: SkyDoveState = { open: false, mic: false, status: "idle", line: "" };
+let state: SkyDoveState = { open: false, mic: false, status: "idle", line: null };
 const listeners = new Set<() => void>();
 let messageIds: string[] = [];
 let pending: { readonly timers: Array<ReturnType<typeof setTimeout>> } | null = null;
@@ -117,7 +119,7 @@ function clearTimers() {
   pending = null;
 }
 
-function finish(status: SkyDoveStatus, line: string) {
+function finish(status: SkyDoveStatus, line: Msg | null) {
   clearTimers();
   awaiting = null;
   update({ status, line });
@@ -162,7 +164,7 @@ export function openSkyDoveTextBox() {
 
 export function openBar() {
   if (!deps) return;
-  update({ open: true, line: state.line || "Ready" });
+  update({ open: true, line: state.line ?? msg("Ready") });
   publish(true);
   if (deps.listenOnOpen && deps.voice) void setMic(true);
 }
@@ -171,7 +173,7 @@ export async function closeBar() {
   if (!deps) return;
   stopCurrentTurn();
   await setMic(false);
-  update({ open: false, status: "idle", line: "" });
+  update({ open: false, status: "idle", line: null });
   deps.note(null);
   publish(false);
   deps.halt();
@@ -196,7 +198,7 @@ export function stopCurrentTurn() {
   if (threadId !== null && state.status === "working") deps.interrupt(threadId);
   deps.halt();
   stoppedAt = Date.now();
-  finish("idle", "Stopped");
+  finish("idle", msg("Stopped"));
 }
 
 /** A piece of speech or typed text. Speech waits for the end of a sentence before it is sent. */
@@ -240,15 +242,15 @@ async function submit(text: string): Promise<void> {
   if (state.status === "working") return steer(clean);
   const task = ++taskSeq;
   pending = { timers: [] };
-  update({ status: "working", line: "Looking at the screen" });
+  update({ status: "working", line: msg("Looking at the screen") });
   pending.timers.push(
     setTimeout(() => {
-      if (task === taskSeq) update({ line: "Still working. Press stop to end it" });
+      if (task === taskSeq) update({ line: msg("Still working. Press stop to end it") });
     }, STILL_WORKING_MS),
     setTimeout(() => {
       if (task !== taskSeq) return;
       stopCurrentTurn();
-      finish("error", "No answer in 4 minutes, so it stopped");
+      finish("error", msg("No answer in 4 minutes, so it stopped"));
     }, TASK_LIMIT_MS),
   );
   launch = start(task, clean);
@@ -293,7 +295,7 @@ async function start(task: number, clean: string): Promise<void> {
   }
   if (!sent) {
     if (create) createdThread = null;
-    finish("error", "The message could not be sent");
+    finish("error", msg("The message could not be sent"));
   }
 }
 
@@ -313,13 +315,13 @@ async function steer(clean: string): Promise<void> {
 export function answered(text: string) {
   if (!deps || !pending) return;
   const answer = shortAnswer(meant(text));
-  if (!answer || answer === "-") return finish("done", "Done");
+  if (!answer || answer === "-") return finish("done", msg("Done"));
   deps.note({ text: answer, big: answer.length < 90 });
-  finish("done", "Done");
+  finish("done", msg("Done"));
 }
 
 /** The run ended without an answer, so the task ends with a short reason. */
-export function failed(line: string) {
+export function failed(line: Msg) {
   if (!deps || !pending) return;
   finish("error", line);
 }

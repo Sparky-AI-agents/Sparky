@@ -7,7 +7,7 @@ import {
 } from "@sparky/contracts";
 import { createModelSelection } from "@sparky/shared/model";
 import { useNavigate } from "@tanstack/react-router";
-import { useGT } from "gt-react";
+import { msg, useGT, useMessages } from "gt-react";
 import * as Option from "effect/Option";
 import { useEffect, useRef } from "react";
 
@@ -67,6 +67,7 @@ export function SkyDoveHost() {
   const state = useSkyDoveState();
   const navigate = useNavigate();
   const gt = useGT();
+  const messages = useMessages();
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const settings = usePrimarySettings();
   const updateSettings = useUpdatePrimarySettings();
@@ -221,10 +222,10 @@ export function SkyDoveHost() {
     const reason = shell?.runtime?.lastError;
     failed(
       reason
-        ? gt`Stopped: ${{ reason: reason.slice(0, 60) }}`
-        : gt`Stopped before an answer (${{ status: run.status }})`,
+        ? msg`Stopped: ${{ reason: reason.slice(0, 60) }}`
+        : msg`Stopped before an answer (${{ status: run.status }})`,
     );
-  }, [projection, shell, gt]);
+  }, [projection, shell]);
 
   /** The bar's "…" menu: the model choices, Settings, and Close SkyDove. The bar stays open. */
   const openMenu = async () => {
@@ -317,7 +318,7 @@ export function SkyDoveHost() {
         focusInput: () => void bridge.focus(),
         blurInput: () => undefined,
       });
-      render.current.update(getSkyDoveState());
+      render.current.update(getSkyDoveState(), messages);
       if (takeTextBoxRequest()) render.current.focusText();
     });
     return () => {
@@ -327,7 +328,7 @@ export function SkyDoveHost() {
 
   // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- paints the pop-out document, which only this effect can reach
   useEffect(() => {
-    render.current?.update(state);
+    render.current?.update(state, messages);
   }, [state]);
 
   return null;
