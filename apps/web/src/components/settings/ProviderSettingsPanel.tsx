@@ -100,6 +100,7 @@ import { Switch } from "../ui/switch";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { AddProviderInstanceDialog } from "./AddProviderInstanceDialog";
+import { AddCustomProviderDialog } from "./AddCustomProviderDialog";
 import { useManagedPolicy } from "~/state/managedPolicy";
 import { ExpandableText } from "./ExpandableText";
 import { IntervalSecondsField } from "./IntervalSecondsField";
@@ -614,6 +615,7 @@ export function EnvironmentProviderSettings({
   });
   const [isRefreshingProviders, setIsRefreshingProviders] = useState(false);
   const [isAddInstanceDialogOpen, setIsAddInstanceDialogOpen] = useState(false);
+  const [isCustomProviderDialogOpen, setIsCustomProviderDialogOpen] = useState(false);
   const [selectedInstanceId, setSelectedInstanceId] = useState<ProviderInstanceId | null>(
     targetInstanceId ?? null,
   );
@@ -1070,6 +1072,15 @@ export function EnvironmentProviderSettings({
         headerAction={
           // The ghost button's padding would inset its label, so pull the text to the card edge.
           <div className="-me-2 flex min-w-0 items-center gap-2">
+            {canAddProvider && !readOnly ? (
+              <Button
+                size="xs"
+                variant="ghost-muted"
+                onClick={() => setIsCustomProviderDialogOpen(true)}
+              >
+                <T>Custom endpoint</T>
+              </Button>
+            ) : null}
             <ProviderUpdatesAction />
             <SharedTooltipTrigger
               render={
@@ -1269,6 +1280,19 @@ export function EnvironmentProviderSettings({
         <CompactIdleThreadsRow />
       </SettingsSection>
 
+      {isCustomProviderDialogOpen && !readOnly ? (
+        <AddCustomProviderDialog
+          open
+          environmentId={environmentId}
+          environmentLabel={environmentLabel}
+          onOpenChange={setIsCustomProviderDialogOpen}
+          onCreated={setSelectedInstanceId}
+          onLocalHarness={() => {
+            setIsCustomProviderDialogOpen(false);
+            setIsAddInstanceDialogOpen(true);
+          }}
+        />
+      ) : null}
       {isAddInstanceDialogOpen && !readOnly ? (
         <AddProviderInstanceDialog
           open
