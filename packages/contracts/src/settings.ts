@@ -1529,9 +1529,7 @@ const SkyDoveSettingsPatch = Schema.Struct({
   listenOnOpen: Schema.optionalKey(Schema.Boolean),
   accepted: Schema.optionalKey(Schema.Boolean),
   instructions: Schema.optionalKey(TrimmedString.check(Schema.isMaxLength(4_000))),
-  rules: Schema.optionalKey(
-    Schema.Array(SkyDoveRule).check(Schema.isMaxLength(SKYDOVE_RULES_MAX)),
-  ),
+  rules: Schema.optionalKey(Schema.Array(SkyDoveRule).check(Schema.isMaxLength(SKYDOVE_RULES_MAX))),
 });
 
 export const ServerSettings = Schema.Struct({

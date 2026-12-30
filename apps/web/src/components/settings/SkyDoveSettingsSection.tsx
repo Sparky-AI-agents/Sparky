@@ -38,8 +38,8 @@ function SkyDoveSettings() {
           <p>
             <T>
               Stop it at any time with the stop button, by saying stop, or by closing the bar. It
-              does nothing until you turn it on, and it asks before it sends, buys, deletes, installs
-              or changes an account.
+              does nothing until you turn it on, and it asks before it sends, buys, deletes,
+              installs or changes an account.
             </T>
           </p>
           <Button size="sm" onClick={() => void updateSettings({ skyDove: { accepted: true } })}>
@@ -68,10 +68,18 @@ function SkyDoveModelRow() {
   const { environments } = useEnvironments();
   const providersByEnvironment = useEnvironmentProviders();
   const environment = environments[0];
-  const providers = (environment && providersByEnvironment.get(environment.environmentId)) ?? EMPTY_SERVER_PROVIDERS;
+  const providers =
+    (environment && providersByEnvironment.get(environment.environmentId)) ??
+    EMPTY_SERVER_PROVIDERS;
   const entries = providerInstanceEntriesFor(providers, settings, null);
-  const selection: ModelSelection | null = settings.skyDove.modelSelection ?? settings.defaultModelSelection ?? null;
-  const modelOptions = getCustomModelOptionsByInstance(settings, providers, selection?.instanceId, selection?.model);
+  const selection: ModelSelection | null =
+    settings.skyDove.modelSelection ?? settings.defaultModelSelection ?? null;
+  const modelOptions = getCustomModelOptionsByInstance(
+    settings,
+    providers,
+    selection?.instanceId,
+    selection?.model,
+  );
   return (
     <SettingsRow
       serverScoped
@@ -113,7 +121,9 @@ function SkyDoveVoiceRow() {
       control={
         <Switch
           checked={settings.skyDove.voice}
-          onCheckedChange={(checked) => void updateSettings({ skyDove: { voice: Boolean(checked) } })}
+          onCheckedChange={(checked) =>
+            void updateSettings({ skyDove: { voice: Boolean(checked) } })
+          }
           aria-label={gt`Talk to SkyDove`}
         />
       }
@@ -133,7 +143,9 @@ function SkyDoveListenRow() {
       control={
         <Switch
           checked={settings.skyDove.listenOnOpen}
-          onCheckedChange={(checked) => void updateSettings({ skyDove: { listenOnOpen: Boolean(checked) } })}
+          onCheckedChange={(checked) =>
+            void updateSettings({ skyDove: { listenOnOpen: Boolean(checked) } })
+          }
           aria-label={gt`Start listening when opened`}
         />
       }
@@ -196,7 +208,9 @@ function SkyDoveRulesRow() {
                   variant="ghost"
                   aria-label={gt`Delete rule`}
                   onClick={() =>
-                    void updateSettings({ skyDove: { rules: rules.filter((_, at) => at !== index) } })
+                    void updateSettings({
+                      skyDove: { rules: rules.filter((_, at) => at !== index) },
+                    })
                   }
                 >
                   <T>Delete</T>

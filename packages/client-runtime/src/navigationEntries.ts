@@ -1,6 +1,12 @@
 import { msg } from "gt-i18n";
 
-export const OPTIONAL_NAVIGATION_ENTRIES = ["pullRequests", "issues", "made", "usage", "skyDove"] as const;
+export const OPTIONAL_NAVIGATION_ENTRIES = [
+  "pullRequests",
+  "issues",
+  "made",
+  "usage",
+  "skyDove",
+] as const;
 
 export const NAVIGATION_ENTRY_LABELS = {
   pullRequests: msg("Pull requests"),

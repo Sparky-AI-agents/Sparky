@@ -27,10 +27,7 @@ const make = <Name extends string, Fields extends Schema.Struct.Fields>(
   name: Name,
   description: string,
   fields: Fields,
-) =>
-  screenTool(
-    Tool.make(name, { ...shared, description, parameters: Schema.Struct(fields) }),
-  );
+) => screenTool(Tool.make(name, { ...shared, description, parameters: Schema.Struct(fields) }));
 
 export const SkyDoveToolkit = Toolkit.make(
   make("skydove_look", "Take a screenshot of the user's screen.", {}).annotate(Tool.Readonly, true),

@@ -60,12 +60,10 @@ export const layer = McpToolAccess.toLayer(
         }) => ({ tool: "drag", ...input }),
       ),
       skydove_press: screen((input: { readonly keys: string }) => ({ tool: "press", ...input })),
-      skydove_type_text: screen(
-        (input: { readonly text: string; readonly replace?: boolean }) => ({
-          tool: "type_text",
-          ...input,
-        }),
-      ),
+      skydove_type_text: screen((input: { readonly text: string; readonly replace?: boolean }) => ({
+        tool: "type_text",
+        ...input,
+      })),
       skydove_open_program: screen(
         (input: { readonly name: string; readonly new_window?: boolean }) => ({
           tool: "open_program",
