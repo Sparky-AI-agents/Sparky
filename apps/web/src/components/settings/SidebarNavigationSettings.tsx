@@ -7,6 +7,7 @@ import { ChevronDownIcon, GaugeIcon, ShapesIcon } from "lucide-react";
 import { useHiddenNavigationEntries } from "../../hooks/useHiddenNavigationEntries";
 import { IssueGlyph } from "../issue/issuePresentation";
 import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
+import { SparkyLogo } from "../SparkyLogo";
 import { Button } from "../ui/button";
 import { Menu, MenuCheckboxItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import { SettingResetButton, SettingsRow } from "./settingsLayout";
@@ -16,6 +17,7 @@ const NAVIGATION_ENTRY_ICONS = {
   pullRequests: PullRequestGlyph.pullRequest,
   issues: IssueGlyph.issue,
   made: ShapesIcon,
+  skyDove: SparkyLogo,
   usage: GaugeIcon,
 } as const;
 

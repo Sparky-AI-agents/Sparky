@@ -22,8 +22,8 @@ function SkyDoveEntry() {
   if (hidden.includes("skyDove")) return null;
   const onClick = () => {
     if (open) return void closeBar();
-    // Nothing runs until the user has read and agreed on the Labs page.
-    if (!settings.skyDove.accepted) return void navigate({ to: "/settings/labs" });
+    // Nothing runs until the user has read and agreed on its settings page.
+    if (!settings.skyDove.accepted) return void navigate({ to: "/settings/skydove" });
     openBar();
   };
   const label = open ? gt`Close SkyDove` : gt`SkyDove`;
