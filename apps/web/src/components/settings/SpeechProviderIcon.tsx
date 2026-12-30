@@ -21,6 +21,14 @@ export function SpeechProviderIcon({
     return <ProviderPackageIcon icon={openRouterIcon} aria-hidden className="size-4 shrink-0" />;
   if (provider === "elevenlabs")
     return <ProviderPackageIcon icon={elevenLabsIcon} aria-hidden className="size-4 shrink-0" />;
+  if (provider === "groq")
+    return (
+      <ProviderInstanceIcon
+        driverKind={ProviderDriverKind.make("codex")}
+        displayName={CLOUD_SPEECH_LABELS.groq}
+        iconClassName="size-4"
+      />
+    );
   if (provider === "xai")
     return <ProviderPackageIcon icon={xaiIcon} aria-hidden className="size-4 shrink-0" />;
   return (

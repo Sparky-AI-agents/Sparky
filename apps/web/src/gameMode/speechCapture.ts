@@ -49,6 +49,33 @@ export async function checkVoiceDestination(
   }
 }
 
+// Online speech is tried first and the local model is the backup. The first text back wins. A local
+// answer with no text is the answer: online speech makes up words out of silence. After an online
+// failure, only the local model is used for a minute.
+const ONLINE_PAUSE_MS = 60_000;
+let onlinePausedUntil = 0;
+
+function onlineFirst(local: () => Promise<string>, online: () => Promise<string>): Promise<string> {
+  if (Date.now() < onlinePausedUntil) return local();
+  return new Promise((resolve) => {
+    let answered = false;
+    const answer = (text: string) => {
+      if (answered) return;
+      answered = true;
+      resolve(text.trim());
+    };
+    void local().then(answer, () => answer(""));
+    void online().then(
+      (text) => {
+        if (text.trim() !== "") answer(text);
+      },
+      () => {
+        onlinePausedUntil = Date.now() + ONLINE_PAUSE_MS;
+      },
+    );
+  });
+}
+
 /** Sends speech where dictation already sends it, under the same consent. */
 export function transcriberFor(destination: GameModeVoiceDestination): Transcribe | null {
   const { grantId, prepared, cloudProvider, cloudModel, onDevice } = destination;
@@ -93,6 +120,25 @@ export function transcriberFor(destination: GameModeVoiceDestination): Transcrib
     const pcm = prepared.descriptor?.capabilities.voicePcm16
       ? { s16le: encodeSpeechPcm16(samples) }
       : new Uint8Array(samples.buffer);
+    if (cloudProvider === "groq") {
+      return onlineFirst(
+        () =>
+          runEnvironmentSpeech(
+            transcribeEnvironmentPcm(prepared, pcm, options(), hasAudioConsent),
+          ).then((result) => result.text),
+        () =>
+          runEnvironmentSpeech(
+            transcribeCloudPcm(
+              prepared,
+              cloudProvider,
+              pcm,
+              options(),
+              hasAudioConsent,
+              cloudModel,
+            ),
+          ).then((result) => result.text),
+      );
+    }
     const result = await runEnvironmentSpeech(
       cloudProvider
         ? transcribeCloudPcm(prepared, cloudProvider, pcm, options(), hasAudioConsent, cloudModel)
