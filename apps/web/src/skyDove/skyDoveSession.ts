@@ -26,7 +26,7 @@ const CLOSE_WORDS = /^\W*(okay\W+|now\W+)*(close|quit|exit) (the )?sky ?d[io]ve\
 const PAUSE_WORDS =
   /^\W*(okay\W+|now\W+|sky ?d[io]ve\W+)*((stop|pause) (listening|sky ?d[io]ve)\W*)+$/i;
 
-export type SkyDoveStatus = "idle" | "working" | "done" | "error";
+type SkyDoveStatus = "idle" | "working" | "done" | "error";
 
 export interface SkyDoveState {
   readonly open: boolean;
@@ -37,7 +37,7 @@ export interface SkyDoveState {
 }
 
 /** What the host provides, so this module needs no React and no router. */
-export interface SkyDoveDeps {
+interface SkyDoveDeps {
   readonly threadId: ThreadId | null;
   readonly newThreadId: () => ThreadId;
   /**
@@ -84,6 +84,8 @@ let createdThread: ThreadId | null = null;
 let utterance: { text: string; timer: ReturnType<typeof setTimeout> | undefined } | null = null;
 let stoppedAt = 0;
 let textBoxRequested = false;
+/** The user message of the task that is waiting for its answer. */
+let awaiting: MessageId | null = null;
 let focusTextBox: (() => void) | null = null;
 
 function update(patch: Partial<SkyDoveState>) {
@@ -117,7 +119,13 @@ function clearTimers() {
 
 function finish(status: SkyDoveStatus, line: string) {
   clearTimers();
+  awaiting = null;
   update({ status, line });
+}
+
+/** The user message whose run SkyDove is waiting on, so the host can read that run's outcome. */
+export function awaitedMessageId(): MessageId | null {
+  return awaiting;
 }
 
 /** Tells the desktop app which thread may use the screen, and which of its messages may steer it. */
@@ -225,7 +233,7 @@ async function act(heard: string) {
 }
 
 /** Sends a task, or steers the one that runs. */
-export async function submit(text: string) {
+async function submit(text: string): Promise<void> {
   if (!deps) return;
   const clean = text.trim();
   if (!clean) return;
@@ -247,7 +255,7 @@ export async function submit(text: string) {
   await launch;
 }
 
-async function start(task: number, clean: string) {
+async function start(task: number, clean: string): Promise<void> {
   if (!deps) return;
   const context = await deps.capture();
   // A stop said or pressed while the screen was read ends the task before it is sent.
@@ -256,6 +264,7 @@ async function start(task: number, clean: string) {
   const threadId = deps.threadId ?? createdThread ?? deps.newThreadId();
   createdThread = threadId;
   const messageId = deps.newMessageId();
+  awaiting = messageId;
   messageIds = [...messageIds, messageId].slice(-20);
   // The desktop must know the message before the turn starts, or the screen tools refuse it.
   deps.setSession({ threadId, open: true, messageIds });
@@ -288,7 +297,7 @@ async function start(task: number, clean: string) {
   }
 }
 
-async function steer(clean: string) {
+async function steer(clean: string): Promise<void> {
   await launch;
   if (state.status !== "working" || !deps) return submit(clean);
   const threadId = createdThread ?? deps.threadId;
@@ -304,8 +313,13 @@ async function steer(clean: string) {
 export function answered(text: string) {
   if (!deps || !pending) return;
   const answer = shortAnswer(meant(text));
-  clearTimers();
   if (!answer || answer === "-") return finish("done", "Done");
   deps.note({ text: answer, big: answer.length < 90 });
   finish("done", "Done");
+}
+
+/** The run ended without an answer, so the task ends with a short reason. */
+export function failed(line: string) {
+  if (!deps || !pending) return;
+  finish("error", line);
 }

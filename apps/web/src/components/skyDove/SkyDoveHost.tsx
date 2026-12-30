@@ -8,6 +8,7 @@ import {
 import { createModelSelection } from "@sparky/shared/model";
 import { useNavigate } from "@tanstack/react-router";
 import { useGT } from "gt-react";
+import * as Option from "effect/Option";
 import { useEffect, useRef } from "react";
 
 import {
@@ -23,21 +24,22 @@ import {
 } from "../../hooks/useSettings";
 import { useScratchProject } from "../../hooks/useScratchProject";
 import { newMessageId, newThreadId } from "../../lib/utils";
+import { getCustomModelOptionsByInstance } from "../../modelSelection";
+import { providerInstanceEntriesFor } from "../../providerInstances";
+import { usePrimaryEnvironmentId } from "../../state/environments";
 import { useQuietThreadShell } from "../../state/entities";
 import { primaryServerProvidersAtom } from "../../state/server";
-import { providerInstanceEntriesFor } from "../../providerInstances";
-import { getCustomModelOptionsByInstance } from "../../modelSelection";
-import { usePrimaryEnvironmentId } from "../../state/environments";
-import { threadEnvironment } from "../../state/threads";
+import { useEnvironmentThread, threadEnvironment } from "../../state/threads";
 import { useOrchestrationCommand } from "../../state/use-orchestration-command";
-import { SKYDOVE_GUIDE } from "../../skyDove/voiceRules";
 import { pauseMediaForDictation } from "../../speech/mediaPlayback";
 import { useVoiceTranscriptionDestination } from "../../speech/useEnvironmentSpeechInput";
 import { DEFAULT_INTERACTION_MODE } from "../../types";
 import { mountSkyDoveBar } from "../../skyDove/skyDoveBar";
 import {
   answered,
+  awaitedMessageId,
   closeBar,
+  failed,
   getSkyDoveState,
   hear,
   registerSkyDove,
@@ -47,8 +49,16 @@ import {
   takeTextBoxRequest,
   useSkyDoveState,
 } from "../../skyDove/skyDoveSession";
+import { SKYDOVE_GUIDE } from "../../skyDove/voiceRules";
 
-const LIVE_RUN = new Set(["preparing", "queued", "starting", "running", "waiting"]);
+// A run in one of these has ended, and its answer is final.
+const ENDED_RUN_STATUSES = new Set([
+  "completed",
+  "interrupted",
+  "failed",
+  "cancelled",
+  "rolled_back",
+]);
 const POPUP_SIZE = "width=520,height=74";
 
 /** The bar, the thread that answers it, and the voice. Mounted once in the app shell. */
@@ -56,11 +66,11 @@ export function SkyDoveHost() {
   const bridge = window.desktopBridge?.skyDove;
   const state = useSkyDoveState();
   const navigate = useNavigate();
+  const gt = useGT();
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const settings = usePrimarySettings();
   const updateSettings = useUpdatePrimarySettings();
   const { scratchEnvironmentId, openScratchProject } = useScratchProject();
-  const gt = useGT();
   const destination = useVoiceTranscriptionDestination();
   const providers = useAtomValue(primaryServerProvidersAtom);
   const clientSettings = useClientSettings();
@@ -74,15 +84,16 @@ export function SkyDoveHost() {
   const threadRef: ScopedThreadRef | null =
     environmentId !== null && threadId !== null ? { environmentId, threadId } : null;
   const shell = useQuietThreadShell(threadRef);
-  const latest = shell?.latestVisibleMessage ?? null;
-  const runLive = LIVE_RUN.has(shell?.activityRunStatus ?? "");
+  const thread = useEnvironmentThread(
+    threadRef?.environmentId ?? null,
+    threadRef?.threadId ?? null,
+  );
+  const projection = Option.getOrNull(thread.data);
 
   const popup = useRef<Window | null>(null);
   const render = useRef<ReturnType<typeof mountSkyDoveBar> | null>(null);
   const capture = useRef<Awaited<ReturnType<typeof startSpeechCapture>> | null>(null);
   const releaseMedia = useRef<(() => void) | null>(null);
-  // The newest answer before the current task: only a newer one answers it.
-  const baseline = useRef<{ id: string; text: string } | null>(null);
 
   // Registered on every render, so the session always reads the current thread and settings.
   // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- hands the session the current thread, settings and commands, which only React holds
@@ -106,7 +117,10 @@ export function SkyDoveHost() {
       capture: () =>
         bridge
           ? bridge.capture()
-          : Promise.resolve({ image: null, text: "The screen is not available in this window." }),
+          : Promise.resolve({
+              image: null,
+              text: gt`The screen is not available in this window.`,
+            }),
       setSession: (session) => void bridge?.setSession(session),
       note: (note) => void bridge?.note(note),
       interrupt: (id) => {
@@ -150,7 +164,6 @@ export function SkyDoveHost() {
           attachments: image ? [image] : [],
         };
         const createdAt = new Date().toISOString();
-        baseline.current = latest ? { id: latest.id, text: latest.text } : null;
         const project = create ? await openScratchProject(environmentId) : null;
         if (create && (project === null || modelSelection === null)) return false;
         const result = await startTurn({
@@ -158,13 +171,14 @@ export function SkyDoveHost() {
           input: {
             threadId: id,
             message,
-            ...(create
+            ...(modelSelection === null ? {} : { modelSelection }),
+            ...(create && project !== null && modelSelection !== null
               ? {
                   bootstrap: {
                     createThread: {
-                      projectId: project!.id,
+                      projectId: project.id,
                       title: "SkyDove",
-                      modelSelection: modelSelection!,
+                      modelSelection,
                       runtimeMode: "approval-required" as const,
                       interactionMode: DEFAULT_INTERACTION_MODE,
                       branch: null,
@@ -174,7 +188,6 @@ export function SkyDoveHost() {
                   },
                 }
               : {}),
-            modelSelection: modelSelection ?? undefined,
             runtimeMode: "approval-required" as const,
             interactionMode: DEFAULT_INTERACTION_MODE,
             createdAt,
@@ -188,20 +201,30 @@ export function SkyDoveHost() {
     });
   });
 
-  // An answer is the newest assistant message once its run has ended, and it is not the one before the task.
+  // The task's outcome is its run's: the run of the message SkyDove sent. Once that run has ended, its
+  // assistant messages are the answer (a run can end with several), and a run that did not complete
+  // ends the task with a short reason.
+  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- keeps the bar and its note in step with the server's run, which arrives from the server
   useEffect(() => {
-    if (latest === null || latest.role !== "assistant" || runLive) return;
-    const before = baseline.current;
-    if (before !== null && before.id === latest.id && before.text === latest.text) return;
-    answered(latest.text);
-  }, [latest, runLive]);
-
-  // The bar's handlers are made once per pop-out, so they call the menu through this ref.
-  const openMenuRef = useRef<() => Promise<void>>(async () => undefined);
-  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- keeps the pop-out's menu handler on the current settings and providers, which only React holds
-  useEffect(() => {
-    openMenuRef.current = openMenu;
-  });
+    const messageId = awaitedMessageId();
+    if (projection === null || messageId === null) return;
+    const run = projection.runs.find((entry) => entry.userMessageId === messageId);
+    if (run === undefined || !ENDED_RUN_STATUSES.has(run.status)) return;
+    if (run.status === "completed") {
+      const text = projection.messages
+        .filter((message) => message.runId === run.id && message.role === "assistant")
+        .map((message) => message.text)
+        .join("\n\n");
+      answered(text);
+      return;
+    }
+    const reason = shell?.runtime?.lastError;
+    failed(
+      reason
+        ? gt`Stopped: ${{ reason: reason.slice(0, 60) }}`
+        : gt`Stopped before an answer (${{ status: run.status }})`,
+    );
+  }, [projection, shell, gt]);
 
   /** The bar's "…" menu: the model choices, Settings, and Close SkyDove. The bar stays open. */
   const openMenu = async () => {
@@ -245,6 +268,13 @@ export function SkyDoveHost() {
     }
   };
 
+  // The bar's handlers are made once per pop-out, so they call the menu through this ref.
+  const openMenuRef = useRef<() => Promise<void>>(async () => undefined);
+  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- keeps the pop-out's menu handler on the current settings and providers, which only React holds
+  useEffect(() => {
+    openMenuRef.current = openMenu;
+  });
+
   // The text box is focused from the bar's own document; the desktop gives the bar the keyboard first.
   // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- registers the focus action for the open bar, which lives outside React
   useEffect(() => {
@@ -256,6 +286,7 @@ export function SkyDoveHost() {
   }, [bridge]);
 
   // The bar is a pop-out the desktop opens when the session opens, and closes when it closes.
+  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- opens and closes a separate window, which lives outside React
   useEffect(() => {
     if (!state.open) {
       popup.current?.close();
