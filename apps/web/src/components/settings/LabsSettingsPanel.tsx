@@ -29,7 +29,6 @@ import {
   SettingsSection,
 } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
-import { SkyDoveSettingsSection } from "./SkyDoveSettingsSection";
 import {
   useScopedSettings,
   useScopedSettingsMixed,
@@ -117,7 +116,6 @@ function LabsSettings() {
         {threadPopoutsSupported ? <ThreadPopoutWindowsRow /> : null}
         <WorkflowsRow />
         <WorkflowSkippedRunsRow />
-        <SkyDoveSettingsSection />
         <BackgroundCompactionRow />
         <McpGatewayRow />
         <FastWorktreeCheckoutRow />

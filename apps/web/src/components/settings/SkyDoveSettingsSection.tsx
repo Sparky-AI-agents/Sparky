@@ -10,6 +10,7 @@ import { EMPTY_SERVER_PROVIDERS } from "../../state/server";
 import { ProviderModelPicker } from "../chat/ProviderModelPicker";
 import { Button } from "../ui/button";
 import { Switch } from "../ui/switch";
+import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import { SettingsRow, SettingsSection } from "./settingsLayout";
 
@@ -188,38 +189,84 @@ function SkyDoveRulesRow() {
   const settings = usePrimarySettings();
   const updateSettings = useUpdatePrimarySettings();
   const rules = settings.skyDove.rules;
+  const replace = (next: ReadonlyArray<string>) =>
+    void updateSettings({ skyDove: { rules: [...next] } });
   return (
     <SettingsRow
       serverScoped
       title={gt`Remembered rules`}
-      description={gt`Rules SkyDove saved when you corrected it or said how you like things. Delete any you no longer want.`}
+      description={gt`Rules SkyDove saved when you corrected it or said how you like things. Edit or delete any you no longer want.`}
       control={
         rules.length === 0 ? (
           <span className="text-sm text-muted-foreground">
             <T>None yet ({SKYDOVE_RULES_MAX} at most)</T>
           </span>
         ) : (
-          <ul className="w-80 space-y-1.5 text-sm">
+          <ul className="w-96 space-y-2 text-sm">
             {rules.map((rule, index) => (
-              <li key={`${index}-${rule}`} className="flex items-start justify-between gap-2">
-                <span className="min-w-0 break-words">{rule}</span>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  aria-label={gt`Delete rule`}
-                  onClick={() =>
-                    void updateSettings({
-                      skyDove: { rules: rules.filter((_, at) => at !== index) },
-                    })
-                  }
-                >
-                  <T>Delete</T>
-                </Button>
-              </li>
+              <SkyDoveRuleRow
+                key={`${index}-${rule}`}
+                rule={rule}
+                onSave={(next) => replace(rules.map((entry, at) => (at === index ? next : entry)))}
+                onDelete={() => replace(rules.filter((_, at) => at !== index))}
+              />
             ))}
           </ul>
         )
       }
     />
+  );
+}
+
+/** One remembered rule, shown as text; Edit turns it into a field, and Save keeps the new words. */
+function SkyDoveRuleRow({
+  rule,
+  onSave,
+  onDelete,
+}: {
+  readonly rule: string;
+  readonly onSave: (rule: string) => void;
+  readonly onDelete: () => void;
+}) {
+  const gt = useGT();
+  const [draft, setDraft] = useState<string | null>(null);
+  if (draft !== null) {
+    return (
+      <li className="flex items-center gap-2">
+        <Input
+          className="min-w-0 flex-1"
+          value={draft}
+          maxLength={240}
+          aria-label={gt`Rule`}
+          onChange={(event) => setDraft(event.target.value)}
+        />
+        <Button
+          size="sm"
+          disabled={draft.trim() === ""}
+          onClick={() => {
+            onSave(draft.trim());
+            setDraft(null);
+          }}
+        >
+          <T>Save</T>
+        </Button>
+        <Button size="sm" variant="ghost" onClick={() => setDraft(null)}>
+          <T>Cancel</T>
+        </Button>
+      </li>
+    );
+  }
+  return (
+    <li className="flex items-start justify-between gap-2">
+      <span className="min-w-0 break-words">{rule}</span>
+      <span className="flex shrink-0 gap-1">
+        <Button size="sm" variant="ghost" onClick={() => setDraft(rule)}>
+          <T>Edit</T>
+        </Button>
+        <Button size="sm" variant="ghost" aria-label={gt`Delete rule`} onClick={onDelete}>
+          <T>Delete</T>
+        </Button>
+      </span>
+    </li>
   );
 }

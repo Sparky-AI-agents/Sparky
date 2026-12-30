@@ -29,6 +29,7 @@ export type SettingsPath =
   | "/settings/snap-shot"
   | "/settings/providers"
   | "/settings/tools"
+  | "/settings/skydove"
   | "/settings/commanders"
   | "/settings/threads"
   | "/settings/browser"
@@ -106,6 +107,7 @@ export const SETTINGS_SECTION_LABELS: Readonly<Record<SettingsPath, string>> = {
   "/settings/browser": msg("Browser"),
   "/settings/scheduled-tasks": msg("Scheduled tasks"),
   "/settings/tools": msg("Tools"),
+  "/settings/skydove": msg("SkyDove"),
   "/settings/commanders": msg("Commanders"),
   "/settings/source-control": msg("Source control & issues"),
   "/settings/worktrees": msg("Worktrees"),
@@ -152,6 +154,7 @@ const ALL_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
       "/settings/commanders",
       "/settings/threads",
       "/settings/browser",
+      "/settings/skydove",
       "/settings/scheduled-tasks",
     ],
   },
@@ -1663,6 +1666,7 @@ const SETTINGS_CATEGORY_SCOPES: Readonly<Record<SettingsPath, SettingsSearchScop
   "/settings/secrets": null,
   "/settings/scheduled-tasks": null,
   "/settings/tools": null,
+  "/settings/skydove": null,
   "/settings/commanders": "project-defaults",
   "/settings/maintenance": null,
   "/settings/labs": null,
