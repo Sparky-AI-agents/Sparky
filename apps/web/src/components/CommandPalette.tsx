@@ -78,6 +78,7 @@ import {
   FolderIcon,
   FolderPlusIcon,
   GaugeIcon,
+  ShapesIcon,
   MessageSquareDashedIcon,
   LinkIcon,
   MessageSquareIcon,
@@ -154,6 +155,7 @@ import { reportProjectFailure, useProjectPin } from "../hooks/useProjectGroupUpd
 import {
   readEnvironmentProviders,
   useEnvironments,
+  useMadeForYouSupported,
   usePrimaryEnvironmentId,
 } from "../state/environments";
 import {
@@ -577,6 +579,7 @@ function OpenCommandPaletteDialog(props: {
   });
   const desktopLocalBootstraps = useDesktopLocalBootstraps();
   const primaryEnvironmentId = usePrimaryEnvironmentId();
+  const madeForYouSupported = useMadeForYouSupported();
   const primarySettings = usePrimarySettings();
   const settingsSearchItems = useCommandPaletteSettingsItems(deferredQuery.trim().length > 0);
   const openNextThreadNeedingYou = useAtomValue(openNextThreadNeedingYouAtom);
@@ -2102,6 +2105,28 @@ function OpenCommandPaletteDialog(props: {
       icon: <WorkflowIcon className={ITEM_ICON_CLASS} />,
       run: async () => {
         await navigate({ to: "/workflows" });
+      },
+    });
+  }
+
+  if (madeForYouSupported) {
+    actionItems.push({
+      kind: "action",
+      value: "action:made",
+      searchTerms: [
+        "made",
+        "for you",
+        "files",
+        "results",
+        "videos",
+        "images",
+        "artifacts",
+        "pages",
+      ],
+      title: gt`Open made for you`,
+      icon: <ShapesIcon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        await navigate({ to: "/made" });
       },
     });
   }

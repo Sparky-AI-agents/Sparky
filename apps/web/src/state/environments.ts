@@ -11,6 +11,7 @@ import { appAtomRegistry } from "../rpc/atomRegistry";
 import {
   environmentPresentations,
   environmentSummaries,
+  madeForYouSupportedAtom,
   useEnvironmentPresentation,
 } from "./presentation";
 import { primaryEnvironmentIdAtom } from "./primaryEnvironment";
@@ -110,6 +111,10 @@ export function usePullRequestsSupported() {
 
 export function useIssuesSupported() {
   return useAtomValue(environmentSummaries.issuesSupportedAtom);
+}
+
+export function useMadeForYouSupported() {
+  return useAtomValue(madeForYouSupportedAtom);
 }
 
 export function useEnvironmentMachines() {

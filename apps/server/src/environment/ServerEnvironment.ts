@@ -231,6 +231,7 @@ export const make = Effect.gen(function* () {
       sideChats: true,
       sideChatPromotion: true,
       threadTokenUsage: true,
+      madeForYou: true,
       vcsBranchStatus: true,
       inlineMessageContext: true,
       requiredWorktreeBootstrap: true,
