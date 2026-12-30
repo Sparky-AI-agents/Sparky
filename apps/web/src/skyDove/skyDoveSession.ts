@@ -64,6 +64,10 @@ export interface SkyDoveDeps {
   readonly halt: () => void;
   /** The rules and extra instructions the user set, with the guide. Sent with each new task. */
   readonly guide: string;
+  /** Whether the user has agreed to SkyDove. Nothing opens before they do. */
+  readonly accepted: boolean;
+  /** Sends the user to the page where they agree. */
+  readonly needsConsent: () => void;
 }
 
 let deps: SkyDoveDeps | null = null;
@@ -79,6 +83,8 @@ let launch: Promise<void> | null = null;
 let createdThread: ThreadId | null = null;
 let utterance: { text: string; timer: ReturnType<typeof setTimeout> | undefined } | null = null;
 let stoppedAt = 0;
+let textBoxRequested = false;
+let focusTextBox: (() => void) | null = null;
 
 function update(patch: Partial<SkyDoveState>) {
   state = { ...state, ...patch };
@@ -120,6 +126,30 @@ function publish(open: boolean) {
   const threadId = deps.threadId;
   if (threadId === null) return;
   deps.setSession({ threadId, open, messageIds: open ? messageIds : [] });
+}
+
+/** The bar calls this once it is up, so the text box is focused from its own document. */
+export function registerTextBoxFocus(focus: (() => void) | null) {
+  focusTextBox = focus;
+}
+
+/** True once when a text box was asked for before the bar opened. The host calls this when the bar mounts. */
+export function takeTextBoxRequest(): boolean {
+  const requested = textBoxRequested;
+  textBoxRequested = false;
+  return requested;
+}
+
+/** Opens the bar with its text box ready, or moves the keyboard to the text box when the bar is open. */
+export function openSkyDoveTextBox() {
+  if (!deps) return;
+  if (!deps.accepted) return deps.needsConsent();
+  if (!state.open) {
+    textBoxRequested = true;
+    openBar();
+    return;
+  }
+  focusTextBox?.();
 }
 
 export function openBar() {

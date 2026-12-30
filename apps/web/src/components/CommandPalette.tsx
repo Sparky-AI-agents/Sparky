@@ -78,6 +78,7 @@ import {
   FolderIcon,
   FolderPlusIcon,
   GaugeIcon,
+  MonitorIcon,
   ShapesIcon,
   MessageSquareDashedIcon,
   LinkIcon,
@@ -129,6 +130,7 @@ import {
   promptLinkRepositoryOf,
 } from "./promptLinks/copyPromptLink";
 import { updateClientSettings, useClientSettings, usePrimarySettings } from "../hooks/useSettings";
+import { openSkyDoveTextBox } from "../skyDove/skyDoveSession";
 import { commandersForProject } from "../commanderSettings";
 import { CommanderAvatar } from "./CommanderAvatar";
 import { useStableCallback } from "../hooks/useStableCallback";
@@ -2127,6 +2129,20 @@ function OpenCommandPaletteDialog(props: {
       icon: <ShapesIcon className={ITEM_ICON_CLASS} />,
       run: async () => {
         await navigate({ to: "/made" });
+      },
+    });
+  }
+
+  if (window.desktopBridge?.skyDove) {
+    actionItems.push({
+      kind: "action",
+      value: "action:skyDove",
+      searchTerms: ["skydove", "sky dove", "talk", "voice", "computer", "screen", "type"],
+      title: gt`Open SkyDove`,
+      icon: <MonitorIcon className={ITEM_ICON_CLASS} />,
+      shortcutCommand: "skyDove.textBox",
+      run: async () => {
+        openSkyDoveTextBox();
       },
     });
   }

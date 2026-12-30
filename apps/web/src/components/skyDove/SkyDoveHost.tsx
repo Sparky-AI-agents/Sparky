@@ -41,8 +41,10 @@ import {
   getSkyDoveState,
   hear,
   registerSkyDove,
+  registerTextBoxFocus,
   setMic,
   stopCurrentTurn,
+  takeTextBoxRequest,
   useSkyDoveState,
 } from "../../skyDove/skyDoveSession";
 
@@ -76,7 +78,7 @@ export function SkyDoveHost() {
   const runLive = LIVE_RUN.has(shell?.activityRunStatus ?? "");
 
   const popup = useRef<Window | null>(null);
-  const render = useRef<((state: ReturnType<typeof getSkyDoveState>) => void) | null>(null);
+  const render = useRef<ReturnType<typeof mountSkyDoveBar> | null>(null);
   const capture = useRef<Awaited<ReturnType<typeof startSpeechCapture>> | null>(null);
   const releaseMedia = useRef<(() => void) | null>(null);
   // The newest answer before the current task: only a newer one answers it.
@@ -92,6 +94,8 @@ export function SkyDoveHost() {
       listenOnOpen: settings.skyDove.listenOnOpen,
       newMessageId,
       halt: () => bridge?.halt(),
+      accepted: settings.skyDove.accepted,
+      needsConsent: () => void navigate({ to: "/settings/skydove" }),
       guide: [
         SKYDOVE_GUIDE,
         settings.skyDove.instructions,
@@ -241,6 +245,16 @@ export function SkyDoveHost() {
     }
   };
 
+  // The text box is focused from the bar's own document; the desktop gives the bar the keyboard first.
+  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- registers the focus action for the open bar, which lives outside React
+  useEffect(() => {
+    registerTextBoxFocus(() => {
+      void bridge?.focus();
+      render.current?.focusText();
+    });
+    return () => registerTextBoxFocus(null);
+  }, [bridge]);
+
   // The bar is a pop-out the desktop opens when the session opens, and closes when it closes.
   useEffect(() => {
     if (!state.open) {
@@ -272,7 +286,8 @@ export function SkyDoveHost() {
         focusInput: () => void bridge.focus(),
         blurInput: () => undefined,
       });
-      render.current(getSkyDoveState());
+      render.current.update(getSkyDoveState());
+      if (takeTextBoxRequest()) render.current.focusText();
     });
     return () => {
       cancelled = true;
@@ -281,7 +296,7 @@ export function SkyDoveHost() {
 
   // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- paints the pop-out document, which only this effect can reach
   useEffect(() => {
-    render.current?.(state);
+    render.current?.update(state);
   }, [state]);
 
   return null;

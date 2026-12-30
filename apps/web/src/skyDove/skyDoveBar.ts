@@ -83,11 +83,15 @@ export function mountSkyDoveBar(doc: Document, handlers: SkyDoveBarHandlers) {
   mic.addEventListener("click", handlers.mic);
   $<HTMLButtonElement>("more").addEventListener("click", handlers.more);
 
-  return (state: SkyDoveState) => {
-    bar.classList.toggle("busy", state.status === "working");
-    words.textContent = state.line || (state.mic ? "Listening" : "Click to type");
-    mic.classList.toggle("on", state.mic);
-    mic.setAttribute("aria-pressed", String(state.mic));
-    mic.title = state.mic ? "Turn the microphone off" : "Turn the microphone on";
+  return {
+    update: (state: SkyDoveState) => {
+      bar.classList.toggle("busy", state.status === "working");
+      words.textContent = state.line || (state.mic ? "Listening" : "Click to type");
+      mic.classList.toggle("on", state.mic);
+      mic.setAttribute("aria-pressed", String(state.mic));
+      mic.title = state.mic ? "Turn the microphone off" : "Turn the microphone on";
+    },
+    /** Switches to the text box and gives it the keyboard. */
+    focusText: () => writing(true),
   };
 }
