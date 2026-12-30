@@ -1002,6 +1002,10 @@ export const OrchestrationV2Run = Schema.Struct({
   queueHeld: Schema.optional(Schema.Boolean),
   /** The sender asked for a separate turn; it holds back later auto sends only once it has waited a while. */
   explicitQueue: Schema.optional(Schema.Literal(true)),
+  /** Queued while its account was past the share of its limit the user keeps: when it frees up. */
+  usageReserveHeldUntil: Schema.optional(IsoDateTime),
+  /** The user sent it past that share, so it is not held. */
+  usageReserveExempt: Schema.optional(Schema.Literal(true)),
   steerWhenReadyRunId: Schema.optional(RunId),
   requestedAt: Schema.DateTimeUtc,
   startedAt: Schema.NullOr(Schema.DateTimeUtc),

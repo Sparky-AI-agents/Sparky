@@ -6,7 +6,6 @@ import { ChildThreadApprovals } from "./chat/ChildThreadApprovals";
 import { workspaceAreaProps } from "../lib/workspaceFocus";
 import { sourceControlClients } from "@sparky/client-runtime/source-control-clients";
 import { resolveNewThreadModelSelection } from "@sparky/shared/usageLimits";
-import { reserveUsageLimitResetAt } from "@sparky/shared/usageLimitReserve";
 import { queuedRunEditBlockedReason } from "@sparky/client-runtime/queued-run-edit";
 import { ScrollToEndButton, WorkspaceFileDropOverlay } from "./chat/TimelineOverlays";
 import { usePasteToFocusComposer } from "./chat/usePasteToFocusComposer";
@@ -3201,7 +3200,31 @@ export default function ChatView(props: ChatViewProps) {
       : null,
     messages,
   );
-  const composerBannerItemsBase = (() => {
+  // A turn paused for the usage reserve waits as a queued continuation.
+  const reservedRun = serverProjection?.runs.find(
+    (run) =>
+      run.status === "queued" &&
+      run.queueHeld !== true &&
+      run.manualContinuationOfRunId !== undefined &&
+      run.usageReserveHeldUntil !== undefined,
+  );
+  const startQueuedRun = useAtomCommand(threadEnvironment.resumeThreadQueue);
+  const usageReserveBanner = useUsageReserveBannerItem(
+    reservedRun?.usageReserveHeldUntil
+      ? {
+          runId: reservedRun.id,
+          keepPercent: settings.reserveUsageLimitPercent,
+          resumesAt: reservedRun.usageReserveHeldUntil,
+          timestampFormat,
+          onContinue: () =>
+            void startQueuedRun({
+              environmentId,
+              input: { threadId: reservedRun.threadId, runId: reservedRun.id },
+            }),
+        }
+      : null,
+  );
+  const composerBannerItems = (() => {
     const fallbackSelection = draftFallback?.selection;
     const defaultSelection =
       draftDefaultModelSelection ??
@@ -3250,7 +3273,9 @@ export default function ChatView(props: ChatViewProps) {
             ),
           ]
         : [];
-    const limitRecoveryItems = limitRecoveryBanner === null ? [] : [limitRecoveryBanner];
+    const limitRecoveryItems = [usageReserveBanner, limitRecoveryBanner].filter(
+      (item) => item !== null,
+    );
     const extensionStatusBanner = extensionStatusBannerItem(
       deriveProviderExtensionStatuses(serverProjection),
     );
@@ -3634,39 +3659,6 @@ export default function ChatView(props: ChatViewProps) {
     scrollToEnd,
     setThreadError,
   });
-  // The reserve pause shows while its thread waits on an account still at the kept share.
-  const reserveProvider = (providersByEnvironment.get(environmentId) ?? EMPTY_PROVIDERS).find(
-    (entry) => entry.instanceId === serverThread?.providerInstanceId,
-  );
-  const reserveNowMs = useNowAfterDeadlines(
-    (reserveProvider?.usageLimits?.windows ?? []).flatMap((window) => {
-      const resetMs = Date.parse(window.resetsAt ?? "");
-      return Number.isFinite(resetMs) ? [resetMs] : [];
-    }),
-  );
-  const reserveResetMs = reserveUsageLimitResetAt(
-    reserveProvider?.usageLimits,
-    settings.reserveUsageLimitPercent,
-    reserveNowMs,
-  );
-  const usageReserveBanner = useUsageReserveBannerItem(
-    isServerThread &&
-      serverRuntime?.status === "interrupted" &&
-      serverThread?.latestRunId != null &&
-      reserveResetMs !== null
-      ? {
-          runId: serverThread.latestRunId,
-          keepPercent: settings.reserveUsageLimitPercent,
-          resumesAt: new Date(reserveResetMs).toISOString(),
-          timestampFormat,
-          onContinue: () => void onResume(),
-        }
-      : null,
-  );
-  const composerBannerItems =
-    usageReserveBanner === null
-      ? composerBannerItemsBase
-      : [usageReserveBanner, ...composerBannerItemsBase];
   const { onSend, captureDetachedSend } = useComposerSend({
     environmentId,
     workspaceMissing: missingWorkspace !== null,

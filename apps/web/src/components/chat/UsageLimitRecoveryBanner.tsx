@@ -151,7 +151,7 @@ function usageLimitRecoveryBannerItem(
   };
 }
 
-export type UsageReservePause = {
+type UsageReservePause = {
   runId: RunId;
   keepPercent: number;
   resumesAt: string;

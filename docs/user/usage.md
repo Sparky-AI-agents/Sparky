@@ -53,14 +53,14 @@ Check whether a cheaper model really saves your limit. The **Tokens used** block
 
 ## Keep part of your limit for yourself
 
-**Settings → Threads → Keep part of your limit** (off by default) picks a share to keep back: 10%, 20%, 30% or 50%.
+**Settings → Threads → Keep part of your limit** (off by default) keeps 10%, 20%, 30% or 50% of each account's limit for you. With 20%, the line is 80% used in any limit window.
 
-- Sparky checks each account against its tightest limit window. When that window reaches the line (for 20%, 80% used), agents on the account are paused. The thread shows the reason and when it carries on.
-- Paused threads carry on by themselves once the limit resets. Use **Continue now** to carry on sooner.
-- Agents that start without you (scheduled tasks, wakes, and queued follow-ups) wait until the account is back under the line.
-- A message you send yourself always runs, even while the account is past the line.
-- Lowering the setting or turning it off releases what it was holding.
-- Accounts that report no limits, and readings that are old or missing, are never paused.
+- A turn running when its account reaches the line is paused, and carries on by itself after that window resets. **Continue now** carries it on sooner, and so does sending your own message.
+- Other work that would start without you (agents, scheduled tasks, scheduled messages, queued follow-ups and wakes) waits for the reset, then runs.
+- Messages you send yourself always run.
+- Stopping a turn yourself never schedules a carry-on. Turning the setting off or lowering it releases what it was holding.
+- Nothing is paused for an account that reports no limits or reset time. Sparky does not check usage more often for this.
+- A turn keeps running if the agent cannot resume it (Muse Code, Pi and ACP agents), if the account was already past the line at Sparky's first reading since it started, or if the only reading is more than 10 minutes old.
 
 ## Connect a CLIProxyAPI hub
 
