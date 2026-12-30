@@ -185,6 +185,19 @@ Type `:skill-name` to use the same skill picker as a text expander on web or des
 - After adding or changing skills, plugins, or MCP servers, run **Restart agent session** from the command palette so your next message picks up the new config.
 - Turn on **Settings → Appearance → Thread details → Context window** to view reported context usage. For automatic idle compaction on Claude, see [compact long conversations](./providers-claude.md#compact-long-conversations).
 
+## Saved styles
+
+When you like how a video, page, or picture looks, keep the look for later. In any chat, say
+something like "save this style as Clean ad". The agent studies it and writes the style down.
+Saving under a name you already used asks you first.
+
+To reuse one, type `@` and part of its name, then pick it under **Styles**. The agent receives the
+style's directions with your message. Add what you want made; a style on its own can't be sent.
+
+Styles belong to the computer running the environment, so every chat and project there sees them.
+See and delete them in **Settings → Chat → Saved styles**, or ask an agent to list, replace, or
+delete one.
+
 ## Goals
 
 With Codex, Claude, and OpenCode 2.2.5+, send `/goal <criteria>` (for example, `/goal all tests in packages/api pass`) so the agent keeps working across turns until the goal is met.

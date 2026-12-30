@@ -216,6 +216,7 @@ import {
 } from "../../lib/terminalContext";
 import {
   formatComposerContextReference,
+  savedStyleContextReference,
   threadContextRecord,
   toKindScopedComposerContextId,
 } from "@sparky/shared/composerContextReferences";
@@ -2941,6 +2942,22 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         addComposerDraftReviewComment(composerDraftTarget, comment, {
           appendReference: false,
         });
+        setComposerHighlightedItemId(null);
+      }
+      return;
+    }
+    if (item.type === "style") {
+      if (trigger.kind !== "path") return;
+      const replacement = `${formatInlineContextReference(savedStyleContextReference(item.style))} `;
+      const replacementRangeEnd = extendReplacementRangeForTrailingSpace(
+        snapshot.value,
+        trigger.rangeEnd,
+        replacement,
+      );
+      const applied = applyPromptReplacement(trigger.rangeStart, replacementRangeEnd, replacement, {
+        expectedText: snapshot.value.slice(trigger.rangeStart, replacementRangeEnd),
+      });
+      if (applied) {
         setComposerHighlightedItemId(null);
       }
       return;

@@ -1195,6 +1195,18 @@ export function summarizeSparkyToolCalls(
       label = done ? resolve(msg("Forgot a fact")) : resolve(msg("Tried to forget a fact"));
       break;
     }
+    case "style-save": {
+      label = done ? resolve(msg("Saved a style")) : resolve(msg("Tried to save a style"));
+      break;
+    }
+    case "style-read": {
+      label = done ? resolve(msg("Read saved styles")) : resolve(msg("Tried to read saved styles"));
+      break;
+    }
+    case "style-delete": {
+      label = done ? resolve(msg("Deleted a style")) : resolve(msg("Tried to delete a style"));
+      break;
+    }
     case "tool-search": {
       const count = selected.length;
       label = done

@@ -14733,6 +14733,7 @@
   "aa1023c0da042671": "Skill del sistema",
   "6f176bfd1cc995af": "Proveedor",
   "a0723eefb9a880c7": "Skill del proveedor",
+  "fb1ff2118d12cba6": "Estilos",
   "cd358c393d027b01": "No se encontraron skills. Prueba con / para explorar los comandos del proveedor.",
   "9b58ae686ab3c847": "No hay archivos ni carpetas que coincidan.",
   "c073826b4a985c97": "Ningún comando coincide.",
@@ -29208,6 +29209,7 @@
   "3d6868c98d7d9bc1": "contraído expandido contraer expandir archivos pull request pr código pestaña",
   "569646fa8c570d95": "apilado dividido en paralelo unificado en línea vista",
   "4a474a930795b92a": "menú de comandos dólar $ barra /",
+  "827b4d8b01095b86": "estilo estante aspecto @ eliminar",
   "6f260bda07e34519": "cuadro mensaje compositor texto enriquecido tiptap negrita cursiva markdown con estilo wysiwyg",
   "6aa85bf2d9d5f5e1": "enter intro comando ctrl multilínea prompt nueva línea cuadro mensaje compositor",
   "f4746c09bca05263": "cola redirigir turno en ejecución enviar comportamiento predeterminado cuadro mensaje compositor",
@@ -32116,7 +32118,6 @@
   "3d7bbc303ccd2dd1": "Más acciones",
   "cc61c0e08d01bcfe": "Todo",
   "182130e739354d72": "Vídeos",
-  "1a1203287957a5a8": "Imágenes",
   "25e2dcec9a44c420": "Sonidos",
   "4d8d20a73a8dc615": "Aplicaciones y juegos",
   "2f0785ddbef95e07": "Documentos",
@@ -32846,6 +32847,30 @@
   "1011b1bdc29d1c23": "Sparky process",
   "28bbe43bfbadc67f": "Sparky system footprint",
   "285db2fbba668119": "Native counters identify which process is reading or writing. These application-level counters identify known Sparky operations so process spikes can be correlated with specific persistence and logging paths.",
+  "2b059efe5d13d2dc": "Estilos guardados",
+  "caf4eacf8f583a8a": "Dile a un agente «guarda este estilo como Clean ad» en cualquier chat y luego escribe @ para usarlo.",
+  "6aacfa57e86f84d6": "No se pudieron cargar los estilos guardados",
+  "6dc03c7d9b973609": "Aún no hay estilos guardados",
+  "60d4122c977fa93f": [
+    "No se pudo eliminar ",
+    [
+      "style"
+    ]
+  ],
+  "b4b24694d597da06": [
+    "Eliminar ",
+    [
+      "style"
+    ]
+  ],
+  "52965d9587bdfa40": [
+    "¿Eliminar ",
+    [
+      "style"
+    ],
+    "?"
+  ],
+  "fa83a6a5fecb17ea": "Se eliminan sus indicaciones e imágenes de referencia. Los mensajes enviados conservan su etiqueta.",
   "64df88a1ab2e8775": "This environment runs an older Sparky. Update it to schedule a one-time task, or pick another schedule.",
   "04be43d753e9950e": [
     "Update Sparky on ",
@@ -33050,6 +33075,12 @@
   "03264d28a9b75203": "Intentó recordar un dato",
   "0c57ffe96551bda9": "Olvidó un dato",
   "1a1d57944083b341": "Intentó olvidar un dato",
+  "c1dbc9aff9b095b5": "Guardó un estilo",
+  "f1eb22c08daf77b5": "Intentó guardar un estilo",
+  "2b6c4e3a49de611c": "Leyó los estilos guardados",
+  "8a9f47a86dd73e99": "Intentó leer los estilos guardados",
+  "b1fa57a52cfab56e": "Eliminó un estilo",
+  "5e80fc1bbc80715d": "Intentó eliminar un estilo",
   "d63cce230145f551": [
     [
       "status",

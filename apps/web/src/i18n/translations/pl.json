@@ -19284,6 +19284,7 @@
   "aa1023c0da042671": "Umiejętność systemowa",
   "6f176bfd1cc995af": "Dostawca",
   "a0723eefb9a880c7": "Umiejętność dostawcy",
+  "fb1ff2118d12cba6": "Style",
   "cd358c393d027b01": "Nie znaleziono umiejętności. Wpisz /, aby przeglądać polecenia dostawcy.",
   "9b58ae686ab3c847": "Brak pasujących plików lub folderów.",
   "c073826b4a985c97": "Brak pasującego polecenia.",
@@ -35351,6 +35352,7 @@
   "3d6868c98d7d9bc1": "zwinięty rozwinięty zwiń rozwiń pliki pull request pr zakładka kodu",
   "569646fa8c570d95": "pionowo podziel obok siebie ujednolicony w linii widok",
   "4a474a930795b92a": "menu komend dolar $ ukośnik /",
+  "827b4d8b01095b86": "styl półka wygląd @ usuń",
   "6f260bda07e34519": "composer rich text tiptap pogrubienie kursywa markdown stylizowany wysiwyg",
   "6aa85bf2d9d5f5e1": "enter return komenda ctrl wielolinijkowy prompt nowa linia composer",
   "f4746c09bca05263": "kolejka steruj uruchomione tura wyślij domyślne zachowanie composer",
@@ -38751,7 +38753,6 @@
   "3d7bbc303ccd2dd1": "Więcej działań",
   "cc61c0e08d01bcfe": "Wszystko",
   "182130e739354d72": "Filmy",
-  "1a1203287957a5a8": "Obrazy",
   "25e2dcec9a44c420": "Dźwięki",
   "4d8d20a73a8dc615": "Aplikacje i gry",
   "2f0785ddbef95e07": "Dokumenty",
@@ -39481,6 +39482,30 @@
   "1011b1bdc29d1c23": "Sparky process",
   "28bbe43bfbadc67f": "Sparky system footprint",
   "285db2fbba668119": "Native counters identify which process is reading or writing. These application-level counters identify known Sparky operations so process spikes can be correlated with specific persistence and logging paths.",
+  "2b059efe5d13d2dc": "Zapisane style",
+  "caf4eacf8f583a8a": "Powiedz agentowi w dowolnym czacie „zapisz ten styl jako Clean ad”, a potem wpisz @, aby go użyć.",
+  "6aacfa57e86f84d6": "Nie udało się wczytać zapisanych stylów",
+  "6dc03c7d9b973609": "Brak zapisanych stylów",
+  "60d4122c977fa93f": [
+    "Nie udało się usunąć ",
+    [
+      "style"
+    ]
+  ],
+  "b4b24694d597da06": [
+    "Usuń ",
+    [
+      "style"
+    ]
+  ],
+  "52965d9587bdfa40": [
+    "Usunąć ",
+    [
+      "style"
+    ],
+    "?"
+  ],
+  "fa83a6a5fecb17ea": "Jego wskazówki i obrazy referencyjne zostaną usunięte. Wysłane wiadomości zachowają jego etykietę.",
   "64df88a1ab2e8775": "This environment runs an older Sparky. Update it to schedule a one-time task, or pick another schedule.",
   "04be43d753e9950e": [
     "Update Sparky on ",
@@ -39685,6 +39710,12 @@
   "03264d28a9b75203": "Próbowano zapamiętać informację",
   "0c57ffe96551bda9": "Zapomniano informację",
   "1a1d57944083b341": "Próbowano zapomnieć informację",
+  "c1dbc9aff9b095b5": "Zapisano styl",
+  "f1eb22c08daf77b5": "Próbowano zapisać styl",
+  "2b6c4e3a49de611c": "Odczytano zapisane style",
+  "8a9f47a86dd73e99": "Próbowano odczytać zapisane style",
+  "b1fa57a52cfab56e": "Usunięto styl",
+  "5e80fc1bbc80715d": "Próbowano usunąć styl",
   "d63cce230145f551": [
     [
       "status",

@@ -1,4 +1,3 @@
-import { projectComposerContextForProvider } from "@sparky/shared/composerContextReferences";
 import { Quiescence } from "@sparky/shared/Quiescence";
 import {
   MessageId,
@@ -23,6 +22,7 @@ import { commanderTurnContext } from "@sparky/provider-core/server/commanderCont
 import * as ProviderAdapter from "@sparky/provider-core/server/ProviderAdapter";
 import * as McpAppModelContext from "../mcpApps/McpAppModelContext.ts";
 import * as ProjectMemory from "../project/ProjectMemory.ts";
+import * as StyleShelf from "../styles/StyleShelf.ts";
 import * as EventSink from "./EventSink.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import * as ProviderSessionManager from "./ProviderSessionManager.ts";
@@ -113,6 +113,7 @@ export const layer: Layer.Layer<
   | ProjectMemory.ProjectMemory
   | ProjectionStore.ProjectionStoreV2
   | ProviderSessionManager.ProviderSessionManagerV2
+  | StyleShelf.StyleShelf
 > = Layer.effect(
   ProviderTurnControlServiceV2,
   Effect.gen(function* () {
@@ -121,6 +122,7 @@ export const layer: Layer.Layer<
     const sessions = yield* ProviderSessionManager.ProviderSessionManagerV2;
     const mcpAppModelContext = yield* McpAppModelContext.McpAppModelContext;
     const projectMemory = yield* ProjectMemory.ProjectMemory;
+    const styles = yield* StyleShelf.StyleShelf;
 
     const load = Effect.fn("ProviderTurnControlService.load")(function* (input: {
       readonly threadId: ThreadId;
@@ -446,6 +448,7 @@ export const layer: Layer.Layer<
             })),
             ...commanderTurnContext(thread),
           ];
+          const providerText = yield* styles.providerText(message);
           yield* loaded.session.value
             .steerTurn({
               threadId: input.threadId,
@@ -458,13 +461,7 @@ export const layer: Layer.Layer<
               ...(appContext.length === 0 ? {} : { appContext }),
               message: {
                 messageId: message.id,
-                text: withMessageSenderNote(
-                  message,
-                  projectComposerContextForProvider({
-                    text: message.text,
-                    records: message.context?.records ?? [],
-                  }),
-                ),
+                text: withMessageSenderNote(message, providerText),
                 attachments: message.attachments,
                 createdBy: message.createdBy,
                 creationSource: message.creationSource,
