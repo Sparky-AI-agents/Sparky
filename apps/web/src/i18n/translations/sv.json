@@ -464,6 +464,7 @@
   "b1b6544a2908aef6": "Ärenden",
   "005207826ce7a53c": "Gjort åt dig",
   "883cb1fd1467ce6f": "Användning",
+  "f82d85120fae21ea": "SkyDove",
   "59f4536684883ae6": [
     "Inget projekt i den här miljön kan läsa ",
     [
@@ -10404,6 +10405,7 @@
   "6e63446be265174c": "Öppna ärenden",
   "c4a57796810f295b": "Öppna arbetsflöden",
   "ce13d801343db4b1": "Öppna Gjort åt dig",
+  "53ad2213650880bf": "Öppna SkyDove",
   "cb786d50180baabf": "Öppna användning",
   "43bf8f748f083289": "Fokusera nästa område i arbetsytan",
   "b67bb846c01caafa": "Fokusera föregående område i arbetsytan",
@@ -14203,6 +14205,8 @@
       }
     ]
   ],
+  "6a2e03234602eb85": "Vad ska jag göra?",
+  "633c4ede2401a848": "Vad ska SkyDove göra?",
   "81f473568aa60ee9": [
     "Mikrofon ",
     [
@@ -22610,6 +22614,32 @@
   "47ccc853f0820a36": "t.ex. Personligt eller Jobb",
   "512373bedfc9726f": "Lägger till konto…",
   "dcd0fc3afe1b15d5": "Slutför senare",
+  "d1b4998f6cae4251": "Ge leverantören ett namn.",
+  "3ca6fef2cfb7468f": "Ange en http- eller https-adress.",
+  "eabeee22d17488b6": "Lägg till minst ett modell-id.",
+  "52c6d1845da4df52": "Ange API-nyckeln eller stäng av nyckeln.",
+  "d89570711a5dfbb0": "Det gick inte att lägga till leverantören.",
+  "1e8b388d3aa9000b": "Leverantör tillagd",
+  "ac1119a01c147897": "Lägg till en egen leverantör",
+  "7a0b983620240a0d": "API-typ",
+  "5a02ad4ac00efe5f": "Modell-id",
+  "9c8e824a2a5848a2": "Ser bilder",
+  "abfaa0e6492010a6": [
+    "Valfri slutpunkt med ett chatt-API, till exempel en lokal modell eller en värdtjänst, på ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "."
+  ],
+  "2bb87d34ac6ec32d": "API-typ",
+  "474774458cbb272c": "Adress",
+  "6af3b30604820829": "Modeller",
+  "aec622e8adfee8d7": "Ser bilder",
+  "d76f635ed9a84ba4": "Lägg till modell",
+  "4c8868c913b4e624": "Den här slutpunkten kräver en API-nyckel",
+  "eb1a9dae31597bf2": "Nycklar sparas i hemlighetsförrådet. Leverantörens inställningar innehåller bara nyckelns namn. Sparky skickar inget till slutpunkten förrän du startar en uppgift som använder den.",
+  "33707de56a75fa05": "Använd en lokal agent i stället",
   "e147ee6a5a38e6cd": "Värd",
   "1b623443ebf74d30": "Leverantör",
   "f52bb55b43d2db0c": "Identitet",
@@ -23476,6 +23506,10 @@
   "b1137657751dd7f0": "Kopiera från…",
   "5bcce79726ce6ad8": "Inga anpassade alternativ. Inmatningsfältet använder leverantörens standardalternativ.",
   "b584f8e39d1179c7": "Anpassat alternativ",
+  "b34df1c6edb9f0a9": "OpenAI-kompatibel chatt",
+  "1b6a55db2352d22a": "OpenAI Responses",
+  "c82577f0d0ae3ea0": "Anthropic",
+  "f81ff09cfd61f32f": "Gemini",
   "eb7bc66b7b9b37bf": "Databas",
   "42753134eeeb6c33": "Återta frigjort databasutrymme",
   "28a7fc63df8afd24": "Databaserna håller fortfarande utrymme som frigjorts av historikrensning.",
@@ -23962,6 +23996,7 @@
   "51bd15d8252ba5c0": "Filväljare: växla",
   "cee9ef2f56b8a6fe": "Projektsökning: växla",
   "f5ba039534aba954": "Användning: Visa eller dölj",
+  "33136e3202b8594e": "SkyDove: öppna textrutan",
   "29da4b42e31e8c18": "Tema: välj",
   "3c179a2c2a4a2564": "Utseende: växla mellan",
   "5e3be85aabbe71d4": "Temaredigerare: växla",
@@ -25086,6 +25121,7 @@
     ],
     " till standard"
   ],
+  "fa7986754f87c438": "Egen slutpunkt",
   "1a0c999db1e9896a": "Lägg till leverantör",
   "5f4280344b1853ea": "Uppdatera leverantörsstatus",
   "2aa206bd0360e04e": [
@@ -26621,6 +26657,30 @@
   "fa7abddc6635a0c7": "Förhandsvisning",
   "25432b92f63341de": "Slumpa",
   "819b8358f449c6c2": "Radhöjd",
+  "76f6d9eb84d82e43": "SkyDove körs i Sparkys skrivbordsapp på Windows.",
+  "9b2cc3567936b786": "Leverantören och modellen som kör SkyDove. Det krävs en modell som kan se bilder. Tomt följer standardmodellen för nya trådar.",
+  "5fc9c826aa7dd4c7": "Prata med SkyDove",
+  "23e2f8456ae67e31": "Lyssnar på din röst. Dikteringsinställningarna används, så taltjänsten och det som skickas till den är samma som vid diktering.",
+  "2b8518b5c9bd571e": "Börja lyssna när den öppnas",
+  "a689dfe40fc299df": "Mikrofonen är på så fort fältet öppnas. Fältet visar alltid när den lyssnar.",
+  "75c31febdd7180d7": "Extra instruktioner",
+  "e1324dc5af0331f0": "Läggs till i varje uppgift som SkyDove kör.",
+  "4772736cdd7d4a44": "Sparade regler",
+  "da9114d252689d1b": "Regler som SkyDove sparade när du rättade det eller sa hur du vill ha saker. Redigera eller ta bort dem du inte längre vill ha.",
+  "871a23ac9044dbae": "Regel",
+  "4b1614cd5da17e44": "Ta bort regel",
+  "c2fe10ee2ab71bc8": "SkyDove ser din skärm och använder din mus och ditt tangentbord. En bild av skärmen skickas till modellen du väljer för varje uppgift, så allt på skärmen kan nå den.",
+  "280c65ecfc255331": "Stoppa det när som helst med stoppknappen, genom att säga ”stop” eller genom att stänga fältet. Det gör inget förrän du slår på det, och det frågar innan det skickar, köper, tar bort, installerar eller ändrar ett konto.",
+  "4a447168a7c6370d": "Jag förstår, slå på SkyDove",
+  "af1a63ebb6eb1caa": "Ingen modell än",
+  "a3154ba0b7797379": [
+    "Inga än (högst ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ")"
+  ],
   "aea955d43377a7fc": "Kontrollerar ögonblicksbilder…",
   "47c140553625f808": "Stöds inte på den här plattformen.",
   "b86ef3ff81126e2d": "Slå på detta för att konfigurera ögonblicksbilder.",
@@ -28655,6 +28715,10 @@
   "f08f50f15e5fb4d4": "Hantera nyckel",
   "a00f790f49e96b07": "Inte nedladdad",
   "5d91deb6e6c5cb88": "Klar",
+  "aae2c72960d5d252": "Tittar på skärmen",
+  "5f2b59387abbe972": "Arbetar fortfarande. Tryck på stopp för att avsluta",
+  "f8771dcc1421b84e": "Inget svar på 4 minuter, så den stoppades",
+  "bed8a71d6c4583e7": "Meddelandet kunde inte skickas",
   "d659486fcc3a2f0b": [
     "Din första diktering använder ",
     [
@@ -29784,6 +29848,21 @@
   "3921cceee05d5540": "Nyheter",
   "8c99a53f6e21366c": "Läser in ändringsloggen…",
   "00f100cab165a2df": "Nyheter",
+  "ae497e5ba1da372a": "Stäng SkyDove",
+  "9bdb99e8c7c150f3": [
+    "Stoppad: ",
+    [
+      "reason"
+    ]
+  ],
+  "62663354ba913430": [
+    "Stoppades före ett svar (",
+    [
+      "status"
+    ],
+    ")"
+  ],
+  "894fca5b463839eb": "Skärmen är inte tillgänglig i det här fönstret.",
   "936b24e87270b744": "Nightly",
   "e0b83984bb26f730": "Stable",
   "702991d004304b1c": "väntar",
@@ -30702,6 +30781,7 @@
   "44d2da5f43eb82da": "Tillbaka till listan över körningar",
   "653d4c0672c71cf7": "Avbryt körningen",
   "d7d74ac6a9f96f6a": "Stoppa",
+  "2bdebc852ef7e781": "Klicka för att skriva",
   "3ef72248aecef948": [
     "tog ",
     [
@@ -32509,6 +32589,13 @@
       "environment"
     ],
     " sends the recording to OpenRouter. OpenRouter chooses who runs your model. Sparky requests zero data retention; your OpenRouter account may allow safety retention."
+  ],
+  "4a0e75c2e0f3ef60": [
+    "När du stoppar skickar ",
+    [
+      "environment"
+    ],
+    " din inspelning och namnen SkyDove och Sparky till Groq. Groqs gratisplan tillåter cirka 10 förfrågningar per minut och 100 per dag; när den är upptagen används den lokala modellen."
   ],
   "5084530e96921716": "Version mismatch. Try syncing the client and server to the same Sparky version.",
   "3005d6184cda53f6": "Update this environment's Sparky server to use side chats.",

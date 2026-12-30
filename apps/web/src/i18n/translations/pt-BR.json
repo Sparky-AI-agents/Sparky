@@ -465,6 +465,7 @@
   "b1b6544a2908aef6": "Issues",
   "005207826ce7a53c": "Feito para você",
   "883cb1fd1467ce6f": "Uso",
+  "f82d85120fae21ea": "SkyDove",
   "59f4536684883ae6": [
     "Nenhum projeto neste ambiente consegue ler ",
     [
@@ -10398,6 +10399,7 @@
   "6e63446be265174c": "Abrir issues",
   "c4a57796810f295b": "Abrir workflows",
   "ce13d801343db4b1": "Abrir Feito para você",
+  "53ad2213650880bf": "Abrir o SkyDove",
   "cb786d50180baabf": "Abrir uso",
   "43bf8f748f083289": "Focar a próxima área do workspace",
   "b67bb846c01caafa": "Focar a área anterior do workspace",
@@ -14214,6 +14216,8 @@
       }
     ]
   ],
+  "6a2e03234602eb85": "O que devo fazer?",
+  "633c4ede2401a848": "O que o SkyDove deve fazer?",
   "81f473568aa60ee9": [
     "Microfone ",
     [
@@ -22617,6 +22621,32 @@
   "47ccc853f0820a36": "ex.: Pessoal ou Trabalho",
   "512373bedfc9726f": "Adicionando a conta…",
   "dcd0fc3afe1b15d5": "Concluir depois",
+  "d1b4998f6cae4251": "Dê um nome ao provedor.",
+  "3ca6fef2cfb7468f": "Digite um endereço http ou https.",
+  "eabeee22d17488b6": "Adicione pelo menos um ID de modelo.",
+  "52c6d1845da4df52": "Digite a chave de API ou desative a chave.",
+  "d89570711a5dfbb0": "Não foi possível adicionar o provedor.",
+  "1e8b388d3aa9000b": "Provedor adicionado",
+  "ac1119a01c147897": "Adicionar um provedor personalizado",
+  "7a0b983620240a0d": "Tipo de API",
+  "5a02ad4ac00efe5f": "ID do modelo",
+  "9c8e824a2a5848a2": "Vê imagens",
+  "abfaa0e6492010a6": [
+    "Qualquer endpoint com uma API de chat, como um modelo local ou um serviço hospedado, em ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "."
+  ],
+  "2bb87d34ac6ec32d": "Tipo de API",
+  "474774458cbb272c": "Endereço",
+  "6af3b30604820829": "Modelos",
+  "aec622e8adfee8d7": "Vê imagens",
+  "d76f635ed9a84ba4": "Adicionar modelo",
+  "4c8868c913b4e624": "Este endpoint precisa de uma chave de API",
+  "eb1a9dae31597bf2": "As chaves ficam no cofre de segredos. As configurações do provedor guardam apenas o nome da chave. O Sparky não envia nada ao endpoint até você iniciar uma tarefa que o use.",
+  "33707de56a75fa05": "Usar um agente local em vez disso",
   "e147ee6a5a38e6cd": "Host",
   "1b623443ebf74d30": "Provedor",
   "f52bb55b43d2db0c": "Identidade",
@@ -23480,6 +23510,10 @@
   "b1137657751dd7f0": "Copiar de…",
   "5bcce79726ce6ad8": "Nenhuma opção personalizada. O editor de mensagens usa as opções padrão do provedor.",
   "b584f8e39d1179c7": "Opção personalizada",
+  "b34df1c6edb9f0a9": "Chat compatível com OpenAI",
+  "1b6a55db2352d22a": "OpenAI Responses",
+  "c82577f0d0ae3ea0": "Anthropic",
+  "f81ff09cfd61f32f": "Gemini",
   "eb7bc66b7b9b37bf": "Banco de dados",
   "42753134eeeb6c33": "Recuperar espaço liberado do banco de dados",
   "28a7fc63df8afd24": "Estes bancos de dados ainda retêm o espaço liberado pela limpeza do histórico.",
@@ -23965,6 +23999,7 @@
   "51bd15d8252ba5c0": "Seletor de arquivos: alternar",
   "cee9ef2f56b8a6fe": "Pesquisa no projeto: alternar",
   "f5ba039534aba954": "Uso: Mostrar ou ocultar",
+  "33136e3202b8594e": "SkyDove: abrir a caixa de texto",
   "29da4b42e31e8c18": "Tema: selecionar",
   "3c179a2c2a4a2564": "Aparência: alternar ciclicamente",
   "5e3be85aabbe71d4": "Editor de temas: alternar",
@@ -25086,6 +25121,7 @@
     ],
     " para o padrão"
   ],
+  "fa7986754f87c438": "Endpoint personalizado",
   "1a0c999db1e9896a": "Adicionar provedor",
   "5f4280344b1853ea": "Atualizar status do provedor",
   "2aa206bd0360e04e": [
@@ -26632,6 +26668,30 @@
   "fa7abddc6635a0c7": "Pré-visualização",
   "25432b92f63341de": "Aleatório",
   "819b8358f449c6c2": "Altura da linha",
+  "76f6d9eb84d82e43": "O SkyDove funciona no app Sparky para desktop no Windows.",
+  "9b2cc3567936b786": "O provedor e o modelo que executam o SkyDove. É preciso um modelo que veja imagens. Vazio segue o modelo padrão de novas conversas.",
+  "5fc9c826aa7dd4c7": "Falar com o SkyDove",
+  "23e2f8456ae67e31": "Ouve sua voz. Usa as configurações de ditado, então o serviço de fala e o que é enviado a ele são os mesmos do ditado.",
+  "2b8518b5c9bd571e": "Começar a ouvir ao abrir",
+  "a689dfe40fc299df": "O microfone liga assim que a barra abre. A barra sempre mostra quando está ouvindo.",
+  "75c31febdd7180d7": "Instruções extras",
+  "e1324dc5af0331f0": "Adicionadas a cada tarefa que o SkyDove executa.",
+  "4772736cdd7d4a44": "Regras lembradas",
+  "da9114d252689d1b": "Regras que o SkyDove salvou quando você o corrigiu ou disse como prefere as coisas. Edite ou exclua as que não quiser mais.",
+  "871a23ac9044dbae": "Regra",
+  "4b1614cd5da17e44": "Excluir regra",
+  "c2fe10ee2ab71bc8": "O SkyDove vê sua tela e usa seu mouse e teclado. Uma imagem da tela é enviada ao modelo escolhido em cada tarefa, então qualquer coisa na tela pode chegar a ele.",
+  "280c65ecfc255331": "Pare quando quiser com o botão de parar, dizendo “stop” ou fechando a barra. Ele não faz nada até você ativá-lo e pergunta antes de enviar, comprar, excluir, instalar ou alterar uma conta.",
+  "4a447168a7c6370d": "Entendi, ativar o SkyDove",
+  "af1a63ebb6eb1caa": "Nenhum modelo ainda",
+  "a3154ba0b7797379": [
+    "Nenhuma ainda (no máximo ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ")"
+  ],
   "aea955d43377a7fc": "Verificando snapshots…",
   "47c140553625f808": "Sem suporte nesta plataforma.",
   "b86ef3ff81126e2d": "Ative para configurar os snapshots.",
@@ -28663,6 +28723,10 @@
   "f08f50f15e5fb4d4": "Gerenciar chave",
   "a00f790f49e96b07": "Não baixado",
   "5d91deb6e6c5cb88": "Pronto",
+  "aae2c72960d5d252": "Olhando a tela",
+  "5f2b59387abbe972": "Ainda trabalhando. Pressione parar para encerrar",
+  "f8771dcc1421b84e": "Sem resposta em 4 minutos, então parou",
+  "bed8a71d6c4583e7": "Não foi possível enviar a mensagem",
   "d659486fcc3a2f0b": [
     "Seu primeiro ditado usa ",
     [
@@ -29787,6 +29851,21 @@
   "3921cceee05d5540": "Novidades",
   "8c99a53f6e21366c": "Carregando o registro de alterações…",
   "00f100cab165a2df": "Novidades",
+  "ae497e5ba1da372a": "Fechar o SkyDove",
+  "9bdb99e8c7c150f3": [
+    "Parado: ",
+    [
+      "reason"
+    ]
+  ],
+  "62663354ba913430": [
+    "Parou antes de responder (",
+    [
+      "status"
+    ],
+    ")"
+  ],
+  "894fca5b463839eb": "A tela não está disponível nesta janela.",
   "936b24e87270b744": "Nightly",
   "e0b83984bb26f730": "Estável",
   "702991d004304b1c": "aguardando",
@@ -30739,6 +30818,7 @@
   "44d2da5f43eb82da": "Voltar à lista de execuções",
   "653d4c0672c71cf7": "Cancelar execução",
   "d7d74ac6a9f96f6a": "Parar",
+  "2bdebc852ef7e781": "Clique para digitar",
   "3ef72248aecef948": [
     "levou ",
     [
@@ -32546,6 +32626,13 @@
       "environment"
     ],
     " sends the recording to OpenRouter. OpenRouter chooses who runs your model. Sparky requests zero data retention; your OpenRouter account may allow safety retention."
+  ],
+  "4a0e75c2e0f3ef60": [
+    "Depois que você para, ",
+    [
+      "environment"
+    ],
+    " envia sua gravação e os nomes SkyDove e Sparky para o Groq. O plano gratuito do Groq permite cerca de 10 solicitações por minuto e 100 por dia; quando está ocupado, o modelo local é usado."
   ],
   "5084530e96921716": "Version mismatch. Try syncing the client and server to the same Sparky version.",
   "3005d6184cda53f6": "Update this environment's Sparky server to use side chats.",
