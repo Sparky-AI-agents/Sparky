@@ -31,12 +31,18 @@ const make = <Name extends string, Fields extends Schema.Struct.Fields>(
     .annotate(Tool.Meta, { "anthropic/alwaysLoad": true })
     .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenOutsideSkyDove);
 
+/** No `parameters`: an empty `Schema.Struct({})` is not advertised as an object, which MCP requires. */
+const makeBare = <Name extends string>(name: Name, description: string) =>
+  Tool.make(name, { ...shared, description })
+    .annotate(Tool.Readonly, true)
+    .annotate(Tool.Destructive, false)
+    .annotate(Tool.OpenWorld, false)
+    .annotate(Tool.Meta, { "anthropic/alwaysLoad": true })
+    .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenOutsideSkyDove);
+
 export const SkyDoveToolkit = Toolkit.make(
-  make("skydove_look", "Take a screenshot of the user's screen.", {}).annotate(Tool.Readonly, true),
-  make("skydove_controls", "List what can be clicked or typed into, with positions.", {}).annotate(
-    Tool.Readonly,
-    true,
-  ),
+  makeBare("skydove_look", "Take a screenshot of the user's screen."),
+  makeBare("skydove_controls", "List what can be clicked or typed into, with positions."),
   make(
     "skydove_look_through",
     "Scroll a whole list or page from the top to its end and return every name on it, with a few pictures. Use it before answering about a list.",
