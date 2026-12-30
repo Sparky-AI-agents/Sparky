@@ -1041,6 +1041,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
           xai: SECRET_REDACTED,
           openrouter: "",
           elevenlabs: SECRET_REDACTED,
+          groq: "",
         });
         assert.equal(legacy.sourceControlHosts.bitbucket?.accessToken, SECRET_REDACTED);
         assert.equal(legacy.usageLimitSources[hub]?.managementKey, SECRET_REDACTED);
@@ -1082,6 +1083,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
           xai: "literal-fixture",
           openrouter: "",
           elevenlabs: usageReference,
+          groq: "",
         });
         assert.deepEqual(configOf(echoed, antigravity)?.apiKey, antigravityReference);
         assert.deepEqual(configOf(echoed, openCode)?.serverPassword, openCodeReference);
@@ -1252,7 +1254,11 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
           bitbucket: { accessToken: personal("Bitbucket/token") },
           github: { tokens: { "github.com": personal("GitHub/token"), "ghe.acme.test": work } },
         },
-        cloudSpeechCredentials: { openai: personal("Voice/key"), xai: work },
+        cloudSpeechCredentials: {
+          openai: personal("Voice/key"),
+          xai: work,
+          groq: personal("Groq/key"),
+        },
         usageLimitSources: {
           [hub]: {
             kind: "cliproxy",
@@ -1291,6 +1297,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
         xai: work,
         openrouter: "",
         elevenlabs: "",
+        groq: "",
       });
       assert.deepEqual(Object.keys(removed.secretProviders), ["work"]);
     }).pipe(Effect.provide(layerServerSettingsWithSecrets())),
@@ -1304,6 +1311,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
         "cloudSpeechCredentials.xai",
         "cloudSpeechCredentials.openrouter",
         "cloudSpeechCredentials.elevenlabs",
+        "cloudSpeechCredentials.groq",
         "usageLimitSources.*.managementKey",
         "textGenerators.*.apiKey",
       ]);
