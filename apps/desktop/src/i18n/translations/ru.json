@@ -105,6 +105,8 @@
     ["port"],
     "). Stop that server, then reopen Sparky. You can also set a separate SPARKY_HOME and pair with the running server."
   ],
+  "67c3af5bdc9895ea": "Sparky записывает · F8 отмечает момент",
+  "510b2505a0ff336b": "Sparky записывает",
   "8d0e24a49eef1cd1": "Проверьте сервер разработки и повторите попытку.",
   "84da4a267b180590": "Соберите веб-приложение в эту папку. Окно перезагрузится, когда появится index.html.",
   "248cca9d2ff58753": "Собственный фронтенд недоступен",

@@ -75,6 +75,7 @@ import * as MediaPlayback from "./speech/MediaPlayback.ts";
 import * as BrowserSession from "./preview/BrowserSession.ts";
 import * as DesktopBrowserHost from "./preview/DesktopBrowserHost.ts";
 import * as PreviewManager from "./preview/Manager.ts";
+import * as GameMode from "./gameMode/GameMode.ts";
 import * as PreviewPasskeys from "./preview/Passkeys.ts";
 import * as DesktopWindow from "./window/DesktopWindow.ts";
 import * as DesktopWslBackend from "./wsl/DesktopWslBackend.ts";
@@ -206,6 +207,7 @@ const layerDesktopApplication = Layer.mergeAll(
 ).pipe(
   Layer.provideMerge(DesktopQuitGuard.layer.pipe(Layer.provide(DesktopWorkingAgents.layer))),
   Layer.provideMerge(DesktopCustomFrontend.layer),
+  Layer.provideMerge(GameMode.layer),
   Layer.provideMerge(layerDesktopSnapShot),
   Layer.provideMerge(
     DesktopUpdates.layer.pipe(

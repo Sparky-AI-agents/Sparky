@@ -125,6 +125,16 @@ export const MEDIA_PLAYBACK_RESUME_CHANNEL = "desktop:media-playback-resume";
 export const APPLE_SPEECH_AVAILABLE_CHANNEL = "desktop:apple-speech-available";
 export const APPLE_SPEECH_PREPARE_CHANNEL = "desktop:apple-speech-prepare";
 export const APPLE_SPEECH_TRANSCRIBE_CHANNEL = "desktop:apple-speech-transcribe";
+export const GAME_MODE_LIST_WINDOWS_CHANNEL = "desktop:game-mode-list-windows";
+export const GAME_MODE_START_CHANNEL = "desktop:game-mode-start";
+export const GAME_MODE_MARK_CHANNEL = "desktop:game-mode-mark";
+export const GAME_MODE_STOP_CHANNEL = "desktop:game-mode-stop";
+export const GAME_MODE_SET_MICROPHONE_CHANNEL = "desktop:game-mode-set-microphone";
+export const GAME_MODE_ADD_SPEECH_CHANNEL = "desktop:game-mode-add-speech";
+export const GAME_MODE_ADD_PICTURE_CHANNEL = "desktop:game-mode-add-picture";
+export const GAME_MODE_SAVE_CHANNEL = "desktop:game-mode-save";
+export const GAME_MODE_CLOSE_CHANNEL = "desktop:game-mode-close";
+export const GAME_MODE_EVENT_CHANNEL = "desktop:game-mode-event";
 
 export const PREVIEW_RECORDING_INPUT_CHANNEL = "desktop:preview-recording-input";
 

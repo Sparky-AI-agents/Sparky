@@ -73,6 +73,7 @@ import {
   setSnapShotShortcutSuppressed,
 } from "./methods/snapShot.ts";
 import * as PreviewIpc from "./methods/preview.ts";
+import * as GameModeIpc from "./methods/gameMode.ts";
 import * as AppActivationIpc from "./methods/appActivation.ts";
 import * as WebLinksIpc from "./methods/webLinks.ts";
 import {
@@ -156,6 +157,15 @@ export const installDesktopIpcHandlers = Effect.fn("desktop.ipc.installHandlers"
   yield* ipc.handle(mediaPlaybackAvailable);
   yield* ipc.handle(mediaPlaybackPause);
   yield* ipc.handle(mediaPlaybackResume);
+  yield* ipc.handle(GameModeIpc.listWindows);
+  yield* ipc.handle(GameModeIpc.start);
+  yield* ipc.handle(GameModeIpc.mark);
+  yield* ipc.handle(GameModeIpc.stop);
+  yield* ipc.handle(GameModeIpc.setMicrophone);
+  yield* ipc.handle(GameModeIpc.addSpeech);
+  yield* ipc.handle(GameModeIpc.addPicture);
+  yield* ipc.handle(GameModeIpc.save);
+  yield* ipc.handle(GameModeIpc.close);
   yield* ipc.handle(pasteAsText);
   yield* ipc.handle(revealWindow);
   yield* ipc.handle(allowThreadPopout);

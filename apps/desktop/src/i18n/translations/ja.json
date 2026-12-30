@@ -106,6 +106,8 @@
     ["port"],
     "). Stop that server, then reopen Sparky. You can also set a separate SPARKY_HOME and pair with the running server."
   ],
+  "67c3af5bdc9895ea": "Sparky が記録中 · F8 で瞬間をマーク",
+  "510b2505a0ff336b": "Sparky が記録中",
   "8d0e24a49eef1cd1": "開発サーバーを確認してから、もう一度お試しください。",
   "84da4a267b180590": "このフォルダーに Web アプリをビルドしてください。index.html が現れるとウィンドウが再読み込みされます。",
   "248cca9d2ff58753": "カスタムフロントエンドを利用できません",

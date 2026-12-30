@@ -107,6 +107,8 @@
     ["port"],
     "). Stop that server, then reopen Sparky. You can also set a separate SPARKY_HOME and pair with the running server."
   ],
+  "67c3af5bdc9895ea": "Sparky zeichnet auf · F8 markiert einen Moment",
+  "510b2505a0ff336b": "Sparky zeichnet auf",
   "8d0e24a49eef1cd1": "Prüfe den Entwicklungsserver und versuche es erneut.",
   "84da4a267b180590": "Baue die Web-App in diesen Ordner. Das Fenster lädt neu, sobald index.html erscheint.",
   "248cca9d2ff58753": "Eigenes Frontend nicht verfügbar",

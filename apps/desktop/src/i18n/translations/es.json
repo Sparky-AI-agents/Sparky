@@ -107,6 +107,8 @@
     ["port"],
     "). Stop that server, then reopen Sparky. You can also set a separate SPARKY_HOME and pair with the running server."
   ],
+  "67c3af5bdc9895ea": "Sparky está grabando · F8 marca un momento",
+  "510b2505a0ff336b": "Sparky está grabando",
   "8d0e24a49eef1cd1": "Comprueba el servidor de desarrollo y vuelve a intentarlo.",
   "84da4a267b180590": "Compila la app web en esta carpeta. La ventana se recarga cuando aparece index.html.",
   "248cca9d2ff58753": "Frontend personalizado no disponible",

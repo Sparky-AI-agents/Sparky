@@ -76,6 +76,7 @@ import * as MacPermissions from "../permissions/MacPermissions.ts";
 import * as PreviewManager from "../preview/Manager.ts";
 import * as AppleSpeech from "../speech/AppleSpeech.ts";
 import * as MediaPlayback from "../speech/MediaPlayback.ts";
+import * as GameMode from "../gameMode/GameMode.ts";
 
 interface StubbedDesktop {
   readonly localEnvironmentEnabled: boolean;
@@ -240,6 +241,7 @@ const runStubbedDesktop = (stub: StubbedDesktop) =>
           Layer.mock(MacPermissions.MacPermissions, {}),
           Layer.mock(AppleSpeech.AppleSpeech, {}),
           Layer.mock(MediaPlayback.MediaPlayback, { resumeAll: Effect.void }),
+          Layer.mock(GameMode.GameMode, {}),
           Layer.mock(PreviewManager.PreviewManager, {
             isBrowserPartition: () => {
               throw new Error("unexpected browser partition lookup");

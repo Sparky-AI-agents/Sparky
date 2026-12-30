@@ -3954,6 +3954,7 @@ const makeNativeOperations = Effect.fn("PreviewManager.makeOperations")(function
     setZoomFactor: (tabId: string, zoomFactor: number) =>
       applyZoom(tabId, () => normalizeZoomFactor(zoomFactor)),
     revealArtifact,
+    requireWebContents,
     saveRecording,
     setAnnotationTheme,
     setAnnotationSendEnabled,
@@ -4162,6 +4163,10 @@ export class PreviewManager extends Context.Service<
       defaults?: DesktopPreviewTabDefaults,
     ) => Effect.Effect<PreviewTabState, PreviewManagerError>;
     readonly closeTab: (tabId: string) => Effect.Effect<void, PreviewManagerError>;
+    /** The live guest page behind a tab, for a feature that listens to it. */
+    readonly requireWebContents: (
+      tabId: string,
+    ) => Effect.Effect<Electron.WebContents, PreviewManagerError>;
     readonly registerWebview: (
       tabId: string,
       webContentsId: number,
@@ -4343,6 +4348,7 @@ export const make = Effect.gen(function* PreviewManagerMake() {
     isBrowserPartition: browserSession.isPartition,
     createTab: operations.createTab,
     closeTab: operations.closeTab,
+    requireWebContents: operations.requireWebContents,
     registerWebview: operations.registerWebview,
     prepareWebview: operations.prepareWebview,
     navigate: operations.navigate,

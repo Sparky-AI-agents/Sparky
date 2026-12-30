@@ -1,5 +1,6 @@
 import type {
   DesktopBridge,
+  DesktopGameModeEvent,
   DesktopPreviewAnnotationVoiceEvent,
   DesktopPreviewFindResultEvent,
   DesktopPreviewOpenLinkEvent,
@@ -344,6 +345,27 @@ contextBridge.exposeInMainWorld("desktopBridge", {
           wrappedListener,
         );
       };
+    },
+  },
+  gameMode: {
+    listWindows: () => ipcRenderer.invoke(IpcChannels.GAME_MODE_LIST_WINDOWS_CHANNEL),
+    start: (target) => ipcRenderer.invoke(IpcChannels.GAME_MODE_START_CHANNEL, target),
+    mark: () => ipcRenderer.invoke(IpcChannels.GAME_MODE_MARK_CHANNEL),
+    stop: () => ipcRenderer.invoke(IpcChannels.GAME_MODE_STOP_CHANNEL),
+    setMicrophone: (on) => ipcRenderer.invoke(IpcChannels.GAME_MODE_SET_MICROPHONE_CHANNEL, on),
+    addSpeech: (atMs, text) =>
+      ipcRenderer.invoke(IpcChannels.GAME_MODE_ADD_SPEECH_CHANNEL, { atMs, text }),
+    addPicture: (requestId, data) =>
+      ipcRenderer.invoke(IpcChannels.GAME_MODE_ADD_PICTURE_CHANNEL, { requestId, data }),
+    save: () => ipcRenderer.invoke(IpcChannels.GAME_MODE_SAVE_CHANNEL),
+    close: (keep) => ipcRenderer.invoke(IpcChannels.GAME_MODE_CLOSE_CHANNEL, keep),
+    onEvent: (listener) => {
+      const wrappedListener = (_event: Electron.IpcRendererEvent, event: unknown) => {
+        if (typeof event !== "object" || event === null) return;
+        listener(event as DesktopGameModeEvent);
+      };
+      ipcRenderer.on(IpcChannels.GAME_MODE_EVENT_CHANNEL, wrappedListener);
+      return () => ipcRenderer.removeListener(IpcChannels.GAME_MODE_EVENT_CHANNEL, wrappedListener);
     },
   },
   preview: {

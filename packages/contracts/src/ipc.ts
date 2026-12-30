@@ -602,6 +602,103 @@ export interface DesktopPreviewRecordingInputEvent {
   readonly input: DesktopPreviewRecordingInput;
 }
 
+const GameModePoint = Schema.Struct({ x: Schema.Finite, y: Schema.Finite });
+
+/** What a preview guest reports during a game mode session. Positions are percentages of the viewport. */
+export const DesktopGameModeInputSchema = Schema.Union([
+  Schema.Struct({
+    type: Schema.Literal("key"),
+    label: Schema.String.check(Schema.isMaxLength(100)),
+    heldMs: Schema.Finite,
+  }),
+  Schema.Struct({
+    type: Schema.Literal("mouse"),
+    button: Schema.Literals(["left", "middle", "right", "back", "forward"]),
+    at: GameModePoint,
+    draggedTo: Schema.NullOr(GameModePoint),
+    heldMs: Schema.Finite,
+  }),
+  Schema.Struct({ type: Schema.Literal("stall"), ms: Schema.Finite }),
+  Schema.Struct({ type: Schema.Literal("slow"), fps: Schema.Finite }),
+  // A password field has focus, so no pictures are taken until it loses it.
+  Schema.Struct({ type: Schema.Literal("private"), active: Schema.Boolean }),
+]);
+export type DesktopGameModeInput = typeof DesktopGameModeInputSchema.Type;
+
+export const DesktopGameModeTargetSchema = Schema.Union([
+  Schema.Struct({ kind: Schema.Literal("tab"), tabId: Schema.String }),
+  Schema.Struct({ kind: Schema.Literal("window"), sourceId: Schema.String }),
+]);
+export type DesktopGameModeTarget = typeof DesktopGameModeTargetSchema.Type;
+
+export const DesktopGameModeWindowSchema = Schema.Struct({
+  id: Schema.String,
+  name: Schema.String,
+  thumbnail: Schema.String,
+});
+export type DesktopGameModeWindow = typeof DesktopGameModeWindowSchema.Type;
+
+export const DesktopGameModeStartedSchema = Schema.Struct({
+  /** Epoch milliseconds. */
+  startedAt: Schema.Finite,
+  /** False when another app holds the mark shortcut. */
+  shortcut: Schema.Boolean,
+});
+export type DesktopGameModeStarted = typeof DesktopGameModeStartedSchema.Type;
+
+export const DesktopGameModeSummarySchema = Schema.Struct({
+  durationMs: Schema.Finite,
+  marks: Schema.Int,
+  errors: Schema.Int,
+  pictures: Schema.Int,
+});
+export type DesktopGameModeSummary = typeof DesktopGameModeSummarySchema.Type;
+
+export const DesktopGameModeSavedSchema = Schema.Struct({
+  directory: Schema.String,
+  /** The compact summary to put in the message. */
+  message: Schema.String,
+  /** The full log and a few pictures, for an agent that cannot read this computer's disk. */
+  log: Schema.String,
+  pictures: Schema.Array(Schema.Struct({ name: Schema.String, data: Schema.Uint8Array })),
+});
+export type DesktopGameModeSaved = typeof DesktopGameModeSavedSchema.Type;
+
+export const DesktopGameModeSpeechSchema = Schema.Struct({
+  atMs: Schema.Finite,
+  text: Schema.String.check(Schema.isMaxLength(4_000)),
+});
+
+export const DesktopGameModePictureSchema = Schema.Struct({
+  requestId: Schema.Int,
+  data: Schema.Uint8Array,
+});
+
+export type DesktopGameModeEvent =
+  | { readonly type: "ended" }
+  | { readonly type: "marked"; readonly marks: number }
+  /** A program window is captured by the app window, which holds its video stream. */
+  | { readonly type: "picture-wanted"; readonly requestId: number };
+
+/** The key that marks a moment while a game mode session runs, in Electron accelerator form. */
+export const GAME_MODE_MARK_KEY = "F8";
+
+export interface DesktopGameModeBridge {
+  listWindows: () => Promise<ReadonlyArray<DesktopGameModeWindow>>;
+  start: (target: DesktopGameModeTarget) => Promise<DesktopGameModeStarted>;
+  mark: () => Promise<void>;
+  /** Ends capture and keeps the session in memory for review. Safe to call again. */
+  stop: () => Promise<DesktopGameModeSummary | null>;
+  setMicrophone: (on: boolean) => Promise<void>;
+  addSpeech: (atMs: number, text: string) => Promise<void>;
+  addPicture: (requestId: number, data: Uint8Array) => Promise<void>;
+  /** Writes the stopped session to disk. Nothing is written before this. */
+  save: () => Promise<DesktopGameModeSaved | null>;
+  /** Forgets the session. `keep: false` also deletes a folder `save` wrote. */
+  close: (keep: boolean) => Promise<void>;
+  onEvent: (listener: (event: DesktopGameModeEvent) => void) => () => void;
+}
+
 export interface DesktopPreviewWebviewConfig {
   partition: string;
   /** Sandboxed and context-isolated; the picker preload reaches React through a function it runs in the page. */
@@ -1147,6 +1244,8 @@ export interface DesktopBridge {
     onRequest: (listener: (request: DesktopAppActivationRequest) => void) => () => void;
   };
   preview: DesktopPreviewBridge;
+  /** Records a play session for an agent; absent in older desktop builds. */
+  gameMode?: DesktopGameModeBridge;
   /**
    * Pauses what this computer is playing while dictating and resumes exactly that. `pause`
    * returns a token for `resume`, or null when nothing was paused. Absent in older desktop builds.
