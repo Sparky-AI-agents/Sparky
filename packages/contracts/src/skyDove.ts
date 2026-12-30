@@ -7,9 +7,7 @@ export const SKYDOVE_FRAME_NAME = "sparky-skydove";
 export const SKYDOVE_RULE_MAX_CHARS = 240;
 export const SKYDOVE_RULES_MAX = 100;
 
-export const SkyDoveRule = TrimmedNonEmptyString.check(
-  Schema.isMaxLength(SKYDOVE_RULE_MAX_CHARS),
-);
+export const SkyDoveRule = TrimmedNonEmptyString.check(Schema.isMaxLength(SKYDOVE_RULE_MAX_CHARS));
 
 const Point = { x: Schema.Int, y: Schema.Int };
 const Name = { name: TrimmedNonEmptyString };
@@ -109,6 +107,19 @@ export const SkyDoveTaskContext = Schema.Struct({
   text: Schema.String,
 });
 export type SkyDoveTaskContext = typeof SkyDoveTaskContext.Type;
+
+/** The "…" menu of the bar: model choices, Settings and Close. The answer is the chosen item's id. */
+export const SkyDoveMenu = Schema.Struct({
+  items: Schema.Array(
+    Schema.Struct({
+      id: TrimmedNonEmptyString,
+      label: TrimmedNonEmptyString,
+      kind: Schema.Literals(["radio", "action", "separator"]),
+      checked: Schema.Boolean,
+    }),
+  ),
+});
+export type SkyDoveMenu = typeof SkyDoveMenu.Type;
 
 export const SkyDoveNote = Schema.Struct({
   text: Schema.String,

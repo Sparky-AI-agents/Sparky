@@ -95,6 +95,7 @@ const skyDoveBridge: DesktopSkyDoveBridge = {
   capture: () => ipcRenderer.invoke(IpcChannels.SKYDOVE_CAPTURE_CHANNEL),
   note: (note) => ipcRenderer.invoke(IpcChannels.SKYDOVE_NOTE_CHANNEL, note),
   focus: () => ipcRenderer.invoke(IpcChannels.SKYDOVE_FOCUS_CHANNEL),
+  menu: (menu) => ipcRenderer.invoke(IpcChannels.SKYDOVE_MENU_CHANNEL, menu),
 };
 
 contextBridge.exposeInMainWorld("desktopBridge", {

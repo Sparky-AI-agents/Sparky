@@ -5,7 +5,7 @@ import type { PreviewCaptureFailureEncoded } from "./previewCapture.ts";
 import { SnapShotSource } from "./chatAttachment.ts";
 import { EnvironmentId, TrimmedNonEmptyString } from "./baseSchemas.ts";
 import { BrowserProfileId } from "./browserProfile.ts";
-import type { SkyDoveNote, SkyDoveSession, SkyDoveTaskContext } from "./skyDove.ts";
+import type { SkyDoveMenu, SkyDoveNote, SkyDoveSession, SkyDoveTaskContext } from "./skyDove.ts";
 import type {
   BrowserImportResult,
   BrowserImportSource,
@@ -1119,6 +1119,8 @@ export interface DesktopSkyDoveBridge {
   note: (note: SkyDoveNote | null) => Promise<void>;
   /** Lets the bar take keyboard focus, for its text box. */
   focus: () => Promise<void>;
+  /** Shows the bar's menu beside it; resolves with the chosen item's id, or null when none. */
+  menu: (menu: SkyDoveMenu) => Promise<string | null>;
 }
 
 export interface DesktopBridge {

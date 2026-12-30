@@ -2,58 +2,25 @@
 import * as NodeChildProcess from "node:child_process";
 import * as NodePath from "node:path";
 
+import { SKYDOVE_FRAME_NAME } from "@sparky/contracts";
 import type {
   SkyDoveImage,
+  SkyDoveMenu,
   SkyDoveNote,
   SkyDoveSession,
   SkyDoveTaskContext,
 } from "@sparky/contracts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
+import * as Option from "effect/Option";
 import * as Layer from "effect/Layer";
 import * as Electron from "electron";
 
 import * as DesktopBrowserHost from "../preview/DesktopBrowserHost.ts";
+import * as DesktopWindow from "../window/DesktopWindow.ts";
 import type { SkyDoveScreen, SkyDoveWorkerReply, SkyDoveWorkerRequest } from "./SkyDoveWorker.ts";
 
 const REPLY_TIMEOUT_MS = 90_000;
-const BAR_WIDTH = 520;
-const BAR_HEIGHT = 74;
-
-/** The bar is a pop-out the main page draws, so the window layer opens it and reports it here. */
-const skyDoveBar = { onClosed: () => {} };
-
-export function skyDoveBarOptions(): Electron.BrowserWindowConstructorOptions {
-  const { workArea } = Electron.screen.getPrimaryDisplay();
-  return {
-    x: Math.round(workArea.x + (workArea.width - BAR_WIDTH) / 2),
-    y: workArea.y,
-    width: BAR_WIDTH,
-    height: BAR_HEIGHT,
-    frame: false,
-    transparent: true,
-    backgroundColor: "#00000000",
-    hasShadow: false,
-    resizable: false,
-    movable: false,
-    minimizable: false,
-    maximizable: false,
-    fullscreenable: false,
-    // Takes clicks without taking focus from the app the user is in.
-    focusable: false,
-    skipTaskbar: true,
-    alwaysOnTop: true,
-    show: false,
-  };
-}
-
-export function setUpSkyDoveBar(window: Electron.BrowserWindow): void {
-  window.setAlwaysOnTop(true, "screen-saver");
-  window.setContentProtection(true);
-  window.showInactive();
-  window.on("blur", () => window.setFocusable(false));
-  window.once("closed", () => skyDoveBar.onClosed());
-}
 
 const escapeHtml = (value: string) =>
   value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
@@ -157,6 +124,8 @@ export class DesktopSkyDove extends Context.Service<
     /** The screenshot, windows and controls that go with a new task. */
     readonly capture: Effect.Effect<SkyDoveTaskContext>;
     readonly note: (note: SkyDoveNote | null) => Effect.Effect<void>;
+    /** Shows the bar's menu; resolves with the chosen id, or null when it is dismissed. */
+    readonly menu: (menu: SkyDoveMenu) => Effect.Effect<string | null>;
   }
 >()("sparky/desktop/skyDove/DesktopSkyDove") {}
 
@@ -233,11 +202,6 @@ const make = Effect.gen(function* () {
     if (!next.open) halt();
   };
 
-  const close = () => {
-    if (session?.open) setSession({ ...session, open: false, messageIds: [] });
-    else halt();
-  };
-
   host.skyDove.onTool(({ requestId, call }) => {
     const answer = async () => {
       const reply = session?.open
@@ -256,17 +220,11 @@ const make = Effect.gen(function* () {
     void answer();
   });
 
-  skyDoveBar.onClosed = close;
-  yield* Effect.addFinalizer(() =>
-    Effect.sync(() => {
-      skyDoveBar.onClosed = () => {};
-      halt();
-    }),
-  );
+  yield* Effect.addFinalizer(() => Effect.sync(halt));
 
   return DesktopSkyDove.of({
     setSession: Effect.fn("DesktopSkyDove.setSession")(function (next) {
-      return Effect.sync(() => (next.open ? setSession(next) : close()));
+      return Effect.sync(() => setSession(next));
     }),
     halt: Effect.sync(halt),
     capture: Effect.promise(async (): Promise<SkyDoveTaskContext> => {
@@ -274,6 +232,28 @@ const make = Effect.gen(function* () {
       placedNote = false;
       const reply = await worker.request({ tool: "task" });
       return { image: reply.images[0] ? toJpeg(reply.images[0]) : null, text: reply.text };
+    }),
+    menu: Effect.fn("DesktopSkyDove.menu")(function* (menu) {
+      const bar = yield* (yield* DesktopWindow.DesktopWindow).threadPopout(SKYDOVE_FRAME_NAME);
+      return yield* Effect.promise(
+        () =>
+          new Promise<string | null>((resolve) => {
+            let chosen: string | null = null;
+            const template = menu.items.map((item): Electron.MenuItemConstructorOptions => ({
+              id: item.id,
+              label: item.label,
+              type: item.kind,
+              checked: item.checked,
+              click: () => {
+                chosen = item.id;
+              },
+            }));
+            Electron.Menu.buildFromTemplate(template).popup({
+              ...(Option.isSome(bar) ? { window: bar.value } : {}),
+              callback: () => resolve(chosen),
+            });
+          }),
+      );
     }),
     note: Effect.fn("DesktopSkyDove.note")(function (note) {
       return Effect.sync(() => {

@@ -58,7 +58,7 @@ import { copyContextMenuImage } from "./ContextMenuImage.ts";
 import { installMainWindowRemoteRequestHeaderPolicy } from "./RemoteRequestHeaders.ts";
 import { resolveSpellCheckerLanguages } from "./SpellCheckerLanguages.ts";
 import { holdBackgroundThrottlingOff } from "./backgroundThrottling.ts";
-import { setUpSkyDoveBar, skyDoveBarOptions } from "../skyDove/SkyDove.ts";
+import { setUpSkyDoveBar, skyDoveBarOptions } from "../skyDove/SkyDoveBarWindow.ts";
 
 const WINDOWS_TITLEBAR_HEIGHT = 40;
 

@@ -1,5 +1,6 @@
 import {
   SKYDOVE_FRAME_NAME,
+  SkyDoveMenu,
   SkyDoveNote,
   SkyDoveSession,
   SkyDoveTaskContext,
@@ -60,5 +61,14 @@ export const focus = DesktopIpc.makeIpcMethod({
       bar.value.setFocusable(true);
       bar.value.focus();
     });
+  }),
+});
+
+export const menu = DesktopIpc.makeIpcMethod({
+  channel: IpcChannels.SKYDOVE_MENU_CHANNEL,
+  payload: SkyDoveMenu,
+  result: Schema.NullOr(Schema.String),
+  handler: Effect.fn("desktop.ipc.skyDove.menu")(function* (value) {
+    return yield* (yield* DesktopSkyDove.DesktopSkyDove).menu(value);
   }),
 });

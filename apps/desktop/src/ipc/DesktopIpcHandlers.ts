@@ -172,6 +172,7 @@ export const installDesktopIpcHandlers = Effect.fn("desktop.ipc.installHandlers"
   yield* ipc.handle(SkyDoveIpc.capture);
   yield* ipc.handle(SkyDoveIpc.note);
   yield* ipc.handle(SkyDoveIpc.focus);
+  yield* ipc.handle(SkyDoveIpc.menu);
   yield* ipc.handle(pasteAsText);
   yield* ipc.handle(revealWindow);
   yield* ipc.handle(allowThreadPopout);
