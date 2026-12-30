@@ -20,6 +20,8 @@ import {
 import { isListedThreadLineage, sameThreadGroup, threadIssueKeysEqual } from "@sparky/contracts";
 import { canonicalizeGitCafePullRequestUrl } from "@sparky/source-control-definitions/registry";
 import { threadPullRequestsOf } from "../sourceControl/threadPullRequests.ts";
+import { reserveUsageLimitResetAt } from "@sparky/shared/usageLimitReserve";
+import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import {
   normalizeThreadPullRequestKey,
   visibleThreadPullRequests,
@@ -2976,6 +2978,12 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           queuedRun.providerInstanceId,
           options?.userStarted === true ? undefined : yield* DateTime.now,
         )
+      ) {
+        return;
+      }
+      if (
+        options?.userStarted !== true &&
+        (yield* reserveHoldsInstance(queuedRun.providerInstanceId))
       ) {
         return;
       }
@@ -15362,6 +15370,24 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     threadId: ThreadId,
     runId: RunId,
   ) => projectionStore.hasRunInterruptRequest(threadId, runId).pipe(mapDispatchError(command));
+
+  // Work the user did not send waits while its account is held for the kept share of its limit.
+  const reserveHoldsInstance = Effect.fn("Orchestrator.reserveHoldsInstance")(function* (
+    instanceId: ProviderInstanceId,
+  ) {
+    const providers = Option.getOrUndefined(
+      yield* Effect.serviceOption(ProviderRegistry.ProviderRegistry),
+    );
+    if (providers === undefined) return false;
+    const { reserveUsageLimitPercent } = yield* serverSettings.getSettings.pipe(Effect.orDie);
+    const provider = (yield* providers.getProviders).find(
+      (entry) => entry.instanceId === instanceId,
+    );
+    const nowMs = DateTime.toEpochMillis(yield* DateTime.now);
+    return (
+      reserveUsageLimitResetAt(provider?.usageLimits, reserveUsageLimitPercent, nowMs) !== null
+    );
+  });
 
   const markStoppedRun = Effect.fnUntraced(function* (input: {
     readonly command: Extract<

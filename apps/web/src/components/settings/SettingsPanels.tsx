@@ -27,6 +27,8 @@ import {
   type DiffLayout,
   MAX_SIDEBAR_AUTO_SETTLE_AFTER_DAYS,
   MIN_SIDEBAR_AUTO_SETTLE_AFTER_DAYS,
+  RESERVE_USAGE_LIMIT_PERCENTS,
+  type ReserveUsageLimitPercent,
   type ResponseStreamingMode,
   type QuitConfirmationMode,
   SidebarProjectSortOrder,
@@ -491,6 +493,9 @@ export function useSettingsRestore(onRestored?: () => void) {
     ...(settings.snoozeLimitedThreads !== DEFAULT_UNIFIED_SETTINGS.snoozeLimitedThreads
       ? [gt`Snooze until limits reset`]
       : []),
+    ...(settings.reserveUsageLimitPercent !== DEFAULT_UNIFIED_SETTINGS.reserveUsageLimitPercent
+      ? [gt`Keep part of your limit`]
+      : []),
     ...(!sameSnoozePresets(settings.snoozePresets, DEFAULT_UNIFIED_SETTINGS.snoozePresets)
       ? [gt`Snooze options`]
       : []),
@@ -691,6 +696,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       sidebarAutoSettleOnMerge: DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleOnMerge,
       autoResumeLimitedThreads: DEFAULT_UNIFIED_SETTINGS.autoResumeLimitedThreads,
       snoozeLimitedThreads: DEFAULT_UNIFIED_SETTINGS.snoozeLimitedThreads,
+      reserveUsageLimitPercent: DEFAULT_UNIFIED_SETTINGS.reserveUsageLimitPercent,
       snoozePresets: DEFAULT_UNIFIED_SETTINGS.snoozePresets,
       responseStreamingMode: DEFAULT_UNIFIED_SETTINGS.responseStreamingMode,
       enableProviderUpdateChecks: DEFAULT_UNIFIED_SETTINGS.enableProviderUpdateChecks,
@@ -2183,6 +2189,37 @@ export function ThreadsSettingsPanel() {
               }
               aria-label={gt`Snooze until limits reset`}
             />
+          }
+        />
+        <SettingsRow
+          serverScoped
+          {...setting("reserve-usage-limit")}
+          description={gt`Pause agents on an account once its usage reaches this share of its limit, and carry them on when the limit resets. Messages you send always run.`}
+          settingKeys={["reserveUsageLimitPercent"]}
+          control={
+            <Select
+              value={String(settings.reserveUsageLimitPercent)}
+              onValueChange={(value) =>
+                updateSettings({
+                  reserveUsageLimitPercent: Number(value) as ReserveUsageLimitPercent,
+                })
+              }
+            >
+              <SelectTrigger
+                size="sm"
+                className="w-full sm:w-40"
+                aria-label={gt`Keep part of your limit`}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectPopup align="end" alignItemWithTrigger={false}>
+                {RESERVE_USAGE_LIMIT_PERCENTS.map((percent) => (
+                  <SelectItem key={percent} hideIndicator value={String(percent)}>
+                    {percent === 0 ? gt`Off` : `${percent}%`}
+                  </SelectItem>
+                ))}
+              </SelectPopup>
+            </Select>
           }
         />
       </SettingsSection>

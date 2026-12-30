@@ -146,6 +146,10 @@ export type SnoozePresetSetting = typeof SnoozePresetSetting.Type;
 export const SnoozePresetSettings = Schema.Array(SnoozePresetSetting).check(
   Schema.isMaxLength(MAX_SNOOZE_PRESETS),
 );
+/** Percent of an account's limit kept back for the user. 0 is off. */
+export const RESERVE_USAGE_LIMIT_PERCENTS = [0, 10, 20, 30, 50] as const;
+export const ReserveUsageLimitPercent = Schema.Literals(RESERVE_USAGE_LIMIT_PERCENTS);
+export type ReserveUsageLimitPercent = typeof ReserveUsageLimitPercent.Type;
 export const DEFAULT_SNOOZE_PRESETS: ReadonlyArray<SnoozePresetSetting> = [
   { kind: "after", minutes: 60 },
   { kind: "after", minutes: 180 },
@@ -1599,6 +1603,9 @@ export const ServerSettings = Schema.Struct({
   idleCompaction: Schema.optionalKey(IdleCompactionMode),
   snoozeLimitedThreads: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   autoResumeLimitedThreads: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
+  reserveUsageLimitPercent: ReserveUsageLimitPercent.pipe(
+    Schema.withDecodingDefault(Effect.succeed(0)),
+  ),
   snoozePresets: SnoozePresetSettings.pipe(
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_SNOOZE_PRESETS)),
   ),
@@ -2411,6 +2418,7 @@ export const ServerSettingsPatch = Schema.Struct({
   sidebarAutoSettleKeepPullRequests: Schema.optionalKey(Schema.Boolean),
   sidebarAutoSettleOnMerge: Schema.optionalKey(Schema.Boolean),
   autoResumeLimitedThreads: Schema.optionalKey(Schema.Boolean),
+  reserveUsageLimitPercent: Schema.optionalKey(ReserveUsageLimitPercent),
   snoozeLimitedThreads: Schema.optionalKey(Schema.Boolean),
   snoozePresets: Schema.optionalKey(SnoozePresetSettings),
   hiddenThreadTags: Schema.optionalKey(Schema.Array(Schema.String)),

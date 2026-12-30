@@ -51,6 +51,17 @@ Check whether a cheaper model really saves your limit. The **Tokens used** block
   - **Muse Code**: Reports session/weekly limits after running in a thread (not persisted across restarts).
   - Pure API-key accounts generally do not report subscription limits.
 
+## Keep part of your limit for yourself
+
+**Settings → Threads → Keep part of your limit** (off by default) picks a share to keep back: 10%, 20%, 30% or 50%.
+
+- Sparky checks each account against its tightest limit window. When that window reaches the line (for 20%, 80% used), agents on the account are paused. The thread shows the reason and when it carries on.
+- Paused threads carry on by themselves once the limit resets. Use **Continue now** to carry on sooner.
+- Agents that start without you (scheduled tasks, wakes, and queued follow-ups) wait until the account is back under the line.
+- A message you send yourself always runs, even while the account is past the line.
+- Lowering the setting or turning it off releases what it was holding.
+- Accounts that report no limits, and readings that are old or missing, are never paused.
+
 ## Connect a CLIProxyAPI hub
 
 Open **Settings → Providers → Usage providers → Add hub**, choose the environment, and enter the hub URL and management key. Pools Codex, Claude, and Grok accounts under **Usage → Limits** (including Codex **Use reset**). Configure the provider's endpoint to the same URL if you want threads to display that hub's limits.

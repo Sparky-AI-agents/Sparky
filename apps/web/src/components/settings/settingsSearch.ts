@@ -548,6 +548,12 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("usage quota rate limit reset recover continue")],
   },
   {
+    id: "reserve-usage-limit",
+    title: msg("Keep part of your limit"),
+    to: "/settings/threads",
+    searchTerms: [msg("usage quota rate limit reserve save keep pause reset carry on")],
+  },
+  {
     id: "working-shelf",
     title: msg("Working section"),
     to: "/settings/general",
