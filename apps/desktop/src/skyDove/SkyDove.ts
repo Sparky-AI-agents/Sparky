@@ -21,7 +21,7 @@ const BAR_WIDTH = 520;
 const BAR_HEIGHT = 74;
 
 /** The bar is a pop-out the main page draws, so the window layer opens it and reports it here. */
-export const skyDoveBar = { onClosed: () => {} };
+const skyDoveBar = { onClosed: () => {} };
 
 export function skyDoveBarOptions(): Electron.BrowserWindowConstructorOptions {
   const { workArea } = Electron.screen.getPrimaryDisplay();
@@ -160,7 +160,7 @@ export class DesktopSkyDove extends Context.Service<
   }
 >()("sparky/desktop/skyDove/DesktopSkyDove") {}
 
-export const make = Effect.gen(function* () {
+const make = Effect.gen(function* () {
   const host = yield* DesktopBrowserHost.DesktopBrowserHost;
   const worker = makeWorker(NodePath.join(__dirname, "skyDove", "SkyDoveWorker.cjs"));
   let session: SkyDoveSession | undefined;

@@ -4,7 +4,7 @@
 import logoUrl from "../assets/sparky-logo-mask-256.png?inline";
 import type { SkyDoveState } from "./skyDoveSession";
 
-export interface SkyDoveBarHandlers {
+interface SkyDoveBarHandlers {
   readonly text: (text: string) => void;
   readonly stop: () => void;
   readonly mic: () => void;

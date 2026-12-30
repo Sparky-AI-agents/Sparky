@@ -78,6 +78,7 @@ export function SkyDoveHost() {
         if (environmentId !== null) void interruptTurn({ environmentId, input: { threadId: id } });
       },
       startMic: async () => {
+        if (!settings.skyDove.voice) return false;
         if (!hasVoiceDestination(destination) || !(await checkVoiceDestination(destination))) {
           return false;
         }

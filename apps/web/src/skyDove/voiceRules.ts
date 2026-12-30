@@ -15,7 +15,7 @@ const AROUND = new Set(
 );
 
 /** Words in lowercase, with "sky dove" and "never mind" joined, as the stop check reads them. */
-export function bare(text: string): string[] {
+function bare(text: string): string[] {
   const joined = text
     .toLowerCase()
     .replaceAll("\u2019", "'")

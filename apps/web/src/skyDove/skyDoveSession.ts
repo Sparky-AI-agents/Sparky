@@ -237,7 +237,3 @@ export function answered(text: string) {
   finish("done", "Done");
 }
 
-/** A line of progress from the thread, shown while a turn works. */
-export function progress(line: string) {
-  if (state.status === "working" && line) update({ line: line.slice(0, 60) });
-}
