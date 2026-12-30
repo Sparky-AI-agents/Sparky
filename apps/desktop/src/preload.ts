@@ -7,6 +7,7 @@ import type {
   DesktopPreviewPointerEvent,
   DesktopPreviewRecordingInputEvent,
   DesktopPreviewTabState,
+  DesktopSkyDoveBridge,
   DesktopSnapShotEvent,
 } from "@sparky/contracts";
 import { contextBridge, ipcRenderer, webFrame, webUtils } from "electron";
@@ -87,6 +88,14 @@ if (!primaryPasteEnabled) {
 
 // Toggling this setting relaunches the app; cache per window to avoid repeated sync IPC.
 let cachedLocalEnvironmentEnabled: boolean | undefined;
+
+const skyDoveBridge: DesktopSkyDoveBridge = {
+  setSession: (session) => ipcRenderer.invoke(IpcChannels.SKYDOVE_SET_SESSION_CHANNEL, session),
+  halt: () => ipcRenderer.invoke(IpcChannels.SKYDOVE_HALT_CHANNEL),
+  capture: () => ipcRenderer.invoke(IpcChannels.SKYDOVE_CAPTURE_CHANNEL),
+  note: (note) => ipcRenderer.invoke(IpcChannels.SKYDOVE_NOTE_CHANNEL, note),
+  focus: () => ipcRenderer.invoke(IpcChannels.SKYDOVE_FOCUS_CHANNEL),
+};
 
 contextBridge.exposeInMainWorld("desktopBridge", {
   isCustomFrontend: () => ipcRenderer.sendSync(IpcChannels.IS_CUSTOM_FRONTEND_CHANNEL) === true,
@@ -347,6 +356,7 @@ contextBridge.exposeInMainWorld("desktopBridge", {
       };
     },
   },
+  ...(clientPlatform === "win32" ? { skyDove: skyDoveBridge } : {}),
   gameMode: {
     listWindows: () => ipcRenderer.invoke(IpcChannels.GAME_MODE_LIST_WINDOWS_CHANNEL),
     start: (target) => ipcRenderer.invoke(IpcChannels.GAME_MODE_START_CHANNEL, target),

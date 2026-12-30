@@ -13,6 +13,7 @@ import * as Electron from "electron";
 import { msg } from "gt-i18n";
 
 import {
+  SKYDOVE_FRAME_NAME,
   type DatabaseMigrationProgress,
   type DesktopSnapShotEvent,
   DEFAULT_CLIENT_SETTINGS,
@@ -57,6 +58,7 @@ import { copyContextMenuImage } from "./ContextMenuImage.ts";
 import { installMainWindowRemoteRequestHeaderPolicy } from "./RemoteRequestHeaders.ts";
 import { resolveSpellCheckerLanguages } from "./SpellCheckerLanguages.ts";
 import { holdBackgroundThrottlingOff } from "./backgroundThrottling.ts";
+import { setUpSkyDoveBar, skyDoveBarOptions } from "../skyDove/SkyDove.ts";
 
 const WINDOWS_TITLEBAR_HEIGHT = 40;
 
@@ -837,6 +839,9 @@ export const make = Effect.gen(function* () {
       if (details.url !== "about:blank" || !allowedThreadPopoutNames.delete(details.frameName)) {
         return openWebLink(details);
       }
+      if (details.frameName === SKYDOVE_FRAME_NAME) {
+        return { action: "allow", overrideBrowserWindowOptions: skyDoveBarOptions() };
+      }
       const { workAreaSize } = Electron.screen.getDisplayMatching(window.getBounds());
       return {
         action: "allow",
@@ -917,7 +922,9 @@ export const make = Effect.gen(function* () {
       // The app runs in this window's page. A covered or minimized page stops its frames,
       // timers and resize observers, which would freeze every pop-out it draws.
       holdBackgroundThrottlingOff(window.webContents, "thread-popouts", true);
-      popout.webContents.setZoomLevel(window.webContents.getZoomLevel());
+      // The bar has a fixed size, so it keeps its own zoom.
+      if (frameName === SKYDOVE_FRAME_NAME) setUpSkyDoveBar(popout);
+      else popout.webContents.setZoomLevel(window.webContents.getZoomLevel());
       if (environment.platform === "darwin") {
         syncMacosWindowButtons(popout);
         // The page that draws the pop-out runs in this window, so it hears the pop-out's state here.

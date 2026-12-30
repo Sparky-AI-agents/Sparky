@@ -2,6 +2,8 @@ import * as Schema from "effect/Schema";
 
 import { ThreadId, TrimmedNonEmptyString } from "./baseSchemas.ts";
 
+/** The pop-out name the desktop app opens as the SkyDove bar. */
+export const SKYDOVE_FRAME_NAME = "sparky-skydove";
 export const SKYDOVE_RULE_MAX_CHARS = 240;
 export const SKYDOVE_RULES_MAX = 100;
 

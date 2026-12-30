@@ -74,6 +74,7 @@ import {
 } from "./methods/snapShot.ts";
 import * as PreviewIpc from "./methods/preview.ts";
 import * as GameModeIpc from "./methods/gameMode.ts";
+import * as SkyDoveIpc from "./methods/skyDove.ts";
 import * as AppActivationIpc from "./methods/appActivation.ts";
 import * as WebLinksIpc from "./methods/webLinks.ts";
 import {
@@ -166,6 +167,11 @@ export const installDesktopIpcHandlers = Effect.fn("desktop.ipc.installHandlers"
   yield* ipc.handle(GameModeIpc.addPicture);
   yield* ipc.handle(GameModeIpc.save);
   yield* ipc.handle(GameModeIpc.close);
+  yield* ipc.handle(SkyDoveIpc.setSession);
+  yield* ipc.handle(SkyDoveIpc.halt);
+  yield* ipc.handle(SkyDoveIpc.capture);
+  yield* ipc.handle(SkyDoveIpc.note);
+  yield* ipc.handle(SkyDoveIpc.focus);
   yield* ipc.handle(pasteAsText);
   yield* ipc.handle(revealWindow);
   yield* ipc.handle(allowThreadPopout);
