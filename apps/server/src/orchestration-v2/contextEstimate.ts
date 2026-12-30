@@ -46,7 +46,7 @@ function valueTokens(value: unknown, depth = 0): number {
 function attachmentTokens(attachment: ChatAttachment): number {
   // Files reach the agent as a saved path it reads with a tool; only pictures go in whole.
   if (attachment.type !== "image") return estimateTextTokens(attachment.name);
-  const source = attachment.source;
+  const source = "source" in attachment ? attachment.source : undefined;
   return IMAGE_TOKENS + valueTokens(source?.accessibility ?? source?.accessibleText);
 }
 
