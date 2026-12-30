@@ -54,7 +54,16 @@ const failedReply = (text: string): SkyDoveWorkerReply => ({
   images: [],
 });
 
-function makeWorker(workerPath: string) {
+/** What the worker says while it types: where the caret is, or that typing is done. */
+type SkyDoveCaretMessage = {
+  readonly type: "caret";
+  readonly x?: number;
+  readonly y?: number;
+  readonly height?: number;
+  readonly done?: boolean;
+};
+
+function makeWorker(workerPath: string, onCaret: (message: SkyDoveCaretMessage) => void) {
   let child: NodeChildProcess.ChildProcess | undefined;
   let ready: Promise<void> = Promise.resolve();
   let nextId = 1;
@@ -76,8 +85,9 @@ function makeWorker(workerPath: string) {
     });
     const started = Promise.withResolvers<void>();
     ready = started.promise;
-    spawned.on("message", (message: "ready" | SkyDoveWorkerReply) => {
+    spawned.on("message", (message: "ready" | SkyDoveWorkerReply | SkyDoveCaretMessage) => {
       if (message === "ready") return started.resolve();
+      if ("type" in message) return onCaret(message);
       pending.get(message.id)?.(message);
       pending.delete(message.id);
     });
@@ -131,7 +141,59 @@ export class DesktopSkyDove extends Context.Service<
 
 const make = Effect.gen(function* () {
   const host = yield* DesktopBrowserHost.DesktopBrowserHost;
-  const worker = makeWorker(NodePath.join(__dirname, "skyDove", "SkyDoveWorker.cjs"));
+  let cube: Electron.BrowserWindow | undefined;
+  const hideCube = () => {
+    if (cube && !cube.isDestroyed()) cube.destroy();
+    cube = undefined;
+  };
+  // The cube sits at the text cursor while SkyDove types. It moves only when a key goes in, so nothing repaints.
+  const moveCube = (caret: { readonly x: number; readonly y: number; readonly height: number }) => {
+    const point = Electron.screen.screenToDipPoint({ x: caret.x, y: caret.y });
+    const size = 18;
+    const bounds = {
+      x: Math.round(point.x + 4),
+      y: Math.round(
+        point.y +
+          (caret.height / Electron.screen.getDisplayNearestPoint(point).scaleFactor - size) / 2,
+      ),
+      width: size,
+      height: size,
+    };
+    if (!cube) {
+      cube = new Electron.BrowserWindow({
+        ...bounds,
+        frame: false,
+        transparent: true,
+        hasShadow: false,
+        resizable: false,
+        movable: false,
+        focusable: false,
+        skipTaskbar: true,
+        show: false,
+        webPreferences: { sandbox: true, backgroundThrottling: false },
+      });
+      cube.setAlwaysOnTop(true, "screen-saver");
+      cube.setIgnoreMouseEvents(true);
+      cube.setContentProtection(true);
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="#1f6fff"><path d="M12 1 22 6.5 12 12 2 6.5Z"/><path d="M2 8.5 11 13.5V23L2 18Z" opacity=".8"/><path d="M22 8.5 13 13.5V23l9-5Z" opacity=".6"/></svg>';
+      void cube
+        .loadURL(
+          `data:text/html;charset=utf-8,${encodeURIComponent(`<!doctype html><body style="margin:0;background:transparent">${svg}</body>`)}`,
+        )
+        .then(
+          () => cube?.showInactive(),
+          () => undefined,
+        );
+    }
+    cube.setBounds(bounds);
+  };
+  const worker = makeWorker(NodePath.join(__dirname, "skyDove", "SkyDoveWorker.cjs"), (message) => {
+    if (message.done) return hideCube();
+    if (message.x !== undefined && message.y !== undefined && message.height !== undefined) {
+      moveCube({ x: message.x, y: message.y, height: message.height });
+    }
+  });
   let session: SkyDoveSession | undefined;
   let noteWindow: Electron.BrowserWindow | undefined;
   let noteTimer: ReturnType<typeof setTimeout> | undefined;
@@ -194,6 +256,7 @@ const make = Effect.gen(function* () {
   const halt = () => {
     worker.kill("Stopped.");
     closeNote();
+    hideCube();
   };
 
   const setSession = (next: SkyDoveSession) => {
@@ -207,6 +270,7 @@ const make = Effect.gen(function* () {
       const reply = session?.open
         ? await worker.request(call)
         : failedReply("SkyDove is closed, so it cannot use the screen.");
+      hideCube();
       if (reply.note) {
         placedNote = true;
         showNote(reply.note, reply.note);

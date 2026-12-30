@@ -158,6 +158,26 @@ async function loadNative() {
   const user32 = koffi.load("user32.dll");
   koffi.struct("SkyDovePoint", { x: "int32", y: "int32" });
   koffi.struct("SkyDoveLastInput", { cbSize: "uint32", dwTime: "uint32" });
+  koffi.struct("SkyDoveRect", { left: "int32", top: "int32", right: "int32", bottom: "int32" });
+  koffi.struct("SkyDoveCaretInfo", {
+    cbSize: "uint32",
+    flags: "uint32",
+    active: "intptr",
+    focus: "intptr",
+    capture: "intptr",
+    menuOwner: "intptr",
+    moveSize: "intptr",
+    caret: "intptr",
+    caretRect: "SkyDoveRect",
+  });
+  const guiThreadInfo = user32.func("__stdcall", "GetGUIThreadInfo", "int", [
+    "uint32",
+    koffi.inout(koffi.pointer("SkyDoveCaretInfo")),
+  ]);
+  const clientToScreen = user32.func("__stdcall", "ClientToScreen", "int", [
+    "intptr",
+    koffi.inout(koffi.pointer("SkyDovePoint")),
+  ]);
   const lastInputInfo = user32.func("__stdcall", "GetLastInputInfo", "int", [
     koffi.inout(koffi.pointer("SkyDoveLastInput")),
   ]);
@@ -196,6 +216,29 @@ async function loadNative() {
       return Number(hit[0]) === CLOSE_BUTTON;
     },
     closeWindow: (handle: bigint) => postMessage(Number(handle), 0x0010, 0, 0) !== 0,
+    /** The blinking line of the window in front, when it has a Win32 caret. Browsers and Electron apps do not. */
+    caret: (): { x: number; y: number; height: number } | undefined => {
+      const info = {
+        cbSize: koffi.sizeof("SkyDoveCaretInfo"),
+        flags: 0,
+        active: 0,
+        focus: 0,
+        capture: 0,
+        menuOwner: 0,
+        moveSize: 0,
+        caret: 0,
+        caretRect: { left: 0, top: 0, right: 0, bottom: 0 },
+      };
+      if (
+        guiThreadInfo(0, info) === 0 ||
+        info.caret === 0 ||
+        info.caretRect.bottom <= info.caretRect.top
+      )
+        return undefined;
+      const point = { x: info.caretRect.right, y: info.caretRect.top };
+      clientToScreen(info.caret, point);
+      return { x: point.x, y: point.y, height: info.caretRect.bottom - info.caretRect.top };
+    },
     activate: (handle: bigint) => foreground(Number(handle)) !== 0,
     /** SW_MINIMIZE 6, SW_MAXIMIZE 3, SW_RESTORE 9. */
     setState: (handle: bigint, command: 3 | 6 | 9) => showWindow(Number(handle), command) !== 0,
@@ -544,8 +587,11 @@ async function start() {
       if (await userTookOver())
         return refused("Stopped: the user is using the PC. Look, then type the rest.");
       await hands.typeText({ text: piece, session: SESSION });
+      const caret = native.caret();
+      if (caret) process.send?.({ type: "caret", ...caret });
       await sleep(Math.round(1000 / TYPE_SPEED));
     }
+    process.send?.({ type: "caret", done: true });
     seenInput = native.lastInput();
     return done("Typed.");
   };
