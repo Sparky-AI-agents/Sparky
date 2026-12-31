@@ -35,6 +35,7 @@ import { pauseMediaForDictation } from "../../speech/mediaPlayback";
 import { useVoiceTranscriptionDestination } from "../../speech/useEnvironmentSpeechInput";
 import { DEFAULT_INTERACTION_MODE } from "../../types";
 import { mountSkyDoveBar } from "../../skyDove/skyDoveBar";
+import { resolveSkyDoveModel } from "../../skyDove/skyDoveModel";
 import {
   answered,
   awaitedMessageId,
@@ -154,8 +155,7 @@ export function SkyDoveHost() {
         releaseMedia.current = null;
       },
       send: async ({ threadId: id, create, messageId, text, image, steer }) => {
-        const modelSelection =
-          settings.skyDove.modelSelection ?? settings.defaultModelSelection ?? null;
+        const modelSelection = resolveSkyDoveModel(settings, providers);
         if (environmentId === null || (create && modelSelection === null)) return false;
         const message = {
           messageId,
@@ -230,7 +230,7 @@ export function SkyDoveHost() {
   const openMenu = async () => {
     const menu = window.desktopBridge?.skyDove;
     if (!menu) return;
-    const current = settings.skyDove.modelSelection ?? settings.defaultModelSelection ?? null;
+    const current = resolveSkyDoveModel(settings, providers);
     const options = getCustomModelOptionsByInstance(settings, providers, null, null);
     const models = providerInstanceEntriesFor(providers, settings, null)
       .filter((entry) => entry.enabled && entry.isAvailable)

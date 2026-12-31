@@ -1,18 +1,20 @@
-import { SKYDOVE_RULES_MAX, type ModelSelection } from "@sparky/contracts";
+import { useAtomValue } from "@effect/atom-react";
+import { SKYDOVE_RULES_MAX } from "@sparky/contracts";
 import { T, useGT, Var } from "gt-react";
 import { useState } from "react";
 
 import { usePrimarySettings, useUpdatePrimarySettings } from "../../hooks/useSettings";
 import { getCustomModelOptionsByInstance } from "../../modelSelection";
 import { providerInstanceEntriesFor } from "../../providerInstances";
-import { useEnvironmentProviders, useEnvironments } from "../../state/environments";
-import { EMPTY_SERVER_PROVIDERS } from "../../state/server";
+import { resolveSkyDoveModel } from "../../skyDove/skyDoveModel";
+import { usePrimaryEnvironmentId } from "../../state/environments";
+import { primaryServerProvidersAtom } from "../../state/server";
 import { ProviderModelPicker } from "../chat/ProviderModelPicker";
 import { Button } from "../ui/button";
 import { Switch } from "../ui/switch";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
-import { SettingsRow, SettingsSection } from "./settingsLayout";
+import { SETTINGS_PICKER_TRIGGER_CLASSNAME, SettingsRow, SettingsSection } from "./settingsLayout";
 
 /** SkyDove, in Labs → Beta. Only the desktop app on Windows can run it. */
 export function SkyDoveSettingsSection() {
@@ -66,15 +68,10 @@ function SkyDoveModelRow() {
   const gt = useGT();
   const settings = usePrimarySettings();
   const updateSettings = useUpdatePrimarySettings();
-  const { environments } = useEnvironments();
-  const providersByEnvironment = useEnvironmentProviders();
-  const environment = environments[0];
-  const providers =
-    (environment && providersByEnvironment.get(environment.environmentId)) ??
-    EMPTY_SERVER_PROVIDERS;
+  const environmentId = usePrimaryEnvironmentId();
+  const providers = useAtomValue(primaryServerProvidersAtom);
   const entries = providerInstanceEntriesFor(providers, settings, null);
-  const selection: ModelSelection | null =
-    settings.skyDove.modelSelection ?? settings.defaultModelSelection ?? null;
+  const selection = resolveSkyDoveModel(settings, providers);
   const modelOptions = getCustomModelOptionsByInstance(
     settings,
     providers,
@@ -89,12 +86,13 @@ function SkyDoveModelRow() {
       control={
         selection ? (
           <ProviderModelPicker
-            environmentId={environment?.environmentId ?? null}
+            environmentId={environmentId}
             activeInstanceId={selection.instanceId}
             model={selection.model}
             lockedProvider={null}
             instanceEntries={entries}
             modelOptionsByInstance={modelOptions}
+            triggerClassName={SETTINGS_PICKER_TRIGGER_CLASSNAME}
             onOpenProviderSetup={() => undefined}
             onInstanceModelChange={(instanceId, model) =>
               void updateSettings({ skyDove: { modelSelection: { instanceId, model } } })
