@@ -16103,7 +16103,16 @@
     ]
   ],
   "3ed9c97f8d57c3ee": "Tråddetaljer",
+  "09fc3237c10900f5": "Dölj avslutade",
   "43c5fbd02c6f330a": "Visa mindre",
+  "383e7c5aaf3fcb9e": [
+    "Visa ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " avslutade"
+  ],
   "28d123ab4d64cf98": [
     "Visa ",
     {
@@ -30222,11 +30231,9 @@
   "1970dd579f8318a4": "Bearbetade token",
   "30337227be32fc13": "Cachad indata",
   "ad9b1434f0156057": "Det gick inte att läsa in tokenanvändningen.",
-  "e050f4aa371e7fb9": "Totalt",
-  "9de5a362e9a6797f": "Vissa turer rapporterade inte sin användning, så summan är bara delvis känd.",
   "37e444f8d00ef5ab": "Inbyggda underagenter och komprimering",
-  "aba43af6d2de9503": "Underagenter, ingår ovan",
   "9c774c025c34022c": "Namnlös",
+  "71be1cf1f03a1894": "En del av användningen rapporterades inte.",
   "75c9bfc379dc7215": "Ej cachad indata",
   "4d2f2a8680252882": "Utdata",
   "3871b65032981a52": "Cachebesparingar",

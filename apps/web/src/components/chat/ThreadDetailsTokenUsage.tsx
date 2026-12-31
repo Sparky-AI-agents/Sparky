@@ -60,12 +60,9 @@ function ModelRow({
   const { newInputTokens, cachedInputTokens, outputTokens } = row.usage;
   return (
     <Collapsible>
-      <CollapsibleTrigger
-        render={<ThreadDetailsControl />}
-        className="group/token-model text-xs font-normal"
-      >
-        <span className="min-w-0 truncate text-foreground">{name}</span>
-        <span className="ms-auto shrink-0 tabular-nums text-muted-foreground">
+      <CollapsibleTrigger render={<ThreadDetailsControl />} className="group/token-model">
+        <span className="min-w-0 truncate text-xs font-normal text-foreground">{name}</span>
+        <span className="ms-auto shrink-0 text-xs font-normal tabular-nums text-muted-foreground">
           {`${formatContextWindowTokens(tokens, locale)} · ${share}%`}
         </span>
       </CollapsibleTrigger>
@@ -112,7 +109,7 @@ export function ThreadDetailsTokenUsage({
       ) : (
         <Collapsible>
           <CollapsibleTrigger render={<ThreadDetailsControl />} className="group/token-usage">
-            <span className="min-w-0 truncate text-foreground">{gt`Tokens used`}</span>
+            <span className="min-w-0 truncate">{gt`Tokens used`}</span>
             <span className="ms-auto flex shrink-0 items-center gap-1.5">
               <span className="tabular-nums text-muted-foreground">
                 {formatContextWindowTokens(usage.total, locale)}

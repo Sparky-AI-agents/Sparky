@@ -15976,7 +15976,16 @@
     ]
   ],
   "3ed9c97f8d57c3ee": "Détails du fil",
+  "09fc3237c10900f5": "Masquer les terminés",
   "43c5fbd02c6f330a": "Afficher moins",
+  "383e7c5aaf3fcb9e": [
+    "Afficher ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " terminés"
+  ],
   "28d123ab4d64cf98": [
     "Afficher ",
     {
@@ -30097,11 +30106,9 @@
   "1970dd579f8318a4": "Tokens traités",
   "30337227be32fc13": "Entrée en cache",
   "ad9b1434f0156057": "Impossible de charger l’utilisation des tokens.",
-  "e050f4aa371e7fb9": "Total",
-  "9de5a362e9a6797f": "Certains tours n’ont pas communiqué leur utilisation, ce total n’est donc que partiel.",
   "37e444f8d00ef5ab": "Sous-agents natifs et compactage",
-  "aba43af6d2de9503": "Sous-agents, inclus ci-dessus",
   "9c774c025c34022c": "Sans titre",
+  "71be1cf1f03a1894": "Une partie de l’utilisation n’a pas été signalée.",
   "75c9bfc379dc7215": "Entrée hors cache",
   "4d2f2a8680252882": "Sortie",
   "3871b65032981a52": "Économies de cache",
