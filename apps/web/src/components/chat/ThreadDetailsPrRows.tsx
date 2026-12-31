@@ -82,6 +82,11 @@ function ThreadDetailsPrLinkRow({
   );
 }
 
+/** Merged and closed pull requests; a link whose state is not known yet counts as open. */
+function isFinishedPullRequest(link: ThreadPullRequestLink): boolean {
+  return link.snapshot !== null && link.snapshot.state !== "open";
+}
+
 function ThreadDetailsPrRows({
   threadRef,
   projectId,
@@ -97,6 +102,7 @@ function ThreadDetailsPrRows({
   onOpenLink: (event: ReactMouseEvent<HTMLElement>, url: string) => void;
 }) {
   const expanded = useThreadDetailsExpanded(threadRef, "pullRequests");
+  const finishedExpanded = useThreadDetailsExpanded(threadRef, "finishedPullRequests");
   const watch = useAtomCommand(threadEnvironment.watchPullRequest, { reportFailure: true });
   const stopWatching = (link: ThreadPullRequestLink | null) =>
     link?.watch === undefined
@@ -120,32 +126,53 @@ function ThreadDetailsPrRows({
           .map((line) => line.link)
           .filter((link) => threadPullRequestKeyOf(link) !== threadPullRequestKeyOf(currentLink));
   if (rest.length === 0) return currentRow;
+  const open = rest.filter((link) => !isFinishedPullRequest(link));
+  const finished = rest.filter(isFinishedPullRequest);
+
+  const renderLinks = (list: ReadonlyArray<ThreadPullRequestLink>) => (
+    <div data-thread-details-pr-list className="flex flex-col">
+      {list.map((link) => (
+        <ThreadDetailsPrLinkRow
+          key={threadPullRequestKeyOf(link)}
+          environmentId={row.environmentId}
+          projectId={projectId}
+          link={link}
+          onOpen={(event) => onOpenLink(event, link.url)}
+          onActed={row.onActed}
+          onStopWatching={stopWatching(link)}
+          composerTarget={row.composerTarget}
+        />
+      ))}
+    </div>
+  );
 
   // Open, the toggle stays where it was pressed, above the rows it revealed, so it folds them
   // without a scroll past the list.
   return (
     <>
       {currentRow}
-      <ThreadDetailsMoreButton
-        expanded={expanded}
-        remaining={rest.length}
-        onToggle={() => setThreadDetailsExpanded(threadRef, "pullRequests", !expanded)}
-      />
-      {expanded ? (
-        <div data-thread-details-pr-list className="flex flex-col">
-          {rest.map((link) => (
-            <ThreadDetailsPrLinkRow
-              key={threadPullRequestKeyOf(link)}
-              environmentId={row.environmentId}
-              projectId={projectId}
-              link={link}
-              onOpen={(event) => onOpenLink(event, link.url)}
-              onActed={row.onActed}
-              onStopWatching={stopWatching(link)}
-              composerTarget={row.composerTarget}
-            />
-          ))}
-        </div>
+      {open.length > 0 ? (
+        <>
+          <ThreadDetailsMoreButton
+            expanded={expanded}
+            remaining={open.length}
+            onToggle={() => setThreadDetailsExpanded(threadRef, "pullRequests", !expanded)}
+          />
+          {expanded ? renderLinks(open) : null}
+        </>
+      ) : null}
+      {finished.length > 0 ? (
+        <>
+          <ThreadDetailsMoreButton
+            finished
+            expanded={finishedExpanded}
+            remaining={finished.length}
+            onToggle={() =>
+              setThreadDetailsExpanded(threadRef, "finishedPullRequests", !finishedExpanded)
+            }
+          />
+          {finishedExpanded ? renderLinks(finished) : null}
+        </>
       ) : null}
     </>
   );
