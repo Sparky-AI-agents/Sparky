@@ -42,6 +42,12 @@ export type SkyDoveWorkerReply = {
     readonly text: string;
     readonly big: boolean;
   };
+  /** A line to draw through points of the screen, in physical pixels. */
+  readonly drawing?: {
+    readonly points: ReadonlyArray<{ readonly x: number; readonly y: number }>;
+  };
+  /** The user moved the mouse during a point action. The picture is fresh; SkyDove.ts judges it. */
+  readonly interrupted?: true;
 };
 
 type Reply = Omit<SkyDoveWorkerReply, "id">;
@@ -101,6 +107,14 @@ const INPUT_METHODS = new Set([
 /** Approvals and permission answers in Sparky are never SkyDove's to give. */
 const APPROVAL = /\b(allow|approve|deny|decline|reject)\b/i;
 const CLOSES_WINDOW = /^(alt\+f4|ctrl\+shift\+w|ctrl\+q|ctrl\+shift\+q)$/;
+/** Idle this long counts as paused; a pause is waited for at most this long. */
+const USER_PAUSE_MS = 600;
+const USER_WAIT_MS = 10_000;
+const GLIDE_MAX_MS = 150;
+const USER_BUSY =
+  "Not done: the user is using the PC. Call look, then do it once more if it still fits.";
+/** Actions aimed at a point of the picture, which SkyDove.ts compares again after an interruption. */
+const POINT_TOOLS = new Set(["click", "point_at", "scroll", "drag", "look_through"]);
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 const done = (text: string): Reply => ({ ok: true, text, images: [] });
@@ -200,6 +214,10 @@ async function loadNative() {
     "uintptr",
   ]);
   const showWindow = user32.func("__stdcall", "ShowWindow", "int", ["intptr", "int"]);
+  const cursorPos = user32.func("__stdcall", "GetCursorPos", "int", [
+    koffi.inout(koffi.pointer("SkyDovePoint")),
+  ]);
+  const setCursorPos = user32.func("__stdcall", "SetCursorPos", "int", ["int32", "int32"]);
   const rootAt = (x: number, y: number) => getAncestor(windowFromPoint({ x, y }), 2);
   return {
     lastInput: (): number => {
@@ -257,6 +275,15 @@ async function loadNative() {
     },
     /** SW_MINIMIZE 6, SW_MAXIMIZE 3, SW_RESTORE 9. */
     setState: (handle: bigint, command: 3 | 6 | 9) => showWindow(Number(handle), command) !== 0,
+    /** The real pointer, in screen pixels. */
+    cursor: (): { x: number; y: number } => {
+      const point = { x: 0, y: 0 };
+      cursorPos(point);
+      return point;
+    },
+    placeCursor: (x: number, y: number) => {
+      setCursorPos(x, y);
+    },
   };
 }
 
@@ -277,7 +304,7 @@ async function start() {
       return async (...args: unknown[]) => {
         const result: unknown = await Reflect.apply(value, target, args);
         await sleep(15);
-        seenInput = native.lastInput();
+        markSeen();
         return result;
       };
     },
@@ -286,6 +313,12 @@ async function start() {
 
   let context: Pick<SkyDoveWorkerRequest, "screens" | "ownPids"> = { screens: [], ownPids: [] };
   let seenInput = native.lastInput();
+  /** The window that had the keyboard then, so a switch by the user is noticed. */
+  let seenFront = native.front();
+  const markSeen = () => {
+    seenInput = native.lastInput();
+    seenFront = native.front();
+  };
   let task = 0;
   let askedToCloseSparky: { task: number; at: number } | undefined;
 
@@ -343,7 +376,7 @@ async function start() {
 
   const activate = async (win: { windowId: bigint; title: string }): Promise<Reply> => {
     const shown = await native.activate(win.windowId);
-    seenInput = native.lastInput();
+    markSeen();
     return shown
       ? done(`Switched to ${win.title}.`)
       : refused(`Windows did not bring ${win.title} to the front. Look.`);
@@ -394,15 +427,73 @@ async function start() {
   let lastScale = 1;
   const remember = (look: { screen: Rect; scale: number }) => {
     lastScale = look.scale;
-    seenInput = native.lastInput();
+    markSeen();
   };
 
-  /** The user moved the mouse or typed since the last step: wait until they stop, then refuse. */
-  const userTookOver = async () => {
-    if (native.lastInput() === seenInput) return false;
-    for (let attempt = 0; attempt < 4 && native.idleFor(native.lastInput()) < 600; attempt++)
-      await sleep(600);
+  /** The user moved the mouse or typed since SkyDove last looked or acted. */
+  const userMoved = () => native.lastInput() !== seenInput;
+
+  /** Waits until the user has paused; false when they did not pause in time. */
+  const waitForUserPause = async (): Promise<boolean> => {
+    const until = performance.now() + USER_WAIT_MS;
+    while (performance.now() < until) {
+      if (native.idleFor(native.lastInput()) >= USER_PAUSE_MS) return true;
+      await sleep(100);
+    }
+    return false;
+  };
+
+  /** The user moved during a point action: once they pause, a fresh picture goes back to be judged. */
+  const pausedAtPoint = async (): Promise<Reply> => {
+    if (!(await waitForUserPause())) return refused(USER_BUSY);
+    const look = await picture();
+    remember(look);
+    return {
+      ok: false,
+      interrupted: true,
+      text: "The user used the mouse or keyboard.",
+      images: [look.image],
+    };
+  };
+
+  /**
+   * Moves the real pointer with an ease-out. False when the user moved the mouse meanwhile: the pointer
+   * is then not where it was put, which holds whether or not Windows counts our own moves as input.
+   */
+  const glideTo = async (x: number, y: number): Promise<boolean> => {
+    if (userMoved()) return false;
+    const from = native.cursor();
+    const distance = Math.hypot(x - from.x, y - from.y);
+    if (distance < 2) return true;
+    const duration = Math.min(GLIDE_MAX_MS, 50 + distance / 20);
+    const began = performance.now();
+    let placed = from;
+    for (let part = 0; part < 1;) {
+      await sleep(8);
+      const now = native.cursor();
+      if (Math.hypot(now.x - placed.x, now.y - placed.y) > 4) return false;
+      part = Math.min(1, (performance.now() - began) / duration);
+      const eased = 1 - (1 - part) ** 3;
+      placed = {
+        x: Math.round(from.x + (x - from.x) * eased),
+        y: Math.round(from.y + (y - from.y) * eased),
+      };
+      native.placeCursor(placed.x, placed.y);
+    }
+    markSeen();
     return true;
+  };
+
+  /** Before keys go in: waits out the user, then says why not when the keyboard is in another window. */
+  const keyboardRefusal = async (): Promise<Reply | undefined> => {
+    if (!userMoved()) return undefined;
+    const expected = seenFront;
+    if (!(await waitForUserPause())) return refused(USER_BUSY);
+    if (native.front() !== expected) {
+      return refused("Not done: the user switched to another window. Look, then go on from there.");
+    }
+    markSeen();
+    return undefined;
   };
 
   /** The refusal for a click on Sparky's approvals or settings, if the point is on one. */
@@ -433,6 +524,7 @@ async function start() {
     }
     const refusal = await sparkyRefusalAt(sx, sy);
     if (refusal) return refusal;
+    if (!(await glideTo(sx, sy))) return pausedAtPoint();
     await hands.click({
       target: cua.ActionTarget.Desktop.new(primary),
       position: cua.ClickPosition.Coordinates.new({ x: sx, y: sy }),
@@ -582,8 +674,8 @@ async function start() {
     const normalized = keys.toLowerCase().replace(/\s+/g, "");
     if (CLOSES_WINDOW.test(normalized))
       return refused("Not pressed: that closes a whole window. Use close_window.");
-    if (await userTookOver())
-      return refused("Not done: the user is using the PC. Call look, then do it once more.");
+    const refusal = await keyboardRefusal();
+    if (refusal) return refusal;
     const parts = normalized.split("+");
     if (parts.length === 1) await hands.pressKey({ session: SESSION, key: parts[0]! });
     else await hands.hotkey({ keys: parts, session: SESSION });
@@ -610,6 +702,8 @@ async function start() {
 
   /** Types like on a keyboard: about 40 characters a second, faster when it would take over 5 seconds. */
   const typeText = async (text: string, replace: boolean): Promise<Reply> => {
+    const refusal = await keyboardRefusal();
+    if (refusal) return refusal;
     const win = await front();
     const role = await focusedRole();
     if (
@@ -623,16 +717,25 @@ async function start() {
     const pieces = Array.from({ length: Math.ceil(text.length / size) }, (_, index) =>
       text.slice(index * size, index * size + size),
     );
-    for (const piece of pieces) {
-      if (await userTookOver())
-        return refused("Stopped: the user is using the PC. Look, then type the rest.");
+    // Each piece is typed once: after a pause the loop goes on with the next piece, never from the start.
+    for (const [index, piece] of pieces.entries()) {
+      if (userMoved()) {
+        const stopped = await keyboardRefusal();
+        if (stopped || (await focusedRole()) !== role) {
+          process.send?.({ type: "caret", done: true });
+          const typed = text.slice(0, index * size);
+          return refused(
+            `Stopped after ${typed.length} of ${text.length} characters${typed ? `, at "${typed.slice(-30)}"` : ""}: the user is using the PC. Look, then type only the rest.`,
+          );
+        }
+      }
       await hands.typeText({ text: piece, session: SESSION });
       const caret = native.caret();
       if (caret) process.send?.({ type: "caret", ...caret });
       await sleep(Math.round(1000 / TYPE_SPEED));
     }
     process.send?.({ type: "caret", done: true });
-    seenInput = native.lastInput();
+    markSeen();
     return done("Typed.");
   };
 
@@ -718,10 +821,23 @@ async function start() {
         note: { x, y, text: call.text.slice(0, 300), big: call.big === true },
       };
     }
-    if (await userTookOver())
-      return refused(
-        "Not done: the user is using the PC. Call look, then do it once more if it still fits.",
-      );
+    if (call.tool === "draw_on_screen") {
+      return {
+        ...done("Drawn."),
+        drawing: {
+          points: call.points.map(([x, y]) => {
+            const [sx, sy] = toScreen(x, y);
+            return { x: sx, y: sy };
+          }),
+        },
+      };
+    }
+    // Keyboard calls wait for the pause themselves, since they judge the window they began in.
+    if (call.tool !== "press" && call.tool !== "type_text" && userMoved()) {
+      if (POINT_TOOLS.has(call.tool)) return pausedAtPoint();
+      if (!(await waitForUserPause())) return refused(USER_BUSY);
+      markSeen();
+    }
     switch (call.tool) {
       case "look_through":
         return lookThrough(call.x, call.y, call.pages ?? 12);
@@ -757,6 +873,7 @@ async function start() {
       }
       case "point_at": {
         const [x, y] = toScreen(call.x, call.y);
+        if (!(await glideTo(x, y))) return pausedAtPoint();
         await hands.moveCursor({
           x,
           y,
@@ -767,6 +884,7 @@ async function start() {
       }
       case "scroll": {
         const [x, y] = toScreen(call.x, call.y);
+        if (!(await glideTo(x, y))) return pausedAtPoint();
         await hands.scroll({
           x,
           y,
@@ -781,6 +899,7 @@ async function start() {
       case "drag": {
         const [x1, y1] = toScreen(call.x1, call.y1);
         const [x2, y2] = toScreen(call.x2, call.y2);
+        if (!(await glideTo(x1, y1))) return pausedAtPoint();
         await hands.drag({
           fromX: x1,
           fromY: y1,

@@ -5,7 +5,13 @@ import type { PreviewCaptureFailureEncoded } from "./previewCapture.ts";
 import { SnapShotSource } from "./chatAttachment.ts";
 import { EnvironmentId, TrimmedNonEmptyString } from "./baseSchemas.ts";
 import { BrowserProfileId } from "./browserProfile.ts";
-import type { SkyDoveMenu, SkyDoveNote, SkyDoveSession, SkyDoveTaskContext } from "./skyDove.ts";
+import type {
+  SkyDoveAfterAnswer,
+  SkyDoveMenu,
+  SkyDoveNote,
+  SkyDoveSession,
+  SkyDoveTaskContext,
+} from "./skyDove.ts";
 import type {
   BrowserImportResult,
   BrowserImportSource,
@@ -1121,6 +1127,8 @@ export interface DesktopSkyDoveBridge {
   focus: () => Promise<void>;
   /** Shows the bar's menu beside it; resolves with the chosen item's id, or null when none. */
   menu: (menu: SkyDoveMenu) => Promise<string | null>;
+  /** Hears a pause or close the agent asked for, which the bar does once its answer is in. */
+  onAfterAnswer: (listener: (action: SkyDoveAfterAnswer) => void) => () => void;
 }
 
 export interface DesktopBridge {

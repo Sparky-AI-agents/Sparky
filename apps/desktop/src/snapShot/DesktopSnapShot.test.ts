@@ -509,6 +509,7 @@ const layerTest = (
             prepareCaptureReveal: Effect.sync(prepareCaptureRevealMock),
             dispatchMenuAction: () => Effect.void,
             dispatchSnapShotEvent: () => Effect.void,
+            dispatchSkyDoveAfterAnswer: () => Effect.void,
           } as unknown as DesktopWindow.DesktopWindow["Service"]),
         ),
         FileSystem.layerNoop(fileSystemOverrides),

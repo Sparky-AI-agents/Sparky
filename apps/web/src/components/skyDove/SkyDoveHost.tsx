@@ -30,7 +30,10 @@ import { usePrimaryEnvironmentId } from "../../state/environments";
 import { useQuietThreadShell } from "../../state/entities";
 import { primaryServerProvidersAtom } from "../../state/server";
 import { useEnvironmentThread, threadEnvironment } from "../../state/threads";
-import { useOrchestrationCommand } from "../../state/use-orchestration-command";
+import {
+  threadTriagePermitted,
+  useOrchestrationCommand,
+} from "../../state/use-orchestration-command";
 import { pauseMediaForDictation } from "../../speech/mediaPlayback";
 import { useVoiceTranscriptionDestination } from "../../speech/useEnvironmentSpeechInput";
 import { DEFAULT_INTERACTION_MODE } from "../../types";
@@ -45,7 +48,10 @@ import {
   hear,
   registerSkyDove,
   registerTextBoxFocus,
+  requestAfterAnswer,
+  sessionMessageIds,
   setMic,
+  showProgress,
   stopCurrentTurn,
   takeTextBoxRequest,
   useSkyDoveState,
@@ -80,8 +86,14 @@ export function SkyDoveHost() {
   const interruptTurn = useOrchestrationCommand(threadEnvironment.interruptTurn, {
     reportFailure: false,
   });
+  const settleThread = useOrchestrationCommand(
+    threadEnvironment.settle,
+    { reportFailure: false },
+    threadTriagePermitted,
+  );
 
-  const threadId = settings.skyDove.threadId;
+  // The thread the bar has created, which can be newer than the settings for a moment.
+  const threadId = state.threadId ?? settings.skyDove.threadId;
   const environmentId = scratchEnvironmentId(primaryEnvironmentId);
   const threadRef: ScopedThreadRef | null =
     environmentId !== null && threadId !== null ? { environmentId, threadId } : null;
@@ -108,13 +120,16 @@ export function SkyDoveHost() {
       halt: () => bridge?.halt(),
       accepted: settings.skyDove.accepted,
       needsConsent: () => void navigate({ to: "/settings/skydove" }),
-      guide: [
-        SKYDOVE_GUIDE,
+      guide: SKYDOVE_GUIDE,
+      standing: [
         settings.skyDove.instructions,
         ...settings.skyDove.rules.map((rule) => `Remembered rule: ${rule}`),
       ]
         .filter(Boolean)
         .join("\n"),
+      settle: (id) => {
+        if (environmentId !== null) void settleThread({ environmentId, input: { threadId: id } });
+      },
       capture: () =>
         bridge
           ? bridge.capture()
@@ -206,8 +221,20 @@ export function SkyDoveHost() {
   // ends the task with a short reason.
   // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- keeps the bar and its note in step with the server's run, which arrives from the server
   useEffect(() => {
+    if (projection === null) return;
+    // The bar shows the model's newest words while a run of its messages (a steered one too) is running.
+    const ids = sessionMessageIds();
+    const running = projection.runs
+      .filter((entry) => ids.includes(entry.userMessageId) && !ENDED_RUN_STATUSES.has(entry.status))
+      .at(-1);
+    if (running) {
+      const newest = projection.messages
+        .filter((message) => message.runId === running.id && message.role === "assistant")
+        .at(-1);
+      if (newest && !newest.streaming) showProgress(newest.text);
+    }
     const messageId = awaitedMessageId();
-    if (projection === null || messageId === null) return;
+    if (messageId === null) return;
     const run = projection.runs.find((entry) => entry.userMessageId === messageId);
     if (run === undefined || !ENDED_RUN_STATUSES.has(run.status)) return;
     if (run.status === "completed") {
@@ -284,6 +311,10 @@ export function SkyDoveHost() {
     });
     return () => registerTextBoxFocus(null);
   }, [bridge]);
+
+  // The agent's pause or close request arrives from the desktop, and the session carries it out after the answer.
+  // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- subscribes to the desktop's bar events, which live outside React
+  useEffect(() => bridge?.onAfterAnswer((action) => requestAfterAnswer(action)), [bridge]);
 
   // The bar is a pop-out the desktop opens when the session opens, and closes when it closes.
   // oxlint-disable-next-line sparky/no-unreasoned-state-sync -- opens and closes a separate window, which lives outside React

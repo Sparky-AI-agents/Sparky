@@ -40,6 +40,14 @@ const makeBare = <Name extends string>(name: Name, description: string) =>
     .annotate(Tool.Meta, { "anthropic/alwaysLoad": true })
     .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenOutsideSkyDove);
 
+/** Like `makeBare`, for an action that changes what SkyDove shows or does, so it is not read-only. */
+const makeAction = <Name extends string>(name: Name, description: string) =>
+  Tool.make(name, { ...shared, description })
+    .annotate(Tool.Destructive, false)
+    .annotate(Tool.OpenWorld, false)
+    .annotate(Tool.Meta, { "anthropic/alwaysLoad": true })
+    .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenOutsideSkyDove);
+
 export const SkyDoveToolkit = Toolkit.make(
   makeBare("skydove_look", "Take a screenshot of the user's screen."),
   makeBare("skydove_controls", "List what can be clicked or typed into, with positions."),
@@ -102,6 +110,28 @@ export const SkyDoveToolkit = Toolkit.make(
     text: Schema.String,
     big: Schema.optionalKey(Schema.Boolean),
   }),
+  make(
+    "skydove_draw_on_screen",
+    "Draw a blue line through points of the last screenshot, to show the user where to look. It fades by itself.",
+    {
+      points: Schema.Array(Schema.Tuple([X, Y])).check(
+        Schema.isMinLength(2),
+        Schema.isMaxLength(200),
+      ),
+    },
+  ),
+  makeAction(
+    "skydove_clear_notes",
+    "Remove every blue note and drawing SkyDove has put on the screen.",
+  ),
+  makeAction(
+    "skydove_pause_listening",
+    "Stop listening to the user's voice once your answer is in. Use it only when the user asks SkyDove to stop listening.",
+  ),
+  makeAction(
+    "skydove_close",
+    "Close SkyDove once your answer is in. Use it only when the user asks SkyDove to close.",
+  ),
   make(
     "skydove_remember",
     "Remember a rule for future tasks when the user corrects you or states a preference.",

@@ -108,6 +108,15 @@ export const layer = McpToolAccess.toLayer(
           readonly big?: boolean;
         }) => ({ tool: "write_on_screen", ...input }),
       ),
+      skydove_draw_on_screen: screen(
+        (input: { readonly points: ReadonlyArray<readonly [number, number]> }) => ({
+          tool: "draw_on_screen",
+          points: input.points,
+        }),
+      ),
+      skydove_clear_notes: screen(() => ({ tool: "clear_notes" })),
+      skydove_pause_listening: screen(() => ({ tool: "pause_listening" })),
+      skydove_close: screen(() => ({ tool: "close" })),
       skydove_remember: McpToolAccess.actsAsCaller(({ rule }: { readonly rule: string }) =>
         callingThread.pipe(Effect.flatMap((threadId) => broker.remember(threadId, rule))),
       ),
