@@ -4,22 +4,22 @@ import { useGT } from "gt-react";
 import { usePrimarySettings } from "../../hooks/useSettings";
 import { useHiddenNavigationEntries } from "../../hooks/useHiddenNavigationEntries";
 import { closeBar, openBar, useSkyDoveState } from "../../skyDove/skyDoveSession";
-import { SparkyLogo } from "../SparkyLogo";
+import { SkyDoveCube } from "../SkyDoveCube";
 import { SidebarMenuItem } from "../ui/sidebar";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 
-/** The SkyDove entry in the sidebar footer. Only the desktop app on Windows has it. */
-export function SkyDoveSidebarButton() {
-  return window.desktopBridge?.skyDove ? <SkyDoveEntry /> : null;
+/** Whether the sidebar footer has the SkyDove entry. Only the desktop app on Windows can. */
+export function useHasSkyDoveEntry(): boolean {
+  const [hidden] = useHiddenNavigationEntries();
+  return window.desktopBridge?.skyDove !== undefined && !hidden.includes("skyDove");
 }
 
-function SkyDoveEntry() {
+/** The SkyDove entry in the sidebar footer. */
+export function SkyDoveSidebarButton() {
   const gt = useGT();
   const navigate = useNavigate();
-  const [hidden] = useHiddenNavigationEntries();
   const settings = usePrimarySettings();
   const { open } = useSkyDoveState();
-  if (hidden.includes("skyDove")) return null;
   const onClick = () => {
     if (open) return void closeBar();
     // Nothing runs until the user has read and agreed on its settings page.
@@ -41,7 +41,7 @@ function SkyDoveEntry() {
             />
           }
         >
-          <SparkyLogo className="size-4" />
+          <SkyDoveCube className="size-4" />
         </TooltipTrigger>
         <TooltipPopup align="center" side="top">
           {label}

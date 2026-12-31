@@ -2,7 +2,7 @@
 import * as NodeChildProcess from "node:child_process";
 import * as NodePath from "node:path";
 
-import { SKYDOVE_FRAME_NAME } from "@sparky/contracts";
+import { SKYDOVE_CUBE_SVG, SKYDOVE_FRAME_NAME } from "@sparky/contracts";
 import type {
   SkyDoveImage,
   SkyDoveMenu,
@@ -18,7 +18,12 @@ import * as Electron from "electron";
 
 import * as DesktopBrowserHost from "../preview/DesktopBrowserHost.ts";
 import * as DesktopWindow from "../window/DesktopWindow.ts";
-import type { SkyDoveScreen, SkyDoveWorkerReply, SkyDoveWorkerRequest } from "./SkyDoveWorker.ts";
+import type {
+  SkyDoveScreen,
+  SkyDoveStartFailure,
+  SkyDoveWorkerReply,
+  SkyDoveWorkerRequest,
+} from "./SkyDoveWorker.ts";
 
 const REPLY_TIMEOUT_MS = 90_000;
 
@@ -27,7 +32,7 @@ const escapeHtml = (value: string) =>
 
 /** Plain blue text, typed once with the cube leading. Nothing repaints after it is written. */
 const noteHtml = (text: string, big: boolean, centered: boolean) =>
-  `<!doctype html><meta charset="utf-8"><title>SkyDove note</title><style>html,body{margin:0;background:transparent;overflow:hidden}p{margin:0;padding:8px;font:600 ${big ? 44 : 24}px/1.45 "Segoe UI Variable Display","Segoe UI",sans-serif;color:#1f6fff;white-space:pre-wrap;text-align:${centered ? "center" : "left"};text-shadow:0 0 6px #fff,0 0 2px #fff}svg{width:.62em;height:.62em;margin-left:.2em;fill:#1f6fff}</style><p><span id="t"></span><svg viewBox="0 0 24 24"><path d="M12 1 22 6.5 12 12 2 6.5Z"/><path d="M2 8.5 11 13.5V23L2 18Z" opacity=".8"/><path d="M22 8.5 13 13.5V23l9-5Z" opacity=".6"/></svg></p><template id="s">${escapeHtml(text)}</template><script>const s=[...document.getElementById("s").content.textContent],t=document.getElementById("t");let i=0;const timer=setInterval(()=>{t.textContent=s.slice(0,++i).join("");if(i>=s.length)clearInterval(timer)},Math.min(32,1800/s.length))</script>`;
+  `<!doctype html><meta charset="utf-8"><title>SkyDove note</title><style>html,body{margin:0;background:transparent;overflow:hidden}p{margin:0;padding:8px;font:600 ${big ? 44 : 24}px/1.45 "Segoe UI Variable Display","Segoe UI",sans-serif;color:#1f6fff;white-space:pre-wrap;text-align:${centered ? "center" : "left"};text-shadow:0 0 6px #fff,0 0 2px #fff}svg{width:.62em;height:.62em;margin-left:.2em;fill:#1f6fff}</style><p><span id="t"></span>${SKYDOVE_CUBE_SVG}</p><template id="s">${escapeHtml(text)}</template><script>const s=[...document.getElementById("s").content.textContent],t=document.getElementById("t");let i=0;const timer=setInterval(()=>{t.textContent=s.slice(0,++i).join("");if(i>=s.length)clearInterval(timer)},Math.min(32,1800/s.length))</script>`;
 
 function physicalScreens(): Array<SkyDoveScreen> {
   const primary = Electron.screen.getPrimaryDisplay().id;
@@ -85,12 +90,19 @@ function makeWorker(workerPath: string, onCaret: (message: SkyDoveCaretMessage) 
     });
     const started = Promise.withResolvers<void>();
     ready = started.promise;
-    spawned.on("message", (message: "ready" | SkyDoveWorkerReply | SkyDoveCaretMessage) => {
-      if (message === "ready") return started.resolve();
-      if ("type" in message) return onCaret(message);
-      pending.get(message.id)?.(message);
-      pending.delete(message.id);
-    });
+    spawned.on(
+      "message",
+      (message: "ready" | SkyDoveWorkerReply | SkyDoveCaretMessage | SkyDoveStartFailure) => {
+        if (message === "ready") return started.resolve();
+        if ("startFailure" in message) {
+          if (child === spawned) kill(`Screen control could not start: ${message.startFailure}`);
+          return;
+        }
+        if ("type" in message) return onCaret(message);
+        pending.get(message.id)?.(message);
+        pending.delete(message.id);
+      },
+    );
     const lost = () => {
       started.resolve();
       if (child === spawned) kill("Screen control stopped working. Try again.");
@@ -176,11 +188,9 @@ const make = Effect.gen(function* () {
       cube.setAlwaysOnTop(true, "screen-saver");
       cube.setIgnoreMouseEvents(true);
       cube.setContentProtection(true);
-      const svg =
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="#1f6fff"><path d="M12 1 22 6.5 12 12 2 6.5Z"/><path d="M2 8.5 11 13.5V23L2 18Z" opacity=".8"/><path d="M22 8.5 13 13.5V23l9-5Z" opacity=".6"/></svg>';
       void cube
         .loadURL(
-          `data:text/html;charset=utf-8,${encodeURIComponent(`<!doctype html><body style="margin:0;background:transparent">${svg}</body>`)}`,
+          `data:text/html;charset=utf-8,${encodeURIComponent(`<!doctype html><style>body{margin:0;background:transparent}svg{display:block;width:18px;height:18px;fill:#1f6fff}</style>${SKYDOVE_CUBE_SVG}`)}`,
         )
         .then(
           () => cube?.showInactive(),

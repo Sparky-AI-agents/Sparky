@@ -58,7 +58,7 @@ import {
   shouldShowDesktopUpdateCheckIcon,
 } from "./DesktopUpdateStatusIcon";
 import { SidebarUpdateReleaseNotes } from "./SidebarUpdateReleaseNotes";
-import { SkyDoveSidebarButton } from "./SkyDoveSidebarButton";
+import { SkyDoveSidebarButton, useHasSkyDoveEntry } from "./SkyDoveSidebarButton";
 import { SidebarWhatsNewPill } from "./SidebarWhatsNew";
 
 type SidebarUpdatePopoverChangeDetails = Parameters<
@@ -495,8 +495,11 @@ function SidebarUpdateControl() {
 
   const manualVersion =
     state?.status === "manual" && !updatesDenial ? state.availableVersion : null;
+  // Settings also offers the retry, so a failed check leaves this place to SkyDove.
+  const hasSkyDoveEntry = useHasSkyDoveEntry();
   const canRetryUpdateCheck =
     isElectron &&
+    !hasSkyDoveEntry &&
     state?.enabled === true &&
     (state.status === "error" || providerCheckFailed) &&
     getDesktopUpdateDisabledReason(state, updatesDenial, messages) === null;
@@ -648,7 +651,8 @@ function SidebarUpdateControl() {
       {manualVersion && state ? (
         <ManualUpdateNotice version={manualVersion} channel={state.channel} />
       ) : null}
-      {waitingVersion !== null ? <InstallWaitingNotice /> : (control ?? <SkyDoveSidebarButton />)}
+      {hasSkyDoveEntry ? <SkyDoveSidebarButton /> : null}
+      {waitingVersion !== null ? <InstallWaitingNotice /> : control}
       <SidebarWhatsNewPill
         updateSignShown={waitingVersion !== null || control !== null || manualVersion !== null}
       />
