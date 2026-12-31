@@ -229,6 +229,7 @@ function layerPool(
           prepareCaptureReveal: Effect.void,
           dispatchMenuAction: () => Effect.die("unexpected menu action"),
           dispatchSnapShotEvent: () => Effect.void,
+          dispatchSkyDoveAfterAnswer: () => Effect.void,
           zoomMain: () => Effect.die("unexpected zoom"),
           allowThreadPopout: () => Effect.void,
           revealThreadPopout: () => Effect.void,

@@ -80,8 +80,22 @@ export const SkyDoveCall = Schema.Union([
     text: TrimmedNonEmptyString,
     big: Schema.optionalKey(Schema.Boolean),
   }),
+  Schema.Struct({
+    tool: Schema.Literal("draw_on_screen"),
+    points: Schema.Array(Schema.Tuple([Schema.Int, Schema.Int])).check(
+      Schema.isMinLength(2),
+      Schema.isMaxLength(200),
+    ),
+  }),
+  Schema.Struct({ tool: Schema.Literal("clear_notes") }),
+  Schema.Struct({ tool: Schema.Literal("pause_listening") }),
+  Schema.Struct({ tool: Schema.Literal("close") }),
 ]);
 export type SkyDoveCall = typeof SkyDoveCall.Type;
+
+/** What the agent asked SkyDove to do once its answer is in. */
+export const SkyDoveAfterAnswer = Schema.Literals(["pause", "close"]);
+export type SkyDoveAfterAnswer = typeof SkyDoveAfterAnswer.Type;
 
 export const SkyDoveImage = Schema.Struct({
   data: Schema.String,

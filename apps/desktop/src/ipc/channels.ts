@@ -141,6 +141,7 @@ export const SKYDOVE_CAPTURE_CHANNEL = "desktop:skydove-capture";
 export const SKYDOVE_NOTE_CHANNEL = "desktop:skydove-note";
 export const SKYDOVE_FOCUS_CHANNEL = "desktop:skydove-focus";
 export const SKYDOVE_MENU_CHANNEL = "desktop:skydove-menu";
+export const SKYDOVE_AFTER_ANSWER_CHANNEL = "desktop:skydove-after-answer";
 
 export const PREVIEW_RECORDING_INPUT_CHANNEL = "desktop:preview-recording-input";
 

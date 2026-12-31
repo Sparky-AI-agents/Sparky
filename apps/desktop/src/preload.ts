@@ -96,6 +96,14 @@ const skyDoveBridge: DesktopSkyDoveBridge = {
   note: (note) => ipcRenderer.invoke(IpcChannels.SKYDOVE_NOTE_CHANNEL, note),
   focus: () => ipcRenderer.invoke(IpcChannels.SKYDOVE_FOCUS_CHANNEL),
   menu: (menu) => ipcRenderer.invoke(IpcChannels.SKYDOVE_MENU_CHANNEL, menu),
+  onAfterAnswer: (listener) => {
+    const wrappedListener = (_event: Electron.IpcRendererEvent, action: unknown) => {
+      if (action === "pause" || action === "close") listener(action);
+    };
+    ipcRenderer.on(IpcChannels.SKYDOVE_AFTER_ANSWER_CHANNEL, wrappedListener);
+    return () =>
+      ipcRenderer.removeListener(IpcChannels.SKYDOVE_AFTER_ANSWER_CHANNEL, wrappedListener);
+  },
 };
 
 contextBridge.exposeInMainWorld("desktopBridge", {
