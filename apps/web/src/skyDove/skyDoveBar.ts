@@ -1,11 +1,11 @@
-// The bar: a white pill at the top of the screen with the Sparky cube, the state or a text box,
+// The bar: a white pill at the top of the screen with its cube, the state or a text box,
 // a stop button while it works, and a microphone. Drawn into the pop-up window the desktop opened.
 // Plain DOM on purpose: the pop-up is its own document, and nothing here animates while it waits.
+import { SKYDOVE_CUBE_SVG } from "@sparky/contracts";
 import { msg } from "gt-react";
 
 import type { MessageResolver } from "~/i18n/messages";
 
-import logoUrl from "../assets/sparky-logo-mask-256.png?inline";
 import type { SkyDoveState } from "./skyDoveSession";
 
 /** The bar's own words; the host resolves them into the user's language on each update. */
@@ -37,7 +37,7 @@ html, body { background: transparent; overflow: hidden; height: 100%; }
 body { font: 500 13.5px/20px "Segoe UI Variable Text", "Segoe UI", sans-serif; color: var(--ink); display: flex; justify-content: center; user-select: none; }
 #bar { margin-top: 4px; height: 42px; width: 300px; display: flex; align-items: center; gap: 4px; padding: 0 5px 0 13px; border-radius: 21px; background: var(--back); border: 1px solid var(--edge); box-shadow: 0 6px 18px rgba(0,0,0,.24); }
 #bar.writing { width: 470px; }
-#cube { width: 18px; height: 18px; flex: none; margin-right: 6px; background: var(--blue); -webkit-mask: url(${logoUrl}) center / contain no-repeat; mask: url(${logoUrl}) center / contain no-repeat; }
+#cube { display: flex; flex: none; margin-right: 6px; } #cube svg { width: 18px; height: 18px; fill: var(--blue); stroke: none; }
 #text { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; cursor: text; }
 #words { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--dim); }
 #input { display: none; width: 100%; border: 0; outline: 0; background: none; color: inherit; font: inherit; user-select: text; }
@@ -63,7 +63,7 @@ export function mountSkyDoveBar(doc: Document, handlers: SkyDoveBarHandlers) {
   const style = doc.createElement("style");
   style.textContent = STYLE;
   doc.head.append(style);
-  doc.body.innerHTML = `<div id="bar"><span id="cube"></span><div id="text"><span id="words"></span><input id="input" spellcheck="false" maxlength="4000"></div><button id="stop">${STOP}</button><button id="mic" aria-pressed="false">${MIC}</button><button id="more">${MORE}</button></div>`;
+  doc.body.innerHTML = `<div id="bar"><span id="cube">${SKYDOVE_CUBE_SVG}</span><div id="text"><span id="words"></span><input id="input" spellcheck="false" maxlength="4000"></div><button id="stop">${STOP}</button><button id="mic" aria-pressed="false">${MIC}</button><button id="more">${MORE}</button></div>`;
   const $ = <T extends Element>(id: string) => doc.getElementById(id) as unknown as T;
   const bar = $<HTMLDivElement>("bar");
   const input = $<HTMLInputElement>("input");

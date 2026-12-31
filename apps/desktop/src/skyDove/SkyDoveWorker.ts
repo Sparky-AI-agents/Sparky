@@ -23,6 +23,9 @@ export type SkyDoveWorkerRequest = {
   readonly ownPids: ReadonlyArray<number>;
 };
 
+/** Sent instead of "ready" when the screen control library cannot be loaded. */
+export type SkyDoveStartFailure = { readonly startFailure: string };
+
 type SkyDoveWorkerImage = { readonly data: string; readonly mimeType: string };
 
 export type SkyDoveWorkerReply = {
@@ -882,4 +885,7 @@ async function start() {
 }
 
 process.once("disconnect", () => process.exit(0));
-void start().catch(() => process.exit(1));
+void start().catch((error: unknown) => {
+  const startFailure = (error instanceof Error ? error.message : String(error)).slice(0, 300);
+  process.send?.({ startFailure } satisfies SkyDoveStartFailure, () => process.exit(1));
+});

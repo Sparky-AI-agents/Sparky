@@ -4,6 +4,13 @@ import { ThreadId, TrimmedNonEmptyString } from "./baseSchemas.ts";
 
 /** The pop-out name the desktop app opens as the SkyDove bar. */
 export const SKYDOVE_FRAME_NAME = "sparky-skydove";
+/** SkyDove's mark, a cube of three faces, drawn by the web app and by the desktop's own windows. */
+export const SKYDOVE_CUBE_FACES = [
+  { d: "M12 1 22 6.5 12 12 2 6.5Z", opacity: 1 },
+  { d: "M2 8.5 11 13.5V23L2 18Z", opacity: 0.8 },
+  { d: "M22 8.5 13 13.5V23l9-5Z", opacity: 0.6 },
+] as const;
+export const SKYDOVE_CUBE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${SKYDOVE_CUBE_FACES.map((face) => `<path d="${face.d}" opacity="${face.opacity}"/>`).join("")}</svg>`;
 export const SKYDOVE_RULE_MAX_CHARS = 240;
 export const SKYDOVE_RULES_MAX = 100;
 

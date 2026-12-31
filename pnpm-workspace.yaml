@@ -115,6 +115,7 @@ overrides:
   alchemy: "catalog:"
   "@cursor/sdk": 1.5.5
   "@ff-labs/fff-node": 0.11.0
+  "@trycua/cua-driver": 0.76.7
   "@legendapp/list": 3.9.0
   "@pierre/diffs": 1.7.0-beta.4
   dbus-next: 0.10.2
@@ -227,6 +228,8 @@ patchedDependencies:
   # Electron net requests never emit "socket", so upstream's idle timeout never fires and a
   # stalled update download hangs forever.
   electron-updater@6.8.9: patches/electron-updater@6.8.9.patch
+  # Loads its library from app.asar.unpacked: Windows cannot load one from inside app.asar.
+  "@trycua/cua-driver@0.76.7": patches/@trycua__cua-driver@0.76.7.patch
   # Preserve resume for runs saved before 1.5.4. Report startup phases and keep background
   # shells alive for the host. Refresh model lists on a miss and clone marketplace caches sparsely.
   "@cursor/sdk@1.5.5": patches/@cursor__sdk@1.5.5.patch

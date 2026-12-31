@@ -1,0 +1,14 @@
+diff --git a/dist/native/node-runtime.js b/dist/native/node-runtime.js
+index 55ab567901e59e09f73fd0c2a9c7cb6c290c7efe..afb2e76e30ce0fb9aab28326f4f7ba89fb8c0a72 100644
+--- a/dist/native/node-runtime.js
++++ b/dist/native/node-runtime.js
+@@ -1,6 +1,8 @@
+ import { createRequire } from "node:module";
+ import { dirname, join } from "node:path";
+-import { resolveLibPath } from "@ubjs/node/typescript/dist/resolve-lib.js";
++import { resolveLibPath as resolvePackagedLibPath } from "@ubjs/node/typescript/dist/resolve-lib.js";
++// Patched in Sparky: Electron reports unpacked files inside app.asar, where the system cannot load a library.
++const resolveLibPath = (options) => resolvePackagedLibPath(options).replace(/app\.asar(?=[\\/])/, "app.asar.unpacked");
+ const FfiType = {
+     UInt8: { tag: "UInt8" },
+     Int8: { tag: "Int8" },
