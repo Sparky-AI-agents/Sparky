@@ -20850,7 +20850,16 @@
     ]
   ],
   "3ed9c97f8d57c3ee": "Szczegóły wątku",
+  "09fc3237c10900f5": "Ukryj zakończone",
   "43c5fbd02c6f330a": "Pokaż mniej",
+  "383e7c5aaf3fcb9e": [
+    "Pokaż zakończone (",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ")"
+  ],
   "28d123ab4d64cf98": [
     "Pokaż ",
     {
@@ -36676,11 +36685,9 @@
   "1970dd579f8318a4": "Przetworzone tokeny",
   "30337227be32fc13": "Wejście z cache",
   "ad9b1434f0156057": "Nie udało się wczytać zużycia tokenów.",
-  "e050f4aa371e7fb9": "Razem",
-  "9de5a362e9a6797f": "Niektóre tury nie podały zużycia, więc ta suma jest niepełna.",
   "37e444f8d00ef5ab": "Natywni podagenci i kompaktowanie",
-  "aba43af6d2de9503": "Podagenci, uwzględnieni powyżej",
   "9c774c025c34022c": "Bez tytułu",
+  "71be1cf1f03a1894": "Część użycia nie została zgłoszona.",
   "75c9bfc379dc7215": "Wejście bez cache",
   "4d2f2a8680252882": "Wyjście",
   "3871b65032981a52": "Oszczędności cache",

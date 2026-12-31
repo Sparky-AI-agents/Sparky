@@ -16102,7 +16102,15 @@
     " verschieben"
   ],
   "3ed9c97f8d57c3ee": "Thread-Details",
+  "09fc3237c10900f5": "Abgeschlossene ausblenden",
   "43c5fbd02c6f330a": "Weniger anzeigen",
+  "383e7c5aaf3fcb9e": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " abgeschlossene anzeigen"
+  ],
   "28d123ab4d64cf98": [
     {
       "i": 1,
@@ -30262,11 +30270,9 @@
   "1970dd579f8318a4": "Verarbeitete Tokens",
   "30337227be32fc13": "Gecachte Eingabe",
   "ad9b1434f0156057": "Token-Nutzung konnte nicht geladen werden.",
-  "e050f4aa371e7fb9": "Gesamt",
-  "9de5a362e9a6797f": "Einige Durchläufe haben ihre Nutzung nicht gemeldet, daher ist die Summe nur teilweise bekannt.",
   "37e444f8d00ef5ab": "Native Subagenten und Komprimierung",
-  "aba43af6d2de9503": "Subagenten, oben enthalten",
   "9c774c025c34022c": "Ohne Titel",
+  "71be1cf1f03a1894": "Ein Teil der Nutzung wurde nicht gemeldet.",
   "75c9bfc379dc7215": "Nicht gecachte Eingabe",
   "4d2f2a8680252882": "Ausgabe",
   "3871b65032981a52": "Cache-Ersparnis",
