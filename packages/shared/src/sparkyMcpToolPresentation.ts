@@ -520,11 +520,7 @@ const SPARKY_MCP_TOOL_DEFINITIONS = {
   skydove_write_on_screen: tool(["Write", "Writing", "Wrote", "on screen"], "device", "device"),
   skydove_draw_on_screen: tool(["Draw", "Drawing", "Drew", "on screen"], "device", "device"),
   skydove_clear_notes: tool(["Clear", "Clearing", "Cleared", "the notes"], "device", "device"),
-  skydove_pause_listening: tool(
-    ["Pause", "Pausing", "Paused", "listening"],
-    "device",
-    "device",
-  ),
+  skydove_pause_listening: tool(["Pause", "Pausing", "Paused", "listening"], "device", "device"),
   skydove_close: tool(["Close", "Closing", "Closed", "SkyDove"], "device", "device"),
   skydove_remember: tool(
     ["Remember", "Remembering", "Remembered", "a SkyDove rule"],

@@ -34,7 +34,7 @@ const CLOSE_WORDS = /^\W*(okay\W+|now\W+)*(close|quit|exit) (the )?sky ?d[io]ve\
 const PAUSE_WORDS =
   /^\W*(okay\W+|now\W+|sky ?d[io]ve\W+)*((stop|pause) (listening|sky ?d[io]ve)\W*)+$/i;
 const CLEAR_WORDS =
-  /^\W*(okay\W+|now\W+)*(clear|remove|delete) (all |the |that |those |these )?(notes?|text|drawings?|marks?|lines?)( (on )?(the )?screen)?\W*$/i;
+  /^\W*(okay\W+|now\W+)*(clear|remove) (all )?(the |your |that |those |these )?(notes?|drawings?)( (on|from) (the |my )?screen)?\W*$/i;
 
 type SkyDoveStatus = "idle" | "working" | "done" | "error";
 
@@ -78,7 +78,7 @@ interface SkyDoveDeps {
   readonly halt: () => void;
   /** The full guide, sent with the first message of each new thread. */
   readonly guide: string;
-  /** The user's own instructions and remembered rules, sent with the other messages. */
+  /** The user's own instructions and remembered rules, sent with every new task. */
   readonly standing: string;
   /** Whether the user has agreed to SkyDove. Nothing opens before they do. */
   readonly accepted: boolean;
@@ -100,7 +100,7 @@ let activeThread: ThreadId | null = null;
 /** The next task starts a new thread: the bar has just opened. */
 let freshThread = true;
 let tasksInThread = 0;
-/** What the user said and the short answer, for the next thread. Kept while the bar is open. */
+/** What the user said and the short answer, for the next thread. */
 let exchanges: Array<{ readonly said: string; readonly answer: string }> = [];
 /** The words of the task that runs, with what was said to steer it. */
 let taskWords = "";
@@ -230,7 +230,6 @@ export async function closeBar() {
   update({ open: false, status: "idle", line: null });
   deps.note(null);
   publish(false);
-  exchanges = [];
   held = null;
   deps.halt();
 }
@@ -246,14 +245,9 @@ export async function setMic(on: boolean) {
   }
 }
 
-/** The agent asked for a pause or a close: it happens once the answer is in, or at once when idle. */
+/** The agent asked for a pause or a close: it happens once the answer is in, and not after a stop. */
 export function requestAfterAnswer(action: "pause" | "close") {
-  if (state.status === "working") {
-    afterAnswer = action;
-    return;
-  }
-  if (action === "pause") void setMic(false);
-  else void closeBar();
+  if (state.status === "working") afterAnswer = action;
 }
 
 /** Stops the running turn at once, and the screen work with it. */
@@ -332,7 +326,8 @@ async function submit(text: string): Promise<void> {
   cancelAfterAnswer();
   const fragment = held !== null && Date.now() - held.at <= HELD_MS ? held.text : null;
   held = null;
-  const said = fragment === null ? clean : `They began with: "${fragment}". Then they said: ${clean}`;
+  const said =
+    fragment === null ? clean : `They began with: "${fragment}". Then they said: ${clean}`;
   taskWords = said;
   lineAt = Date.now();
   update({ status: "working", line: msg("Looking at the screen") });
@@ -367,10 +362,12 @@ async function start(task: number, said: string): Promise<void> {
   const memory =
     rotate && exchanges.length > 0
       ? `Said before:\n${exchanges
-          .map((exchange) => `- The user said: ${exchange.said}\n  You answered: ${exchange.answer}`)
+          .map(
+            (exchange) => `- The user said: ${exchange.said}\n  You answered: ${exchange.answer}`,
+          )
           .join("\n")}\n\n`
       : "";
-  const text = `${memory}The user said: ${said}\n\n${context.text}\n\n${rotate ? deps.guide : deps.standing}`;
+  const text = `${memory}The user said: ${said}\n\n${context.text}\n\n${rotate ? `${deps.guide}\n${deps.standing}` : deps.standing}`;
   const image = context.image
     ? {
         type: "image" as const,

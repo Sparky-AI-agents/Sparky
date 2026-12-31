@@ -4,6 +4,7 @@ import * as NodePath from "node:path";
 
 import { SKYDOVE_CUBE_SVG, SKYDOVE_FRAME_NAME } from "@sparky/contracts";
 import type {
+  SkyDoveCall,
   SkyDoveImage,
   SkyDoveMenu,
   SkyDoveNote,
@@ -213,6 +214,7 @@ export class DesktopSkyDove extends Context.Service<
 const make = Effect.gen(function* () {
   const host = yield* DesktopBrowserHost.DesktopBrowserHost;
   const windows = yield* DesktopWindow.DesktopWindow;
+  const runFork = Effect.runForkWith(yield* Effect.context());
   let cube: Electron.BrowserWindow | undefined;
   const hideCube = () => {
     if (cube && !cube.isDestroyed()) cube.destroy();
@@ -394,7 +396,7 @@ const make = Effect.gen(function* () {
   /** Runs a point action. When the user's mouse or keyboard interrupts it, it goes on if the picture around its point is unchanged. */
   const carry = async (call: SkyDoveCall): Promise<SkyDoveWorkerReply> => {
     const epoch = stopEpoch;
-    const began = Date.now();
+    const began = performance.now();
     const point = pointOf(call);
     const baseline = lastPicture;
     let interruptions = 0;
@@ -403,13 +405,17 @@ const make = Effect.gen(function* () {
       if (epoch !== stopEpoch || !session?.open) return failedReply("Stopped.");
       const reply = await worker.request(call);
       if (!reply.interrupted) return reply;
-      const fresh = reply.images.at(-1);
+      const fresh = reply.images[0];
       const same =
         point !== undefined &&
         baseline !== undefined &&
         fresh !== undefined &&
         samePatch(baseline, fresh, point);
-      if (same && interruptions < MAX_INTERRUPTIONS && Date.now() - began < CARRY_BUDGET_MS) {
+      if (
+        same &&
+        interruptions < MAX_INTERRUPTIONS &&
+        performance.now() - began < CARRY_BUDGET_MS
+      ) {
         interruptions++;
         continue;
       }
@@ -430,7 +436,7 @@ const make = Effect.gen(function* () {
     }
     if (call.tool === "pause_listening" || call.tool === "close") {
       const action = call.tool === "close" ? "close" : "pause";
-      Effect.runFork(windows.dispatchSkyDoveAfterAnswer(action).pipe(Effect.ignoreCause));
+      runFork(windows.dispatchSkyDoveAfterAnswer(action).pipe(Effect.ignoreCause));
       const text =
         action === "close" ? "Will close after your answer." : "Will pause after your answer.";
       return { id: 0, ok: true, text, images: [] };
@@ -449,7 +455,8 @@ const make = Effect.gen(function* () {
         showNote(reply.note, reply.note);
       }
       if (reply.drawing) showDrawing(reply.drawing.points);
-      if (reply.images.length > 0) lastPicture = reply.images.at(-1);
+      // A look through a list ends back at the top, which its first picture shows.
+      lastPicture = reply.images[0] ?? lastPicture;
       host.skyDove.send({
         type: "skyDoveResult",
         requestId,
@@ -470,6 +477,7 @@ const make = Effect.gen(function* () {
       closeAll();
       placedNote = false;
       const reply = await worker.request({ tool: "task" });
+      lastPicture = reply.images[0] ?? lastPicture;
       return { image: reply.images[0] ? toJpeg(reply.images[0]) : null, text: reply.text };
     }),
     menu: Effect.fn("DesktopSkyDove.menu")(function* (menu) {

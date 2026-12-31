@@ -231,7 +231,7 @@ export function SkyDoveHost() {
       const newest = projection.messages
         .filter((message) => message.runId === running.id && message.role === "assistant")
         .at(-1);
-      if (newest) showProgress(newest.text);
+      if (newest && !newest.streaming) showProgress(newest.text);
     }
     const messageId = awaitedMessageId();
     if (messageId === null) return;

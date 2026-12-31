@@ -1460,11 +1460,11 @@ export const make = Effect.gen(function* () {
         reveal: event.type === "started",
       });
     }),
-    dispatchSkyDoveAfterAnswer: Effect.fn("desktop.window.dispatchSkyDoveAfterAnswer")(function* (
-      action,
-    ) {
-      yield* dispatchRendererEvent(SKYDOVE_AFTER_ANSWER_CHANNEL, action, { reveal: false });
-    }),
+    dispatchSkyDoveAfterAnswer: Effect.fn("desktop.window.dispatchSkyDoveAfterAnswer")(
+      function* (action) {
+        yield* dispatchRendererEvent(SKYDOVE_AFTER_ANSWER_CHANNEL, action, { reveal: false });
+      },
+    ),
     zoomMain: Effect.fn("desktop.window.zoomMain")(function* (direction) {
       yield* Effect.annotateCurrentSpan({ direction });
       const window = yield* electronWindow.main;

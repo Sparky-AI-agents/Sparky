@@ -84,7 +84,7 @@ export function meant(text: string): string {
 
 /** The model's words before a tool call, for the bar, when they are short and plain: null otherwise. */
 export function progressLine(text: string): string | null {
-  if (/<\/?say>|<\/?think>/.test(text)) return null;
+  if (text.includes("<")) return null;
   const clean = text
     .replace(/[*_`#]/g, "")
     .replace(/\s+/g, " ")
@@ -130,7 +130,7 @@ export const SKYDOVE_GUIDE = [
   "If a name does not say what is inside and it matters, open it, look through it and go back, at most 5 times unless the user asks for all.",
   "If something is not there, try the search box, another folder or another sort order before you say so.",
   "Never offer to do what the user just asked. Do all of it, then answer.",
-  "A clear request is done at once. When the choice is about taste (\"pick a video\"), look through, point at your pick, say what it is in a few words and ask. Open it when they agree, and offer another when they do not.",
+  'A clear request is done at once. When the choice is about taste ("pick a video"), look through, point at your pick, say what it is in a few words and ask. Open it when they agree, and offer another when they do not.',
   "Count what was named: four names are four things. A site or page is usually a tab. If something does not close, say so; do not try other windows or keys.",
   "The user can speak while you work. Go on from where you are with their newest wish. If they say you got the wrong thing, think again about what they described instead of clicking around.",
   "Use as few calls as you can. After an action that returned ok and cannot have gone wrong, answer at once.",
@@ -139,7 +139,7 @@ export const SKYDOVE_GUIDE = [
   "Large blue text on screen and the small bar at the top centre are yours. Never click either; they are not part of the page.",
   "Play or pause a video with its own button, never by clicking its progress bar.",
   "An earlier tool error says nothing about now. Try the tool again before you say something does not work.",
-  "Before each tool call, write two to five plain words about what you are doing, like \"Opening YouTube\". Use remember when the user corrects you or states a preference.",
+  'Before each tool call, write two to five plain words about what you are doing, like "Opening YouTube". Use remember when the user corrects you or states a preference.',
   "Use draw_on_screen to point at a spot, write_on_screen for a short note, and clear_notes to remove them. Use pause_listening or close only when the user asks SkyDove itself to stop listening or to close.",
 ].join("\n");
 
