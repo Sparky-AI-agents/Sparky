@@ -1410,6 +1410,10 @@ const make = Effect.gen(function* () {
           pendingBackgroundTasks: thread.pendingBackgroundTasks?.filter((task) => kept(task.runId)),
         })),
       };
+      // A watched pull request holds the thread working until it ends, as it does for settling.
+      if (threadPullRequestsOf(all.thread).some((link) => link.watch !== undefined)) {
+        return { resultRun: undefined, runs: records.runs };
+      }
       const progress = delegatedTaskProgress(records);
       // A thread rolled back past all its work, with nothing left running, has no answer to wait for.
       if (
@@ -1512,7 +1516,12 @@ const make = Effect.gen(function* () {
             // What delegated work reads besides runs: tasks and their
             // deliveries, and a provider thread's background tasks.
             ...(untilDelegatedWorkSettled
-              ? (["subagent.updated", "provider-thread.updated"] as const)
+              ? ([
+                  "subagent.updated",
+                  "provider-thread.updated",
+                  "thread.pull-request-synced",
+                  "thread.pull-request-link-updated",
+                ] as const)
               : []),
           ] as const
         ).map((eventType) =>
