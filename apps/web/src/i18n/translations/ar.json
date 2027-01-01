@@ -16573,6 +16573,17 @@
   "eb14f029220a1981": "Dismiss error",
   "e2dd1df33d37f171": "ChatGPT usage limit reached",
   "847d9f569fae7112": "Copy request for admin",
+  "31267e9436f284dd": "فشلت الفحوصات",
+  "be739968c6a72e81": "بانتظار الفحوصات",
+  "6e9b45b995af4520": "مفتوح",
+  "4598c88ce585c67f": "مغلق",
+  "7694774f30bd06d2": "مدمج",
+  "fb47a46670356f61": "لا توجد أسئلة أو مهام بعد.",
+  "26ea1bc60a71e117": "بانتظارك",
+  "980089927b14a1ff": "تجاهل السؤال",
+  "9d9a9c3c0b065418": "اكتب إجابة أخرى",
+  "709c1330fdb69056": "إجابة أخرى",
+  "3c1b66a2c683daa3": "إرسال",
   "de15a761c845d969": "Previous match",
   "0a64b8e3c2f85eed": "Next match",
   "a5c773ea160bd33a": "Close find",
@@ -17480,6 +17491,13 @@
   "908cb49cd4195300": "It may have been removed. The selected text is still saved in your citation.",
   "93df0db4a795b0c2": "The citation does not refer to an assistant response",
   "8b12cec191057d09": "The selected text is still saved in your citation.",
+  "0f53fe162c96dfd6": [
+    "المهام، ",
+    [
+      "count"
+    ],
+    " بانتظارك"
+  ],
   "0114626b2f60c7b9": [
     "Compacts automatically at about ",
     [
@@ -28667,6 +28685,7 @@
       "name"
     ]
   ],
+  "1a43481cf7dbf63f": "إظهار تبويب المهام وزره وأمره في محادثات القائد في هذه البيئة. تبقى الأسئلة المفتوحة محفوظة عند إيقافه.",
   "929573e3cfc82ae9": "Only one model can be downloaded or changed at a time. Wait for the current one to finish, then try again.",
   "07eef13e9bd59a25": "Add words, separated by commas",
   "79bd76f73cb78738": [
@@ -31764,11 +31783,14 @@
   "d5955ff43dc976f4": "Thread pop-out windows",
   "0419a86dcbff1088": "beta popout pop out detach floating standalone thread window",
   "1157f537c401b4c1": "Show subagents",
+  "ad55c2d9d08644e3": "إظهار المهام",
   "b4704d6b7091bd90": "Show artifacts",
   "812a2837be6f89a7": "This thread has no subagents yet.",
   "af78759c2937cec5": "No subagents in this thread yet.",
   "9a471246c0b75e69": "Subagents",
   "87c43dba480dd8e0": "Watch and open subagents running for this thread.",
+  "5355a488ca80c030": "المهام",
+  "ed6e787cb788905e": "أسئلة هذا القائد ومهامه.",
   "bbb056dfb2f5537f": "Artifacts",
   "c73e5a16821ba83c": "Claude artifacts this thread published.",
   "37369a29116b293b": "Back to subagents",
@@ -32291,6 +32313,7 @@
   "882899ce03a4baa3": "Role",
   "8843356d199a5122": "A persona with its own picture, instructions and read-only setting.",
   "769730ddd3b6d251": "From the environment",
+  "d3e4d4cd214e3e4c": "لوحة المهام",
   "22b38166d0fc3e59": "Who this project's threads can start as. A project entry with the same id replaces the environment's.",
   "ab18d6d261477540": "Who threads on this environment can start as. A built-in can be overridden by its id.",
   "38c90f2f3296cefc": [

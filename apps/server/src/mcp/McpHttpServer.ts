@@ -336,10 +336,12 @@ const makeMcpAuthMiddleware = Effect.gen(function* () {
     Effect.map((settings) => ({
       agentFeedback: settings.agentFeedback.mode,
       workflows: settings.workflowsEnabled,
+      commanderJobBoard: settings.commanderJobBoard,
     })),
     Effect.orElseSucceed(() => ({
       agentFeedback: "off" as const,
       workflows: false,
+      commanderJobBoard: true,
     })),
   );
   const skyDove = yield* SkyDoveBroker.SkyDoveBroker;
@@ -465,7 +467,7 @@ const makeMcpAuthMiddleware = Effect.gen(function* () {
     );
     if (asked === undefined) return invalidModeLimit;
     const limited = McpInvocationContext.withRuntimeModeCeiling(asked, runtimeModeCeiling);
-    const { agentFeedback, workflows } = yield* settingsFlags;
+    const { agentFeedback, workflows, commanderJobBoard } = yield* settingsFlags;
     const origin = Option.getOrUndefined(Option.map(requestUrl(request), (url) => url.origin));
     const forge =
       limited.thread === undefined ? undefined : yield* lookupForge(limited.thread.threadId);
@@ -478,6 +480,7 @@ const makeMcpAuthMiddleware = Effect.gen(function* () {
           : undefined,
       agentFeedback,
       workflows,
+      commanderJobBoard,
       origin,
       ...(limited.thread !== undefined && skyDove.isSessionThread(limited.thread.threadId)
         ? { skyDove: true }

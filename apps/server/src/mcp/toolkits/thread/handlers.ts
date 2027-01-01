@@ -11,7 +11,9 @@ import {
   type OrchestrationV2Command,
   isRuntimeModeAbove,
   COMMANDER_NOTES_MAX_COUNT,
+  COMMANDER_QUESTIONS_MAX_COUNT,
   type CommanderNote,
+  type CommanderQuestion,
 } from "@sparky/contracts";
 import { INDEFINITE_SNOOZE_UNTIL } from "@sparky/contracts/settings";
 import * as Effect from "effect/Effect";
@@ -703,6 +705,54 @@ export const layer = McpToolAccess.toLayer(ThreadToolkit, {
         })
         .pipe(Effect.mapError(dispatchFailure));
       return { notes };
+    }),
+  ),
+  sparky_commander_questions: McpToolAccess.actsAsCaller((input) =>
+    Effect.gen(function* () {
+      const {
+        threads,
+        projection: { thread },
+      } = yield* readThread();
+      if (thread.commander === undefined) {
+        return yield* new OrchestratorMcpFailure({
+          code: "invalid_request",
+          message:
+            "Only a Commander thread can ask the user questions. This thread wears no Commander.",
+        });
+      }
+      const current: ReadonlyArray<CommanderQuestion> = thread.commanderQuestions ?? [];
+      if (input.action === "list") return { questions: current };
+      let questions: ReadonlyArray<CommanderQuestion>;
+      if (input.action === "add") {
+        const question = yield* required(input.question, "question");
+        if (current.length >= COMMANDER_QUESTIONS_MAX_COUNT) {
+          return yield* new OrchestratorMcpFailure({
+            code: "invalid_request",
+            message: `Keep at most ${COMMANDER_QUESTIONS_MAX_COUNT} open questions. Close one before asking another.`,
+          });
+        }
+        const random = yield* SecureRandom.SecureRandom;
+        const id = (yield* random.uuidV4()).slice(0, 8);
+        questions = [...current, { id, question, choices: input.choices ?? [] }];
+      } else {
+        const id = yield* required(input.id, "id");
+        if (!current.some((entry) => entry.id === id)) {
+          return yield* new OrchestratorMcpFailure({
+            code: "invalid_request",
+            message: `No open question with id "${id}" on this thread.`,
+          });
+        }
+        questions = current.filter((entry) => entry.id !== id);
+      }
+      yield* threads
+        .dispatch({
+          commandId: yield* newCommandId(),
+          threadId: thread.id,
+          type: "thread.commander-questions.set",
+          questions,
+        })
+        .pipe(Effect.mapError(dispatchFailure));
+      return { questions };
     }),
   ),
 });

@@ -452,6 +452,10 @@ const SPARKY_MCP_TOOL_DEFINITIONS = {
     "thread-update",
   ),
   sparky_commander_notes: tool(["Keep", "Keeping", "Kept", "a Commander note"], "thread-update"),
+  sparky_commander_questions: tool(
+    ["Ask", "Asking", "Asked", "the user a question"],
+    "thread-update",
+  ),
   sparky_worktree_list: tool(["List", "Listing", "Listed", "workspace branches"], "worktree-list"),
   sparky_preview_list: tool(["List", "Listing", "Listed", "preview tabs"], "browser", "browser"),
   sparky_preview_close: tool(["Close", "Closing", "Closed", "a preview tab"], "browser", "browser"),

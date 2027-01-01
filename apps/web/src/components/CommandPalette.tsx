@@ -70,6 +70,7 @@ import {
   CheckIcon,
   ChevronRightIcon,
   LayersIcon,
+  ListTodoIcon,
   FrameIcon,
   CornerLeftUpIcon,
   EyeOffIcon,
@@ -170,6 +171,7 @@ import {
   waitForProject,
 } from "../state/entities";
 import { openNextThreadNeedingYouAtom } from "./sidebar/nextThreadNeedingYou";
+import { isCommanderThread } from "@sparky/client-runtime/state/thread-settled";
 import { visibleLinkedThreads } from "@sparky/client-runtime/state/threads";
 import { filterSearchableThreads } from "@sparky/client-runtime/state/thread-search";
 import {
@@ -548,6 +550,8 @@ function OpenCommandPaletteDialog(props: {
     settings.labsWarningAccepted ? settings.boringSidebarEnabled : null,
   );
   const hidePrivateInfo = useClientSettings((settings) => settings.hidePrivateInfo);
+  // Commanders live in the primary environment in practice, so its setting stands for them.
+  const jobBoardOn = usePrimarySettings((settings) => settings.commanderJobBoard);
   const moveWorkspace = useAtomCommand(projectEnvironment.moveThreadWorkspace, {
     reportFailure: false,
   });
@@ -1846,6 +1850,18 @@ function OpenCommandPaletteDialog(props: {
         useRightPanelStore.getState().open(threadRef, "subagents");
       },
     });
+    if (jobBoardOn && isCommanderThread(activeThread)) {
+      actionItems.push({
+        kind: "action",
+        value: "action:open-thread-jobs",
+        searchTerms: ["jobs", "job board", "workers", "questions", "waiting", "commander"],
+        title: gt`Show jobs`,
+        icon: <ListTodoIcon className={ITEM_ICON_CLASS} />,
+        run: async () => {
+          useRightPanelStore.getState().open(threadRef, "jobs");
+        },
+      });
+    }
     actionItems.push({
       kind: "action",
       value: "action:open-thread-artifacts",

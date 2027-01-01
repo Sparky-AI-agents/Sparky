@@ -16431,6 +16431,17 @@
   "eb14f029220a1981": "Ignorer l’erreur",
   "e2dd1df33d37f171": "Limite d’utilisation ChatGPT atteinte",
   "847d9f569fae7112": "Copier la demande pour l’administrateur",
+  "31267e9436f284dd": "Échec des vérifications",
+  "be739968c6a72e81": "En attente des vérifications",
+  "6e9b45b995af4520": "ouverte",
+  "4598c88ce585c67f": "fermée",
+  "7694774f30bd06d2": "fusionnée",
+  "fb47a46670356f61": "Aucune question ni tâche pour l’instant.",
+  "26ea1bc60a71e117": "En attente de votre réponse",
+  "980089927b14a1ff": "Ignorer la question",
+  "9d9a9c3c0b065418": "Saisir une autre réponse",
+  "709c1330fdb69056": "Autre réponse",
+  "3c1b66a2c683daa3": "Envoyer",
   "de15a761c845d969": "Résultat précédent",
   "0a64b8e3c2f85eed": "Résultat suivant",
   "a5c773ea160bd33a": "Fermer la recherche",
@@ -17337,6 +17348,13 @@
   "908cb49cd4195300": "Elle a peut-être été supprimée. Le texte sélectionné reste enregistré dans votre citation.",
   "93df0db4a795b0c2": "La citation ne renvoie pas à une réponse de l’assistant",
   "8b12cec191057d09": "Le texte sélectionné reste enregistré dans votre citation.",
+  "0f53fe162c96dfd6": [
+    "Tâches, ",
+    [
+      "count"
+    ],
+    " en attente"
+  ],
   "0114626b2f60c7b9": [
     "Compactage automatique vers ",
     [
@@ -28459,6 +28477,7 @@
       "name"
     ]
   ],
+  "1a43481cf7dbf63f": "Affiche l’onglet Tâches, son bouton et sa commande dans les fils Commander de cet environnement. Les questions ouvertes sont conservées quand il est désactivé.",
   "929573e3cfc82ae9": "Un seul modèle peut être téléchargé ou modifié à la fois. Attendez la fin de l’opération en cours, puis réessayez.",
   "07eef13e9bd59a25": "Ajoutez des mots, séparés par des virgules",
   "79bd76f73cb78738": [
@@ -31517,6 +31536,7 @@
   "d5955ff43dc976f4": "Fenêtres de fil détachées",
   "0419a86dcbff1088": "beta popout détacher flottante indépendante fil fenêtre",
   "1157f537c401b4c1": "Afficher les sous-agents",
+  "ad55c2d9d08644e3": "Afficher les tâches",
   "b4704d6b7091bd90": "Show artifacts",
   "812a2837be6f89a7": "Ce fil n’a pas encore de sous-agents.",
   "af78759c2937cec5": "Aucun sous-agent dans ce fil pour le moment.",
@@ -31552,6 +31572,8 @@
   "ea7bec93b2029658": "Prêts pour la revue",
   "ad44a0b1125d7439": "Inactifs ou résolus",
   "87c43dba480dd8e0": "Suivez et ouvrez les sous-agents en cours pour ce fil.",
+  "5355a488ca80c030": "Tâches",
+  "ed6e787cb788905e": "Questions et tâches de ce Commander.",
   "bbb056dfb2f5537f": "Artifacts",
   "c73e5a16821ba83c": "Claude artifacts this thread published.",
   "37369a29116b293b": "Retour aux sous-agents",
@@ -32065,6 +32087,7 @@
   "882899ce03a4baa3": "Rôle",
   "8843356d199a5122": "Une persona avec sa propre image, ses instructions et son réglage de lecture seule.",
   "769730ddd3b6d251": "De l'environnement",
+  "d3e4d4cd214e3e4c": "Tableau des tâches",
   "22b38166d0fc3e59": "En tant que qui les fils de ce projet peuvent démarrer. Une entrée du projet avec le même identifiant remplace celle de l'environnement.",
   "ab18d6d261477540": "En tant que qui les fils de cet environnement peuvent démarrer. Un commandant intégré peut être remplacé par son identifiant.",
   "38c90f2f3296cefc": [

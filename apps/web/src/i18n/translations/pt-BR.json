@@ -16563,6 +16563,17 @@
   "eb14f029220a1981": "Dispensar erro",
   "e2dd1df33d37f171": "Limite de uso do ChatGPT atingido",
   "847d9f569fae7112": "Copiar pedido para o administrador",
+  "31267e9436f284dd": "Verificações falharam",
+  "be739968c6a72e81": "Aguardando verificações",
+  "6e9b45b995af4520": "aberto",
+  "4598c88ce585c67f": "fechado",
+  "7694774f30bd06d2": "mesclado",
+  "fb47a46670356f61": "Ainda não há perguntas nem tarefas.",
+  "26ea1bc60a71e117": "Aguardando você",
+  "980089927b14a1ff": "Dispensar pergunta",
+  "9d9a9c3c0b065418": "Digite outra resposta",
+  "709c1330fdb69056": "Outra resposta",
+  "3c1b66a2c683daa3": "Enviar",
   "de15a761c845d969": "Resultado anterior",
   "0a64b8e3c2f85eed": "Próximo resultado",
   "a5c773ea160bd33a": "Fechar a localização",
@@ -17468,6 +17479,13 @@
   "908cb49cd4195300": "Ela pode ter sido removida. O texto selecionado continua salvo na sua citação.",
   "93df0db4a795b0c2": "A citação não se refere a uma resposta do assistente",
   "8b12cec191057d09": "O texto selecionado continua salvo na sua citação.",
+  "0f53fe162c96dfd6": [
+    "Tarefas, ",
+    [
+      "count"
+    ],
+    " aguardando"
+  ],
   "0114626b2f60c7b9": [
     "Compacta automaticamente em cerca de ",
     [
@@ -28610,6 +28628,7 @@
       "name"
     ]
   ],
+  "1a43481cf7dbf63f": "Mostra a aba Tarefas, seu botão e seu comando nas conversas do Commander neste ambiente. As perguntas abertas são mantidas enquanto estiver desativado.",
   "929573e3cfc82ae9": "Só é possível baixar ou alterar um modelo por vez. Aguarde a conclusão do atual e tente novamente.",
   "07eef13e9bd59a25": "Adicione palavras separadas por vírgulas",
   "79bd76f73cb78738": [
@@ -31674,6 +31693,7 @@
   "d5955ff43dc976f4": "Janelas destacadas de thread",
   "0419a86dcbff1088": "beta popout destacar flutuante independente thread janela",
   "1157f537c401b4c1": "Mostrar subagentes",
+  "ad55c2d9d08644e3": "Mostrar tarefas",
   "b4704d6b7091bd90": "Show artifacts",
   "812a2837be6f89a7": "Esta conversa ainda não tem subagentes.",
   "af78759c2937cec5": "Ainda não há subagentes nesta conversa.",
@@ -31709,6 +31729,8 @@
   "ea7bec93b2029658": "Prontos para revisão",
   "ad44a0b1125d7439": "Ociosos ou resolvidos",
   "87c43dba480dd8e0": "Acompanhe e abra os subagentes em execução nesta conversa.",
+  "5355a488ca80c030": "Tarefas",
+  "ed6e787cb788905e": "Perguntas e tarefas deste Commander.",
   "bbb056dfb2f5537f": "Artifacts",
   "c73e5a16821ba83c": "Claude artifacts this thread published.",
   "37369a29116b293b": "Voltar para subagentes",
@@ -32222,6 +32244,7 @@
   "882899ce03a4baa3": "Papel",
   "8843356d199a5122": "Uma persona com imagem, instruções e opção somente leitura próprias.",
   "769730ddd3b6d251": "Do ambiente",
+  "d3e4d4cd214e3e4c": "Quadro de tarefas",
   "22b38166d0fc3e59": "Como quem as conversas deste projeto podem começar. Uma entrada do projeto com o mesmo id substitui a do ambiente.",
   "ab18d6d261477540": "Como quem as conversas neste ambiente podem começar. Um integrado pode ser substituído pelo seu id.",
   "38c90f2f3296cefc": [

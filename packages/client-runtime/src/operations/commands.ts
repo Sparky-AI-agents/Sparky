@@ -31,6 +31,7 @@ import {
   type RuntimeMode,
   type RuntimeRequestId,
   type CommanderNote,
+  type CommanderQuestion,
   type ThreadGroup,
   type ThreadId,
   type ThreadToolOverrides,
@@ -184,6 +185,10 @@ export interface SetThreadInteractionModeInput extends ThreadCommandInput {
 
 export interface SetThreadCommanderNotesInput extends ThreadCommandInput {
   readonly notes: ReadonlyArray<CommanderNote>;
+}
+
+export interface SetThreadCommanderQuestionsInput extends ThreadCommandInput {
+  readonly questions: ReadonlyArray<CommanderQuestion>;
 }
 
 export interface SetThreadToolOverridesInput extends ThreadCommandInput {
@@ -854,6 +859,17 @@ export const setThreadCommanderNotes = Effect.fn("EnvironmentCommands.setThreadC
     });
   },
 );
+
+export const setThreadCommanderQuestions = Effect.fn(
+  "EnvironmentCommands.setThreadCommanderQuestions",
+)(function* (input: SetThreadCommanderQuestionsInput) {
+  return yield* dispatch({
+    type: "thread.commander-questions.set",
+    commandId: yield* allocateCommandId(input),
+    threadId: input.threadId,
+    questions: input.questions,
+  });
+});
 
 export const setThreadGroup = Effect.fn("EnvironmentCommands.setThreadGroup")(function* (
   input: SetThreadGroupInput,

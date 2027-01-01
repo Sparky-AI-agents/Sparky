@@ -170,6 +170,8 @@ export interface McpInvocationScope {
   readonly runtimeModeCeiling?: RuntimeMode | undefined;
   /** True while Labs → Workflows is on here; `/mcp` reads it per request. Unset is off. */
   readonly workflows?: boolean;
+  /** The Commander job board setting here; `/mcp` reads it per request. Unset is on. */
+  readonly commanderJobBoard?: boolean;
   /** True when the calling thread is SkyDove's session; `/mcp` reads it per request. */
   readonly skyDove?: boolean;
   /**
@@ -260,6 +262,13 @@ export const hiddenWhileFeedbackOff = (): boolean => {
   const fiber = Fiber.getCurrent();
   const scope = fiber && Context.getOrUndefined(fiber.context, McpInvocationContext);
   return scope?.agentFeedback !== undefined && scope.agentFeedback !== "off";
+};
+
+/** `McpSchema.EnabledWhen` for the Commander question tool: a thread, while the job board is on. */
+export const enabledWhileJobBoardOn = (): boolean => {
+  const fiber = Fiber.getCurrent();
+  const scope = fiber && Context.getOrUndefined(fiber.context, McpInvocationContext);
+  return scope === undefined || (scope.thread !== undefined && scope.commanderJobBoard !== false);
 };
 
 /** `McpSchema.EnabledWhen` for workflow event types: outside clients only, while Workflows is on. */

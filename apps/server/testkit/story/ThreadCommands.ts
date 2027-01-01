@@ -2,6 +2,7 @@ import {
   type ChatAttachment,
   type CommandId,
   type CommanderNote,
+  type CommanderQuestion,
   type Commander,
   IsoDateTime,
   type MessageId,
@@ -196,6 +197,22 @@ export const Thread = {
         commandId: ctx.nextCommandId("notes"),
         threadId: tid,
         notes,
+      }),
+  }),
+
+  commanderQuestions: (
+    threadId: ThreadId,
+    questions: ReadonlyArray<CommanderQuestion>,
+  ): CommandBuilder => ({
+    _tag: "CommandBuilder",
+    label: `commander questions (${questions.length})`,
+    threadId,
+    build: (ctx, tid) =>
+      Effect.succeed({
+        type: "thread.commander-questions.set",
+        commandId: ctx.nextCommandId("questions"),
+        threadId: tid,
+        questions,
       }),
   }),
 

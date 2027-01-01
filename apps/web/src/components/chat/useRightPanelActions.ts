@@ -185,6 +185,25 @@ export function useRightPanelActions(input: RightPanelActionsInput) {
     useRightPanelStore.getState().open(activeThreadRef, "artifacts");
   };
   const addArtifactsSurfaceStable = useStableCallback(addArtifactsSurface);
+  const addJobsSurface = () => {
+    if (!activeThreadRef) return;
+    useRightPanelStore.getState().open(activeThreadRef, "jobs");
+  };
+  const addJobsSurfaceStable = useStableCallback(addJobsSurface);
+  // Shows the job board unless it is already open, and closes it when it is: the button's one action.
+  const toggleJobsSurface = () => {
+    if (!activeThreadRef) return;
+    const state = selectThreadRightPanelState(
+      useRightPanelStore.getState().byThreadKey,
+      activeThreadRef,
+    );
+    if (state.isOpen && state.surfaces.some((surface) => surface.kind === "jobs")) {
+      useRightPanelStore.getState().closeSurface(activeThreadRef, "jobs");
+    } else {
+      useRightPanelStore.getState().open(activeThreadRef, "jobs");
+    }
+  };
+  const toggleJobsSurfaceStable = useStableCallback(toggleJobsSurface);
   const addDesignSurface = () => {
     if (!activeThreadRef) return;
     useRightPanelStore.getState().open(activeThreadRef, "design");
@@ -371,6 +390,8 @@ export function useRightPanelActions(input: RightPanelActionsInput) {
     addPullRequestsSurfaceStable,
     addSubagentsSurfaceStable,
     addArtifactsSurfaceStable,
+    addJobsSurfaceStable,
+    toggleJobsSurfaceStable,
     addDesignSurfaceStable,
     closePreviewPanelStable,
     copyRightPanelFilePathStable,

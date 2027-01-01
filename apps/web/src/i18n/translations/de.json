@@ -16581,6 +16581,17 @@
   "eb14f029220a1981": "Fehler schließen",
   "e2dd1df33d37f171": "ChatGPT-Nutzungslimit erreicht",
   "847d9f569fae7112": "Anfrage für Admin kopieren",
+  "31267e9436f284dd": "Prüfungen fehlgeschlagen",
+  "be739968c6a72e81": "Wartet auf Prüfungen",
+  "6e9b45b995af4520": "offen",
+  "4598c88ce585c67f": "geschlossen",
+  "7694774f30bd06d2": "zusammengeführt",
+  "fb47a46670356f61": "Noch keine Fragen oder Aufgaben.",
+  "26ea1bc60a71e117": "Wartet auf dich",
+  "980089927b14a1ff": "Frage verwerfen",
+  "9d9a9c3c0b065418": "Andere Antwort eingeben",
+  "709c1330fdb69056": "Andere Antwort",
+  "3c1b66a2c683daa3": "Senden",
   "de15a761c845d969": "Vorheriger Treffer",
   "0a64b8e3c2f85eed": "Nächster Treffer",
   "a5c773ea160bd33a": "Suche schließen",
@@ -17495,6 +17506,13 @@
   "908cb49cd4195300": "Sie wurde möglicherweise entfernt. Der ausgewählte Text ist weiterhin in deinem Zitat gespeichert.",
   "93df0db4a795b0c2": "Das Zitat bezieht sich nicht auf eine Antwort des Assistenten",
   "8b12cec191057d09": "Der ausgewählte Text ist weiterhin in deinem Zitat gespeichert.",
+  "0f53fe162c96dfd6": [
+    "Aufgaben, ",
+    [
+      "count"
+    ],
+    " warten"
+  ],
   "0114626b2f60c7b9": [
     "Wird bei etwa ",
     [
@@ -28621,6 +28639,7 @@
     ],
     " löschen"
   ],
+  "1a43481cf7dbf63f": "Zeigt den Tab „Aufgaben“, seine Schaltfläche und seinen Befehl in den Commander-Threads dieser Umgebung. Offene Fragen bleiben erhalten, solange es aus ist.",
   "929573e3cfc82ae9": "Es kann immer nur ein Modell gleichzeitig heruntergeladen oder geändert werden. Warten Sie, bis der aktuelle Vorgang abgeschlossen ist, und versuchen Sie es dann erneut.",
   "07eef13e9bd59a25": "Wörter hinzufügen, durch Kommas getrennt",
   "79bd76f73cb78738": [
@@ -31674,6 +31693,7 @@
   "d5955ff43dc976f4": "Thread-Pop-out-Fenster",
   "0419a86dcbff1088": "beta popout ablösen schwebend eigenständig thread fenster",
   "1157f537c401b4c1": "Subagenten anzeigen",
+  "ad55c2d9d08644e3": "Aufgaben anzeigen",
   "b4704d6b7091bd90": "Show artifacts",
   "812a2837be6f89a7": "Dieser Thread hat noch keine Subagenten.",
   "af78759c2937cec5": "In diesem Thread gibt es noch keine Subagenten.",
@@ -31709,6 +31729,8 @@
   "ea7bec93b2029658": "Bereit für Review",
   "ad44a0b1125d7439": "Inaktiv oder erledigt",
   "87c43dba480dd8e0": "Subagenten beobachten und öffnen, die für diesen Thread laufen.",
+  "5355a488ca80c030": "Aufgaben",
+  "ed6e787cb788905e": "Fragen und Aufgaben dieses Commanders.",
   "bbb056dfb2f5537f": "Artifacts",
   "c73e5a16821ba83c": "Claude artifacts this thread published.",
   "37369a29116b293b": "Zurück zu Subagenten",
@@ -32221,6 +32243,7 @@
   "882899ce03a4baa3": "Rolle",
   "8843356d199a5122": "Eine Persona mit eigenem Bild, eigenen Anweisungen und Nur-Lesen-Einstellung.",
   "769730ddd3b6d251": "Von der Umgebung",
+  "d3e4d4cd214e3e4c": "Aufgabentafel",
   "22b38166d0fc3e59": "Als wen die Threads dieses Projekts starten können. Ein Projekteintrag mit derselben ID ersetzt den der Umgebung.",
   "ab18d6d261477540": "Als wen Threads auf dieser Umgebung starten können. Ein eingebauter Kommandant kann über seine ID überschrieben werden.",
   "38c90f2f3296cefc": [

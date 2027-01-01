@@ -54,6 +54,7 @@ import {
   Files,
   Globe2,
   Layers,
+  ListTodoIcon,
   MessagesSquare,
   Plus,
   TerminalSquare,
@@ -191,6 +192,10 @@ export interface RightPanelTabsProps {
   onAddPullRequests: () => void;
   /** Absent where subagents are not offered (e.g. non-thread pages). */
   onAddSubagents?: (() => void) | undefined;
+  /** Absent where the job board is not offered: not a Commander thread, or the setting is off. */
+  onAddJobs?: (() => void) | undefined;
+  /** Questions waiting on the user, shown as a count on the Jobs tab. */
+  jobsQuestionCount?: number | undefined;
   /** Absent where artifacts are not offered (e.g. non-thread pages). */
   onAddArtifacts?: (() => void) | undefined;
   /** Absent where designs are not offered (no thread, or an older server). */
@@ -389,6 +394,8 @@ function RightPanelEmptyState(props: {
   onAddPullRequests: () => void;
   /** Absent where subagents are not offered. */
   onAddSubagents?: (() => void) | undefined;
+  /** Absent where the job board is not offered. */
+  onAddJobs?: (() => void) | undefined;
   /** Absent where artifacts are not offered. */
   onAddArtifacts?: (() => void) | undefined;
   /** Absent where designs are not offered. */
@@ -471,6 +478,18 @@ function RightPanelEmptyState(props: {
             available: props.subagentsAvailable,
             disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.subagents),
             onClick: props.onAddSubagents,
+          },
+        ]
+      : []),
+    ...(props.onAddJobs
+      ? [
+          {
+            label: msg("Jobs"),
+            description: msg("Questions and jobs for this Commander."),
+            icon: ListTodoIcon,
+            shortcut: "J",
+            available: true,
+            onClick: props.onAddJobs,
           },
         ]
       : []),
@@ -712,6 +731,8 @@ function surfaceTitle(
       return resolve(msg("Linked items"));
     case "subagents":
       return resolve(msg("Subagents"));
+    case "jobs":
+      return resolve(msg("Jobs"));
     case "artifacts":
       return resolve(msg("Artifacts"));
     case "design":
@@ -779,6 +800,7 @@ function SurfaceIcon({
   environmentId,
   pullRequestStatusSeed,
   subagentsStatus,
+  jobsQuestionCount,
 }: {
   surface: RightPanelSurface;
   previewUrl: string | null;
@@ -787,6 +809,7 @@ function SurfaceIcon({
   environmentId: EnvironmentId | null;
   pullRequestStatusSeed: PullRequestTabStatusSeed | undefined;
   subagentsStatus?: "approval" | "user_input" | "running" | null | undefined;
+  jobsQuestionCount?: number | undefined;
 }) {
   switch (surface.kind) {
     case "preview":
@@ -828,6 +851,20 @@ function SurfaceIcon({
               )}
               aria-hidden
             />
+          ) : null}
+        </>
+      );
+    case "jobs":
+      return (
+        <>
+          <ListTodoIcon className="size-3 shrink-0" />
+          {jobsQuestionCount ? (
+            <span
+              className="absolute -top-0.5 -right-0.5 flex h-3 min-w-3 items-center justify-center rounded-full bg-info px-0.5 text-3xs leading-none text-info-foreground"
+              aria-hidden
+            >
+              {jobsQuestionCount}
+            </span>
           ) : null}
         </>
       );
@@ -1139,6 +1176,7 @@ function RightPanelTab(
     environmentId: EnvironmentId | null;
     pullRequestStatusSeed: PullRequestTabStatusSeed | undefined;
     subagentsStatus?: "approval" | "user_input" | "running" | null | undefined;
+    jobsQuestionCount?: number | undefined;
     renaming: boolean;
     canRename: boolean;
     ownsDesktopTitleBar: boolean;
@@ -1208,6 +1246,7 @@ function RightPanelTab(
           environmentId={props.environmentId}
           pullRequestStatusSeed={props.pullRequestStatusSeed}
           subagentsStatus={props.subagentsStatus}
+          jobsQuestionCount={props.jobsQuestionCount}
         />
         {props.pending ? (
           <span
@@ -1471,6 +1510,17 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
             available: props.subagentsAvailable === true,
             disabledReason: messages(SURFACE_DISABLED_REASONS.subagents),
             onClick: props.onAddSubagents,
+          },
+        ]
+      : []),
+    ...(props.onAddJobs
+      ? [
+          {
+            label: msg("Jobs"),
+            icon: ListTodoIcon,
+            shortcut: "J",
+            available: true,
+            onClick: props.onAddJobs,
           },
         ]
       : []),
@@ -1882,6 +1932,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
                       environmentId={props.environmentId}
                       pullRequestStatusSeed={props.pullRequestStatusSeeds?.[surface.id]}
                       subagentsStatus={props.subagentsStatus}
+                      jobsQuestionCount={props.jobsQuestionCount}
                       renaming={renamingDevice === surface.id}
                       canRename={props.onRenameDevice !== undefined}
                       ownsDesktopTitleBar={ownsDesktopTitleBar}
@@ -2062,6 +2113,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
             onAddPullRequest={props.onAddPullRequest}
             onAddPullRequests={props.onAddPullRequests}
             onAddSubagents={props.onAddSubagents}
+            onAddJobs={props.onAddJobs}
             onAddDesign={props.onAddDesign}
             onAddSideChat={props.onAddSideChat}
             browserAvailable={props.browserAvailable}

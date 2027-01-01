@@ -1405,6 +1405,7 @@ export function applyToProjection(
     case "thread.tags-updated":
     case "thread.tool-overrides-updated":
     case "thread.commander-notes-updated":
+    case "thread.commander-questions-updated":
     case "thread.pull-request-synced":
     case "thread.issue-synced":
       return {
@@ -2493,6 +2494,9 @@ export function threadShellFromProjection(
     ...(projection.thread.commanderNotes === undefined
       ? {}
       : { commanderNotes: projection.thread.commanderNotes }),
+    ...(projection.thread.commanderQuestions === undefined
+      ? {}
+      : { commanderQuestions: projection.thread.commanderQuestions }),
     lastVisitedAt: projection.thread.lastVisitedAt,
     opens: projection.thread.opens ?? null,
     titleRegeneration: projection.thread.titleRegeneration ?? null,
@@ -2780,6 +2784,9 @@ function shellFromState(input: {
     ...(input.state.thread.commanderNotes === undefined
       ? {}
       : { commanderNotes: input.state.thread.commanderNotes }),
+    ...(input.state.thread.commanderQuestions === undefined
+      ? {}
+      : { commanderQuestions: input.state.thread.commanderQuestions }),
     lastVisitedAt: input.state.thread.lastVisitedAt,
     opens: input.state.thread.opens ?? null,
     titleRegeneration: input.state.thread.titleRegeneration ?? null,
@@ -3093,6 +3100,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
             case "thread.tags-updated":
             case "thread.tool-overrides-updated":
             case "thread.commander-notes-updated":
+            case "thread.commander-questions-updated":
             case "thread.visited":
             case "thread.marked-unread":
             case "thread.metadata-updated":
@@ -4076,6 +4084,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
             event.type !== "thread.tags-updated" &&
             event.type !== "thread.tool-overrides-updated" &&
             event.type !== "thread.commander-notes-updated" &&
+            event.type !== "thread.commander-questions-updated" &&
             event.type !== "thread.visited" &&
             event.type !== "thread.visit-recorded" &&
             event.type !== "thread.marked-unread" &&

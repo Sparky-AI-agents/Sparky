@@ -33,6 +33,7 @@ import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Fiber from "effect/Fiber";
+import * as Struct from "effect/Struct";
 import * as Layer from "effect/Layer";
 import * as Predicate from "effect/Predicate";
 import * as Queue from "effect/Queue";
@@ -820,6 +821,10 @@ export const layer: Layer.Layer<
     const serverSettings = yield* ServerSettings.ServerSettingsService;
     const backgroundCompactionEnabled = serverSettings.getSettings.pipe(
       Effect.map((settings) => settings.backgroundCompactionEnabled),
+      Effect.orElseSucceed(() => true),
+    );
+    const commanderJobBoardOn = serverSettings.getSettings.pipe(
+      Effect.map((settings) => settings.commanderJobBoard),
       Effect.orElseSucceed(() => true),
     );
     const mcpAppModelContext = yield* McpAppModelContext.McpAppModelContext;
@@ -2667,6 +2672,11 @@ export const layer: Layer.Layer<
         );
         // Install the consumer's finalizers before Stop can interrupt startup. Once we
         // submit the turn, the consumer must outlive the startup worker.
+        // A board turned off keeps its questions stored, but providers get no question context.
+        const jobBoardOn = yield* commanderJobBoardOn;
+        const appThread = jobBoardOn
+          ? input.appThread
+          : Struct.omit(input.appThread, ["commanderQuestions"]);
         const prepared = yield* Effect.acquireUseRelease(
           Effect.forkDetach(consumeEvents, { startImmediately: true }),
           (providerEventFiber) =>
@@ -2684,7 +2694,7 @@ export const layer: Layer.Layer<
                   providerThread: input.providerThread,
                   message: input.message,
                 })),
-                ...commanderTurnContext(input.appThread),
+                ...commanderTurnContext(appThread),
               ];
               // Ingestion can settle the run during the context read. A failed
               // ownership read fails the start below.
@@ -2701,7 +2711,7 @@ export const layer: Layer.Layer<
         if (prepared === null) return;
         const { providerEventFiber, appContext, shouldStart } = prepared;
         const turnInput = {
-          appThread: input.appThread,
+          appThread,
           threadId: input.run.threadId,
           runId: input.run.id,
           runOrdinal: input.run.ordinal,

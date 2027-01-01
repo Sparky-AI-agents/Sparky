@@ -16585,6 +16585,17 @@
   "eb14f029220a1981": "Descartar error",
   "e2dd1df33d37f171": "Se alcanzó el límite de uso de ChatGPT",
   "847d9f569fae7112": "Copiar solicitud para el administrador",
+  "31267e9436f284dd": "Comprobaciones fallidas",
+  "be739968c6a72e81": "Esperando comprobaciones",
+  "6e9b45b995af4520": "abierta",
+  "4598c88ce585c67f": "cerrada",
+  "7694774f30bd06d2": "fusionada",
+  "fb47a46670356f61": "Aún no hay preguntas ni trabajos.",
+  "26ea1bc60a71e117": "Esperando tu respuesta",
+  "980089927b14a1ff": "Descartar pregunta",
+  "9d9a9c3c0b065418": "Escribe otra respuesta",
+  "709c1330fdb69056": "Otra respuesta",
+  "3c1b66a2c683daa3": "Enviar",
   "de15a761c845d969": "Coincidencia anterior",
   "0a64b8e3c2f85eed": "Coincidencia siguiente",
   "a5c773ea160bd33a": "Cerrar búsqueda",
@@ -17491,6 +17502,13 @@
   "908cb49cd4195300": "Puede que se haya quitado. El texto seleccionado sigue guardado en tu cita.",
   "93df0db4a795b0c2": "La cita no hace referencia a una respuesta del asistente",
   "8b12cec191057d09": "El texto seleccionado sigue guardado en tu cita.",
+  "0f53fe162c96dfd6": [
+    "Trabajos, ",
+    [
+      "count"
+    ],
+    " en espera"
+  ],
   "0114626b2f60c7b9": [
     "Se compacta automáticamente hacia los ",
     [
@@ -28643,6 +28661,7 @@
       "name"
     ]
   ],
+  "1a43481cf7dbf63f": "Muestra la pestaña Trabajos, su botón y su comando en los hilos de Commander de este entorno. Las preguntas abiertas se conservan mientras está desactivado.",
   "929573e3cfc82ae9": "Solo se puede descargar o cambiar un modelo a la vez. Espera a que termine el actual y vuelve a intentarlo.",
   "07eef13e9bd59a25": "Añade palabras separadas por comas",
   "79bd76f73cb78738": [
@@ -31706,6 +31725,7 @@
   "d5955ff43dc976f4": "Ventanas emergentes de hilos",
   "0419a86dcbff1088": "beta popout emergente separar flotante independiente hilo ventana",
   "1157f537c401b4c1": "Mostrar subagentes",
+  "ad55c2d9d08644e3": "Mostrar trabajos",
   "b4704d6b7091bd90": "Show artifacts",
   "812a2837be6f89a7": "Este hilo aún no tiene subagentes.",
   "af78759c2937cec5": "Aún no hay subagentes en este hilo.",
@@ -31741,6 +31761,8 @@
   "ea7bec93b2029658": "Listos para revisión",
   "ad44a0b1125d7439": "Inactivos o resueltos",
   "87c43dba480dd8e0": "Sigue y abre los subagentes en ejecución de este hilo.",
+  "5355a488ca80c030": "Trabajos",
+  "ed6e787cb788905e": "Preguntas y trabajos de este Commander.",
   "bbb056dfb2f5537f": "Artifacts",
   "c73e5a16821ba83c": "Claude artifacts this thread published.",
   "37369a29116b293b": "Volver a subagentes",
@@ -32255,6 +32277,7 @@
   "882899ce03a4baa3": "Rol",
   "8843356d199a5122": "Una personalidad con su propia imagen, instrucciones y ajuste de solo lectura.",
   "769730ddd3b6d251": "Del entorno",
+  "d3e4d4cd214e3e4c": "Tablero de trabajos",
   "22b38166d0fc3e59": "Como quién pueden iniciar los hilos de este proyecto. Una entrada del proyecto con el mismo id reemplaza la del entorno.",
   "ab18d6d261477540": "Como quién pueden iniciar hilos en este entorno. Un integrado puede sustituirse por su id.",
   "38c90f2f3296cefc": [

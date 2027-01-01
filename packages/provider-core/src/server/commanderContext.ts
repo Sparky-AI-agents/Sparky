@@ -1,5 +1,6 @@
 import type { OrchestrationV2AppThread } from "@sparky/contracts";
 import { commanderNotesContext } from "@sparky/shared/commanders";
+import { commanderQuestionsContext } from "@sparky/shared/commanderQuestions";
 
 import type { ProviderAdapterTurnInput } from "./ProviderAdapter.ts";
 import { buildCommanderInstructions } from "./runtimeInstructions.ts";
@@ -7,15 +8,20 @@ import { buildCommanderInstructions } from "./runtimeInstructions.ts";
 export type AppContext = NonNullable<ProviderAdapterTurnInput["appContext"]>;
 export type AppContextEntry = AppContext[number];
 
-type CommanderThread = Pick<OrchestrationV2AppThread, "commander" | "commanderNotes">;
+type CommanderThread = Pick<
+  OrchestrationV2AppThread,
+  "commander" | "commanderNotes" | "commanderQuestions"
+>;
 
 /** What a Commander thread is told with every turn and every message sent during one. */
 export function commanderTurnContext(thread: CommanderThread): AppContext {
   const { commander } = thread;
   if (commander === undefined) return [];
   const notes = commanderNotesContext(thread.commanderNotes ?? []);
+  const questions = commanderQuestionsContext(thread.commanderQuestions ?? []);
   return [
     ...(notes === undefined ? [] : [{ key: "sparky_commander_notes", text: notes }]),
+    ...(questions === undefined ? [] : [{ key: "sparky_commander_questions", text: questions }]),
     {
       key: "sparky_commander_reminder",
       text: [

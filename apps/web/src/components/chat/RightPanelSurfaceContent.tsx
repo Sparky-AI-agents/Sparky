@@ -15,6 +15,7 @@ import { scopedThreadKey } from "@sparky/client-runtime/environment";
 import { lazy, Suspense } from "react";
 import SideThreadPane from "./SideThreadPane";
 import { ThreadArtifactsPanel } from "./ThreadArtifactsPanel";
+import { ThreadJobsPanel } from "./ThreadJobsPanel";
 import { ThreadSubagentsPanel } from "./ThreadSubagentsPanel";
 import type { ComposerImageAttachment, DraftId } from "../../composerDraftStore";
 import type { ShortcutMatchContext } from "../../keybindings";
@@ -266,6 +267,8 @@ export function RightPanelSurfaceContent(props: {
       return <ThreadSubagentsPanel key={scopedThreadKey(threadRef)} threadRef={threadRef} />;
     case "artifacts":
       return <ThreadArtifactsPanel threadRef={threadRef} />;
+    case "jobs":
+      return <ThreadJobsPanel threadRef={threadRef} />;
     case "design":
       return (
         <Suspense fallback={null}>

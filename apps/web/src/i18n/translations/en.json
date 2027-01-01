@@ -16573,6 +16573,17 @@
   "eb14f029220a1981": "Dismiss error",
   "e2dd1df33d37f171": "ChatGPT usage limit reached",
   "847d9f569fae7112": "Copy request for admin",
+  "31267e9436f284dd": "Checks failed",
+  "be739968c6a72e81": "Waiting for checks",
+  "6e9b45b995af4520": "open",
+  "4598c88ce585c67f": "closed",
+  "7694774f30bd06d2": "merged",
+  "fb47a46670356f61": "No questions or jobs yet.",
+  "26ea1bc60a71e117": "Waiting on you",
+  "980089927b14a1ff": "Dismiss question",
+  "9d9a9c3c0b065418": "Type another answer",
+  "709c1330fdb69056": "Another answer",
+  "3c1b66a2c683daa3": "Send",
   "de15a761c845d969": "Previous match",
   "0a64b8e3c2f85eed": "Next match",
   "a5c773ea160bd33a": "Close find",
@@ -17479,6 +17490,13 @@
   "908cb49cd4195300": "It may have been removed. The selected text is still saved in your citation.",
   "93df0db4a795b0c2": "The citation does not refer to an assistant response",
   "8b12cec191057d09": "The selected text is still saved in your citation.",
+  "0f53fe162c96dfd6": [
+    "Jobs, ",
+    [
+      "count"
+    ],
+    " waiting"
+  ],
   "0114626b2f60c7b9": [
     "Compacts automatically at about ",
     [
@@ -28667,6 +28685,7 @@
       "name"
     ]
   ],
+  "1a43481cf7dbf63f": "Show the Jobs tab, its button and its command in this environment's Commander threads. Open questions are kept while it is off.",
   "929573e3cfc82ae9": "Only one model can be downloaded or changed at a time. Wait for the current one to finish, then try again.",
   "07eef13e9bd59a25": "Add words, separated by commas",
   "79bd76f73cb78738": [
@@ -31741,6 +31760,7 @@
   "d5955ff43dc976f4": "Thread pop-out windows",
   "0419a86dcbff1088": "beta popout pop out detach floating standalone thread window",
   "1157f537c401b4c1": "Show subagents",
+  "ad55c2d9d08644e3": "Show jobs",
   "b4704d6b7091bd90": "Show artifacts",
   "812a2837be6f89a7": "This thread has no subagents yet.",
   "af78759c2937cec5": "No subagents in this thread yet.",
@@ -31776,6 +31796,8 @@
   "ea7bec93b2029658": "Ready for review",
   "ad44a0b1125d7439": "Idle or resolved",
   "87c43dba480dd8e0": "Watch and open subagents running for this thread.",
+  "5355a488ca80c030": "Jobs",
+  "ed6e787cb788905e": "Questions and jobs for this Commander.",
   "bbb056dfb2f5537f": "Artifacts",
   "c73e5a16821ba83c": "Claude artifacts this thread published.",
   "37369a29116b293b": "Back to subagents",
@@ -32291,6 +32313,7 @@
   "882899ce03a4baa3": "Role",
   "8843356d199a5122": "A persona with its own picture, instructions and read-only setting.",
   "769730ddd3b6d251": "From the environment",
+  "d3e4d4cd214e3e4c": "Job board",
   "22b38166d0fc3e59": "Who this project's threads can start as. A project entry with the same id replaces the environment's.",
   "ab18d6d261477540": "Who threads on this environment can start as. A built-in can be overridden by its id.",
   "38c90f2f3296cefc": [
