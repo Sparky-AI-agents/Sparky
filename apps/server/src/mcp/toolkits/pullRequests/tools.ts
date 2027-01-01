@@ -484,14 +484,14 @@ const WatchPullRequestInput = Schema.Struct({
   quiet: Schema.optional(
     Schema.Boolean.annotate({
       description:
-        "Omit to keep the current value; a new watch is not quiet. true: wake only when all checks pass on the newest commit, a person comments or reviews, it merges or closes, checks need approval or never start, or it stays stuck (checks failed or a conflict, no push for an hour). Use it for a PR another thread is working on.",
+        "For a PR another thread is working on: no wake for bot comments, or for failed checks or conflicts until an hour passes with no push.",
     }),
   ),
 });
 
 const WatchPullRequestTool = Tool.make("watch_pull_request", {
   description:
-    "Watch an open PR for this thread, linking it if needed. Sparky wakes you on failed checks, passed required checks, new comments or reviews, conflicts, and once on merge or close unless you did it via CLI. Handle old comments first; only new ones wake you. Pass quiet: true to wake only for news that needs action. After this call, end your turn. The watch stays on: do not call this again on a wake. A wake is not a merge decision. Check readiness yourself.",
+    "Watch an open PR for this thread, linking it if needed. Sparky wakes you on failed checks, passed required checks, new comments or reviews, conflicts, and once on merge or close unless you did it via CLI. Handle old comments first; only new ones wake you. After this call, end your turn. The watch stays on: do not call this again on a wake. A wake is not a merge decision. Check readiness yourself.",
   parameters: WatchPullRequestInput,
   success: WatchPullRequestResult,
   failure: PullRequestToolError,

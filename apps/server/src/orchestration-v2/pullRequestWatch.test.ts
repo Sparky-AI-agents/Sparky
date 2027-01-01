@@ -857,7 +857,10 @@ describe("evaluatePullRequestWatch", () => {
     const silent = evaluate(quiet, failing, [bot], T0 + 60_000);
     assert.deepStrictEqual(silent.changes, []);
     const heard = evaluate(silent.next, failing, [bot, person], T0 + 120_000);
-    assert.deepStrictEqual(heard.changes.map((change) => change.kind), ["remarks"]);
+    assert.deepStrictEqual(
+      heard.changes.map((change) => change.kind),
+      ["remarks"],
+    );
   });
 
   it("wakes a quiet watch once per commit when checks stay failed for an hour", () => {
@@ -866,7 +869,9 @@ describe("evaluatePullRequestWatch", () => {
     const early = evaluate(quiet, failing, [], T0 + 59 * 60_000);
     assert.deepStrictEqual(early.changes, []);
     const stuck = evaluate(early.next, failing, [], T0 + 60 * 60_000);
-    assert.deepStrictEqual(stuck.changes, [{ kind: "stuck", reason: "checks-failed", minutes: 60 }]);
+    assert.deepStrictEqual(stuck.changes, [
+      { kind: "stuck", reason: "checks-failed", minutes: 60 },
+    ]);
     const again = evaluate(stuck.next, failing, [], T0 + 120 * 60_000);
     assert.deepStrictEqual(again.changes, []);
   });
@@ -883,7 +888,9 @@ describe("evaluatePullRequestWatch", () => {
     const soon = evaluate(pushed.next, failingNewHead, [], pushedAt + 59 * 60_000);
     assert.deepStrictEqual(soon.changes, []);
     const stuck = evaluate(soon.next, failingNewHead, [], pushedAt + 61 * 60_000);
-    assert.deepStrictEqual(stuck.changes, [{ kind: "stuck", reason: "checks-failed", minutes: 61 }]);
+    assert.deepStrictEqual(stuck.changes, [
+      { kind: "stuck", reason: "checks-failed", minutes: 61 },
+    ]);
   });
 
   it("stops after the wake limit unless the head moves", () => {

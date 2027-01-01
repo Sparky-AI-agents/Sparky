@@ -6377,7 +6377,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
                         command.checksPending !== undefined
                           ? command.checksPending
                           : existing.snapshot?.checksState === "pending" ||
-                            existing.endedWatch?.checksPending === true) && { checksPending: true }),
+                            existing.endedWatch?.checksPending === true) && {
+                          checksPending: true,
+                        }),
                         ...(existing.endedWatch?.checksAwaitedSince !== undefined && {
                           checksAwaitedSince: existing.endedWatch.checksAwaitedSince,
                         }),
@@ -6388,7 +6390,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
                       command.until,
                     ),
                     command.quiet,
-                );
+                  );
           if (watch === existing.watch && links === linked) return thread;
           const final =
             command.type === "thread.pull-request-watch.sync" && watch === undefined
