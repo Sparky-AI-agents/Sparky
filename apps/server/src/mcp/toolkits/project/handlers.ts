@@ -1,4 +1,5 @@
 import {
+  canonicalJsonDigest,
   CommandId,
   GitRefName,
   MessageId,
@@ -240,9 +241,10 @@ const withSavedProjectSettingsAfterCreate = withSavedProjectSettings.pipe(
 const NOTICE_WAIT_MS = 24 * 60 * 60 * 1000;
 
 /**
- * For `notifyOnCompletion`: queues one message to the caller once the launch's first run and the
- * work it delegated end. Best effort and detached from the tool call: a restart, a lost link or
- * any error drops it. Stable ids make a launch retry's second notice a replay.
+ * For `notifyOnCompletion`: queues one message to the caller once the launched thread ends, or
+ * first needs the user's input. Running checks on a watched pull request and delegated work hold
+ * that back. Best effort and detached from the tool call: a restart, a lost link or any error drops
+ * it. Stable ids make a launch retry's second notice a replay.
  */
 const notifyWhenLaunchEnds = Effect.fn("mcp.notifyWhenLaunchEnds")(
   function* (launched: {
@@ -260,9 +262,12 @@ const notifyWhenLaunchEnds = Effect.fn("mcp.notifyWhenLaunchEnds")(
         projectId: launched.projectId,
         timeoutMs: NOTICE_WAIT_MS,
         untilDelegatedWorkSettled: true,
+        // The thread's first question for the user ends the wait, as its end would.
+        questionCursor: canonicalJsonDigest([]),
       })
       .pipe(
         Effect.map((result) => {
+          if ((result.pendingQuestionRequestIds?.length ?? 0) > 0) return "needs input" as const;
           const run = result.timedOut ? undefined : (result.resultRun ?? result.run);
           return run == null ? undefined : runOutcome(run);
         }),
@@ -271,12 +276,13 @@ const notifyWhenLaunchEnds = Effect.fn("mcp.notifyWhenLaunchEnds")(
     const { caller } = yield* loadCaller();
     if (status === undefined || caller === undefined || caller.archivedAt !== null) return;
     const key = `${launched.threadId}:${launched.runId}`;
+    const state = status === "needs input" ? "needs input from the user" : `ended: ${status}`;
     yield* threads.dispatch({
       type: "message.dispatch",
       commandId: CommandId.make(`server:launch-notice:${key}`),
       threadId: launched.callerId,
       messageId: MessageId.make(`message:launch-notice:${key}`),
-      text: `The thread you launched, ${launched.link ?? launched.threadId}, ended: ${status}. Read it with sparky_thread_read threadId ${launched.threadId}.`,
+      text: `The thread you launched, ${launched.link ?? launched.threadId}, ${state}. Read it with sparky_thread_read threadId ${launched.threadId}.`,
       notification: {
         source: { kind: "system" },
         outcome:

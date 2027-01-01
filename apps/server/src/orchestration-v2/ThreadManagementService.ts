@@ -1410,6 +1410,15 @@ const make = Effect.gen(function* () {
           pendingBackgroundTasks: thread.pendingBackgroundTasks?.filter((task) => kept(task.runId)),
         })),
       };
+      // Running checks can still wake the thread. Once they finish there is a result to read, even
+      // when the watch stays on until the merge, which the waiting caller may be the one to do.
+      if (
+        threadPullRequestsOf(all.thread).some(
+          (link) => link.watch !== undefined && link.watch.checksPending !== false,
+        )
+      ) {
+        return { resultRun: undefined, runs: records.runs };
+      }
       const progress = delegatedTaskProgress(records);
       // A thread rolled back past all its work, with nothing left running, has no answer to wait for.
       if (
@@ -1512,7 +1521,12 @@ const make = Effect.gen(function* () {
             // What delegated work reads besides runs: tasks and their
             // deliveries, and a provider thread's background tasks.
             ...(untilDelegatedWorkSettled
-              ? (["subagent.updated", "provider-thread.updated"] as const)
+              ? ([
+                  "subagent.updated",
+                  "provider-thread.updated",
+                  "thread.pull-request-synced",
+                  "thread.pull-request-link-updated",
+                ] as const)
               : []),
           ] as const
         ).map((eventType) =>

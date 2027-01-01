@@ -20,6 +20,7 @@ const evaluatePullRequestWatch = (
 ) => evaluate(...args, 0);
 
 const STARTED = "2026-10-02T12:00:00.000Z";
+const T0 = Date.parse(STARTED);
 
 const watch = (overrides: Partial<ThreadPullRequestWatch> = {}): ThreadPullRequestWatch => ({
   startedAt: STARTED,
@@ -846,6 +847,50 @@ describe("evaluatePullRequestWatch", () => {
     const read = evaluatePullRequestWatch(watching, merging, noRemarks);
     assert.deepEqual(read.changes, []);
     assert.equal(read.next.mergeQueueRemovalId, "landed");
+  });
+
+  it("keeps a quiet watch silent on failed checks and bot comments, and wakes on a person", () => {
+    const quiet = watch({ quiet: true, headSha: "aaaaaaaaaa" });
+    const failing = detail({ checks: [check("test", "failure")] });
+    const bot = remark("dependabot[bot]", "2026-10-02T12:05:00.000Z");
+    const person = remark("alice", "2026-10-02T12:06:00.000Z");
+    const silent = evaluate(quiet, failing, [bot], T0 + 60_000);
+    assert.deepStrictEqual(silent.changes, []);
+    const heard = evaluate(silent.next, failing, [bot, person], T0 + 120_000);
+    assert.deepStrictEqual(
+      heard.changes.map((change) => change.kind),
+      ["remarks"],
+    );
+  });
+
+  it("wakes a quiet watch once per commit when checks stay failed for an hour", () => {
+    const quiet = watch({ quiet: true, headSha: "aaaaaaaaaa" });
+    const failing = detail({ checks: [check("test", "failure")] });
+    const early = evaluate(quiet, failing, [], T0 + 59 * 60_000);
+    assert.deepStrictEqual(early.changes, []);
+    const stuck = evaluate(early.next, failing, [], T0 + 60 * 60_000);
+    assert.deepStrictEqual(stuck.changes, [
+      { kind: "stuck", reason: "checks-failed", minutes: 60 },
+    ]);
+    const again = evaluate(stuck.next, failing, [], T0 + 120 * 60_000);
+    assert.deepStrictEqual(again.changes, []);
+  });
+
+  it("restarts a quiet watch's stuck clock on a push", () => {
+    const quiet = watch({ quiet: true, headSha: "aaaaaaaaaa", failedChecks: ["test"] });
+    const pushedAt = T0 + 120 * 60_000;
+    const failingNewHead = detail({
+      headSha: "bbbbbbbbbb",
+      checks: [check("test", "failure")],
+    });
+    const pushed = evaluate(quiet, failingNewHead, [], pushedAt);
+    assert.deepStrictEqual(pushed.changes, []);
+    const soon = evaluate(pushed.next, failingNewHead, [], pushedAt + 59 * 60_000);
+    assert.deepStrictEqual(soon.changes, []);
+    const stuck = evaluate(soon.next, failingNewHead, [], pushedAt + 61 * 60_000);
+    assert.deepStrictEqual(stuck.changes, [
+      { kind: "stuck", reason: "checks-failed", minutes: 61 },
+    ]);
   });
 
   it("stops after the wake limit unless the head moves", () => {

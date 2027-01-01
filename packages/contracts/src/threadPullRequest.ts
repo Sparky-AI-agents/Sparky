@@ -129,6 +129,12 @@ export const ThreadPullRequestWatch = Schema.Struct({
   pushedAt: Schema.optional(IsoDateTime),
   /** How long the watch holds its thread. Absent means until every check finished. */
   until: Schema.optional(Schema.Literal("merged")),
+  /** Wakes only for news that needs the thread's action: see `quiet` on watch_pull_request. */
+  quiet: Schema.optional(Schema.Boolean),
+  /** When the head was first seen or last pushed; a quiet watch's stuck timer runs from here. */
+  headSince: Schema.optional(IsoDateTime),
+  /** The head a quiet watch already woke for as stuck, so each commit wakes once. */
+  stuckSha: Schema.optional(TrimmedNonEmptyString),
   /** Set on an ended watch when Stop cleared it, so the next turn is told once. */
   stoppedAt: Schema.optional(IsoDateTime),
 });
