@@ -297,7 +297,11 @@ export function evaluatePullRequestWatch(
   // that nobody pushed past for an hour, once per commit. Everything else is still recorded.
   const quiet = watch.quiet === true;
   const headSince = headMoved ? DateTime.formatIso(DateTime.makeUnsafe(now)) : watch.headSince;
-  const stuckReason = conflicting ? "conflicting" : failedChecks.length > 0 ? "checks-failed" : null;
+  const stuckReason = conflicting
+    ? "conflicting"
+    : failedChecks.length > 0
+      ? "checks-failed"
+      : null;
   const stuckMs = now - Date.parse(headSince ?? watch.startedAt);
   const reported: Array<PullRequestWatchChange> = [];
   for (const change of changes) {
