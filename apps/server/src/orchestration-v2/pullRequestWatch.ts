@@ -12,7 +12,7 @@ export const PULL_REQUEST_WATCH_WAKE_LIMIT = 10;
 /** How long a head may go without any check before the agent is told none reported. */
 export const PULL_REQUEST_WATCH_NO_CHECKS_MS = 15 * 60_000;
 /** How long a quiet watch waits on a failed check or conflict that nobody pushed past. */
-export const PULL_REQUEST_WATCH_STUCK_MS = 60 * 60_000;
+const PULL_REQUEST_WATCH_STUCK_MS = 60 * 60_000;
 const LISTED_ITEMS = 10;
 const SNIPPET_LENGTH = 200;
 
@@ -32,7 +32,7 @@ export type PullRequestWatchChange =
   | { readonly kind: "merge-queue-removed"; readonly reason: string | null }
   | {
       readonly kind: "stuck";
-      readonly reason: "checks-failed" | "conflicting";
+      readonly reason: "checks-failed" | "conflicting" | "needs-rebase";
       readonly minutes: number;
     };
 
@@ -48,6 +48,14 @@ const isFailedCheck = (check: PullRequestCheck) =>
 // A GitHub Actions job's URL extends its workflow run's URL; their names need not match.
 const workflowRunOf = (url: string | null) => url?.match(/^.*\/actions\/runs\/\d+/)?.[0] ?? null;
 const approvalKey = (check: PullRequestCheck) => workflowRunOf(check.url) ?? check.name;
+
+/** News a quiet watch holds back until the branch is stuck. */
+const LEFT_TO_THE_AUTHOR: ReadonlySet<PullRequestWatchChange["kind"]> = new Set([
+  "checks-failed",
+  "checks-finished",
+  "conflicting",
+  "needs-rebase",
+]);
 
 const isBotRemark = (remark: PullRequestComment) =>
   remark.author?.isBot === true || remark.author?.login.endsWith("[bot]") === true;
@@ -293,23 +301,25 @@ export function evaluatePullRequestWatch(
   // Null records an empty baseline; historical IDs are saved without waking the watch.
   const mergeQueueRemovalId = removal?.id ?? watch.mergeQueueRemovalId ?? null;
 
-  // A quiet watch wakes only for a passed gate, a person's remark, or a failed check or conflict
-  // that nobody pushed past for an hour, once per commit. Everything else is still recorded.
+  // A quiet watch leaves failed checks, conflicts and rebases to whoever pushes, and reports them
+  // once per commit after an hour without a push. Bot remarks are only recorded.
   const quiet = watch.quiet === true;
   const headSince = headMoved ? DateTime.formatIso(DateTime.makeUnsafe(now)) : watch.headSince;
   const stuckReason = conflicting
     ? "conflicting"
-    : failedChecks.length > 0
-      ? "checks-failed"
-      : null;
+    : rebaseRequired === true
+      ? "needs-rebase"
+      : failedChecks.length > 0
+        ? "checks-failed"
+        : null;
   const stuckMs = now - Date.parse(headSince ?? watch.startedAt);
   const reported: Array<PullRequestWatchChange> = [];
   for (const change of changes) {
-    if (!quiet || change.kind === "checks-passed") {
-      reported.push(change);
-    } else if (change.kind === "remarks") {
+    if (quiet && change.kind === "remarks") {
       const people = change.remarks.filter((remark) => !isBotRemark(remark));
       if (people.length > 0) reported.push({ kind: "remarks", remarks: people });
+    } else if (!quiet || !LEFT_TO_THE_AUTHOR.has(change.kind)) {
+      reported.push(change);
     }
   }
   let stuckSha = watch.stuckSha;
@@ -499,7 +509,9 @@ function changeLines(
       return [
         change.reason === "conflicting"
           ? `- The branch has conflicted with ${context.baseBranch} for ${change.minutes} minutes with no push.`
-          : `- Checks have failed${context.commit} for ${change.minutes} minutes with no push.`,
+          : change.reason === "needs-rebase"
+            ? `- The branch has needed a rebase onto ${context.baseBranch} for ${change.minutes} minutes with no push.`
+            : `- Checks have failed${context.commit} for ${change.minutes} minutes with no push.`,
       ];
     case "merge-queue-removed":
       return [

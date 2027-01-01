@@ -484,7 +484,7 @@ const WatchPullRequestInput = Schema.Struct({
   quiet: Schema.optional(
     Schema.Boolean.annotate({
       description:
-        "Omit to keep the current value; a new watch is not quiet. true: wake only when all checks pass on the newest commit, a person comments or reviews, it merges or closes, or it stays stuck (checks failed or a conflict, no push for an hour). Use it for a PR another thread is working on.",
+        "Omit to keep the current value; a new watch is not quiet. true: wake only when all checks pass on the newest commit, a person comments or reviews, it merges or closes, checks need approval or never start, or it stays stuck (checks failed or a conflict, no push for an hour). Use it for a PR another thread is working on.",
     }),
   ),
 });

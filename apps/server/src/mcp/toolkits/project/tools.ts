@@ -194,7 +194,7 @@ const ThreadLaunchTool = Tool.make("sparky_thread_launch", {
     notifyOnCompletion: Schema.optional(
       Schema.Boolean.annotate({
         description:
-          "Wake you once when it ends, fails, or needs the user's input, only to act on its result. It waits while the thread watches a PR. Best effort.",
+          "Wake you once when it ends, fails, or needs the user's input, only to act on its result. It waits while checks run on a PR the thread watches. Best effort.",
       }),
     ),
     /** Set by a linked environment launching its agent's delegated task here; ignored otherwise. */

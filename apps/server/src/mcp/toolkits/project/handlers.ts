@@ -242,8 +242,8 @@ const NOTICE_WAIT_MS = 24 * 60 * 60 * 1000;
 
 /**
  * For `notifyOnCompletion`: queues one message to the caller once the launched thread ends, or
- * first needs the user's input. Its watched pull requests and delegated work hold that back until
- * they end. Best effort and detached from the tool call: a restart, a lost link or any error drops
+ * first needs the user's input. Running checks on a watched pull request and delegated work hold
+ * that back. Best effort and detached from the tool call: a restart, a lost link or any error drops
  * it. Stable ids make a launch retry's second notice a replay.
  */
 const notifyWhenLaunchEnds = Effect.fn("mcp.notifyWhenLaunchEnds")(
