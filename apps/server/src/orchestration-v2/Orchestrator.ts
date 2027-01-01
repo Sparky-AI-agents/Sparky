@@ -1060,7 +1060,10 @@ function syncedPullRequestWatch(
 ): ThreadPullRequestWatch | undefined {
   if (command.watch === null) return undefined;
   // Only the agent sets `until`, so a read in flight keeps what the watch has now.
-  const watch = withUntil(command.watch, existing?.until ?? "checks");
+  const watch = withQuiet(
+    withUntil(command.watch, existing?.until ?? "checks"),
+    existing?.quiet,
+  );
   // A push cleared the answer while this read was in flight, so its answer is the old head's.
   if (command.checksPendingBefore === undefined || existing?.checksPending !== undefined) {
     return watch;
@@ -1075,6 +1078,16 @@ function withUntil(
   if (until === undefined || until === (watch.until ?? "checks")) return watch;
   if (until === "merged") return { ...watch, until };
   const { until: _checks, ...rest } = watch;
+  return rest;
+}
+
+function withQuiet(
+  watch: ThreadPullRequestWatch,
+  quiet: boolean | undefined,
+): ThreadPullRequestWatch {
+  if (quiet === undefined || quiet === (watch.quiet ?? false)) return watch;
+  if (quiet) return { ...watch, quiet };
+  const { quiet: _loud, ...rest } = watch;
   return rest;
 }
 
@@ -6330,7 +6343,8 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
                 : existing.watch
               : !command.watching
                 ? undefined
-                : withUntil(
+                : withQuiet(
+                  withUntil(
                     existing.watch ?? {
                       startedAt,
                       headSha: null,
@@ -6375,7 +6389,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
                       wakes: 0,
                     },
                     command.until,
-                  );
+                  ),
+                  command.quiet,
+                );
           if (watch === existing.watch && links === linked) return thread;
           const final =
             command.type === "thread.pull-request-watch.sync" && watch === undefined
