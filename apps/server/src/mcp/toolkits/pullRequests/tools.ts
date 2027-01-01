@@ -481,6 +481,12 @@ const WatchPullRequestInput = Schema.Struct({
         'How long this thread stays working. Omit to keep the current value; a new watch starts at "checks". "checks": until checks finish, for a PR you hand to the user. "merged": until it merges, closes or is unwatched, when you act on it yourself, such as merging after approval.',
     }),
   ),
+  quiet: Schema.optional(
+    Schema.Boolean.annotate({
+      description:
+        "For a PR another thread is working on: no wake for bot comments, or for failed checks or conflicts until an hour passes with no push.",
+    }),
+  ),
 });
 
 const WatchPullRequestTool = Tool.make("watch_pull_request", {
