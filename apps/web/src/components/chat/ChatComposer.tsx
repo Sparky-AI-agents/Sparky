@@ -289,6 +289,8 @@ import {
   ComposerQueuedAttachmentRow,
   ComposerRestingImagePreviews,
 } from "./ComposerAttachmentStrip";
+import type { EditedImage } from "./ImageAnnotationOverlay";
+import { createSketchSheet, SketchDialog } from "./SketchDialog";
 import {
   CollapsedComposerStopAction,
   ComposerPrimaryActions,
@@ -475,6 +477,8 @@ export interface ChatComposerHandle {
   isVoiceInputActive: () => boolean;
   /** Stops the running turn through the visible Stop button; false when none is mounted. */
   requestStop: () => boolean;
+  /** Opens a blank sheet to draw on and attach. */
+  openSketch: () => void;
   isCaretAtStart: () => boolean;
   compactContext: () => void;
   readSnapshot: () => {
@@ -1036,6 +1040,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const uploadsByImageId = useAttachmentUploadStore((state) => state.uploadsByImageId);
   const openPrLink = useOpenPrLink(routeThreadRef);
   const [previewFileId, setPreviewFileId] = useState<string | null>(null);
+  const [sketchSheet, setSketchSheet] = useState<EditedImage | null>(null);
   const previewFile = composerFiles.find((file) => file.id === previewFileId);
   const expandComposerImage = (imageId: string) => {
     const preview =
@@ -4036,6 +4041,31 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     });
   };
 
+  const openSketch = async () => {
+    if (!showComposerAttachAction || speechInput.freezesEditor) {
+      toastManager.add({
+        type: "error",
+        title: gt`Unable to add to chat`,
+        description: gt`The message box can't take this attachment right now.`,
+      });
+      return;
+    }
+    const sheet = await createSketchSheet(view).catch(() => null);
+    if (sheet) setSketchSheet(sheet);
+    else toastManager.add({ type: "error", title: gt`Couldn't open a sketch` });
+  };
+  const openSketchStable = useStableCallback(() => void openSketch());
+  const attachSketchStable = useStableCallback(async (file: File) => {
+    if (speechInput.freezesEditor) return false;
+    const { staged } = await stageComposerAttachments([file]);
+    return staged > 0;
+  });
+  const closeSketchStable = useStableCallback(() => {
+    // The dialog unmounts outright, so it cannot return focus itself.
+    flushSync(() => setSketchSheet(null));
+    focusComposer();
+  });
+
   const onComposerCommandKeyStable = useStableCallback(onComposerCommandKey);
   const isPathQueryActiveStable = useStableCallback(
     () => resolveActiveComposerTrigger().trigger?.kind === "path",
@@ -4661,6 +4691,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         composerEditorRef.current?.focusAt(cursor);
       },
       addDroppedFiles: addComposerAttachmentsAndFocus,
+      openSketch: openSketchStable,
       acceptsNewAttachments: !speechInput.freezesEditor,
       attachFilesToThread: (threadRef, files, options) => {
         if (!composerBelongsToThread(threadRef)) return null;
@@ -5022,6 +5053,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       routeComposerPasteStable,
       addVideoMomentStable,
       questionAttachmentTarget,
+      openSketchStable,
     ],
   );
 
@@ -5075,6 +5107,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       <ComposerAttachButton
         onOpenPicker={() => composerAttachInputRef.current?.click()}
         onPickFolder={canPickLocalFolder ? pickComposerFolderStable : undefined}
+        onDrawSketch={openSketchStable}
       />
     ) : null;
   // Resolved outside the footer's JSX: inline, the prompt becomes a dependency of the whole footer and every typed character rebuilds it.
@@ -5749,6 +5782,14 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         />
       )}
       {composerForm}
+      {/* Outside the form, so keys and drops in the sheet never reach the composer's handlers. */}
+      {sketchSheet ? (
+        <SketchDialog
+          sheet={sketchSheet}
+          onAttach={attachSketchStable}
+          onClose={closeSketchStable}
+        />
+      ) : null}
       {addProviderRequest ? (
         <Suspense fallback={null}>
           <LazyComposerAddProviderDialog

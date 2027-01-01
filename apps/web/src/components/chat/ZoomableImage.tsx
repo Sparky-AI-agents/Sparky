@@ -22,6 +22,10 @@ import { cancelDetachedImage } from "../media/cancelDetachedImage";
 
 const MAX_ZOOM = 8;
 
+/** A media dialog that fills the window and sets the size variables the image fits into. */
+export const MEDIA_EDITOR_POPUP_CLASS_NAME =
+  "row-start-1 h-full max-h-[92vh] w-[92vw] max-w-[92vw] items-center justify-center overflow-visible [--media-width:92vw] [--media-height:min(calc((100vh-var(--native-titlebar-height,0px))*0.86),calc(100vh-var(--native-titlebar-height,0px)-160px))] sm:[--media-width:calc(92vw-96px)]";
+
 // Subtract the caption strip, matching dialog CSS's --native-titlebar-height.
 function readViewerSize(view: Window) {
   return { width: view.innerWidth, height: view.innerHeight - windowControlsOverlayHeight(view) };
