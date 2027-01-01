@@ -550,7 +550,8 @@ function OpenCommandPaletteDialog(props: {
     settings.labsWarningAccepted ? settings.boringSidebarEnabled : null,
   );
   const hidePrivateInfo = useClientSettings((settings) => settings.hidePrivateInfo);
-  const jobBoardOn = useClientSettings((settings) => settings.commanderJobBoard);
+  // Commanders live in the primary environment in practice, so its setting stands for them.
+  const jobBoardOn = usePrimarySettings((settings) => settings.commanderJobBoard);
   const moveWorkspace = useAtomCommand(projectEnvironment.moveThreadWorkspace, {
     reportFailure: false,
   });

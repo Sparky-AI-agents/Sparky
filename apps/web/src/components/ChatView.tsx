@@ -1385,7 +1385,10 @@ export default function ChatView(props: ChatViewProps) {
     selectThreadRightPanelState(state.byThreadKey, activeThreadRef),
   );
   // A job board turned off keeps its tab's state in the store, so turning it on restores the tab.
-  const jobBoardOn = useClientSettings((settings) => settings.commanderJobBoard);
+  const jobBoardOn = useEnvironmentSettings(
+    environmentId,
+    (settings) => settings.commanderJobBoard,
+  );
   const panelState = poppedOut
     ? withoutConversationSurfaces(storedRightPanelState)
     : storedRightPanelState;

@@ -18,6 +18,7 @@ import { commanderWorkers, jobPullRequest, splitJobs, type JobStatus } from "./t
 const STATUS_CLASS: Record<JobStatus, string> = {
   "needs-you": "font-medium text-info-foreground",
   failed: "font-medium text-destructive",
+  "checks-failed": "font-medium text-destructive",
   working: "text-muted-foreground",
   checks: "text-muted-foreground",
   done: "text-muted-foreground",
@@ -49,6 +50,8 @@ export function ThreadJobsPanel({ threadRef }: { threadRef: ScopedThreadRef }) {
         return gt`Needs you`;
       case "failed":
         return gt`Failed`;
+      case "checks-failed":
+        return gt`Checks failed`;
       case "working":
         return gt`Working`;
       case "checks":

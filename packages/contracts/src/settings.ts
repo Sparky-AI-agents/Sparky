@@ -448,8 +448,6 @@ export const ClientSettingsSchema = Schema.Struct({
     Schema.withDecodingDefault(Effect.succeed("off" as const)),
   ),
   inAppNotificationsEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
-  /** Shows the Commander job board tab, its button and its command. Off hides them; questions are kept. */
-  commanderJobBoard: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   diffColorScheme: DiffColorScheme.pipe(
     Schema.withDecodingDefault(Effect.succeed("red-green" as const)),
   ),
@@ -1667,6 +1665,8 @@ export const ServerSettings = Schema.Struct({
   ),
   /** Beta: durable workflows from the workflows folder of the Sparky home. Off runs none of them. */
   workflowsEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
+  /** Off: Commanders get no question tool or question context, and the job board is hidden. Questions are kept. */
+  commanderJobBoard: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   skyDove: SkyDoveSettings,
   /** Skipped top-level runs kept per workflow; older ones are deleted. */
   workflowSkippedRunsKept: WorkflowSkippedRunsKept.pipe(
@@ -2459,6 +2459,7 @@ export const ServerSettingsPatch = Schema.Struct({
   hiddenThreadTags: Schema.optionalKey(Schema.Array(Schema.String)),
   hideTaggedThreads: Schema.optionalKey(Schema.Boolean),
   workflowsEnabled: Schema.optionalKey(Schema.Boolean),
+  commanderJobBoard: Schema.optionalKey(Schema.Boolean),
   skyDove: Schema.optionalKey(SkyDoveSettingsPatch),
   workflowSkippedRunsKept: Schema.optionalKey(WorkflowSkippedRunsKept),
   promptSuggestionsEnabled: Schema.optionalKey(Schema.Boolean),

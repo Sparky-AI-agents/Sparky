@@ -118,7 +118,7 @@ const CommanderNotesTool = Tool.make("sparky_commander_notes", {
 const CommanderQuestionsTool = Tool.make("sparky_commander_questions", {
   ...commandTool,
   description:
-    "Leave the user a question that can wait for their answer, or close one. The question shows on the job board, where the user answers with a choice or in their own words, and the answer comes back to you as a message. Use `add` only for a question that does not block your work, one question per call. Give up to 4 short choices, or none for a free answer. Keep at most 5 open questions, and close one once it is settled. Returns the open questions.",
+    "Ask the user a question that can wait for their answer. It shows on the job board with your choices, and their answer comes back as a message. Ask one question per call, and only when your work does not wait on it; do not also ask it in chat. Up to 4 short choices, or none. Keep at most 5 open; `close` one that no longer needs an answer. Returns the open questions.",
   parameters: Schema.Struct({
     action: Schema.Literals(["add", "list", "close"]),
     id: Schema.optional(TrimmedNonEmptyString),
@@ -130,7 +130,7 @@ const CommanderQuestionsTool = Tool.make("sparky_commander_questions", {
   .annotate(Tool.Title, "Ask the user")
   .annotate(Tool.Strict, true)
   .annotate(Tool.Destructive, true)
-  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.enabledWhileJobBoardOn);
 
 const queueEntry = Schema.Struct({
   queuedRunId: RunId,

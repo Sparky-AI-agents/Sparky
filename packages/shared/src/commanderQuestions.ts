@@ -4,7 +4,7 @@ import type { CommanderQuestion } from "@sparky/contracts";
 const QUESTIONS_CONTEXT_MAX_LENGTH = 800;
 
 const QUESTIONS_CONTEXT_HEADER =
-  "Questions you left for the user that are still open, each with its id in brackets. Do not ask them again. The user answers them on the job board; close one with sparky_commander_questions once it no longer needs an answer.";
+  "Open questions you left for the user, with their ids. Do not ask them again; close one with sparky_commander_questions once it no longer needs an answer.";
 
 /**
  * The open questions a Commander reads each turn, within a small character budget. Undefined when

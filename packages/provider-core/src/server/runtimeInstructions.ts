@@ -28,7 +28,6 @@ export function buildCommanderInstructions(commander: Commander): string {
     ...(commander.readOnly
       ? ["This thread is read-only. Do not edit files or run commands that change anything."]
       : []),
-    "Use sparky_commander_questions to leave the user a question that can wait for their answer, one question per call. The user answers it on the job board, so do not also ask it in your message. Ask in your message when your work is blocked on the answer.",
     "</commander_persona>",
   ].join("\n");
 }

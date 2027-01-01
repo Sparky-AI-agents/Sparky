@@ -30,7 +30,7 @@ A Commander's thread has a **Jobs** tab in the side panel. Open it from the butt
 - **Waiting on you** lists questions the Commander left for you that do not stop its work. Choose one of its answers or type your own. Your answer goes to the Commander as a message, and the question closes. Dismiss a question you no longer need.
 - **Jobs** lists the workers the Commander started, most urgent first: needs you, failed, working, waiting for checks, then done. Each row shows its model and pull request. Click a row to open that thread. Finished workers sit under **Done**.
 
-With the tab hidden, its button shows how many questions are waiting. To turn the job board off everywhere, open **Settings → Commanders** and switch **Job board** off. The tab, button and command go away, and open questions come back when you turn it on again.
+With the tab hidden, its button shows how many questions are waiting. To turn the job board off, open **Settings → Commanders** and switch **Job board** off. It applies to that environment. The tab, button and command go away, the Commander stops asking through the board and asks in chat, and open questions come back when you turn it on again.
 
 ## Workers in the sidebar
 
