@@ -10397,6 +10397,7 @@
   "2d3d7b18b952105e": "Starta om agentsessionen",
   "9f8126ae246984b2": "Agentsessionen startas om",
   "d9bbb9ad8b910a4f": "Ditt nästa meddelande startar om agenten. Den här konversationen behålls.",
+  "d6495b403db66f86": "Jämför valda trådar",
   "52772a1472f6d8da": "Nästa tråd som behöver dig",
   "8253bf01dd74b3f5": "Gå till fil",
   "a98430e73239726f": "Lägg till projekt",
@@ -11959,6 +11960,13 @@
   "28aac5ae57d05f80": "Det gick inte att snooza tråden",
   "4155b76a259950e4": [
     "Markera som klar (",
+    [
+      "count"
+    ],
+    ")"
+  ],
+  "2340aec2051ab15b": [
+    "Jämför (",
     [
       "count"
     ],
@@ -17421,6 +17429,9 @@
     ],
     " % zoom"
   ],
+  "55a4c177246c3cd4": "Jämför trådar",
+  "9d6d34ccdbf5a6bd": "Välj två till fyra trådar att jämföra sida vid sida.",
+  "4cfe7195af3e0489": "Den här tråden är inte längre tillgänglig.",
   "79f4f5308329d5ec": "Den tidigare begäran kan ha startat. Öppna dess tråd och kontrollera innan du skickar igen.",
   "4cc80e7eebc431d7": [
     "Kunde inte starta ",
@@ -17934,6 +17945,7 @@
       }
     ]
   ],
+  "ebe2fff8a6e26f9b": "Jämför",
   "9a3de52550c8798e": "Det gick inte att skicka meddelandena.",
   "25bfc71fd9b92d9e": "En bakgrundsprompt kunde inte skickas",
   "a2a54b44fa627376": "Ditt nyare utkast är oförändrat. Återställ den misslyckade prompten när inmatningsfältet är tomt.",
@@ -18339,6 +18351,111 @@
   "b0e67819483ba238": "Det gick inte att kopiera omnämnandet",
   "95acc5776c80a51d": "Öppna en chatt för det här projektet och försök igen.",
   "da538f16f19de0d3": "Läser in…",
+  "a069b8e067b76254": "Väntar på dig",
+  "153dca26049e2574": "Klar",
+  "5eb1cb4914f3e6ae": "Arbetar fortfarande. Resultatet visas här när det är klart.",
+  "9e287a2e938dd07d": "Körningen misslyckades.",
+  "15998cc066e20723": "Stoppades innan den svarade.",
+  "2e228b01cd98151c": "Inget svar än.",
+  "2c0675cc4a73fd46": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          [
+            "count"
+          ],
+          " fil ändrad"
+        ],
+        "other": [
+          [
+            "count"
+          ],
+          " filer ändrade"
+        ]
+      }
+    ]
+  ],
+  "97f1b372c651e479": [
+    "Pull request #",
+    [
+      "number"
+    ]
+  ],
+  "9459d687cdcb8d3b": [
+    "Öppna tråd: ",
+    [
+      "title"
+    ]
+  ],
+  "1c158816205363e3": [
+    "Välj den här: ",
+    [
+      "title"
+    ]
+  ],
+  "7873f0f82ab98873": "Välj den här",
+  "b81b3a23675169aa": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Behålla ”",
+          [
+            "title"
+          ],
+          "” och markera den andra tråden som klar?"
+        ],
+        "other": [
+          "Behålla ”",
+          [
+            "title"
+          ],
+          "” och markera de andra ",
+          [
+            "count"
+          ],
+          " trådarna som klara?"
+        ]
+      }
+    ]
+  ],
+  "9498ec29e2265e1d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "En körs fortfarande och stoppas först.",
+        "other": [
+          [
+            "count"
+          ],
+          " körs fortfarande och stoppas först."
+        ]
+      }
+    ]
+  ],
+  "92e81329034feb33": "Inget raderas. Filer och grenar förblir som de är.",
+  "6479cd60ceda9ecf": "Sökväg för trådjämförelse",
+  "12c9daa8715ea6f0": "Välj trådar att jämföra",
+  "5890bd13687405fc": "Markera två till fyra trådar i sidofältet och välj Jämför.",
+  "56358d4a17c8041d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "En tråd arbetar fortfarande. Om du väljer nu stoppas den.",
+        "other": [
+          [
+            "count"
+          ],
+          " trådar arbetar fortfarande. Om du väljer nu stoppas de."
+        ]
+      }
+    ]
+  ],
   "4a60f865b23293c1": [
     "Sök filer i ",
     [
@@ -29564,6 +29681,7 @@
   "dd34a9899eea60c4": "Avsluta grupp",
   "1a6b9a352e22522d": "Väck grupp",
   "4f6d4b853f5e7adc": "Pausa grupp",
+  "c80437e3391e5ec5": "Jämför trådar",
   "67f766e89d72d0c8": "Dela upp gruppen",
   "fff4e0dabbb7668d": "Ny tråd i gruppen",
   "3054a3b9fe618eeb": [

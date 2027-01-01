@@ -10290,6 +10290,7 @@
   "2d3d7b18b952105e": "Redémarrer la session de l’agent",
   "9f8126ae246984b2": "La session de l’agent va redémarrer",
   "d9bbb9ad8b910a4f": "Votre prochain message redémarre l’agent. Cette conversation est conservée.",
+  "d6495b403db66f86": "Comparer les fils sélectionnés",
   "52772a1472f6d8da": "Prochain fil qui a besoin de vous",
   "8253bf01dd74b3f5": "Aller au fichier",
   "a98430e73239726f": "Ajouter un projet",
@@ -11850,6 +11851,13 @@
   "28aac5ae57d05f80": "Échec du report du fil",
   "4155b76a259950e4": [
     "Clore (",
+    [
+      "count"
+    ],
+    ")"
+  ],
+  "2340aec2051ab15b": [
+    "Comparer (",
     [
       "count"
     ],
@@ -17294,6 +17302,9 @@
     ],
     " %"
   ],
+  "55a4c177246c3cd4": "Comparer les fils",
+  "9d6d34ccdbf5a6bd": "Choisissez de deux à quatre fils à comparer côte à côte.",
+  "4cfe7195af3e0489": "Ce fil n’est plus disponible.",
   "79f4f5308329d5ec": "La demande précédente a peut-être démarré. Ouvrez son fil pour vérifier avant de renvoyer.",
   "4cc80e7eebc431d7": [
     "Impossible de démarrer ",
@@ -17805,6 +17816,7 @@
       }
     ]
   ],
+  "ebe2fff8a6e26f9b": "Comparer",
   "9a3de52550c8798e": "Échec de l’envoi des messages.",
   "25bfc71fd9b92d9e": "Un prompt en arrière-plan n’a pas pu être envoyé",
   "a2a54b44fa627376": "Votre brouillon plus récent n’a pas changé. Restaurez le prompt en échec quand cette zone de saisie sera vide.",
@@ -18210,6 +18222,121 @@
   "b0e67819483ba238": "Échec de la copie de la mention",
   "95acc5776c80a51d": "Ouvrez une discussion pour ce projet et réessayez.",
   "da538f16f19de0d3": "Chargement…",
+  "a069b8e067b76254": "En attente de votre réponse",
+  "153dca26049e2574": "Terminé",
+  "5eb1cb4914f3e6ae": "Toujours en cours. Le résultat s’affichera ici une fois terminé.",
+  "9e287a2e938dd07d": "L’exécution a échoué.",
+  "15998cc066e20723": "Arrêté avant d’avoir répondu.",
+  "2e228b01cd98151c": "Pas encore de réponse.",
+  "2c0675cc4a73fd46": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          [
+            "count"
+          ],
+          " fichier modifié"
+        ],
+        "other": [
+          [
+            "count"
+          ],
+          " fichiers modifiés"
+        ]
+      }
+    ]
+  ],
+  "97f1b372c651e479": [
+    "Pull request #",
+    [
+      "number"
+    ]
+  ],
+  "9459d687cdcb8d3b": [
+    "Ouvrir le fil : ",
+    [
+      "title"
+    ]
+  ],
+  "1c158816205363e3": [
+    "Choisir celui-ci : ",
+    [
+      "title"
+    ]
+  ],
+  "7873f0f82ab98873": "Choisir celui-ci",
+  "b81b3a23675169aa": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Garder « ",
+          [
+            "title"
+          ],
+          " » et clore l’autre fil ?"
+        ],
+        "other": [
+          "Garder « ",
+          [
+            "title"
+          ],
+          " » et clore les ",
+          [
+            "count"
+          ],
+          " autres fils ?"
+        ]
+      }
+    ]
+  ],
+  "9498ec29e2265e1d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          [
+            "count"
+          ],
+          " est encore en cours et sera arrêté d’abord."
+        ],
+        "other": [
+          [
+            "count"
+          ],
+          " sont encore en cours et seront arrêtés d’abord."
+        ]
+      }
+    ]
+  ],
+  "92e81329034feb33": "Rien n’est supprimé. Les fichiers et les branches restent tels quels.",
+  "6479cd60ceda9ecf": "Fil d’Ariane de la comparaison",
+  "12c9daa8715ea6f0": "Choisissez des fils à comparer",
+  "5890bd13687405fc": "Sélectionnez de deux à quatre fils dans la barre latérale, puis choisissez Comparer.",
+  "56358d4a17c8041d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          [
+            "count"
+          ],
+          " fil est encore en cours. Choisir maintenant l’arrête."
+        ],
+        "other": [
+          [
+            "count"
+          ],
+          " fils sont encore en cours. Choisir maintenant les arrête."
+        ]
+      }
+    ]
+  ],
   "4a60f865b23293c1": [
     "Rechercher dans les fichiers de ",
     [
@@ -29421,6 +29548,7 @@
   "dd34a9899eea60c4": "Clore le groupe",
   "1a6b9a352e22522d": "Réactiver le groupe",
   "4f6d4b853f5e7adc": "Mettre le groupe en veille",
+  "c80437e3391e5ec5": "Comparer les fils",
   "67f766e89d72d0c8": "Dissocier les fils",
   "fff4e0dabbb7668d": "Nouveau fil dans le groupe",
   "3054a3b9fe618eeb": [

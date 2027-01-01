@@ -69,6 +69,7 @@ import {
   BugIcon,
   CheckIcon,
   ChevronRightIcon,
+  Columns2Icon,
   LayersIcon,
   ListTodoIcon,
   FrameIcon,
@@ -94,6 +95,7 @@ import {
   WorkflowIcon,
 } from "lucide-react";
 import { openThreadFind } from "./chat/threadFindStore";
+import { canCompareThreadCount, compareSearchFor } from "./compare/threadCompare.logic";
 import { preloadThreadPullRequestsPanel } from "./chat/rightPanelSurfacePreload";
 import { dispatchPreviewAction } from "./preview/previewActionBus";
 import { previewBridge } from "./preview/previewBridge";
@@ -117,6 +119,7 @@ import { isDesktopLocalConnectionTarget } from "../connection/desktopLocal";
 import { useDesktopLocalBootstraps } from "../connection/useDesktopLocalBootstraps";
 import { useHandleNewThread } from "../hooks/useHandleNewThread";
 import { useActiveCopyReferenceTarget } from "../hooks/useActiveCopyReferenceTarget";
+import { useThreadSelectionStore } from "../threadSelectionStore";
 import { configuredHostedAppUrl } from "../hostedPairing";
 import { copyActiveReference, resolveActiveReferenceCopyTarget } from "../lib/copyThreadReference";
 import { moveDraftToProject } from "../lib/moveDraftToProject";
@@ -161,6 +164,7 @@ import {
   usePrimaryEnvironmentId,
 } from "../state/environments";
 import {
+  readThreadShells,
   readVisibleThreadShells,
   useAnyEnvironmentHiding,
   useHiddenThreadKeys,
@@ -1923,6 +1927,22 @@ function OpenCommandPaletteDialog(props: {
     });
   }
 
+  const selectedThreadCount = useThreadSelectionStore((state) => state.selectedThreadKeys.size);
+  actionItems.push({
+    kind: "action",
+    value: "action:compare-selected-threads",
+    searchTerms: ["compare", "side by side", "threads", "models", "pick"],
+    title: gt`Compare selected threads`,
+    icon: <Columns2Icon className={ITEM_ICON_CLASS} />,
+    disabled: !canCompareThreadCount(selectedThreadCount),
+    run: async () => {
+      const keys = useThreadSelectionStore.getState().selectedThreadKeys;
+      const refs = readThreadShells()
+        .map((thread) => scopeThreadRef(thread.environmentId, thread.id))
+        .filter((ref) => keys.has(scopedThreadKey(ref)));
+      await navigate({ to: "/compare", search: compareSearchFor(refs) });
+    },
+  });
   actionItems.push(...currentThreadActionItems);
 
   if (openNextThreadNeedingYou) {

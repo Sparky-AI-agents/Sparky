@@ -10304,6 +10304,7 @@
   "2d3d7b18b952105e": "Agentensitzung neu starten",
   "9f8126ae246984b2": "Die Agentensitzung wird neu gestartet",
   "d9bbb9ad8b910a4f": "Deine nächste Nachricht startet den Agenten neu. Diese Unterhaltung bleibt erhalten.",
+  "d6495b403db66f86": "Ausgewählte Threads vergleichen",
   "52772a1472f6d8da": "Nächster Thread, der dich braucht",
   "8253bf01dd74b3f5": "Gehe zu Datei",
   "a98430e73239726f": "Projekt hinzufügen",
@@ -11878,6 +11879,13 @@
   "28aac5ae57d05f80": "Thread konnte nicht zurückgestellt werden",
   "4155b76a259950e4": [
     "Erledigen (",
+    [
+      "count"
+    ],
+    ")"
+  ],
+  "2340aec2051ab15b": [
+    "Vergleichen (",
     [
       "count"
     ],
@@ -17452,6 +17460,9 @@
     ],
     " % Zoom"
   ],
+  "55a4c177246c3cd4": "Threads vergleichen",
+  "9d6d34ccdbf5a6bd": "Wähle zwei bis vier Threads, um sie nebeneinander zu vergleichen.",
+  "4cfe7195af3e0489": "Dieser Thread ist nicht mehr verfügbar.",
   "79f4f5308329d5ec": "Die vorherige Anfrage wurde möglicherweise gestartet. Öffne ihren Thread und prüfe das, bevor du erneut sendest.",
   "4cc80e7eebc431d7": [
     [
@@ -17962,6 +17973,7 @@
       }
     ]
   ],
+  "ebe2fff8a6e26f9b": "Vergleichen",
   "9a3de52550c8798e": "Nachrichten konnten nicht gesendet werden.",
   "25bfc71fd9b92d9e": "Ein Prompt im Hintergrund konnte nicht gesendet werden",
   "a2a54b44fa627376": "Dein neuerer Entwurf ist unverändert. Stelle den fehlgeschlagenen Prompt wieder her, wenn dieses Eingabefeld leer ist.",
@@ -18369,6 +18381,111 @@
   "b0e67819483ba238": "Erwähnung konnte nicht kopiert werden",
   "95acc5776c80a51d": "Öffne einen Chat für dieses Projekt und versuche es erneut.",
   "da538f16f19de0d3": "Wird geladen…",
+  "a069b8e067b76254": "Wartet auf dich",
+  "153dca26049e2574": "Fertig",
+  "5eb1cb4914f3e6ae": "Arbeitet noch. Das Ergebnis erscheint hier, sobald es fertig ist.",
+  "9e287a2e938dd07d": "Der Lauf ist fehlgeschlagen.",
+  "15998cc066e20723": "Vor der Antwort gestoppt.",
+  "2e228b01cd98151c": "Noch keine Antwort.",
+  "2c0675cc4a73fd46": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          [
+            "count"
+          ],
+          " Datei geändert"
+        ],
+        "other": [
+          [
+            "count"
+          ],
+          " Dateien geändert"
+        ]
+      }
+    ]
+  ],
+  "97f1b372c651e479": [
+    "Pull Request #",
+    [
+      "number"
+    ]
+  ],
+  "9459d687cdcb8d3b": [
+    "Thread öffnen: ",
+    [
+      "title"
+    ]
+  ],
+  "1c158816205363e3": [
+    "Diesen wählen: ",
+    [
+      "title"
+    ]
+  ],
+  "7873f0f82ab98873": "Diesen wählen",
+  "b81b3a23675169aa": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "„",
+          [
+            "title"
+          ],
+          "“ behalten und den anderen Thread erledigen?"
+        ],
+        "other": [
+          "„",
+          [
+            "title"
+          ],
+          "“ behalten und die anderen ",
+          [
+            "count"
+          ],
+          " Threads erledigen?"
+        ]
+      }
+    ]
+  ],
+  "9498ec29e2265e1d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "Einer läuft noch und wird zuerst gestoppt.",
+        "other": [
+          [
+            "count"
+          ],
+          " laufen noch und werden zuerst gestoppt."
+        ]
+      }
+    ]
+  ],
+  "92e81329034feb33": "Nichts wird gelöscht. Dateien und Branches bleiben unverändert.",
+  "6479cd60ceda9ecf": "Breadcrumb für Threadvergleich",
+  "12c9daa8715ea6f0": "Threads zum Vergleichen wählen",
+  "5890bd13687405fc": "Wähle zwei bis vier Threads in der Seitenleiste und dann „Vergleichen“.",
+  "56358d4a17c8041d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "Ein Thread arbeitet noch. Wenn du jetzt wählst, wird er gestoppt.",
+        "other": [
+          [
+            "count"
+          ],
+          " Threads arbeiten noch. Wenn du jetzt wählst, werden sie gestoppt."
+        ]
+      }
+    ]
+  ],
   "4a60f865b23293c1": [
     "Dateien von ",
     [
@@ -29586,6 +29703,7 @@
   "dd34a9899eea60c4": "Gruppe abschließen",
   "1a6b9a352e22522d": "Gruppe reaktivieren",
   "4f6d4b853f5e7adc": "Gruppe zurückstellen",
+  "c80437e3391e5ec5": "Threads vergleichen",
   "67f766e89d72d0c8": "Gruppierung aufheben",
   "fff4e0dabbb7668d": "Neuer Thread in Gruppe",
   "3054a3b9fe618eeb": [

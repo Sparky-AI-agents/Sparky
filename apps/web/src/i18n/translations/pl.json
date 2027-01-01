@@ -14373,6 +14373,7 @@
   "2d3d7b18b952105e": "Uruchom ponownie sesję agenta",
   "9f8126ae246984b2": "Sesja agenta zostanie uruchomiona ponownie",
   "d9bbb9ad8b910a4f": "Twoja następna wiadomość zrestartuje agenta. Ta rozmowa zostanie zachowana.",
+  "d6495b403db66f86": "Porównaj wybrane wątki",
   "52772a1472f6d8da": "Następny wątek, który cię potrzebuje",
   "8253bf01dd74b3f5": "Przejdź do pliku",
   "a98430e73239726f": "Dodaj projekt",
@@ -16069,6 +16070,13 @@
   "28aac5ae57d05f80": "Nie udało się uśpić wątku",
   "4155b76a259950e4": [
     "Dokończ (",
+    [
+      "count"
+    ],
+    ")"
+  ],
+  "2340aec2051ab15b": [
+    "Porównaj (",
     [
       "count"
     ],
@@ -22238,6 +22246,9 @@
     ],
     "%"
   ],
+  "55a4c177246c3cd4": "Porównaj wątki",
+  "9d6d34ccdbf5a6bd": "Wybierz od dwóch do czterech wątków, aby porównać je obok siebie.",
+  "4cfe7195af3e0489": "Ten wątek nie jest już dostępny.",
   "79f4f5308329d5ec": "Poprzednie żądanie mogło się rozpocząć. Otwórz jego wątek i sprawdź przed ponownym wysłaniem.",
   "4cc80e7eebc431d7": [
     "Nie udało się uruchomić ",
@@ -22829,6 +22840,7 @@
       }
     ]
   ],
+  "ebe2fff8a6e26f9b": "Porównaj",
   "9a3de52550c8798e": "Nie udało się wysłać wiadomości.",
   "25bfc71fd9b92d9e": "Prompt w tle nie mógł zostać wysłany",
   "a2a54b44fa627376": "Twoja nowsza wersja robocza jest bez zmian. Przywróć nieudany prompt, gdy ten kompozytor będzie pusty.",
@@ -23269,6 +23281,175 @@
   "b0e67819483ba238": "Nie udało się skopiować wzmianki",
   "95acc5776c80a51d": "Otwórz czat dla tego projektu i spróbuj ponownie.",
   "da538f16f19de0d3": "Wczytywanie…",
+  "a069b8e067b76254": "Czeka na ciebie",
+  "153dca26049e2574": "Zakończono",
+  "5eb1cb4914f3e6ae": "Nadal pracuje. Wynik pojawi się tutaj po zakończeniu.",
+  "9e287a2e938dd07d": "Uruchomienie nie powiodło się.",
+  "15998cc066e20723": "Zatrzymano przed odpowiedzią.",
+  "2e228b01cd98151c": "Brak odpowiedzi.",
+  "2c0675cc4a73fd46": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Zmieniono ",
+          [
+            "count"
+          ],
+          " plik"
+        ],
+        "few": [
+          "Zmieniono ",
+          [
+            "count"
+          ],
+          " pliki"
+        ],
+        "many": [
+          "Zmieniono ",
+          [
+            "count"
+          ],
+          " plików"
+        ],
+        "other": [
+          "Zmieniono ",
+          [
+            "count"
+          ],
+          " pliku"
+        ]
+      }
+    ]
+  ],
+  "97f1b372c651e479": [
+    "Pull request #",
+    [
+      "number"
+    ]
+  ],
+  "9459d687cdcb8d3b": [
+    "Otwórz wątek: ",
+    [
+      "title"
+    ]
+  ],
+  "1c158816205363e3": [
+    "Wybierz ten: ",
+    [
+      "title"
+    ]
+  ],
+  "7873f0f82ab98873": "Wybierz ten",
+  "b81b3a23675169aa": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Zachować „",
+          [
+            "title"
+          ],
+          "” i dokończyć drugi wątek?"
+        ],
+        "few": [
+          "Zachować „",
+          [
+            "title"
+          ],
+          "” i dokończyć ",
+          [
+            "count"
+          ],
+          " pozostałe wątki?"
+        ],
+        "many": [
+          "Zachować „",
+          [
+            "title"
+          ],
+          "” i dokończyć ",
+          [
+            "count"
+          ],
+          " pozostałych wątków?"
+        ],
+        "other": [
+          "Zachować „",
+          [
+            "title"
+          ],
+          "” i dokończyć pozostałe wątki (",
+          [
+            "count"
+          ],
+          ")?"
+        ]
+      }
+    ]
+  ],
+  "9498ec29e2265e1d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "Jeden nadal działa i zostanie najpierw zatrzymany.",
+        "few": [
+          [
+            "count"
+          ],
+          " nadal działają i zostaną najpierw zatrzymane."
+        ],
+        "many": [
+          [
+            "count"
+          ],
+          " nadal działa i zostanie najpierw zatrzymanych."
+        ],
+        "other": [
+          "Nadal działające (",
+          [
+            "count"
+          ],
+          ") zostaną najpierw zatrzymane."
+        ]
+      }
+    ]
+  ],
+  "92e81329034feb33": "Nic nie zostanie usunięte. Pliki i gałęzie pozostaną bez zmian.",
+  "6479cd60ceda9ecf": "Ścieżka nawigacji porównania wątków",
+  "12c9daa8715ea6f0": "Wybierz wątki do porównania",
+  "5890bd13687405fc": "Zaznacz od dwóch do czterech wątków na pasku bocznym i wybierz Porównaj.",
+  "56358d4a17c8041d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "Jeden wątek nadal pracuje. Wybór teraz go zatrzyma.",
+        "few": [
+          [
+            "count"
+          ],
+          " wątki nadal pracują. Wybór teraz je zatrzyma."
+        ],
+        "many": [
+          [
+            "count"
+          ],
+          " wątków nadal pracuje. Wybór teraz je zatrzyma."
+        ],
+        "other": [
+          "Nadal pracujące wątki: ",
+          [
+            "count"
+          ],
+          ". Wybór teraz je zatrzyma."
+        ]
+      }
+    ]
+  ],
   "4a60f865b23293c1": [
     "Szukaj plików ",
     [
@@ -35866,6 +36047,7 @@
   "dd34a9899eea60c4": "Zakończ grupę",
   "1a6b9a352e22522d": "Wybudź grupę",
   "4f6d4b853f5e7adc": "Odłóż grupę",
+  "c80437e3391e5ec5": "Porównaj wątki",
   "67f766e89d72d0c8": "Rozgrupuj wątki",
   "fff4e0dabbb7668d": "Nowy wątek w grupie",
   "3054a3b9fe618eeb": [

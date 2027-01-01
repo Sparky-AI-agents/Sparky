@@ -113,6 +113,7 @@ import {
 import { isModelPickerOpen } from "../modelPickerVisibility";
 import { isMacPlatform } from "~/lib/utils";
 import { readLocalApi } from "../localApi";
+import { canCompareThreadCount, compareSearchFor } from "./compare/threadCompare.logic";
 import { configuredHostedAppUrl } from "../hostedPairing";
 import { useSidebarPendingFileDropStore } from "../sidebarPendingFileDropStore";
 import { SidebarFolderDrop } from "./sidebar/SidebarFolderDrop";
@@ -3096,6 +3097,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 label: gt`Settle (${{ count: settlingThreads.length }})`,
                 disabled: settlingThreads.length === 0 || !canOperateThreads(settlingThreads, true),
               },
+              {
+                id: "compare",
+                label: gt`Compare (${{ count }})`,
+                disabled: !canCompareThreadCount(count),
+              },
               ...(markUnreadThreads.length > 0
                 ? [
                     {
@@ -3141,6 +3147,16 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         ),
       );
       if (clicked._tag === "Failure" || clicked.value === null) return;
+      if (clicked.value === "compare") {
+        clearSelection();
+        void router.navigate({
+          to: "/compare",
+          search: compareSearchFor(
+            selectedThreads.map((thread) => scopeThreadRef(thread.environmentId, thread.id)),
+          ),
+        });
+        return;
+      }
       const actionTargets =
         clicked.value === "unpin"
           ? pinnedSelectedThreads
