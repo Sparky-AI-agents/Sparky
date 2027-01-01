@@ -391,6 +391,7 @@ const THREAD_ONLY = new Set<unknown>([
   McpInvocationContext.hiddenFromOutsideClients,
   McpInvocationContext.hiddenWithoutBackgroundWait,
   McpInvocationContext.hiddenOutsideSkyDove,
+  McpInvocationContext.enabledWhileJobBoardOn,
 ]);
 
 const routed = Effect.fn("McpToolAccess.routed")(function* <Tools extends Record<string, Tool.Any>>(

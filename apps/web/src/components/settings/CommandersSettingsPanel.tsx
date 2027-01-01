@@ -88,9 +88,7 @@ export function CommandersSettingsPanel() {
             control={
               <Switch
                 checked={jobBoardOn}
-                onCheckedChange={(checked) =>
-                  void updateSettings({ commanderJobBoard: checked })
-                }
+                onCheckedChange={(checked) => void updateSettings({ commanderJobBoard: checked })}
                 aria-label={gt`Job board`}
               />
             }

@@ -860,7 +860,7 @@ function SurfaceIcon({
           <ListTodoIcon className="size-3 shrink-0" />
           {jobsQuestionCount ? (
             <span
-              className="absolute -top-0.5 -right-0.5 flex h-3 min-w-3 items-center justify-center rounded-full bg-info px-0.5 text-[9px] leading-none text-info-foreground"
+              className="absolute -top-0.5 -right-0.5 flex h-3 min-w-3 items-center justify-center rounded-full bg-info px-0.5 text-3xs leading-none text-info-foreground"
               aria-hidden
             >
               {jobsQuestionCount}

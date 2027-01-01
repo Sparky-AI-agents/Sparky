@@ -21342,6 +21342,17 @@
   "eb14f029220a1981": "Zamknij błąd",
   "e2dd1df33d37f171": "Osiągnięto limit użycia ChatGPT",
   "847d9f569fae7112": "Skopiuj żądanie dla administratora",
+  "31267e9436f284dd": "Testy nie przeszły",
+  "be739968c6a72e81": "Oczekiwanie na testy",
+  "6e9b45b995af4520": "otwarty",
+  "4598c88ce585c67f": "zamknięty",
+  "7694774f30bd06d2": "scalony",
+  "fb47a46670356f61": "Nie ma jeszcze pytań ani zadań.",
+  "26ea1bc60a71e117": "Czeka na ciebie",
+  "980089927b14a1ff": "Odrzuć pytanie",
+  "9d9a9c3c0b065418": "Wpisz inną odpowiedź",
+  "709c1330fdb69056": "Inna odpowiedź",
+  "3c1b66a2c683daa3": "Wyślij",
   "de15a761c845d969": "Poprzednie dopasowanie",
   "0a64b8e3c2f85eed": "Następne dopasowanie",
   "a5c773ea160bd33a": "Zamknij wyszukiwanie",
@@ -22293,6 +22304,12 @@
   "908cb49cd4195300": "Mogła zostać usunięta. Zaznaczony tekst jest nadal zapisany w Twoim cytacie.",
   "93df0db4a795b0c2": "Cytat nie odnosi się do odpowiedzi asystenta",
   "8b12cec191057d09": "Zaznaczony tekst jest nadal zapisany w Twoim cytacie.",
+  "0f53fe162c96dfd6": [
+    "Zadania, oczekujące: ",
+    [
+      "count"
+    ]
+  ],
   "0114626b2f60c7b9": [
     "Kompaktuje automatycznie przy około ",
     [
@@ -34769,6 +34786,7 @@
       "name"
     ]
   ],
+  "1a43481cf7dbf63f": "Pokazuje kartę Zadania, jej przycisk i polecenie w wątkach Commandera w tym środowisku. Otwarte pytania są zachowywane, gdy jest wyłączone.",
   "929573e3cfc82ae9": "Jednocześnie można pobierać lub zmieniać tylko jeden model. Poczekaj na zakończenie bieżącej operacji i spróbuj ponownie.",
   "07eef13e9bd59a25": "Dodaj słowa oddzielone przecinkami",
   "79bd76f73cb78738": [
@@ -38256,6 +38274,7 @@
   "d5955ff43dc976f4": "Osobne okna wątków",
   "0419a86dcbff1088": "beta popout odłącz pływające osobne wątek okno",
   "1157f537c401b4c1": "Pokaż subagentów",
+  "ad55c2d9d08644e3": "Pokaż zadania",
   "b4704d6b7091bd90": "Show artifacts",
   "812a2837be6f89a7": "Ten wątek nie ma jeszcze żadnych subagentów.",
   "af78759c2937cec5": "W tym wątku nie ma jeszcze subagentów.",
@@ -38291,6 +38310,8 @@
   "ea7bec93b2029658": "Gotowe do przeglądu",
   "ad44a0b1125d7439": "Bezczynne lub rozwiązane",
   "87c43dba480dd8e0": "Obserwuj i otwieraj subagentów działających dla tego wątku.",
+  "5355a488ca80c030": "Zadania",
+  "ed6e787cb788905e": "Pytania i zadania tego Commandera.",
   "bbb056dfb2f5537f": "Artifacts",
   "c73e5a16821ba83c": "Claude artifacts this thread published.",
   "37369a29116b293b": "Wróć do subagentów",
@@ -38889,6 +38910,7 @@
   "882899ce03a4baa3": "Rola",
   "8843356d199a5122": "Persona z własnym obrazem, instrukcjami i ustawieniem tylko do odczytu.",
   "769730ddd3b6d251": "Ze środowiska",
+  "d3e4d4cd214e3e4c": "Tablica zadań",
   "22b38166d0fc3e59": "Kim mogą być wątki tego projektu. Wpis projektu o tym samym identyfikatorze zastępuje wpis środowiska.",
   "ab18d6d261477540": "Kim mogą być wątki w tym środowisku. Wbudowanego dowódcę można nadpisać jego identyfikatorem.",
   "38c90f2f3296cefc": [

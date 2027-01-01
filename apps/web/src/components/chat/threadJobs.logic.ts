@@ -1,5 +1,5 @@
 import type { EnvironmentThreadShell } from "@sparky/client-runtime/state/models";
-import { resolveThreadListRowStatus } from "@sparky/client-runtime/state/threadStatus";
+import { resolveThreadListRowStatus } from "@sparky/client-runtime/state/thread-status";
 
 export type JobStatus = "needs-you" | "failed" | "checks-failed" | "working" | "checks" | "done";
 
@@ -24,12 +24,7 @@ export function jobPullRequest(thread: Pick<EnvironmentThreadShell, "pullRequest
 
 function resolveJobStatus(thread: EnvironmentThreadShell): JobStatus {
   const status = resolveThreadListRowStatus(thread);
-  if (
-    status === "approval" ||
-    status === "input" ||
-    status === "action" ||
-    status === "request"
-  ) {
+  if (status === "approval" || status === "input" || status === "action" || status === "request") {
     return "needs-you";
   }
   if (status === "failed" || status === "limited") return "failed";

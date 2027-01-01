@@ -92,6 +92,7 @@ export function ThreadJobsPanel({ threadRef }: { threadRef: ScopedThreadRef }) {
         message: {
           messageId: MessageId.make(randomUUID()),
           role: "user",
+          // oxlint-disable-next-line sparky/no-untranslated-copy -- read by the agent, not the user
           text: `Re: ${question.question}\nAnswer: ${text}`,
           attachments: [],
         },

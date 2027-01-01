@@ -171,7 +171,7 @@ import {
   waitForProject,
 } from "../state/entities";
 import { openNextThreadNeedingYouAtom } from "./sidebar/nextThreadNeedingYou";
-import { isCommanderThread } from "@sparky/client-runtime/state/threadSettled";
+import { isCommanderThread } from "@sparky/client-runtime/state/thread-settled";
 import { visibleLinkedThreads } from "@sparky/client-runtime/state/threads";
 import { filterSearchableThreads } from "@sparky/client-runtime/state/thread-search";
 import {

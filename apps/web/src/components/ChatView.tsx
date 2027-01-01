@@ -68,7 +68,7 @@ import {
   hasActiveFamilySubagents,
 } from "./chat/threadSubagentsPanel.logic";
 import { subagentRequest } from "@sparky/client-runtime/state/threads";
-import { isCommanderThread } from "@sparky/client-runtime/state/threadSettled";
+import { isCommanderThread } from "@sparky/client-runtime/state/thread-settled";
 import { usePendingThreadRequests } from "./chat/usePendingThreadRequests";
 import { isScratchProject } from "@sparky/client-runtime/state/projects";
 import { resolveWorktreeRepositorySelection } from "@sparky/client-runtime/state/thread-repositories";

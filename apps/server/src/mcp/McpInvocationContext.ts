@@ -268,7 +268,7 @@ export const hiddenWhileFeedbackOff = (): boolean => {
 export const enabledWhileJobBoardOn = (): boolean => {
   const fiber = Fiber.getCurrent();
   const scope = fiber && Context.getOrUndefined(fiber.context, McpInvocationContext);
-  return scope?.thread !== undefined && scope.commanderJobBoard !== false;
+  return scope === undefined || (scope.thread !== undefined && scope.commanderJobBoard !== false);
 };
 
 /** `McpSchema.EnabledWhen` for workflow event types: outside clients only, while Workflows is on. */
