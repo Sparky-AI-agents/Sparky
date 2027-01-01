@@ -29,6 +29,7 @@ import { useOrchestrationCommand } from "../../state/use-orchestration-command";
 import { buildThreadRouteParams } from "../../threadRoutes";
 import { DEFAULT_INTERACTION_MODE } from "../../types";
 import { stackedThreadToast, toastManager } from "../ui/toast";
+import { canCompareThreadCount, compareSearchFor } from "../compare/threadCompare.logic";
 import {
   boundAttachmentIds,
   type ComposerSendSnapshot,
@@ -129,6 +130,7 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
     let releasedComposer = false;
     let canRestoreDraft = () => false;
     let startedCount = 0;
+    const startedThreadIds: ThreadId[] = [];
     // Anything thrown here (an attachment the server can no longer take)
     // fails every selection; the draft restore below still runs.
     const sendResult = await settlePromise(async () => {
@@ -227,8 +229,10 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
                 params: buildThreadRouteParams(scopeThreadRef(environmentId, threadId)),
               }),
           });
-          if (started) startedCount += 1;
-          else failedSelections.push(target.selection);
+          if (started !== null) {
+            startedCount += 1;
+            startedThreadIds.push(started);
+          } else failedSelections.push(target.selection);
         }),
       );
       sendInFlightRef.current = false;
@@ -248,6 +252,23 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
                 },
               )}`,
             ),
+            ...(canCompareThreadCount(startedThreadIds.length)
+              ? {
+                  actionProps: {
+                    children: m(msg("Compare")),
+                    onClick: () => {
+                      void navigate({
+                        to: "/compare",
+                        search: compareSearchFor(
+                          startedThreadIds.map((threadId) =>
+                            scopeThreadRef(environmentId, threadId),
+                          ),
+                        ),
+                      });
+                    },
+                  },
+                }
+              : {}),
           }),
         );
       }

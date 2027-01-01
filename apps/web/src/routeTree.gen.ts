@@ -21,6 +21,7 @@ import { Route as ChatPullRequestsRouteImport } from './routes/_chat.pull-reques
 import { Route as ChatNewRouteImport } from './routes/_chat.new'
 import { Route as ChatMadeRouteImport } from './routes/_chat.made'
 import { Route as ChatIssuesRouteImport } from './routes/_chat.issues'
+import { Route as ChatCompareRouteImport } from './routes/_chat.compare'
 import { Route as ThreadsEnvironmentIdThreadIdRouteImport } from './routes/threads.$environmentId.$threadId'
 import { Route as ChatSettingsWorktreesRouteImport } from './routes/_chat.settings.worktrees'
 import { Route as ChatSettingsVoiceRouteImport } from './routes/_chat.settings.voice'
@@ -109,6 +110,12 @@ const ChatMadeRoute = ChatMadeRouteImport.update({
 const ChatIssuesRoute = ChatIssuesRouteImport.update({
   id: '/issues',
   path: '/issues',
+  getParentRoute: () => ChatRoute,
+} as any)
+
+const ChatCompareRoute = ChatCompareRouteImport.update({
+  id: '/compare',
+  path: '/compare',
   getParentRoute: () => ChatRoute,
 } as any)
 const ThreadsEnvironmentIdThreadIdRoute =
@@ -274,6 +281,7 @@ export interface FileRoutesByFullPath {
   '/welcome': typeof WelcomeRoute
   '/issues': typeof ChatIssuesRoute
   '/made': typeof ChatMadeRoute
+  '/compare': typeof ChatCompareRoute
   '/new': typeof ChatNewRoute
   '/pull-requests': typeof ChatPullRequestsRoute
   '/settings': typeof ChatSettingsRouteWithChildren
@@ -316,6 +324,7 @@ export interface FileRoutesByTo {
   '/welcome': typeof WelcomeRoute
   '/issues': typeof ChatIssuesRoute
   '/made': typeof ChatMadeRoute
+  '/compare': typeof ChatCompareRoute
   '/new': typeof ChatNewRoute
   '/pull-requests': typeof ChatPullRequestsRoute
   '/settings': typeof ChatSettingsRouteWithChildren
@@ -361,6 +370,7 @@ export interface FileRoutesById {
   '/welcome': typeof WelcomeRoute
   '/_chat/issues': typeof ChatIssuesRoute
   '/_chat/made': typeof ChatMadeRoute
+  '/_chat/compare': typeof ChatCompareRoute
   '/_chat/new': typeof ChatNewRoute
   '/_chat/pull-requests': typeof ChatPullRequestsRoute
   '/_chat/settings': typeof ChatSettingsRouteWithChildren
@@ -407,6 +417,7 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/issues'
     | '/made'
+    | '/compare'
     | '/new'
     | '/pull-requests'
     | '/settings'
@@ -449,6 +460,7 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/issues'
     | '/made'
+    | '/compare'
     | '/new'
     | '/pull-requests'
     | '/settings'
@@ -493,6 +505,7 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/_chat/issues'
     | '/_chat/made'
+    | '/_chat/compare'
     | '/_chat/new'
     | '/_chat/pull-requests'
     | '/_chat/settings'
@@ -617,6 +630,13 @@ declare module '@tanstack/react-router' {
       path: '/made'
       fullPath: '/made'
       preLoaderRoute: typeof ChatMadeRouteImport
+      parentRoute: typeof ChatRoute
+    }
+    '/_chat/compare': {
+      id: '/_chat/compare'
+      path: '/compare'
+      fullPath: '/compare'
+      preLoaderRoute: typeof ChatCompareRouteImport
       parentRoute: typeof ChatRoute
     }
     '/_chat/issues': {
@@ -906,6 +926,7 @@ const ChatSettingsRouteWithChildren = ChatSettingsRoute._addFileChildren(
 interface ChatRouteChildren {
   ChatIssuesRoute: typeof ChatIssuesRoute
   ChatMadeRoute: typeof ChatMadeRoute
+  ChatCompareRoute: typeof ChatCompareRoute
   ChatNewRoute: typeof ChatNewRoute
   ChatPullRequestsRoute: typeof ChatPullRequestsRoute
   ChatSettingsRoute: typeof ChatSettingsRouteWithChildren
@@ -919,6 +940,7 @@ interface ChatRouteChildren {
 const ChatRouteChildren: ChatRouteChildren = {
   ChatIssuesRoute: ChatIssuesRoute,
   ChatMadeRoute: ChatMadeRoute,
+  ChatCompareRoute: ChatCompareRoute,
   ChatNewRoute: ChatNewRoute,
   ChatPullRequestsRoute: ChatPullRequestsRoute,
   ChatSettingsRoute: ChatSettingsRouteWithChildren,

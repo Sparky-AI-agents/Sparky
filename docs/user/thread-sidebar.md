@@ -70,6 +70,10 @@ Enable **Settings → Labs → Boring sidebar (group by project)** on web or des
 
 On web and desktop, set **Settings → General → Project order** to **Manual**, then drag a project heading onto another heading to move the folder and its threads. Pinned projects stay above unpinned projects.
 
+## Compare threads
+
+Select two to four threads in the sidebar and choose **Compare**. You can also choose **Compare threads** from a thread group's menu, or **Compare selected threads** in the command palette. Each column shows the thread's model, status, time taken, latest reply, changed files and pull request. A thread that is still working fills in when it finishes, and the page says so until then. **Pick this one** keeps that thread open and settles the others: running threads are stopped first. Nothing is deleted, and **Undo** brings back the settled ones. If a Commander started the threads, it is told which one you picked. After a multiple-model send, **Compare** in its toast opens the threads it started.
+
 ## Settle, snooze, and archive
 
 | Action      | When to use          | Effect                                                                                                                                         |

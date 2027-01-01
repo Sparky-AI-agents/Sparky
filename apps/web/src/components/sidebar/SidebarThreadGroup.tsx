@@ -19,7 +19,14 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import * as Schema from "effect/Schema";
 import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
+import { CompareThreadsDialog } from "../compare/CompareThreadsDialog";
+import {
+  COMPARE_MAX_THREADS,
+  COMPARE_MIN_THREADS,
+  compareSearchFor,
+} from "../compare/threadCompare.logic";
 import { useDeadlinePassed } from "../../hooks/useDeadline";
 import { observeResize } from "~/lib/observeResize";
 import { useUiStateStore } from "../../uiStateStore";
@@ -32,6 +39,7 @@ import {
   ClockIcon,
   ChevronDownIcon,
   CircleCheckIcon,
+  Columns2Icon,
   EllipsisIcon,
   PencilIcon,
   PinIcon,
@@ -331,6 +339,8 @@ export function SidebarThreadGroup(props: {
   const [destinations, setDestinations] = useState<readonly ThreadGroupDestination[]>([]);
   const { environmentId } = members[0]!;
   const [menuOpen, setMenuOpen] = useState(false);
+  const [comparing, setComparing] = useState(false);
+  const navigate = useNavigate();
   // Right click opens the menu at the pointer; the ⋯ button opens it under the button.
   const [menuPoint, setMenuPoint] = useState<{ x: number; y: number } | null>(null);
   // Read when the menu opens and advanced only at the edges of a member's
@@ -629,6 +639,24 @@ export function SidebarThreadGroup(props: {
             </MenuSub>
           )}
           <MenuSeparator />
+          <MenuItem
+            disabled={members.length < COMPARE_MIN_THREADS}
+            onClick={() => {
+              if (members.length > COMPARE_MAX_THREADS) {
+                setComparing(true);
+                return;
+              }
+              void navigate({
+                to: "/compare",
+                search: compareSearchFor(
+                  members.map((thread) => scopeThreadRef(thread.environmentId, thread.id)),
+                ),
+              });
+            }}
+          >
+            <Columns2Icon />
+            <T>Compare threads</T>
+          </MenuItem>
           <MenuItem disabled={!props.canEdit} onClick={() => props.onEdit("rename")}>
             <PencilIcon />
             <T>Edit group</T>
@@ -639,6 +667,9 @@ export function SidebarThreadGroup(props: {
           </MenuItem>
         </MenuPopup>
       </Menu>
+      {comparing ? (
+        <CompareThreadsDialog threads={members} onClose={() => setComparing(false)} />
+      ) : null}
     </li>
   );
 }
