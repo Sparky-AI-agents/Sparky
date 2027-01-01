@@ -24,6 +24,8 @@ import {
   clampedPositiveInt,
   CommanderNote,
   CommanderNotes,
+  CommanderQuestion,
+  CommanderQuestions,
 } from "@sparky/contracts";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Schema from "effect/Schema";
@@ -108,6 +110,24 @@ const CommanderNotesTool = Tool.make("sparky_commander_notes", {
   success: Schema.Struct({ notes: CommanderNotes }),
 })
   .annotate(Tool.Title, "Keep a Commander note")
+  .annotate(Tool.Strict, true)
+  .annotate(Tool.Destructive, true)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
+
+// The questions a Commander leaves for the user, answered on the job board. Only a Commander thread keeps them.
+const CommanderQuestionsTool = Tool.make("sparky_commander_questions", {
+  ...commandTool,
+  description:
+    "Leave the user a question that can wait for their answer, or close one. The question shows on the job board, where the user answers with a choice or in their own words, and the answer comes back to you as a message. Use `add` only for a question that does not block your work, one question per call. Give up to 4 short choices, or none for a free answer. Keep at most 5 open questions, and close one once it is settled. Returns the open questions.",
+  parameters: Schema.Struct({
+    action: Schema.Literals(["add", "list", "close"]),
+    id: Schema.optional(TrimmedNonEmptyString),
+    question: Schema.optional(CommanderQuestion.fields.question),
+    choices: Schema.optional(CommanderQuestion.fields.choices),
+  }),
+  success: Schema.Struct({ questions: CommanderQuestions }),
+})
+  .annotate(Tool.Title, "Ask the user")
   .annotate(Tool.Strict, true)
   .annotate(Tool.Destructive, true)
   .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
@@ -312,6 +332,7 @@ export const ThreadToolkit = Toolkit.make(
   ThreadGroupTool,
   RemoveThreadArtifactTool,
   CommanderNotesTool,
+  CommanderQuestionsTool,
   PendingRequestTool,
   QueueTool,
   SubmitOutputTool,

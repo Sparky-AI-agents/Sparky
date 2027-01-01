@@ -155,3 +155,22 @@ export type CommanderNote = typeof CommanderNote.Type;
 export const CommanderNotes = Schema.Array(CommanderNote).check(
   Schema.isMaxLength(COMMANDER_NOTES_MAX_COUNT),
 );
+
+const COMMANDER_QUESTION_MAX_LENGTH = 200;
+const COMMANDER_QUESTION_CHOICE_MAX_LENGTH = 40;
+const COMMANDER_QUESTION_CHOICES_MAX_COUNT = 4;
+export const COMMANDER_QUESTIONS_MAX_COUNT = 5;
+
+/** A question the Commander can wait on, answered from the job board. Its choices are optional. */
+export const CommanderQuestion = Schema.Struct({
+  id: TrimmedNonEmptyString.check(Schema.isMaxLength(64)),
+  question: TrimmedNonEmptyString.check(Schema.isMaxLength(COMMANDER_QUESTION_MAX_LENGTH)),
+  choices: Schema.Array(
+    TrimmedNonEmptyString.check(Schema.isMaxLength(COMMANDER_QUESTION_CHOICE_MAX_LENGTH)),
+  ).check(Schema.isMaxLength(COMMANDER_QUESTION_CHOICES_MAX_COUNT)),
+});
+export type CommanderQuestion = typeof CommanderQuestion.Type;
+
+export const CommanderQuestions = Schema.Array(CommanderQuestion).check(
+  Schema.isMaxLength(COMMANDER_QUESTIONS_MAX_COUNT),
+);

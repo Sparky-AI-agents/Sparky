@@ -62,6 +62,7 @@ import {
   CommanderDecisionAnswer,
   CommanderId,
   CommanderNotes,
+  CommanderQuestions,
 } from "./commander.ts";
 import {
   OrchestrationSearchThreadsInput,
@@ -700,6 +701,8 @@ export const OrchestrationV2AppThread = Schema.Struct({
   /** The Commander this thread wears, copied at creation. Absent: a plain thread. */
   commander: Schema.optional(Commander),
   commanderNotes: Schema.optional(CommanderNotes),
+  /** Questions the Commander left for the user; absent reads as none. */
+  commanderQuestions: Schema.optional(CommanderQuestions),
   /** Set on `COMMANDER_THREAD_ID` only. */
   commanderChat: Schema.optional(CommanderChat),
   /** The Commander started this thread as a worker, from this environment or a linked one. */
@@ -2572,6 +2575,7 @@ export const OrchestrationV2DomainEvent = Schema.Union([
       "thread.tags-updated",
       "thread.tool-overrides-updated",
       "thread.commander-notes-updated",
+      "thread.commander-questions-updated",
       "thread.visited",
       "thread.marked-unread",
       "thread.metadata-updated",
@@ -2853,6 +2857,8 @@ export const OrchestrationV2ThreadShell = Schema.Struct({
   /** The Commander this thread wears, copied at creation. Absent: a plain thread. */
   commander: Schema.optional(Commander),
   commanderNotes: Schema.optional(CommanderNotes),
+  /** Questions the Commander left for the user; absent reads as none. */
+  commanderQuestions: Schema.optional(CommanderQuestions),
   /** Set on `COMMANDER_THREAD_ID` only. */
   commanderChat: Schema.optional(CommanderChat),
   /** The Commander started this thread as a worker, from this environment or a linked one. */
@@ -2947,6 +2953,7 @@ export const OrchestrationV2ThreadShellPatch = Schema.Struct({
   toolOverrides: OrchestrationV2ThreadShell.fields.toolOverrides,
   commander: OrchestrationV2ThreadShell.fields.commander,
   commanderNotes: OrchestrationV2ThreadShell.fields.commanderNotes,
+  commanderQuestions: OrchestrationV2ThreadShell.fields.commanderQuestions,
   commanderChat: OrchestrationV2ThreadShell.fields.commanderChat,
   startedByCommander: OrchestrationV2ThreadShell.fields.startedByCommander,
   lastVisitedAt: OrchestrationV2ThreadShell.fields.lastVisitedAt,
@@ -3461,6 +3468,7 @@ export const OrchestrationV2DomainEventJson = Schema.Union([
       "thread.tags-updated",
       "thread.tool-overrides-updated",
       "thread.commander-notes-updated",
+      "thread.commander-questions-updated",
       "thread.visited",
       "thread.marked-unread",
       "thread.pull-request-synced",
@@ -3762,6 +3770,13 @@ export const OrchestrationV2Command = Schema.Union([
     commandId: CommandId,
     threadId: ThreadId,
     notes: CommanderNotes,
+  }),
+  Schema.Struct({
+    /** Replaces a Commander thread's open questions whole. Only a Commander thread keeps them. */
+    type: Schema.Literal("thread.commander-questions.set"),
+    commandId: CommandId,
+    threadId: ThreadId,
+    questions: CommanderQuestions,
   }),
   Schema.Struct({
     /** Clears the Commander's chat and stops its turn. Rejected for any other thread. */

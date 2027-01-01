@@ -23,6 +23,7 @@ const RIGHT_PANEL_KINDS = [
   "pull-request",
   "pull-requests",
   "subagents",
+  "jobs",
   "artifacts",
   "design",
   "issue",
@@ -88,6 +89,7 @@ export type RightPanelSurface =
     }
   | { id: "pull-requests"; kind: "pull-requests" }
   | { id: "subagents"; kind: "subagents" }
+  | { id: "jobs"; kind: "jobs" }
   | { id: "artifacts"; kind: "artifacts" }
   | { id: "design"; kind: "design"; designId?: string }
   /**
@@ -346,6 +348,8 @@ const singletonSurface = (
       return { id: "pull-requests", kind };
     case "subagents":
       return { id: "subagents", kind };
+    case "jobs":
+      return { id: "jobs", kind };
     case "artifacts":
       return { id: "artifacts", kind };
     case "design":
@@ -1788,7 +1792,19 @@ function isConversationSurface(surface: RightPanelSurface) {
  * pop-out has one conversation, and the stored tabs wait for the thread to return.
  */
 export function withoutConversationSurfaces(state: ThreadRightPanelState): ThreadRightPanelState {
-  const surfaces = state.surfaces.filter((surface) => !isConversationSurface(surface));
+  return withoutSurfacesWhere(state, isConversationSurface);
+}
+
+/** The job board tab while its setting is off. The tab's state stays stored for when it returns. */
+export function withoutJobsSurface(state: ThreadRightPanelState): ThreadRightPanelState {
+  return withoutSurfacesWhere(state, (surface) => surface.kind === "jobs");
+}
+
+function withoutSurfacesWhere(
+  state: ThreadRightPanelState,
+  hidden: (surface: RightPanelSurface) => boolean,
+): ThreadRightPanelState {
+  const surfaces = state.surfaces.filter((surface) => !hidden(surface));
   if (surfaces.length === state.surfaces.length) return state;
   if (
     state.activeSurfaceId === null ||

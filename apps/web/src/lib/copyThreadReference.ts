@@ -307,6 +307,7 @@ export function resolveActiveReferenceCopyTarget(
       }
       case "pull-requests":
       case "subagents":
+      case "jobs":
       case "artifacts":
       case "design":
       case "device":

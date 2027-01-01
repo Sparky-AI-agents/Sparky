@@ -787,6 +787,7 @@ function commandThreadId(command: OrchestrationV2ServerCommand): ThreadId {
     case "thread.group.set":
     case "thread.tool-overrides.set":
     case "thread.commander-notes.set":
+    case "thread.commander-questions.set":
     case "thread.commander-chat.clear":
     case "thread.visit":
     case "thread.mark-unread":
@@ -5070,6 +5071,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           | "thread.group.set"
           | "thread.tool-overrides.set"
           | "thread.commander-notes.set"
+          | "thread.commander-questions.set"
           | "thread.active.reorder"
           | "thread.mark-unread"
           | "thread.promote-side-chat"
@@ -5632,6 +5634,13 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         cause: "Only a thread that wears a Commander keeps notes.",
       });
     }
+    if (command.type === "thread.commander-questions.set" && thread.commander === undefined) {
+      return yield* new OrchestratorDispatchError({
+        commandId: command.commandId,
+        commandType: command.type,
+        cause: "Only a thread that wears a Commander keeps questions.",
+      });
+    }
     const now = yield* DateTime.now;
     if (toolOverridesChanged) {
       const projection = yield* loadProjectionForCommand(command, ["runs", "runtimeRequests"], {
@@ -5936,6 +5945,8 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           return { ...thread, toolOverrides: command.toolOverrides };
         case "thread.commander-notes.set":
           return { ...thread, commanderNotes: command.notes };
+        case "thread.commander-questions.set":
+          return { ...thread, commanderQuestions: command.questions };
         case "thread.group.set":
           return groupSnoozedUntil === null
             ? { ...thread, group: command.group }
@@ -6561,6 +6572,8 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           return "thread.tool-overrides-updated" as const;
         case "thread.commander-notes.set":
           return "thread.commander-notes-updated" as const;
+        case "thread.commander-questions.set":
+          return "thread.commander-questions-updated" as const;
         case "thread.mark-unread":
           return "thread.marked-unread" as const;
         // Promotion carries the full thread payload, so older clients take the new lineage as is.
@@ -18686,6 +18699,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       case "thread.group.set":
       case "thread.tool-overrides.set":
       case "thread.commander-notes.set":
+      case "thread.commander-questions.set":
       case "thread.mark-unread":
       case "thread.promote-side-chat":
       case "thread.pull-request.link":

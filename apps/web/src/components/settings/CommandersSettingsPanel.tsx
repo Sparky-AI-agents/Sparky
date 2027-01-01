@@ -7,9 +7,11 @@ import { useState } from "react";
 import { CommanderAvatar } from "../CommanderAvatar";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
+import { Switch } from "../ui/switch";
+import { updateClientSettings, useClientSettings } from "../../hooks/useSettings";
 import { CommanderEditorDialog } from "./CommanderEditorDialog";
 import { ITEM_ROW_CLASSNAME, ITEM_ROW_INNER_CLASSNAME } from "./itemRows";
-import { SettingsPageContainer, SettingsSection } from "./settingsLayout";
+import { SettingsPageContainer, SettingsRow, SettingsSection } from "./settingsLayout";
 import { useSettingsScope } from "./SettingsScopeContext";
 import { useScopedSettingsWriteAllowed, useUpdateScopedSettings } from "./useScopedSettings";
 
@@ -27,6 +29,7 @@ export function CommandersSettingsPanel() {
   const updateSettings = useUpdateScopedSettings();
   const canWrite = useScopedSettingsWriteAllowed();
   const [editor, setEditor] = useState<{ initial: Commander | null } | null>(null);
+  const jobBoardOn = useClientSettings((settings) => settings.commanderJobBoard);
 
   if (target === null) {
     return (
@@ -69,6 +72,27 @@ export function CommandersSettingsPanel() {
 
   return (
     <SettingsPageContainer>
+      <SettingsSection id="commander-job-board" title={gt`Job board`}>
+        <SettingsRow
+          title={gt`Job board`}
+          devicePreference
+          description={
+            <T>
+              Show the Jobs tab, its button and its command in a Commander thread. Open questions
+              are kept while it is off.
+            </T>
+          }
+          control={
+            <Switch
+              checked={jobBoardOn}
+              onCheckedChange={(checked) =>
+                void updateClientSettings({ commanderJobBoard: checked })
+              }
+              aria-label={gt`Job board`}
+            />
+          }
+        />
+      </SettingsSection>
       <SettingsSection
         id="commanders"
         title={gt`Commanders`}

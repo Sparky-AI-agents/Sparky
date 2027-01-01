@@ -23,6 +23,15 @@ Open the **Subagents** panel in a Commander's thread to see its workers grouped 
 
 The lead is read-only: it does not edit files or run commands itself, so the helpers do the building.
 
+## The job board
+
+A Commander's thread has a **Jobs** tab in the side panel. Open it from the button in the thread's top bar, the panel's add-tab menu, or the command palette's **Show jobs**. Closing the tab hides it, and each thread remembers its own choice.
+
+- **Waiting on you** lists questions the Commander left for you that do not stop its work. Choose one of its answers or type your own. Your answer goes to the Commander as a message, and the question closes. Dismiss a question you no longer need.
+- **Jobs** lists the workers the Commander started, most urgent first: needs you, failed, working, waiting for checks, then done. Each row shows its model and pull request. Click a row to open that thread. Finished workers sit under **Done**.
+
+With the tab hidden, its button shows how many questions are waiting. To turn the job board off everywhere, open **Settings → Commanders** and switch **Job board** off. The tab, button and command go away, and open questions come back when you turn it on again.
+
 ## Workers in the sidebar
 
 The workers a Commander starts join a group that its thread leads. The Commander keeps its normal thread row, and its workers stay folded under it. While they are folded, the row shows the most urgent status among the Commander and its workers, such as one that waits on you or has failed. Click the chevron on the Commander's picture to show or hide the workers, or click the row to open its chat.

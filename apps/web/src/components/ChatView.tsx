@@ -3,6 +3,7 @@ import { thrownErrorMessage } from "@sparky/client-runtime/errors";
 import type { EnvironmentThreadShell } from "@sparky/client-runtime/state/shell";
 import { msg, useGT, useMessages, plural, part as gtPart } from "gt-react";
 import { ChildThreadApprovals } from "./chat/ChildThreadApprovals";
+import { CommanderJobsButton } from "./chat/CommanderJobsButton";
 import { workspaceAreaProps } from "../lib/workspaceFocus";
 import { sourceControlClients } from "@sparky/client-runtime/source-control-clients";
 import { resolveNewThreadModelSelection } from "@sparky/shared/usageLimits";
@@ -67,6 +68,7 @@ import {
   hasActiveFamilySubagents,
 } from "./chat/threadSubagentsPanel.logic";
 import { subagentRequest } from "@sparky/client-runtime/state/threads";
+import { isCommanderThread } from "@sparky/client-runtime/state/threadSettled";
 import { usePendingThreadRequests } from "./chat/usePendingThreadRequests";
 import { isScratchProject } from "@sparky/client-runtime/state/projects";
 import { resolveWorktreeRepositorySelection } from "@sparky/client-runtime/state/thread-repositories";
@@ -223,6 +225,7 @@ import {
   selectThreadPanelOpen,
   selectThreadRightPanelState,
   withoutConversationSurfaces,
+  withoutJobsSurface,
   useRightPanelStore,
 } from "../rightPanelStore";
 import { isPreviewSupportedInRuntime } from "../previewStateStore";
@@ -1381,9 +1384,16 @@ export default function ChatView(props: ChatViewProps) {
   const storedRightPanelState = useRightPanelStore((state) =>
     selectThreadRightPanelState(state.byThreadKey, activeThreadRef),
   );
-  const rightPanelState = poppedOut
+  // A job board turned off keeps its tab's state in the store, so turning it on restores the tab.
+  const jobBoardOn = useClientSettings((settings) => settings.commanderJobBoard);
+  const panelState = poppedOut
     ? withoutConversationSurfaces(storedRightPanelState)
     : storedRightPanelState;
+  const rightPanelState = jobBoardOn ? panelState : withoutJobsSurface(panelState);
+  const jobsShown = jobBoardOn && serverThread != null && isCommanderThread(serverThread);
+  const jobsOpen =
+    rightPanelState.isOpen && rightPanelState.surfaces.some((surface) => surface.kind === "jobs");
+  const jobsQuestionCount = jobsShown ? (serverThread?.commanderQuestions?.length ?? 0) : 0;
   const shouldUsePlanSidebarSheet = prefersPlanSidebarSheet && rightPanelState.maximized !== true;
   const activeRightPanelSurface = rightPanelState.isOpen
     ? (rightPanelState.surfaces.find((surface) => surface.id === rightPanelState.activeSurfaceId) ??
@@ -1417,10 +1427,14 @@ export default function ChatView(props: ChatViewProps) {
     shouldUsePlanSidebarSheet && rightPanelPresent && rightPanelOpen;
   const rightPanelControlsAtRoot = rightPanelPresent && !shouldUsePlanSidebarSheet;
   // What the panel draws, which outlives `rightPanelState` while the panel animates closed.
-  const renderedRightPanelState =
+  const renderedPanelState =
     rightPanelPresence.value !== null && poppedOut
       ? withoutConversationSurfaces(rightPanelPresence.value)
       : rightPanelPresence.value;
+  const renderedRightPanelState =
+    renderedPanelState !== null && !jobBoardOn
+      ? withoutJobsSurface(renderedPanelState)
+      : renderedPanelState;
   const renderedRightPanelSurfaces = renderedRightPanelState?.surfaces ?? [];
   const renderedRightPanelSurface =
     renderedRightPanelSurfaces.find(
@@ -2968,6 +2982,8 @@ export default function ChatView(props: ChatViewProps) {
     addPullRequestsSurfaceStable,
     addSubagentsSurfaceStable,
     addArtifactsSurfaceStable,
+    addJobsSurfaceStable,
+    toggleJobsSurfaceStable,
     addDesignSurfaceStable,
     closePreviewPanelStable,
     copyRightPanelFilePathStable,
@@ -4131,6 +4147,13 @@ export default function ChatView(props: ChatViewProps) {
       onToggleMaximized={toggleRightPanelMaximizedStable}
       maximizeShortcutLabel={rightPanelMaximizeShortcutLabel}
     >
+      {jobsShown ? (
+        <CommanderJobsButton
+          open={jobsOpen}
+          questionCount={jobsQuestionCount}
+          onToggle={toggleJobsSurfaceStable}
+        />
+      ) : null}
       {panelToggleControls}
     </WorkspaceTitlebarControls>
   );
@@ -4953,6 +4976,8 @@ export default function ChatView(props: ChatViewProps) {
           onAddPullRequests={addPullRequestsSurfaceStable}
           onAddSubagents={isServerThread ? addSubagentsSurfaceStable : undefined}
           onAddArtifacts={isServerThread ? addArtifactsSurfaceStable : undefined}
+          onAddJobs={jobsShown ? addJobsSurfaceStable : undefined}
+          jobsQuestionCount={jobsQuestionCount}
           onAddDesign={
             isServerThread && serverConfig?.environment.capabilities.designs === true
               ? addDesignSurfaceStable
