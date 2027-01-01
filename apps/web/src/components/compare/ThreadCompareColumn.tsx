@@ -83,9 +83,7 @@ export function ThreadCompareColumn(props: {
     );
   } else if (status === "failed") {
     body = (
-      <p className="text-sm text-destructive">
-        {shell.runtime?.lastError ?? gt`The run failed.`}
-      </p>
+      <p className="text-sm text-destructive">{shell.runtime?.lastError ?? gt`The run failed.`}</p>
     );
   } else if (status === "stopped") {
     body = <p className="text-sm text-muted-foreground">{gt`Stopped before it replied.`}</p>;

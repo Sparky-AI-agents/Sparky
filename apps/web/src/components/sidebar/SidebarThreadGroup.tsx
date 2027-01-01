@@ -7,6 +7,7 @@ import {
 import {
   canSnooze,
   hasQueuedTurnStart,
+  isCommanderThread,
   QUEUED_TURN_START_GRACE_MS,
 } from "@sparky/client-runtime/state/thread-settled";
 import {
@@ -340,6 +341,7 @@ export function SidebarThreadGroup(props: {
   const { environmentId } = members[0]!;
   const [menuOpen, setMenuOpen] = useState(false);
   const [comparing, setComparing] = useState(false);
+  const comparable = members.filter((thread) => !isCommanderThread(thread));
   const navigate = useNavigate();
   // Right click opens the menu at the pointer; the ⋯ button opens it under the button.
   const [menuPoint, setMenuPoint] = useState<{ x: number; y: number } | null>(null);
@@ -640,16 +642,16 @@ export function SidebarThreadGroup(props: {
           )}
           <MenuSeparator />
           <MenuItem
-            disabled={members.length < COMPARE_MIN_THREADS}
+            disabled={comparable.length < COMPARE_MIN_THREADS}
             onClick={() => {
-              if (members.length > COMPARE_MAX_THREADS) {
+              if (comparable.length > COMPARE_MAX_THREADS) {
                 setComparing(true);
                 return;
               }
               void navigate({
                 to: "/compare",
                 search: compareSearchFor(
-                  members.map((thread) => scopeThreadRef(thread.environmentId, thread.id)),
+                  comparable.map((thread) => scopeThreadRef(thread.environmentId, thread.id)),
                 ),
               });
             }}
@@ -668,7 +670,7 @@ export function SidebarThreadGroup(props: {
         </MenuPopup>
       </Menu>
       {comparing ? (
-        <CompareThreadsDialog threads={members} onClose={() => setComparing(false)} />
+        <CompareThreadsDialog threads={comparable} onClose={() => setComparing(false)} />
       ) : null}
     </li>
   );

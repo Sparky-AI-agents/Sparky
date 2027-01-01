@@ -1935,12 +1935,12 @@ function OpenCommandPaletteDialog(props: {
     title: gt`Compare selected threads`,
     icon: <Columns2Icon className={ITEM_ICON_CLASS} />,
     disabled: !canCompareThreadCount(selectedThreadCount),
-    run: () => {
+    run: async () => {
       const keys = useThreadSelectionStore.getState().selectedThreadKeys;
       const refs = readThreadShells()
         .map((thread) => scopeThreadRef(thread.environmentId, thread.id))
         .filter((ref) => keys.has(scopedThreadKey(ref)));
-      void navigate({ to: "/compare", search: compareSearchFor(refs) });
+      await navigate({ to: "/compare", search: compareSearchFor(refs) });
     },
   });
   actionItems.push(...currentThreadActionItems);

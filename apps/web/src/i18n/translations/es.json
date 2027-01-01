@@ -10404,6 +10404,7 @@
   "2d3d7b18b952105e": "Reiniciar sesión del agente",
   "9f8126ae246984b2": "La sesión del agente se reiniciará",
   "d9bbb9ad8b910a4f": "Tu próximo mensaje reinicia el agente. Esta conversación se conserva.",
+  "d6495b403db66f86": "Comparar hilos seleccionados",
   "52772a1472f6d8da": "Siguiente hilo que te necesita",
   "8253bf01dd74b3f5": "Ir al archivo",
   "a98430e73239726f": "Añadir proyecto",
@@ -11975,6 +11976,13 @@
   "28aac5ae57d05f80": "No se pudo posponer el hilo",
   "4155b76a259950e4": [
     "Resolver (",
+    [
+      "count"
+    ],
+    ")"
+  ],
+  "2340aec2051ab15b": [
+    "Comparar (",
     [
       "count"
     ],
@@ -17448,6 +17456,9 @@
     ],
     " %"
   ],
+  "55a4c177246c3cd4": "Comparar hilos",
+  "9d6d34ccdbf5a6bd": "Elige de dos a cuatro hilos para compararlos en paralelo.",
+  "4cfe7195af3e0489": "Este hilo ya no está disponible.",
   "79f4f5308329d5ec": "Puede que la solicitud anterior ya haya empezado. Abre su hilo para comprobarlo antes de volver a enviar.",
   "4cc80e7eebc431d7": [
     "No se pudo iniciar ",
@@ -17964,6 +17975,7 @@
       }
     ]
   ],
+  "ebe2fff8a6e26f9b": "Comparar",
   "9a3de52550c8798e": "No se pudieron enviar los mensajes.",
   "25bfc71fd9b92d9e": "No se pudo enviar un prompt en segundo plano",
   "a2a54b44fa627376": "Tu borrador más reciente no cambia. Restaura el prompt fallido cuando este cuadro de mensaje esté vacío.",
@@ -18368,6 +18380,111 @@
   "b0e67819483ba238": "No se pudo copiar la mención",
   "95acc5776c80a51d": "Abre un chat para este proyecto y vuelve a intentarlo.",
   "da538f16f19de0d3": "Cargando…",
+  "a069b8e067b76254": "Esperando tu respuesta",
+  "153dca26049e2574": "Terminado",
+  "5eb1cb4914f3e6ae": "Sigue trabajando. El resultado aparecerá aquí cuando termine.",
+  "9e287a2e938dd07d": "La ejecución falló.",
+  "15998cc066e20723": "Se detuvo antes de responder.",
+  "2e228b01cd98151c": "Aún no hay respuesta.",
+  "2c0675cc4a73fd46": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          [
+            "count"
+          ],
+          " archivo modificado"
+        ],
+        "other": [
+          [
+            "count"
+          ],
+          " archivos modificados"
+        ]
+      }
+    ]
+  ],
+  "97f1b372c651e479": [
+    "Pull request #",
+    [
+      "number"
+    ]
+  ],
+  "9459d687cdcb8d3b": [
+    "Abrir hilo: ",
+    [
+      "title"
+    ]
+  ],
+  "1c158816205363e3": [
+    "Elegir este: ",
+    [
+      "title"
+    ]
+  ],
+  "7873f0f82ab98873": "Elegir este",
+  "b81b3a23675169aa": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "¿Conservar “",
+          [
+            "title"
+          ],
+          "” y resolver el otro hilo?"
+        ],
+        "other": [
+          "¿Conservar “",
+          [
+            "title"
+          ],
+          "” y resolver los otros ",
+          [
+            "count"
+          ],
+          " hilos?"
+        ]
+      }
+    ]
+  ],
+  "9498ec29e2265e1d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "Uno sigue en ejecución y se detendrá primero.",
+        "other": [
+          [
+            "count"
+          ],
+          " siguen en ejecución y se detendrán primero."
+        ]
+      }
+    ]
+  ],
+  "92e81329034feb33": "No se elimina nada. Los archivos y las ramas quedan como están.",
+  "6479cd60ceda9ecf": "Ruta de navegación de Comparar hilos",
+  "12c9daa8715ea6f0": "Elige hilos para comparar",
+  "5890bd13687405fc": "Selecciona de dos a cuatro hilos en la barra lateral y elige Comparar.",
+  "56358d4a17c8041d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "Un hilo sigue trabajando. Si eliges ahora, se detendrá.",
+        "other": [
+          [
+            "count"
+          ],
+          " hilos siguen trabajando. Si eliges ahora, se detendrán."
+        ]
+      }
+    ]
+  ],
   "4a60f865b23293c1": [
     "Buscar archivos de ",
     [
@@ -29605,6 +29722,7 @@
   "dd34a9899eea60c4": "Finalizar grupo",
   "1a6b9a352e22522d": "Reactivar grupo",
   "4f6d4b853f5e7adc": "Posponer grupo",
+  "c80437e3391e5ec5": "Comparar hilos",
   "67f766e89d72d0c8": "Desagrupar hilos",
   "fff4e0dabbb7668d": "Nuevo hilo en el grupo",
   "3054a3b9fe618eeb": [

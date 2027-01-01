@@ -1,5 +1,6 @@
-import { scopedThreadKey, scopeThreadRef } from "@sparky/client-runtime/environment";
-import { COMMANDER_THREAD_ID, type ScopedThreadRef } from "@sparky/contracts";
+import { scopedThreadKey } from "@sparky/client-runtime/environment";
+import { isCommanderThread } from "@sparky/client-runtime/state/thread-settled";
+import type { ScopedThreadRef } from "@sparky/contracts";
 import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { part, plural, useGT } from "gt-react";
 import { useState } from "react";
@@ -12,7 +13,6 @@ import { readThreadShell, useQuietThreadShells } from "../../state/entities";
 import { threadEnvironment } from "../../state/threads";
 import { useOrchestrationCommand } from "../../state/use-orchestration-command";
 import { buildThreadRouteParams } from "../../threadRoutes";
-import { DEFAULT_INTERACTION_MODE } from "../../types";
 import { Button } from "../ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "../ui/empty";
 import { SidebarInset } from "../ui/sidebar";
@@ -20,11 +20,7 @@ import { WorkspaceBreadcrumb, WorkspaceBreadcrumbItem } from "../WorkspaceBreadc
 import { WorkspacePageContainer } from "../WorkspacePageContainer";
 import { WorkspacePageHeader } from "../WorkspacePageHeader";
 import { ThreadCompareColumn } from "./ThreadCompareColumn";
-import {
-  COMPARE_MIN_THREADS,
-  compareRefsFromSearch,
-  compareStatusOf,
-} from "./threadCompare.logic";
+import { COMPARE_MIN_THREADS, compareRefsFromSearch, compareStatusOf } from "./threadCompare.logic";
 
 export function ThreadComparePage() {
   const gt = useGT();
@@ -65,7 +61,9 @@ export function ThreadComparePage() {
       .filter((ref) => scopedThreadKey(ref) !== scopedThreadKey(winner))
       .flatMap((ref) => {
         const shell = readThreadShell(ref);
-        return shell !== null && shell.settledOverride !== "settled" ? [{ ref, shell }] : [];
+        return shell !== null && shell.settledOverride !== "settled" && !isCommanderThread(shell)
+          ? [{ ref, shell }]
+          : [];
       });
     const running = others.filter(({ shell }) => compareStatusOf(shell) === "working");
     const question = [
@@ -101,24 +99,31 @@ export function ThreadComparePage() {
     await Promise.all(others.map(({ ref }) => settleThread(ref)));
 
     // A Commander that started the workers hears the result once, in its own thread.
-    const started = others.find(({ shell }) => shell.source.startedByCommander === true);
-    const commander =
-      started === undefined
-        ? null
-        : readThreadShell(scopeThreadRef(started.ref.environmentId, COMMANDER_THREAD_ID));
-    if (started !== undefined && commander !== null) {
+    const commander = shells.find(
+      (thread) =>
+        isCommanderThread(thread) &&
+        thread.id !== winner.threadId &&
+        others.some(
+          ({ shell }) =>
+            shell.environmentId === thread.environmentId &&
+            shell.group != null &&
+            shell.group.id === thread.group?.id,
+        ),
+    );
+    if (commander !== undefined) {
       await startTurn({
-        environmentId: started.ref.environmentId,
+        environmentId: commander.environmentId,
         input: {
-          threadId: COMMANDER_THREAD_ID,
+          threadId: commander.id,
           message: {
             messageId: newMessageId(),
             role: "user",
-            text: `The user picked "${winnerShell.title}" from the threads you started to compare. The other threads were settled.`,
+            // oxlint-disable-next-line sparky/no-untranslated-copy -- read by the agent, not the user
+            text: `The user picked "${winnerShell.title}" after comparing your workers. The other threads were settled.`,
             attachments: [],
           },
           runtimeMode: commander.runtimeMode,
-          interactionMode: DEFAULT_INTERACTION_MODE,
+          interactionMode: commander.interactionMode,
           dispatchMode: "queue",
         },
       });
